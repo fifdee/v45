@@ -5,7 +5,7 @@ from django.conf import settings
 async def remove_background():
     async with aiohttp.ClientSession() as session:
         api_url = 'https://zd32lryjnb.execute-api.us-east-1.amazonaws.com/default/alpha'
-        api_key = settings.env('API_KEY_REMOVE_BACKGROUND')
+        api_key = settings.API_KEY_REMOVE_BACKGROUND
         params = {
             "body": {
                 "input_image_url": 'https://fifdee-static.s3.amazonaws.com/test_face.png',

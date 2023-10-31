@@ -30,6 +30,8 @@ environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
 DEBUG = env('DEBUG')
 
+API_KEY_REMOVE_BACKGROUND = env('API_KEY_REMOVE_BACKGROUND')
+
 if not DEBUG:
     sentry_sdk.init(
         dsn="https://cdc6ae14cc0d76bc4246906bbc2eff00@o4504253466148864.ingest.sentry.io/4506145668071424",
@@ -66,6 +68,7 @@ if not DEBUG:
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
