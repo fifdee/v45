@@ -9,7 +9,7 @@ from parent.calls_to_aws import remove_background
 
 # Create your views here.
 async def home(request):
-    return render(request, 'home.html', {})
+    return render(request, 'background_remover.html', {})
 
 
 async def clicked(request):
@@ -21,6 +21,5 @@ async def process_submit(request):
     if request.method == 'POST':
         print('Processing submit...')
         result = await remove_background()
-        # time.sleep(3)
         print('Done processing submit.')
         return render(request, 'image.html', {'thumbnail': result['thumbnail_url']})
