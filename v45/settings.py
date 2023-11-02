@@ -175,17 +175,36 @@ if not DEBUG:
 else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
+# AWS S3 and STATICFILES, MEDIA settings
 AWS_ACCESS_KEY_ID = env('AWS_S3_USER')
 AWS_SECRET_ACCESS_KEY = env('AWS_S3_SECRET')
-AWS_STORAGE_BUCKET_NAME = 'v45-static'
+AWS_DEFAULT_ACL = None
+AWS_STORAGE_BUCKET_NAME = 'v45'
 AWS_S3_CUSTOM_DOMAIN = '%s.s3.amazonaws.com' % AWS_STORAGE_BUCKET_NAME
 AWS_S3_OBJECT_PARAMETERS = {
     'CacheControl': 'max-age=86400',
 }
 AWS_LOCATION = 'static'
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            'location': 'media',
+            'file_overwrite': False,
+        },
+    },
+    "staticfiles": {
+        "BACKEND": "storages.backends.s3.S3StaticStorage",
+        "OPTIONS": {
+            'location': 'static',
+            'file_overwrite': True,
+        },
+    },
+}
 
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'v45/static'),
 ]
 STATIC_URL = 'https://%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, AWS_LOCATION)
-STATICFILES_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+MEDIA_URL = 'https://%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, 'media')
+# END OF AWS S3 and STATICFILES, MEDIA settings
