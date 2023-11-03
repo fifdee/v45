@@ -1,0 +1,7 @@
+{% for image in images %}
+<div class="p-3" hx-trigger="load" hx-post="{% url 'background_remover:perform_action' %}" hx-swap="beforeend">
+    <img src="{{ image }}" alt="image"
+         class="relative max-h-48"
+    >
+</div>
+{% endfor %}

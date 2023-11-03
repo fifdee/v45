@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'parent.apps.ParentConfig',
+    'background_remover.apps.BackgroundRemoverConfig',
 
     'storages',
 ]

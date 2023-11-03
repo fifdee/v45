@@ -15,13 +15,13 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 
-from parent.views import home, process_submit, clicked
+from parent.views import home
 
 urlpatterns = [
     path('', home, name='home'),
     path('admin/', admin.site.urls),
-    path('process_submit/', process_submit, name='process_submit'),
-    path('clicked/', clicked, name='clicked')
+
+    path('background_remover/', include('background_remover.urls')),
 ]
