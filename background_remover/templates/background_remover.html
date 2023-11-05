@@ -117,7 +117,7 @@
 
                             // Create a new div for the chosen image
                             const chosenImageDiv = document.createElement('div');
-                            chosenImageDiv.classList.add('p-3', 'chosen-image');
+                            chosenImageDiv.classList.add('p-3', 'chosen-image', 'zoom-in-animation', 'relative');
                             chosenImageDiv.setAttribute('hx-trigger', 'load');
                             chosenImageDiv.setAttribute('hx-post', '{% url 'background_remover:perform_action' %}');
                             chosenImageDiv.setAttribute('hx-swap', 'beforeend');
@@ -129,10 +129,21 @@
                             const imgElement = document.createElement('img');
                             imgElement.src = image_base // You can choose the desired format and quality
                             imgElement.alt = 'image';
-                            imgElement.classList.add('relative', 'max-h-48');
+                            imgElement.classList.add('static', 'max-h-48', 'z-0');
 
                             // Append the img element to the chosen image div
                             chosenImageDiv.appendChild(imgElement);
+
+                            const loadingOverlay = document.createElement('div');
+                            loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+
+                            const loadingOverlayImg = document.createElement('img');
+                            loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+                            loadingOverlayImg.classList.add('animate-spin');
+
+                            loadingOverlay.appendChild(loadingOverlayImg);
+
+                            chosenImageDiv.appendChild(loadingOverlay);
 
                             // Append the chosen image div to the #results section
                             document.querySelector('#results').appendChild(chosenImageDiv);
