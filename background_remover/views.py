@@ -21,7 +21,11 @@ async def perform_action(request):
 
         uploaded = await upload_base64(request.POST.get('image'))
         uploaded_url = uploaded.get('image_url')
-        print(f'Uploaded URL: {uploaded_url}')
+        if not uploaded_url:
+            uploaded = await upload_base64(request.POST.get('image'))
+            uploaded_url = uploaded.get('image_url')
+        if not uploaded_url:
+            return HttpResponse('Error occurred while uploading image')
 
         removed = await remove_background(uploaded_url)
         thumbnail_base64 = removed.get('thumbnail_base64')
