@@ -7,10 +7,11 @@
                  style="background-image: url('{% static "flex-ui-assets/elements/pattern-white.svg" %}'); background-position: center;">
             <div class="container px-4 mx-auto">
                 <div class="mx-1 mt-3">
-                    <h1 class="mb-5 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
+                    <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
                         Background Remover</h1>
                 </div>
-                <div id="bg-rem-info" class="flex flex-wrap -mx-4 overflow-hidden max-h-96 transition-max-h ease-in-out duration-1000">
+                <div id="bg-rem-info"
+                     class="mt-5 flex flex-wrap -mx-4 overflow-hidden max-h-96 transition-max-h ease-in-out duration-500">
                     <div class="w-full md:w-1/2 px-4 lg:mb-0">
                         <div class="max-w-md mx-auto">
                             <ul class="mb-8">
@@ -40,8 +41,6 @@
                     </div>
                     <div class="w-full md:w-1/2 px-4">
                         <div class="relative max-w-max mx-auto">
-
-
                             <img class="relative max-h-48" src="{% static 'images/orangebg.jpg' %}" alt="">
                         </div>
                     </div>
@@ -134,8 +133,7 @@
                             chosenImageDiv.setAttribute('hx-post', '{% url 'background_remover:perform_action' %}');
                             chosenImageDiv.setAttribute('hx-swap', 'innerHTML');
                             chosenImageDiv.setAttribute('hx-encoding', 'multipart/form-data');
-                            chosenImageDiv.setAttribute('hx-vals', `{"image": "${image_base}"}`);
-
+                            chosenImageDiv.setAttribute('hx-vals', `{"image": "${image_base}", "uuid": "${sessionStorage.getItem('uuid')}"}`);
 
                             // Create an img element and set its attributes
                             const imgElement = document.createElement('img');
@@ -173,9 +171,10 @@
             displaySelectedImages(files, 0);
         }
 
-        function collapseBgRemInfo() {
+        function collapseBgRemInfo(selectedFiles) {
             const bgRemInfo = document.getElementById('bg-rem-info');
             if (!bgRemInfo) {
+                resizeAndCompressImages(selectedFiles);
                 return;
             }
             bgRemInfo.style.maxHeight = '0';
@@ -183,16 +182,14 @@
             setTimeout(() => {
                 // Remove the div after the animation completes
                 bgRemInfo.remove();
-            }, 1000); // The duration (1000ms) should match the animation duration
+                resizeAndCompressImages(selectedFiles);
+            }, 500); // The duration (1000ms) should match the animation duration
         }
 
         const fileInput = document.querySelector('input[name="images"]');
         fileInput.addEventListener('change', (event) => {
             const selectedFiles = event.target.files;
-            resizeAndCompressImages(selectedFiles);
-            collapseBgRemInfo();
-
-
+            collapseBgRemInfo(selectedFiles);
         });
     </script>
 

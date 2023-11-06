@@ -19,6 +19,8 @@ async def perform_action(request):
         # use AWS REST API upload image to S3 and get URL, after that invoke AWS remove background API
         # show result after getting response from AWS
 
+        print(f'uuid: {request.POST.get("uuid")}')
+
         uploaded = await upload_base64(request.POST.get('image'))
         uploaded_url = uploaded.get('image_url')
         if not uploaded_url:
