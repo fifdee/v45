@@ -2,13 +2,13 @@ import aiohttp as aiohttp
 from django.conf import settings
 
 
-async def remove_background():
+async def remove_background(input_image_url):
     async with aiohttp.ClientSession() as session:
         api_url = 'https://zd32lryjnb.execute-api.us-east-1.amazonaws.com/default/alpha'
         api_key = settings.API_KEY_REMOVE_BACKGROUND
         params = {
             "body": {
-                "input_image_url": 'https://fifdee-static.s3.amazonaws.com/test_face.png',
+                "input_image_url": input_image_url,
             }
         }
         async with session.post(api_url,
@@ -18,5 +18,5 @@ async def remove_background():
                                 },
                                 json=params) as resp:
             server_response = await resp.json()
-            print(server_response)
+            # print(server_response)
             return server_response
