@@ -22,6 +22,6 @@ from parent.views import home
 urlpatterns = [
     path('', home, name='home'),
     path('admin/', admin.site.urls),
-
+    path('parent/', include('parent.urls')),
     path('background_remover/', include('background_remover.urls')),
 ]

@@ -53,11 +53,11 @@
                     <div class="w-full p-3">
                         <div class="h-full overflow-hidden bg-white rounded-md">
                             <div class="py-3">
-                                <div class="w-full">
+                                <div class="w-full hover:bg-coolGray-50">
                                     <div class="flex flex-wrap -m-3">
                                         <div class="w-full">
 
-                                            <div class="relative flex flex-col items-center justify-center mb-6 p-6 h-44 text-center text-yellow-500 focus-within:border-yellow-500 border border-dashed border-coolGray-200 rounded-lg">
+                                            <div class="relative flex flex-col items-center justify-center p-6 h-44 text-center text-yellow-500 focus-within:border-yellow-500 border border-dashed border-coolGray-200 rounded-lg">
                                                 <svg class="mb-0.5 animate-bounce" width="32" height="32"
                                                      viewbox="0 0 32 32" fill="none"
                                                      xmlns="http://www.w3.org/2000/svg">
@@ -95,7 +95,7 @@
     </div>
 
     <script>
-        function resizeAndCompressImages(files) {
+        function resizeAndCompressImages(files, hash) {
             function displaySelectedImages(files, index) {
                 if (index < files.length) {
                     const file = files[index];
@@ -128,12 +128,12 @@
 
                             // Create a new div for the chosen image
                             const chosenImageDiv = document.createElement('div');
-                            chosenImageDiv.classList.add('p-3', 'chosen-image', 'zoom-in-animation', 'relative');
+                            chosenImageDiv.classList.add('m-2' ,'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
                             chosenImageDiv.setAttribute('hx-trigger', 'load');
                             chosenImageDiv.setAttribute('hx-post', '{% url 'background_remover:perform_action' %}');
                             chosenImageDiv.setAttribute('hx-swap', 'innerHTML');
                             chosenImageDiv.setAttribute('hx-encoding', 'multipart/form-data');
-                            chosenImageDiv.setAttribute('hx-vals', `{"image": "${image_base}", "uuid": "${sessionStorage.getItem('uuid')}"}`);
+                            chosenImageDiv.setAttribute('hx-vals', `{"image": "${image_base}", "uuid": "${hash}"}`);
 
                             // Create an img element and set its attributes
                             const imgElement = document.createElement('img');
@@ -171,10 +171,10 @@
             displaySelectedImages(files, 0);
         }
 
-        function collapseBgRemInfo(selectedFiles) {
+        function collapseBgRemInfo(selectedFiles, hash) {
             const bgRemInfo = document.getElementById('bg-rem-info');
             if (!bgRemInfo) {
-                resizeAndCompressImages(selectedFiles);
+                resizeAndCompressImages(selectedFiles, hash);
                 return;
             }
             bgRemInfo.style.maxHeight = '0';
@@ -182,14 +182,15 @@
             setTimeout(() => {
                 // Remove the div after the animation completes
                 bgRemInfo.remove();
-                resizeAndCompressImages(selectedFiles);
-            }, 500); // The duration (1000ms) should match the animation duration
+                resizeAndCompressImages(selectedFiles, hash);
+            }, 500); // The duration should match the animation duration
         }
 
         const fileInput = document.querySelector('input[name="images"]');
-        fileInput.addEventListener('change', (event) => {
+        fileInput.addEventListener('change', async (event) => {
             const selectedFiles = event.target.files;
-            collapseBgRemInfo(selectedFiles);
+            const uniqueIdentifier = await generateUniqueIdentifier();
+            collapseBgRemInfo(selectedFiles, uniqueIdentifier);
         });
     </script>
 

@@ -5,6 +5,7 @@
         if (fontList && fontList.length > 0) {
             fontList.forEach(font => fonts.push(font.family));
         }
+
         return fonts;
     }
 
@@ -18,21 +19,6 @@
         return 'WebGLNotSupported';
     }
 
-    // Function to generate a unique user identifier
-    function generateUniqueIdentifier() {
-        const fonts = getInstalledFonts();
-        const webGLFingerprint = getWebGLFingerprint();
-
-        // Combine all data into a string
-        const dataToHash = fonts + webGLFingerprint;
-
-        // Generate a hash of the data using a hashing algorithm (e.g., SHA-256)
-        // You can send this identifier to your server or store it as needed
-        return sha256(dataToHash).then(hash => {
-            sessionStorage.setItem('uuid', hash);
-        });
-    }
-
     function sha256(data) {
         const encoder = new TextEncoder();
         const dataBuffer = encoder.encode(data);
@@ -42,6 +28,18 @@
         });
     }
 
-    generateUniqueIdentifier();
+    // Function to generate a unique user identifier
+    async function generateUniqueIdentifier() {
+        const fonts = getInstalledFonts();
+        const webGLFingerprint = getWebGLFingerprint();
+        const hardwareConcurrency = navigator?.hardwareConcurrency;
+        const languages = navigator?.languages;
+        const userAgent = navigator?.userAgent;
+
+        // Combine all data into a string
+        const dataToHash = fonts + webGLFingerprint + hardwareConcurrency + languages + userAgent;
+        const hash = await sha256(dataToHash);
+        return hash;
+    }
 
 </script>
