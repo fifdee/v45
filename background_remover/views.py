@@ -32,7 +32,11 @@ async def perform_action(request):
             return render(request, 'please_login.html')
         await create_uuid_if_not_exists(uuid)
 
-        uuid_model = await UUID.objects.aget(unique_id=uuid)
+        try:
+            uuid_model = await UUID.objects.aget(unique_id=uuid)
+        except UUID.DoesNotExist:
+            return render(request, 'please_login.html')
+
         if uuid_model.credits < BACKGROUND_REMOVER_COST:
             return render(request, 'please_login.html')
 
