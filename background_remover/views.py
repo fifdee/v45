@@ -8,16 +8,15 @@ from parent.models import UUID
 
 from parent.aws_lambda_generic import upload_base64
 from background_remover.aws_lambda import remove_background
-from parent.utility_functions import create_uuid_if_not_exists
 
 BACKGROUND_REMOVER_COST = 5
 
 
 @sync_to_async
-def decrease_credits_of_uuid(uuid):
+def change_credits_of_uuid(uuid, value=BACKGROUND_REMOVER_COST):
     with transaction.atomic():
         uuid_model = UUID.objects.select_for_update().get(unique_id=uuid)
-        uuid_model.credits -= BACKGROUND_REMOVER_COST
+        uuid_model.credits -= value
         uuid_model.save()
 
 
@@ -30,15 +29,16 @@ async def perform_action(request):
         print(f'uuid: {uuid}')
         if not uuid:
             return render(request, 'please_login.html')
-        await create_uuid_if_not_exists(uuid)
 
         try:
-            uuid_model = await UUID.objects.aget(unique_id=uuid)
+            uuid_model, created = await UUID.objects.aget_or_create(unique_id=uuid, defaults={'unique_id': uuid})
         except UUID.DoesNotExist:
             return render(request, 'please_login.html')
 
         if uuid_model.credits < BACKGROUND_REMOVER_COST:
             return render(request, 'please_login.html')
+
+        await change_credits_of_uuid(uuid)
 
         uploaded = await upload_base64(request.POST.get('image'))
         uploaded_url = uploaded.get('image_url')
@@ -46,6 +46,7 @@ async def perform_action(request):
             uploaded = await upload_base64(request.POST.get('image'))
             uploaded_url = uploaded.get('image_url')
         if not uploaded_url:
+            await change_credits_of_uuid(uuid, -BACKGROUND_REMOVER_COST)
             return HttpResponse('Error occurred while uploading image')
 
         removed = await remove_background(uploaded_url)
@@ -54,12 +55,13 @@ async def perform_action(request):
             removed = await remove_background(uploaded_url)
             thumbnail_base64 = removed.get('thumbnail_base64')
         if not thumbnail_base64:
+            await change_credits_of_uuid(uuid, -BACKGROUND_REMOVER_COST)
             return HttpResponse('Error occurred while processing image')
         thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
 
         output_image_url = removed.get('output_image_url')
 
-        await decrease_credits_of_uuid(uuid)
+        print('Done processing action')
 
         return render(request, 'background_remover/processed_image.html',
                       {

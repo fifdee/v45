@@ -5,8 +5,13 @@ from django.db import models
 
 
 # Create your models here.
+class UsageCost(models.Model):
+    name = models.CharField(max_length=255)
+    cost = models.IntegerField(default=0)
+
+
 class UUID(models.Model):
-    unique_id = models.CharField(max_length=255)
+    unique_id = models.CharField(max_length=255, unique=True)
     user = models.ManyToManyField(User)  # in case JS generated UUID is not unique (unlikely)
     credits = models.IntegerField(default=50)
     created_at = models.DateTimeField(auto_now_add=True)
