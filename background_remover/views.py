@@ -1,5 +1,7 @@
 import base64
+import time
 
+import PIL.ImageQt
 from asgiref.sync import sync_to_async
 from django.db import transaction
 from django.http import HttpResponse
@@ -22,8 +24,20 @@ def change_credits_of_uuid(uuid, value=BACKGROUND_REMOVER_COST):
 
 async def perform_action(request):
     if request.method == 'POST':
-        # go on with background removal for specific image
-        print('Processing action...')
+        from PIL import Image
+        from io import BytesIO
+
+        try:
+            t1 = time.time()
+            input_image = request.POST.get('image')
+            img_data = input_image.split(',')[1]
+            img_decoded = base64.b64decode(img_data)
+            img = Image.open(BytesIO(img_decoded))
+            img.verify()
+            print(f'Image verified in {time.time() - t1} seconds')
+        except Exception as e:
+            print(e)
+            return HttpResponse('Selected file is broken or not an image')
 
         uuid = request.POST.get('uuid')
         print(f'uuid: {uuid}')

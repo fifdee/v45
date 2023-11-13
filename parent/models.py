@@ -9,6 +9,9 @@ class UsageCost(models.Model):
     name = models.CharField(max_length=255)
     cost = models.IntegerField(default=0)
 
+    def __str__(self):
+        return f'{self.name} - {self.cost} credits'
+
 
 class UUID(models.Model):
     unique_id = models.CharField(max_length=255, unique=True)
@@ -16,10 +19,16 @@ class UUID(models.Model):
     credits = models.IntegerField(default=50)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self):
+        return f'{self.unique_id} - {self.credits} credits'
+
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     credits = models.IntegerField(default=100)
+
+    def __str__(self):
+        return f'{self.user.username} - {self.credits} credits'
 
 
 class CreditsPack(models.Model):  # create automatically via API call (Etsy sale)
@@ -27,14 +36,23 @@ class CreditsPack(models.Model):  # create automatically via API call (Etsy sale
     unique_id = models.CharField(max_length=255, default=uuid.uuid4)
     bound_to_user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
 
+    def __str__(self):
+        return f'{self.credits_amount} credits - {self.unique_id} - {self.bound_to_user}'
+
 
 class UploadedImage(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     image = models.ImageField(upload_to='uploaded_images/')
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self):
+        return f'{self.user.username} - {self.image}'
+
 
 class ProcessedImage(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     image = models.ImageField(upload_to='processed_images/')
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.user.username} - {self.image}'
