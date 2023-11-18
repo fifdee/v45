@@ -37,6 +37,11 @@ def change_credits_of_user(user, value):
         user_profile.save()
 
 
+@sync_to_async
+def get_current_credits_of_user(user):
+    return user.userprofile.credits
+
+
 async def perform_action(request):
     if request.method == 'POST':
         usage_cost = await UsageCost.objects.aget(name='background_remover')
@@ -104,6 +109,9 @@ async def perform_action(request):
             except Exception as e:
                 print(e)
                 return HttpResponse('Selected file is broken or not an image')
+
+            if await get_current_credits_of_user(request.user) < BACKGROUND_REMOVER_COST:
+                return render(request, 'please_buy_credits.html')
 
             await change_credits_of_user(request.user, BACKGROUND_REMOVER_COST)
 
