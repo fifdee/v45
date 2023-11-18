@@ -127,13 +127,26 @@
                             const image_base = canvas.toDataURL('image/jpeg', 0.8);
 
                             // Create a new div for the chosen image
-                            const chosenImageDiv = document.createElement('div');
+                            const chosenImageDiv = document.createElement('form');
                             chosenImageDiv.classList.add('m-2' ,'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
                             chosenImageDiv.setAttribute('hx-trigger', 'load');
                             chosenImageDiv.setAttribute('hx-post', '{% url 'background_remover:perform_action' %}');
                             chosenImageDiv.setAttribute('hx-swap', 'innerHTML');
                             chosenImageDiv.setAttribute('hx-encoding', 'multipart/form-data');
-                            chosenImageDiv.setAttribute('hx-vals', `{"image": "${image_base}", "uuid": "${hash}"}`);
+                            {#chosenImageDiv.setAttribute('hx-vals', `{"image": "${image_base}", "uuid": "${hash}"}`);#}
+
+                            // set hidden input to send image data
+                            const imageInput = document.createElement('input');
+                            imageInput.setAttribute('type', 'hidden');
+                            imageInput.setAttribute('name', 'image');
+                            imageInput.setAttribute('value', image_base);
+                            chosenImageDiv.appendChild(imageInput);
+
+                            const uuidInput = document.createElement('input');
+                            uuidInput.setAttribute('type', 'hidden');
+                            uuidInput.setAttribute('name', 'uuid');
+                            uuidInput.setAttribute('value', hash);
+                            chosenImageDiv.appendChild(uuidInput);
 
                             // Create an img element and set its attributes
                             const imgElement = document.createElement('img');

@@ -40,19 +40,18 @@ class CreditsPack(models.Model):  # create automatically via API call (Etsy sale
         return f'{self.credits_amount} credits - {self.unique_id} - {self.bound_to_user}'
 
 
+def user_directory_path(instance, filename):
+    email = instance.user.email or 'no_email'
+    type = instance.type
+    return f'{email}/{type}/{filename}'
+
+
 class UploadedImage(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    image = models.ImageField(upload_to='uploaded_images/')
+    image = models.ImageField(upload_to=user_directory_path)
+    app_name = models.CharField(max_length=255, default='background_remover')
+    type = models.CharField(max_length=255, default='user_uploaded')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f'{self.user.username} - {self.image}'
-
-
-class ProcessedImage(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
-    image = models.ImageField(upload_to='processed_images/')
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f'{self.user.username} - {self.image}'
+        return f'{self.user.email} - {self.type} - {self.app_name}'
