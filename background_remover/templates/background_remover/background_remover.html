@@ -53,11 +53,11 @@
                     <div class="w-full p-3">
                         <div class="h-full overflow-hidden bg-white rounded-md">
                             <div class="py-3">
-                                <div class="w-full lg:hover:bg-coolGray-50">
+                                <div class="w-full lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg">
                                     <div class="flex flex-wrap -m-3">
                                         <div class="w-full">
 
-                                            <div class="relative flex flex-col items-center justify-center p-6 h-44 text-center text-yellow-500 focus-within:border-yellow-500 border border-dashed border-coolGray-200 rounded-lg">
+                                            <div class="relative flex flex-col items-center justify-center p-6 h-44 text-center text-yellow-500 focus-within:border-yellow-500">
                                                 <svg class="mb-0.5 animate-bounce" width="32" height="32"
                                                      viewbox="0 0 32 32" fill="none"
                                                      xmlns="http://www.w3.org/2000/svg">
@@ -123,8 +123,22 @@
                             canvas.height = newHeight;
                             const ctx = canvas.getContext('2d');
                             ctx.drawImage(image, 0, 0, newWidth, newHeight);
-
                             const image_base = canvas.toDataURL('image/jpeg', 0.8);
+
+                            let thumb_width, thumb_height;
+                            if (aspectRatio > 1) {
+                                thumb_width = 256;
+                                thumb_height = 256 / aspectRatio;
+                            } else {
+                                thumb_width = 256;
+                                thumb_height = 256 * aspectRatio;
+                            }
+                            const thumbnailCanvas = document.createElement('canvas');
+                            thumbnailCanvas.width = thumb_width;
+                            thumbnailCanvas.height = thumb_height;
+                            const thumbnailCtx = thumbnailCanvas.getContext('2d');
+                            thumbnailCtx.drawImage(image, 0, 0, thumb_width, thumb_height);
+                            const thumbnail_base = thumbnailCanvas.toDataURL('image/png', 0.8);
 
                             // Create a new div for the chosen image
                             const chosenImageDiv = document.createElement('form');
@@ -133,7 +147,6 @@
                             chosenImageDiv.setAttribute('hx-post', '{% url 'background_remover:perform_action' %}');
                             chosenImageDiv.setAttribute('hx-swap', 'innerHTML');
                             chosenImageDiv.setAttribute('hx-encoding', 'multipart/form-data');
-                            {#chosenImageDiv.setAttribute('hx-vals', `{"image": "${image_base}", "uuid": "${hash}"}`);#}
 
                             // set hidden input to send image data
                             const imageInput = document.createElement('input');
@@ -141,6 +154,12 @@
                             imageInput.setAttribute('name', 'image');
                             imageInput.setAttribute('value', image_base);
                             chosenImageDiv.appendChild(imageInput);
+
+                            const thumbnailInput = document.createElement('input');
+                            thumbnailInput.setAttribute('type', 'hidden');
+                            thumbnailInput.setAttribute('name', 'thumbnail');
+                            thumbnailInput.setAttribute('value', thumbnail_base);
+                            chosenImageDiv.appendChild(thumbnailInput);
 
                             const uuidInput = document.createElement('input');
                             uuidInput.setAttribute('type', 'hidden');

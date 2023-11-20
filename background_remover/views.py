@@ -106,6 +106,7 @@ async def perform_action(request):
 
             try:
                 content_img = await decode_base64_file(request.POST.get('image'))
+                content_thumbnail = await decode_base64_file(request.POST.get('thumbnail'))
             except Exception as e:
                 print(e)
                 return HttpResponse('Selected file is broken or not an image')
@@ -116,6 +117,7 @@ async def perform_action(request):
             await change_credits_of_user(request.user, BACKGROUND_REMOVER_COST)
 
             uploaded_image = await UploadedImage.objects.acreate(user=request.user, image=content_img,
+                                                                 thumbnail=content_thumbnail,
                                                                  type='user_uploaded', app_name='background_remover')
             uploaded_image_name = uploaded_image.image.name
             print(f'uploaded_image_name: {uploaded_image_name}')
@@ -136,13 +138,14 @@ async def perform_action(request):
                 await change_credits_of_user(request.user, -BACKGROUND_REMOVER_COST)
                 return HttpResponse('Error occurred while processing image')
             thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
+            thumbnail_content_processed = await decode_base64_file(thumbnail_base64)
 
             output_image_url = removed.get('output_image_url')
             print('Done processing action')
 
             thread = threading.Thread(target=create_image_from_url_save_to_db,
-                                      args=(output_image_url, request.user, 'background_remover'),
-                                      daemon=True)
+                                      args=(output_image_url, thumbnail_content_processed, request.user,
+                                            'background_remover'), daemon=True)
             thread.start()
 
             return render(request, 'background_remover/processed_image.html',

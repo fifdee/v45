@@ -49,6 +49,7 @@ def user_directory_path(instance, filename):
 class UploadedImage(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     image = models.ImageField(upload_to=user_directory_path)
+    thumbnail = models.ImageField(upload_to=user_directory_path)
     app_name = models.CharField(max_length=255, default='background_remover')
     type = models.CharField(max_length=255, default='user_uploaded')
     created_at = models.DateTimeField(auto_now_add=True)

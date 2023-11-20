@@ -1,7 +1,7 @@
 from asgiref.sync import sync_to_async
 
 
-def create_image_from_url_save_to_db(url, user, app_name):
+def create_image_from_url_save_to_db(url, thumbnail, user, app_name):
     from PIL import Image
     import requests
     from io import BytesIO
@@ -31,8 +31,9 @@ def create_image_from_url_save_to_db(url, user, app_name):
 
     from django.core.files.base import ContentFile
     file = ContentFile(response.content, name=complete_file_name)
+
     from parent.models import UploadedImage
-    UploadedImage.objects.create(user=user, image=file, type='processed', app_name=app_name)
+    UploadedImage.objects.create(user=user, image=file, thumbnail=thumbnail, type='processed', app_name=app_name)
 
     print('created image instance for user')
 
