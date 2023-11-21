@@ -6,19 +6,12 @@ from asgiref.sync import sync_to_async
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import render
-from parent.models import UUID, UsageCost, UploadedImage
+from parent.models import UUID, UsageCost, UploadedImage, UserProfile
 from parent.utility_functions import decode_base64_file, create_image_from_url_save_to_db, verify_base64_image
 
 from parent.aws_lambda_generic import upload_base64
 from background_remover.aws_lambda import remove_background
-
-
-@sync_to_async
-def is_authenticated(request):
-    if request.user.is_authenticated:
-        return True
-    else:
-        return False
+from parent.views import is_authenticated
 
 
 @sync_to_async
@@ -32,14 +25,18 @@ def change_credits_of_uuid(uuid, value):
 @sync_to_async
 def change_credits_of_user(user, value):
     with transaction.atomic():
-        user_profile = user.userprofile
+        user_profile = UserProfile.objects.select_for_update().get(user=user)
         user_profile.credits -= value
         user_profile.save()
 
 
 @sync_to_async
 def get_current_credits_of_user(user):
-    return user.userprofile.credits
+    try:
+        return user.userprofile.credits
+    except Exception as e:
+        print(e)
+        return 0
 
 
 async def perform_action(request):
@@ -153,3 +150,8 @@ async def perform_action(request):
                               'thumbnail_base64': thumbnail_base64,
                               'output_image_url': output_image_url,
                           })
+
+
+async def htmx_get_current_credits(request):
+    if request.method == 'POST':
+        return HttpResponse(f'&nbsp(credits: {await get_current_credits_of_user(request.user)})')

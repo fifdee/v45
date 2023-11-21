@@ -8,7 +8,10 @@
             <div class="container px-4 mx-auto">
                 <div class="mx-1 mt-3">
                     <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
-                        Background Remover</h1>
+                        Background Remover </h1>
+                    {% if is_authenticated %}
+                        <span class="text-md p-1 text-yellow-500">>> View your recently processed images</span>
+                    {% endif %}
                 </div>
                 <div id="bg-rem-info"
                      class="mt-5 flex flex-wrap -mx-4 overflow-hidden max-h-96 transition-max-h ease-in-out duration-500">
@@ -26,12 +29,6 @@
                                          src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
                                          alt="">
                                     <span class="text-lg md:text-xl font-heading text-coolGray-500">Select multiple images</span>
-                                </li>
-                                <li class="flex items-center mb-4">
-                                    <img class="mr-3"
-                                         src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
-                                         alt="">
-                                    <span class="text-lg md:text-xl font-heading text-coolGray-500">5 - 15 seconds to complete</span>
                                 </li>
                             </ul>
                             <div class="flex flex-wrap items-center">
@@ -110,12 +107,17 @@
                             const aspectRatio = image.width / image.height;
                             let newWidth, newHeight;
 
-                            if (image.width > image.height) {
-                                newWidth = maxWidth;
-                                newHeight = maxWidth / aspectRatio;
+                            if (image.width > maxWidth || image.height > maxHeight) {
+                                if (image.width > image.height) {
+                                    newWidth = maxWidth;
+                                    newHeight = maxWidth / aspectRatio;
+                                } else {
+                                    newHeight = maxHeight;
+                                    newWidth = maxHeight * aspectRatio;
+                                }
                             } else {
-                                newHeight = maxHeight;
-                                newWidth = maxHeight * aspectRatio;
+                                newWidth = image.width;
+                                newHeight = image.height;
                             }
 
                             const canvas = document.createElement('canvas');
