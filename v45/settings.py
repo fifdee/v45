@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
+
+import boto3
 import environ
 import os
 import sentry_sdk
@@ -178,6 +180,7 @@ else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # AWS S3 and STATICFILES, MEDIA settings
+S3_CLIENT = boto3.client("s3")
 AWS_ACCESS_KEY_ID = env('AWS_S3_USER')
 AWS_SECRET_ACCESS_KEY = env('AWS_S3_SECRET')
 AWS_DEFAULT_ACL = None
