@@ -11,32 +11,7 @@ from parent.utility_functions import decode_base64_file, create_image_from_url_s
 
 from parent.aws_lambda_generic import upload_base64
 from background_remover.aws_lambda import remove_background
-from parent.views import is_authenticated
-
-
-@sync_to_async
-def change_credits_of_uuid(uuid, value):
-    with transaction.atomic():
-        uuid_model = UUID.objects.select_for_update().get(unique_id=uuid)
-        uuid_model.credits -= value
-        uuid_model.save()
-
-
-@sync_to_async
-def change_credits_of_user(user, value):
-    with transaction.atomic():
-        user_profile = UserProfile.objects.select_for_update().get(user=user)
-        user_profile.credits -= value
-        user_profile.save()
-
-
-@sync_to_async
-def get_current_credits_of_user(user):
-    try:
-        return user.userprofile.credits
-    except Exception as e:
-        print(e)
-        return 0
+from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, change_credits_of_user
 
 
 async def perform_action(request):
@@ -150,8 +125,3 @@ async def perform_action(request):
                               'thumbnail_base64': thumbnail_base64,
                               'output_image_url': output_image_url,
                           })
-
-
-async def htmx_get_current_credits(request):
-    if request.method == 'POST':
-        return HttpResponse(f'&nbsp(credits: {await get_current_credits_of_user(request.user)})')

@@ -1,0 +1,16 @@
+<div id="rpi"
+     onclick="hide('recent');show('results');show('process-images-part');show('info-part');"
+     class="text-md p-1 text-coolGray-500 hover:text-yellow-500 cursor-pointer"
+     hx-post="{% url 'parent:load_template' 'background_remover' 'click_to_view_recently_processed' 0 %}"
+     hx-target="#process-switch">
+    >> Upload new images to process
+</div>
+
+<div hx-trigger="click from:#rpi"
+     hx-post="{% url 'parent:clear' %}"
+     hx-target="#results">
+</div>
+<div hx-trigger="click from:#rpi"
+     hx-post="{% url 'parent:clear' %}"
+     hx-target="#recent">
+</div>

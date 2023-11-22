@@ -17,8 +17,10 @@
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="antialiased bg-body text-body font-body">
 
 {% include 'uuid.html' %}
+{% include 'js_snippets.html' %}
 
-{% block content %}{% endblock content %}
+{#{% block content %}{% endblock content %}#}
+{% include 'base_apps.html' %}
 
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script src="{% static 'js/charts-demo.js' %}"></script>

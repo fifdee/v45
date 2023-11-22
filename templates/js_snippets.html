@@ -1,0 +1,15 @@
+{% load static %}
+
+<script>
+    function show(id) {
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function hide(id) {
+        document.getElementById(id).classList.add('hidden');
+    }
+
+    function max_height_to_none(id) {
+        document.getElementById(id).style.maxHeight = 'none';
+    }
+</script>

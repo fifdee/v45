@@ -1,5 +1,15 @@
+import boto3
 from asgiref.sync import sync_to_async
+from django.db import transaction
+from django.http import HttpResponse
 from django.shortcuts import render
+
+from parent.models import UUID, UserProfile, UploadedImage
+
+
+async def home(request):
+    return render(request, 'base.html',
+                  {'is_authenticated': await is_authenticated(request)})
 
 
 @sync_to_async
@@ -10,6 +20,90 @@ def is_authenticated(request):
         return False
 
 
-async def home(request):
-    return render(request, 'background_remover/background_remover.html',
-                  {'is_authenticated': await is_authenticated(request)})
+@sync_to_async
+def change_credits_of_uuid(uuid, value):
+    with transaction.atomic():
+        uuid_model = UUID.objects.select_for_update().get(unique_id=uuid)
+        uuid_model.credits -= value
+        uuid_model.save()
+
+
+@sync_to_async
+def change_credits_of_user(user, value):
+    with transaction.atomic():
+        user_profile = UserProfile.objects.select_for_update().get(user=user)
+        user_profile.credits -= value
+        user_profile.save()
+
+
+@sync_to_async
+def get_current_credits_of_user(user):
+    try:
+        return user.userprofile.credits
+    except Exception as e:
+        print(e)
+        return 0
+
+
+def generate_private_s3_url(filename):
+    s3_client = boto3.client("s3")
+    s3_bucket = "v45"
+    key = f"media/{filename}"
+
+    return s3_client.generate_presigned_url(
+        "get_object",
+        Params={"Bucket": s3_bucket, "Key": key},
+        ExpiresIn=300  # URL expiration time in seconds
+    )
+
+
+@sync_to_async
+def get_recently_processed_image(user, app_name, index):
+    recently_processed_images = UploadedImage.objects.filter(user=user, app_name=app_name,
+                                                             type='processed').order_by('-created_at')[0:50]
+
+    image = recently_processed_images[int(index)]
+
+    return {'image_url': generate_private_s3_url(image.image.name),
+            'thumbnail_url': generate_private_s3_url(image.thumbnail.name)}
+
+
+async def htmx_get_current_credits(request):
+    if request.method == 'POST':
+        return HttpResponse(f'&nbsp(credits: {await get_current_credits_of_user(request.user)})')
+
+
+async def htmx_show_recently_processed_image(request, app_name, index):
+    if request.method == 'POST':
+        print(f'index: {index}')
+        print(f'app_name: {app_name}')
+
+        try:
+            recently_processed_image = await get_recently_processed_image(request.user, app_name, index)
+
+            return render(request, f'recently_processed_image.html',
+                          {'recently_processed_image': recently_processed_image,
+                           'recently_processed_image_index': int(index) + 1,
+                           'app_name': app_name})
+        except Exception as e:
+            print(e)
+            return HttpResponse('No more images to show')
+
+
+async def htmx_clear(request):
+    if request.method == 'POST':
+        return HttpResponse('')
+
+
+async def htmx_load_template(request, app_name, template_name, param):
+    if request.method == 'POST':
+        context = {}
+        if param:
+            context['param'] = param
+
+        context['is_authenticated'] = await is_authenticated(request)
+
+        if app_name != 'generic':
+            return render(request, f'{app_name}/{template_name}.html', context)
+        else:
+            return render(request, f'{template_name}.html', context)
