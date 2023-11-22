@@ -5,6 +5,7 @@ from django.http import HttpResponse
 from django.shortcuts import render
 
 from parent.models import UUID, UserProfile, UploadedImage
+from django.conf import settings
 
 
 async def home(request):
@@ -48,7 +49,6 @@ def get_current_credits_of_user(user):
 def generate_private_s3_url(filename):
     # s3_client = boto3.client("s3")
     from v45.settings import S3_CLIENT
-
     s3_bucket = "v45"
     key = f"media/{filename}"
 

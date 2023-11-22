@@ -180,9 +180,14 @@ else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # AWS S3 and STATICFILES, MEDIA settings
-S3_CLIENT = boto3.client("s3")
+
 AWS_ACCESS_KEY_ID = env('AWS_S3_USER')
 AWS_SECRET_ACCESS_KEY = env('AWS_S3_SECRET')
+SESSION = boto3.Session(
+    aws_access_key_id=AWS_ACCESS_KEY_ID,
+    aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
+)
+S3_CLIENT = SESSION.client('s3')
 AWS_DEFAULT_ACL = None
 AWS_STORAGE_BUCKET_NAME = 'v45'
 AWS_S3_CUSTOM_DOMAIN = '%s.s3.amazonaws.com' % AWS_STORAGE_BUCKET_NAME
