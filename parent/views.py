@@ -72,14 +72,11 @@ def get_recently_processed_image(user, app_name, index):
 
 async def htmx_get_current_credits(request):
     if request.method == 'POST':
-        return HttpResponse(f'&nbsp(credits: {await get_current_credits_of_user(request.user)})')
+        return HttpResponse(f'Account (credits: {await get_current_credits_of_user(request.user)})')
 
 
 async def htmx_show_recently_processed_image(request, app_name, index):
     if request.method == 'POST':
-        print(f'index: {index}')
-        print(f'app_name: {app_name}')
-
         try:
             recently_processed_image = await get_recently_processed_image(request.user, app_name, index)
 

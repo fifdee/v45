@@ -12,4 +12,26 @@
     function max_height_to_none(id) {
         document.getElementById(id).style.maxHeight = 'none';
     }
+
+    function remove_content(elementId) {
+        const parentElement = document.getElementById(elementId);
+
+        if (parentElement) {
+            while (parentElement.firstChild) {
+                parentElement.removeChild(parentElement.firstChild);
+            }
+        } else {
+            console.error(`Element with ID '${elementId}' not found.`);
+        }
+    }
+
+    function abort_htmx(class_name) {
+        let elements = document.getElementsByClassName(class_name);
+        for (let i = 0; i < elements.length; i++) {
+            let element = elements[i];
+            htmx.trigger(element, 'htmx:abort')
+        }
+
+        {#htmx.trigger(class_name, 'htmx:abort')#}
+    }
 </script>
