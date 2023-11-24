@@ -1,7 +1,5 @@
-{#{% extends 'base.html' %}#}
 {% load static %}
 
-{#{% block content %}#}
 <div class="">
     <section class="overflow-hidden min-h-full">
         <div class="relative z-50 flex items-center justify-between xl:hidden bg-white px-8 py-5 -mx-3">
@@ -112,9 +110,7 @@
             </div>
         </div>
         <div id="app_content" class="xl:ml-80">
-            {#                {% block app_content %}{% endblock app_content %}#}
             {% include 'background_remover/background_remover.html' %}
         </div>
     </section>
 </div>
-{#{% endblock content %}#}

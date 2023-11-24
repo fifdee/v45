@@ -11,3 +11,8 @@
      hx-post="{% url 'parent:htmx_show_recently_processed_image' 'background_remover' 0 %}"
      hx-target="#recent">
 </div>
+
+<div hx-trigger="click from:#rpi"
+     hx-post="{% url 'parent:get_current_credits' %}"
+     hx-target="#credits">
+</div>

@@ -31,7 +31,27 @@
             let element = elements[i];
             htmx.trigger(element, 'htmx:abort')
         }
+    }
 
-        {#htmx.trigger(class_name, 'htmx:abort')#}
+    function show_base_modal(thumbnail_url ,image_url) {
+        const modal_image = document.getElementById('modal-image');
+        modal_image.src = thumbnail_url;
+
+        const modal_download = document.getElementById('modal-download');
+        modal_download.href = image_url;
+
+        let dialog = document.getElementById('base-modal');
+        dialog.showModal();
+    }
+
+    function close_base_modal() {
+        const modal_image = document.getElementById('modal-image');
+        modal_image.src = '';
+
+        const modal_download = document.getElementById('modal-download');
+        modal_download.href = '#';
+
+        let dialog = document.getElementById('base-modal');
+        dialog.close();
     }
 </script>

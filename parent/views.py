@@ -47,14 +47,13 @@ def get_current_credits_of_user(user):
 
 
 def generate_private_s3_url(filename):
-    # s3_client = boto3.client("s3")
     from v45.settings import S3_CLIENT
     s3_bucket = "v45"
     key = f"media/{filename}"
 
     return S3_CLIENT.generate_presigned_url(
         "get_object",
-        Params={"Bucket": s3_bucket, "Key": key},
+        Params={"Bucket": s3_bucket, "Key": key, "ResponseContentDisposition": f"attachment; filename={filename}"},
         ExpiresIn=300  # URL expiration time in seconds
     )
 
