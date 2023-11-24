@@ -1,5 +1,5 @@
 {#<a href="{{ output_image_url }}">#}
-<div onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}');">
+<div class="cursor-pointer" onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}');">
     <img class="max-h-48" src="{{ thumbnail_base64 }}"
          hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load" hx-target="#credits">
 </div>

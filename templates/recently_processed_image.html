@@ -1,4 +1,4 @@
-<div class="recently-processed-images-request m-2 p-2 zoom-in-animation relative rounded-lg border-2 border-yellow-500"
+<div class="recently-processed-images-request m-2 p-2 zoom-in-animation relative rounded-lg border-2 border-yellow-500 cursor-pointer"
         {#     hx-sync="#rpi:abort"#}
      onclick="show_base_modal('{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.image_url }}');"
      hx-post="{% url 'parent:htmx_show_recently_processed_image' app_name recently_processed_image_index %}"
