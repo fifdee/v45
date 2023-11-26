@@ -1,6 +1,10 @@
-{#<a href="{{ output_image_url }}">#}
-<div class="cursor-pointer" onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}');">
+<div id="image-{{ id }}"
+     class="cursor-pointer" onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}', '{{ id }}' );">
     <img class="max-h-48" src="{{ thumbnail_base64 }}"
          hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load" hx-target="#credits">
 </div>
-{#</a>#}
+
+<div hx-trigger="click from:#image-{{ id }}"
+     hx-post="{% url 'parent:load_template' 'generic' 'modal-trash-image' id %}"
+     hx-target="#modal-trash-image"
+></div>

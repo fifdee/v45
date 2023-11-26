@@ -1,9 +1,13 @@
 <div class="recently-processed-images-request m-2 p-2 zoom-in-animation relative rounded-lg border-2 border-yellow-500 cursor-pointer"
+     id="image-{{ recently_processed_image.id }}"
         {#     hx-sync="#rpi:abort"#}
-     onclick="show_base_modal('{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.image_url }}');"
+     onclick="show_base_modal('{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.image_url }}', '{{ recently_processed_image.id }}');"
      hx-post="{% url 'parent:htmx_show_recently_processed_image' app_name recently_processed_image_index %}"
      hx-trigger="revealed" hx-swap="afterend">
-    {#    <a href="{{ recently_processed_image.image_url }}">#}
     <img class="max-h-48" src="{{ recently_processed_image.thumbnail_url }}" alt="">
-    {#    </a>#}
 </div>
+
+<div hx-trigger="click from:#image-{{ recently_processed_image.id }}"
+     hx-post="{% url 'parent:load_template' 'generic' 'modal-trash-image' recently_processed_image.id %}"
+     hx-target="#modal-trash-image"
+></div>

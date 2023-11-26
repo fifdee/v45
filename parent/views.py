@@ -66,7 +66,20 @@ def get_recently_processed_image(user, app_name, index):
     image = recently_processed_images[int(index)]
 
     return {'image_url': generate_private_s3_url(image.image.name),
-            'thumbnail_url': generate_private_s3_url(image.thumbnail.name)}
+            'thumbnail_url': generate_private_s3_url(image.thumbnail.name),
+            'id': image.id
+            }
+
+
+async def delete_image(request, image_id):
+    if request.method == 'POST':
+        try:
+            image = await UploadedImage.objects.aget(id=image_id, user=request.user)
+            await image.adelete()
+            return HttpResponse('Image deleted')
+        except Exception as e:
+            print(e)
+            return HttpResponse('Image not found')
 
 
 async def htmx_get_current_credits(request):

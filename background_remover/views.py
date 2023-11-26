@@ -124,4 +124,5 @@ async def perform_action(request):
                           {
                               'thumbnail_base64': thumbnail_base64,
                               'output_image_url': output_image_url,
+                              'id': uploaded_image.id,
                           })

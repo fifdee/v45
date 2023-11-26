@@ -33,9 +33,10 @@
         }
     }
 
-    function show_base_modal(thumbnail_url ,image_url) {
+    function show_base_modal(thumbnail_url ,image_url, image_id) {
         const modal_image = document.getElementById('modal-image');
         modal_image.src = thumbnail_url;
+        modal_image.setAttribute('data-id', image_id);
 
         const modal_download = document.getElementById('modal-download');
         modal_download.href = image_url;
@@ -51,7 +52,20 @@
         const modal_download = document.getElementById('modal-download');
         modal_download.href = '#';
 
+        const modal_trash_image = document.getElementById('modal-trash-image');
+        modal_trash_image.innerHTML = '';
+
         let dialog = document.getElementById('base-modal');
         dialog.close();
+    }
+
+    function delete_image() {
+        const modal_image = document.getElementById('modal-image');
+        const image_id = modal_image.getAttribute('data-id');
+
+        close_base_modal();
+
+        const modal_image_element = document.getElementById(`image-${image_id}`);
+        modal_image_element.remove();
     }
 </script>
