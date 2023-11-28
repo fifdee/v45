@@ -1,7 +1,9 @@
 {% load static %}
 
+{% if is_authenticated %}
 <img hx-post="{% url 'parent:delete_image' param %}"
      hx-swap="None"
      class="max-h-12 cursor-pointer" src="{% static 'images/trash.png' %}" alt="delete"
-     hx-on="htmx:afterRequest:delete_image()"
+     hx-on="htmx:beforeRequest:delete_image()"
 >
+{% endif %}

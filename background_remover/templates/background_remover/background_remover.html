@@ -97,7 +97,8 @@
                             chosenImageDiv.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
                             chosenImageDiv.setAttribute('hx-trigger', 'load');
                             chosenImageDiv.setAttribute('hx-post', '{% url 'background_remover:perform_action' %}');
-                            chosenImageDiv.setAttribute('hx-swap', 'innerHTML');
+                            {#chosenImageDiv.setAttribute('hx-swap', 'innerHTML');#}
+                            chosenImageDiv.setAttribute('hx-swap', 'outerHTML');
                             chosenImageDiv.setAttribute('hx-encoding', 'multipart/form-data');
 
                             // set hidden input to send image data

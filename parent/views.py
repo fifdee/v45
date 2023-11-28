@@ -111,6 +111,8 @@ async def htmx_load_template(request, app_name, template_name, param):
         context = {}
         if param:
             context['param'] = param
+        else:
+            context['param'] = 'None'
 
         context['is_authenticated'] = await is_authenticated(request)
 

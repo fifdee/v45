@@ -1,10 +1,16 @@
 <div id="image-{{ id }}"
-     class="cursor-pointer" onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}', '{{ id }}' );">
-    <img class="max-h-48" src="{{ thumbnail_base64 }}"
-         hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load" hx-target="#credits">
-</div>
+     class="cursor-pointer m-2 p-2 chosen-image zoom-in-animation relative rounded-lg border-2 border-yellow-500"
+     onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}', '{{ id }}' );">
+    {% if is_authenticated %}
+        <img class="max-h-48" src="{{ thumbnail_base64 }}"
+             hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load" hx-target="#credits">
+    {% else %}
+        <img class="max-h-48" src="{{ thumbnail_base64 }}">
+    {% endif %}
 
-<div hx-trigger="click from:#image-{{ id }}"
-     hx-post="{% url 'parent:load_template' 'generic' 'modal-trash-image' id %}"
-     hx-target="#modal-trash-image"
-></div>
+{#    <div hx-trigger="click from:#image-{{ id }}"#}
+{#         hx-post="{% url 'parent:load_template' 'generic' 'modal-trash-image' id %}"#}
+{#         hx-target="#modal-trash-image">#}
+{#    </div>#}
+
+</div>
