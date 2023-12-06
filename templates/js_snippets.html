@@ -55,11 +55,16 @@
         const modal_trash_image = document.getElementById('modal-trash-image');
         modal_trash_image.innerHTML = '';
 
+        const element = document.getElementById('htmx-trash-request');
+        if (element){
+            htmx.trigger(element, 'htmx:abort')
+        }
+
         let dialog = document.getElementById('base-modal');
         dialog.close();
     }
 
-    function delete_image() {
+    function delete_modal_image_with_thumbnail() {
         const modal_image = document.getElementById('modal-image');
         const image_id = modal_image.getAttribute('data-id');
 
@@ -67,5 +72,10 @@
 
         const modal_image_element = document.getElementById(`image-${image_id}`);
         modal_image_element.remove();
+    }
+
+    function delete_thumbnail(image_id) {
+        const thumbnail = document.getElementById(image_id);
+        thumbnail.remove();
     }
 </script>

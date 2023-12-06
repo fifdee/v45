@@ -11,5 +11,5 @@ urlpatterns = [
     path('htmx_show_recently_processed_image/<app_name>/<index>', htmx_show_recently_processed_image,
          name='htmx_show_recently_processed_image'),
     path('htmx_clear', htmx_clear, name='clear'),
-    path('htmx_load_template/<app_name>/<template_name>/<param>', htmx_load_template, name='load_template'),
+    path('htmx_load_template/<app_name>/<template_name>', htmx_load_template, name='load_template'),
 ]

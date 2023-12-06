@@ -1,16 +1,20 @@
+{% load static %}
+
 <div id="image-{{ id }}"
-     class="cursor-pointer m-2 p-2 chosen-image zoom-in-animation relative rounded-lg border-2 border-yellow-500"
-     onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}', '{{ id }}' );">
+     class="m-2 p-2 chosen-image relative rounded-lg border-2 border-yellow-500 zoom-in-animation">
     {% if is_authenticated %}
-        <img class="max-h-48" src="{{ thumbnail_base64 }}"
+        <img class="max-h-48 cursor-pointer" src="{{ thumbnail_base64 }}" alt="image preview"
+             onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}', '{{ id }}' );"
              hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load" hx-target="#credits">
     {% else %}
-        <img class="max-h-48" src="{{ thumbnail_base64 }}">
+        <img class="max-h-48 cursor-pointer" src="{{ thumbnail_base64 }}" alt="image preview"
+             onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}', '{{ id }}' );"
+        >
     {% endif %}
 
-{#    <div hx-trigger="click from:#image-{{ id }}"#}
-{#         hx-post="{% url 'parent:load_template' 'generic' 'modal-trash-image' id %}"#}
-{#         hx-target="#modal-trash-image">#}
-{#    </div>#}
-
+    <div class="flex justify-end mt-2 relative zoom-in-animation">
+        <a class="flex justify-end" href="{{ output_image_url }}"><img class="max-h-12"
+                                                                       src="{% static 'images/download.png' %}"
+                                                                       alt="download"></a>
+    </div>
 </div>

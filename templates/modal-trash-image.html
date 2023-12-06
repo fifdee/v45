@@ -1,9 +1,9 @@
 {% load static %}
 
 {% if is_authenticated %}
-<img hx-post="{% url 'parent:delete_image' param %}"
+<img hx-post="{% url 'parent:delete_image' recently_processed_image_id %}"
      hx-swap="None"
-     class="max-h-12 cursor-pointer" src="{% static 'images/trash.png' %}" alt="delete"
-     hx-on="htmx:beforeRequest:delete_image()"
+     class="max-h-12 cursor-pointer zoom-in-animation" src="{% static 'images/trash.png' %}" alt="delete"
+     hx-on="htmx:beforeRequest:delete_modal_image_with_thumbnail()"
 >
 {% endif %}

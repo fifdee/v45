@@ -92,10 +92,19 @@ async def htmx_show_recently_processed_image(request, app_name, index):
         try:
             recently_processed_image = await get_recently_processed_image(request.user, app_name, index)
 
+            context = {'recently_processed_image': recently_processed_image,
+                       'recently_processed_image_index': int(index) + 1,
+                       'app_name': app_name}
+
+            for key, value in request.POST.items():
+                print(f'{key}: {value}')
+                if key == 'is_authenticated' and value == 'true':
+                    context['is_authenticated'] = True
+                else:
+                    context[key] = value
+
             return render(request, f'recently_processed_image.html',
-                          {'recently_processed_image': recently_processed_image,
-                           'recently_processed_image_index': int(index) + 1,
-                           'app_name': app_name})
+                          context=context)
         except Exception as e:
             print(e)
             return HttpResponse('No more images to show')
@@ -106,15 +115,21 @@ async def htmx_clear(request):
         return HttpResponse('')
 
 
-async def htmx_load_template(request, app_name, template_name, param):
+async def htmx_load_template(request, app_name, template_name):
     if request.method == 'POST':
-        context = {}
-        if param:
-            context['param'] = param
-        else:
-            context['param'] = 'None'
+        print(f'htmx_load_template, request.POST:')
 
-        context['is_authenticated'] = await is_authenticated(request)
+        context = {}
+        for key, value in request.POST.items():
+            print(f'{key}: {value}')
+
+            if key == 'update_is_authenticated':
+                if value == 'yes':
+                    context['is_authenticated'] = await is_authenticated(request)
+            elif key == 'is_authenticated' and value == 'true':
+                context['is_authenticated'] = True
+            else:
+                context[key] = value
 
         if app_name != 'generic':
             return render(request, f'{app_name}/{template_name}.html', context)
