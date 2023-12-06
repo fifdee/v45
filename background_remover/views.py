@@ -7,7 +7,8 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import render
 from parent.models import UUID, UsageCost, UploadedImage, UserProfile
-from parent.utility_functions import decode_base64_file, create_image_from_url_save_to_db, verify_base64_image
+from parent.utility_functions import decode_base64_file, create_image_from_url_save_to_db, verify_base64_image, \
+    delete_from_aws
 
 from parent.aws_lambda_generic import upload_base64
 from background_remover.aws_lambda import remove_background
@@ -109,6 +110,7 @@ async def perform_action(request):
             if not thumbnail_base64:
                 await change_credits_of_user(request.user, -BACKGROUND_REMOVER_COST)
                 return HttpResponse('Error occurred while processing image')
+
             thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
             thumbnail_content_processed = await decode_base64_file(thumbnail_base64)
 
@@ -119,6 +121,9 @@ async def perform_action(request):
                                       args=(output_image_url, thumbnail_content_processed, request.user,
                                             'background_remover'), daemon=True)
             thread.start()
+
+            thread2 = threading.Thread(target=uploaded_image.delete, args=(), daemon=True)
+            thread2.start()
 
             return render(request, 'background_remover/processed_image.html',
                           {

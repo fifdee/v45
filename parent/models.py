@@ -3,6 +3,8 @@ import uuid
 from django.contrib.auth.models import User
 from django.db import models
 
+from parent.utility_functions import delete_from_aws
+
 
 # Create your models here.
 class UsageCost(models.Model):
@@ -56,3 +58,7 @@ class UploadedImage(models.Model):
 
     def __str__(self):
         return f'{self.user.email} - {self.type} - {self.app_name}'
+
+    def delete(self, using=None, keep_parents=False):
+        delete_from_aws(self)
+        super().delete(using=using, keep_parents=keep_parents)

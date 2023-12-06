@@ -1,4 +1,5 @@
 from asgiref.sync import sync_to_async
+from django.conf import settings
 
 
 def create_image_from_url_save_to_db(url, thumbnail, user, app_name):
@@ -36,6 +37,19 @@ def create_image_from_url_save_to_db(url, thumbnail, user, app_name):
     UploadedImage.objects.create(user=user, image=file, thumbnail=thumbnail, type='processed', app_name=app_name)
 
     print('created image instance for user')
+
+
+def delete_from_aws(image_model):
+    bucket = settings.AWS_STORAGE_BUCKET_NAME
+
+    try:
+        for image in [image_model.image, image_model.thumbnail]:
+            settings.S3_CLIENT.delete_object(
+                Bucket=bucket,
+                Key=f'media/{image.name}',
+            )
+    except Exception as e:
+        print(e)
 
 
 @sync_to_async
