@@ -12,14 +12,14 @@
              alt="">
     </div>
 
-    <div class="flex justify-between mt-2 relative zoom-in-animation">
+    <div class="flex justify-between mt-2 mx-4 relative zoom-in-animation">
         <img hx-post="{% url 'parent:delete_image' recently_processed_image.id %}"
              hx-sync="#image-{{ recently_processed_image.id }}:queue"
              hx-swap="None"
              class="flex justify-start max-h-8 cursor-pointer mt-1" src="{% static 'images/trash.svg' %}" alt="delete"
              hx-on="htmx:beforeRequest:delete_thumbnail('image-{{ recently_processed_image.id }}')"
         >
-        <a class="flex justify-end" href="{{ recently_processed_image.image_url }}"><img class="max-h-8 mt-1"
+        <a class="flex justify-end mx-4" href="{{ recently_processed_image.image_url }}"><img class="max-h-8 mt-1"
                                                                                          src="{% static 'images/download.svg' %}"
                                                                                          alt="download"></a>
     </div>

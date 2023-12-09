@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import models
 
@@ -62,3 +63,11 @@ class UploadedImage(models.Model):
     def delete(self, using=None, keep_parents=False):
         delete_from_aws(self)
         super().delete(using=using, keep_parents=keep_parents)
+
+    def save(
+        self, force_insert=False, force_update=False, using=None, update_fields=None
+    ):
+        if UploadedImage.objects.filter(user=self.user).count() >= settings.MAX_IMAGES_PER_USER:
+            UploadedImage.objects.filter(user=self.user).order_by('created_at')[0].delete()
+
+        super().save(force_insert, force_update, using, update_fields)

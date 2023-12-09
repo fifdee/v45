@@ -10,6 +10,7 @@ from parent.models import UUID, UsageCost, UploadedImage, UserProfile
 from parent.utility_functions import decode_base64_file, create_image_from_url_save_to_db, verify_base64_image, \
     delete_from_aws
 
+from django.conf import settings
 from parent.aws_lambda_generic import upload_base64
 from background_remover.aws_lambda import remove_background
 from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, change_credits_of_user
@@ -99,7 +100,7 @@ async def perform_action(request):
 
             body = {
                 "uploaded_image_name": uploaded_image_name,  # available in S3
-                "uploaded_bucket_name": 'v45',
+                "uploaded_bucket_name": settings.AWS_STORAGE_BUCKET_NAME,
                 "uploaded_root_folder": 'media',
             }
             removed = await remove_background(body)
@@ -130,4 +131,5 @@ async def perform_action(request):
                               'thumbnail_base64': thumbnail_base64,
                               'output_image_url': output_image_url,
                               'id': uploaded_image.id,
+                              'is_authenticated': True,
                           })

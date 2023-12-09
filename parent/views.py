@@ -47,7 +47,7 @@ def get_current_credits_of_user(user):
 
 
 def generate_private_s3_url(filename):
-    s3_bucket = "v45"
+    s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
     key = f"media/{filename}"
 
     return settings.S3_CLIENT.generate_presigned_url(
@@ -60,7 +60,7 @@ def generate_private_s3_url(filename):
 @sync_to_async
 def get_recently_processed_image(user, app_name, index):
     recently_processed_images = UploadedImage.objects.filter(user=user, app_name=app_name,
-                                                             type='processed').order_by('-created_at')[0:50]
+                                                             type='processed').order_by('-created_at')[0:100]
 
     image = recently_processed_images[int(index)]
 
@@ -88,6 +88,7 @@ async def htmx_get_current_credits(request):
 
 async def htmx_show_recently_processed_image(request, app_name, index):
     if request.method == 'POST':
+        print(f'htmx_show_recently_processed_image, request.POST:')
         try:
             recently_processed_image = await get_recently_processed_image(request.user, app_name, index)
 
@@ -116,7 +117,7 @@ async def htmx_clear(request):
 
 async def htmx_load_template(request, app_name, template_name):
     if request.method == 'POST':
-        print(f'htmx_load_template, request.POST:')
+        print(f'htmx_load_template, {app_name}/{template_name}, request.POST:')
 
         context = {}
         for key, value in request.POST.items():
