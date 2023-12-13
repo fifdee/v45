@@ -1,5 +1,30 @@
+import threading
+
 from asgiref.sync import sync_to_async
 from django.conf import settings
+from allauth.account.models import EmailAddress
+from django.http import HttpResponse
+
+
+@sync_to_async
+def send_email_confirmation(request):
+    from allauth.account.utils import send_email_confirmation
+    send_email_confirmation(request, request.user)
+
+    return HttpResponse('Email confirmation sent')
+
+
+@sync_to_async
+def is_verified(user, is_authenticated):
+    if is_authenticated:
+        if EmailAddress.objects.filter(
+                user=user, verified=True
+        ).exists():
+            return True
+        else:
+            return False
+    else:
+        return False
 
 
 def create_image_from_url_save_to_db(url, thumbnail, user, app_name):

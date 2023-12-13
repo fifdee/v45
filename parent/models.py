@@ -1,13 +1,27 @@
 import uuid
 
+from asgiref.sync import sync_to_async
 from django.conf import settings
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models.signals import post_save
 
 from parent.utility_functions import delete_from_aws
 
 
 # Create your models here.
+class User(AbstractUser):
+    pass
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        try:
+            if self.userprofile:
+                pass
+        except UserProfile.DoesNotExist:
+            UserProfile.objects.create(user=self)
+
+
 class UsageCost(models.Model):
     name = models.CharField(max_length=255)
     cost = models.IntegerField(default=0)
@@ -27,7 +41,7 @@ class UUID(models.Model):
 
 
 class UserProfile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='userprofile')
     credits = models.IntegerField(default=100)
 
     def __str__(self):
@@ -65,7 +79,7 @@ class UploadedImage(models.Model):
         super().delete(using=using, keep_parents=keep_parents)
 
     def save(
-        self, force_insert=False, force_update=False, using=None, update_fields=None
+            self, force_insert=False, force_update=False, using=None, update_fields=None
     ):
         if UploadedImage.objects.filter(user=self.user).count() >= settings.MAX_IMAGES_PER_USER:
             UploadedImage.objects.filter(user=self.user).order_by('created_at')[0].delete()

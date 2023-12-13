@@ -7,10 +7,16 @@ from django.shortcuts import render
 from parent.models import UUID, UserProfile, UploadedImage
 from django.conf import settings
 
+from parent.utility_functions import is_verified
+
 
 async def home(request):
     return render(request, 'base.html',
                   {'is_authenticated': await is_authenticated(request)})
+
+
+async def reload(request):
+    return render(request, 'reload.html')
 
 
 @sync_to_async
@@ -131,6 +137,11 @@ async def htmx_load_template(request, app_name, template_name):
             else:
                 context[key] = value
 
+        if context.get('is_authenticated'):
+            if not await is_verified(request.user, True):
+                return render(request, 'account/verification_sent.html', context)
+
+        template_name = template_name.replace('>', '/')
         if app_name != 'generic':
             return render(request, f'{app_name}/{template_name}.html', context)
         else:
