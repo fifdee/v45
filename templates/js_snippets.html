@@ -9,6 +9,12 @@
         document.getElementById(id).classList.add('hidden');
     }
 
+    function hide_delayed(id) {
+        setTimeout(function () {
+            document.getElementById(id).classList.add('hidden');
+        }, 150);
+    }
+
     function max_height_to_none(id) {
         document.getElementById(id).style.maxHeight = 'none';
     }

@@ -93,7 +93,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
-    # 'django.contrib.sites',
+    'django.contrib.sites',
 
     'storages',
 ]
@@ -113,11 +113,6 @@ AUTH_USER_MODEL = "parent.User"
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
-        # 'APP': {
-        #     'client_id': '123',
-        #     'secret': '456',
-        #     'key': ''
-        # },
         'SCOPE': [
             'email',
         ],
@@ -155,7 +150,6 @@ AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
-# WSGI_APPLICATION = 'v45.wsgi.application'
 ASGI_APPLICATION = 'v45.asgi.application'
 
 # Database
@@ -180,6 +174,7 @@ DATABASES = {
     }
 }
 DATABASES['default'] = DATABASES['debug' if DEBUG else 'production']
+# DATABASES['default'] = DATABASES['production']
 
 
 # Password validation
@@ -278,6 +273,7 @@ ACCOUNT_SIGNUP_PASSWORD_ENTER_TWICE = False
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
 ACCOUNT_LOGIN_ON_PASSWORD_RESET = True
+ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
 
-# SITE_ID = 1
+SITE_ID = 1
 MAX_IMAGES_PER_USER = 250
