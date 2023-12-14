@@ -1,4 +1,6 @@
 {% load static %}
-<a href="">
-    <img src="{% static 'images/please_login.png' %}" alt="please login">
+<a href="" hx-post="{% url 'parent:load_template' 'generic' 'account>login' %}"
+   hx-target="#app_content"
+>
+    <img src="{% static 'images/please_login.png' %}" alt="please login" class="zoom-in-animation">
 </a>

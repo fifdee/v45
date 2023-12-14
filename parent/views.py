@@ -1,4 +1,6 @@
 import boto3
+from allauth.socialaccount.adapter import get_adapter
+from allauth.utils import get_request_param
 from asgiref.sync import sync_to_async
 from django.db import transaction
 from django.http import HttpResponse
@@ -134,6 +136,9 @@ async def htmx_load_template(request, app_name, template_name):
                     context['is_authenticated'] = await is_authenticated(request)
             elif key == 'is_authenticated' and value == 'true':
                 context['is_authenticated'] = True
+            elif key == 'get_social_login_url':
+                if value == 'yes':
+                    context['social_login_url'] = await provider_login_url(request, 'facebook')
             else:
                 context[key] = value
 
@@ -146,3 +151,29 @@ async def htmx_load_template(request, app_name, template_name):
             return render(request, f'{app_name}/{template_name}.html', context)
         else:
             return render(request, f'{template_name}.html', context)
+
+
+@sync_to_async
+def provider_login_url(request, provider, **params):
+    if isinstance(provider, str):
+        adapter = get_adapter()
+        provider = adapter.get_provider(request, provider)
+    query = dict(params)
+    auth_params = query.get("auth_params", None)
+    scope = query.get("scope", None)
+    process = query.get("process", None)
+    if scope == "":
+        del query["scope"]
+    if auth_params == "":
+        del query["auth_params"]
+    if "next" not in query:
+        next = get_request_param(request, "next")
+        if next:
+            query["next"] = next
+        elif process == "redirect":
+            query["next"] = request.get_full_path()
+    else:
+        if not query["next"]:
+            del query["next"]
+    # get the login url and append query as url parameters
+    return provider.get_login_url(request, **query)

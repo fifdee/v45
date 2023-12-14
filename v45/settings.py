@@ -92,7 +92,7 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
-    'allauth.socialaccount.providers.google',
+    'allauth.socialaccount.providers.facebook',
     'django.contrib.sites',
 
     'storages',
@@ -112,14 +112,14 @@ MIDDLEWARE = [
 AUTH_USER_MODEL = "parent.User"
 
 SOCIALACCOUNT_PROVIDERS = {
-    'google': {
-        'SCOPE': [
-            'email',
-        ],
-        'AUTH_PARAMS': {
-            'access_type': 'offline',
-        },
-        'OAUTH_PKCE_ENABLED': True,
+    'facebook': {
+        # 'METHOD': 'js_sdk',  # Set to 'js_sdk' to use the Facebook connect SDK
+        'METHOD': 'oauth2',
+        'SCOPE': ['email'],
+        'AUTH_PARAMS': {'auth_type': 'reauthenticate'},
+        'INIT_PARAMS': {'cookie': True},
+        'EXCHANGE_TOKEN': True,
+        'VERIFIED_EMAIL': False,
     }
 }
 

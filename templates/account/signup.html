@@ -11,9 +11,9 @@
                 </div>
                 <form id="signup-form" hx-post="{% url 'account_signup' %}" hx-target="#app_content">
                     <a class="inline-flex items-center justify-center py-3 px-7 mb-6 w-full text-base text-coolGray-500 font-medium text-center leading-6 bg-white border border-coolGray-100 hover:border-coolGray-200 rounded-md shadow-sm"
-                       href="#">
-                        <img class="mr-2" src="{% static 'images/google-icon-sign-up.svg' %}" alt="Sign in with Google">
-                        <span>Sign in with Google</span>
+                       href="{{ social_login_url }}">
+{#                        <img class="mr-2" src="{% static 'images/google-icon-sign-up.svg' %}" alt="Sign in with Google">#}
+                        <span>Sign in with Facebook</span>
                     </a>
 
                     <div class="mb-6">
@@ -45,6 +45,7 @@
                         <span class="text-xs font-medium">Already have an account?</span>
                         <a hx-post="{% url 'parent:load_template' 'generic' 'account>login' %}"
                            hx-target="#app_content"
+                           hx-vals='{"get_social_login_url": "yes" }'
                            class="inline-block text-xs font-medium text-yellow-500 hover:text-yellow-600 hover:underline"
                            href="">Log In</a>
                     </p>

@@ -19,7 +19,8 @@
                 </button>
             </div>
         </div>
-        <div id="navbar-menu" class="navbar-menu z-50 fixed top-0 hidden flex xl:flex flex-col bg-white border-r border-coolGray-100 max-w-xs w-9/12 h-full overflow-y-auto">
+        <div id="navbar-menu"
+             class="navbar-menu z-50 fixed top-0 hidden flex xl:flex flex-col bg-white border-r border-coolGray-100 max-w-xs w-9/12 h-full overflow-y-auto">
             <div class="navbar-backdrop fixed xl:hidden inset-0 bg-coolGray-900 opacity-60"></div>
             <div class="relative bg-white">
                 <div class="fixed -left-4 p-8 pl-12 max-w-xs w-9/12 z-50 bg-white">
@@ -31,7 +32,7 @@
                     <p class="px-8 mb-2 text-xs font-medium text-coolGray-500 uppercase">APPS</p>
                     <ul class="px-4 mb-8">
                         <li onclick="hide_delayed('navbar-menu');"
-                                hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
+                            hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
                             hx-target="#app_content"
                             hx-vals='{"update_is_authenticated":"yes"}'
                         >
@@ -97,8 +98,9 @@
                         </li>
                     {% else %}
                         <li onclick="hide_delayed('navbar-menu');"
-                                hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}"
+                            hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}"
                             hx-target="#app_content"
+                            hx-vals='{"get_social_login_url": "yes" }'
                         >
                             <a class="p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
                                href="#">
@@ -113,8 +115,9 @@
                             </a>
                         </li>
                         <li onclick="hide_delayed('navbar-menu');"
-                                hx-post="{% url 'parent:load_template' 'generic' 'account>login' %}"
+                            hx-post="{% url 'parent:load_template' 'generic' 'account>login' %}"
                             hx-target="#app_content"
+                            hx-vals='{"get_social_login_url": "yes" }'
                         >
                             <a class="p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
                                href="#">
