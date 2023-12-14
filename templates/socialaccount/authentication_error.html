@@ -1,0 +1,43 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>v45.org</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static '48x48.png' %}">
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="antialiased bg-body text-body font-body">
+
+{% include 'js_snippets.html' %}
+
+<div id="app_content">
+    <section class="py-8 bg-white"
+             style="background-image: url('{% static "flex-ui-assets/elements/pattern-white.svg" %}'); background-position: center;">
+        <div class="container px-4 mx-auto">
+            <div class="max-w-xl mx-auto">
+                <div class="mb-6 text-center">
+                    <h3 class="mb-4 text-2xl md:text-3xl font-bold">Social Network Login Failure</h3>
+                    <p class="text-lg text-coolGray-500 font-medium">An error occurred while attempting to login via
+                        your social network account.</p>
+                </div>
+
+                <a href="{% url 'home' %}">
+                    <button
+                            class="inline-block py-3 px-7 mb-4 w-full text-base text-yellow-50 font-medium text-center leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
+                            type="submit">Go to homepage
+                    </button>
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+</body>
+</html>
