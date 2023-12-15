@@ -1,5 +1,6 @@
 {% load static %}
-<a href="">
+<a hx-post="{% url 'parent:load_template' 'generic' 'user_profile' %}" hx-target="#app_content"
+   href=""
+   class="m-2 p-2 chosen-image relative rounded-lg border-2 border-yellow-500 zoom-in-animation">
     <p>Please add more credits</p>
-{#    <img src="{% static 'images/please_login.png' %}" alt="please buy credits">#}
 </a>

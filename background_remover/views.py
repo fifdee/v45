@@ -136,4 +136,4 @@ async def perform_action(request):
                               })
     except Exception as e:
         print(e)
-        return HttpResponse(f'Error occurred while processing image: {str(e)[:100]}')
+        return render(request, 'processing_error.html', {'processing_error': str(e)[:100]})

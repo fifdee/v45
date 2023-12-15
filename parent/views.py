@@ -54,6 +54,15 @@ def get_current_credits_of_user(user):
         return 0
 
 
+@sync_to_async
+def get_user_email(user):
+    try:
+        return user.email
+    except Exception as e:
+        print(e)
+        return ''
+
+
 def generate_private_s3_url(filename):
     s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
     key = f"media/{filename}"
@@ -91,7 +100,14 @@ async def delete_image(request, image_id):
 
 async def htmx_get_current_credits(request):
     if request.method == 'POST':
-        return HttpResponse(f'Account (credits: {await get_current_credits_of_user(request.user)})')
+        return HttpResponse(
+            f'Credits: {await get_current_credits_of_user(request.user)}')
+
+
+async def htmx_get_user_email(request):
+    if request.method == 'POST':
+        return HttpResponse(
+            f'{await get_user_email(request.user)}')
 
 
 async def htmx_show_recently_processed_image(request, app_name, index):
