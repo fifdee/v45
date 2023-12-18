@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from django.shortcuts import render
 
 from parent.forms import CreditsPackCodeForm
-from parent.models import UUID, UserProfile, UploadedImage, CreditsPack
+from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost
 from django.conf import settings
 
 from parent.utility_functions import is_verified
@@ -107,6 +107,15 @@ async def htmx_get_current_credits(request):
                 await asyncio.sleep(int(value))
         return HttpResponse(
             f'Credits: {await get_current_credits_of_user(request.user)}')
+
+
+async def htmx_get_credits_cost(request, app_name):
+    if request.method == 'POST':
+        try:
+            usage_cost = await UsageCost.objects.aget(name=app_name)
+            return HttpResponse(f'{usage_cost.cost}')
+        except UsageCost.DoesNotExist:
+            return HttpResponse('')
 
 
 async def htmx_get_user_email(request):

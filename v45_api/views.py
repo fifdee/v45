@@ -8,7 +8,7 @@ from parent.models import CreditsPack
 from .serializers import CreditsPackSerializer
 
 
-class V45ApiViewSet(ModelViewSet):
+class CreditsPackViewSet(ModelViewSet):
     queryset = CreditsPack.objects.all()
     serializer_class = CreditsPackSerializer
     permission_classes = [HasAPIKey | IsAuthenticated]

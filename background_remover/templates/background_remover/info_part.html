@@ -15,6 +15,15 @@
                      alt="">
                 <span class="text-lg md:text-xl font-heading text-coolGray-500">Select multiple images</span>
             </li>
+            {% if is_authenticated %}
+                <li class="flex items-center mb-4">
+                    <img class="mr-3"
+                         src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
+                         alt="">
+                    <span class="text-lg md:text-xl font-heading text-coolGray-500">Credits cost per 1 image: <span
+                    hx-post="{% url 'parent:htmx_get_credits_cost' 'background_remover' %}" hx-trigger="load">...</span></span>
+                </li>
+            {% endif %}
         </ul>
         <div class="flex flex-wrap items-center">
 
