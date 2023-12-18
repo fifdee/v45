@@ -21,6 +21,7 @@ from parent.utility_functions import send_email_confirmation
 
 urlpatterns = [
     path('', home, name='home'),
+    path('api/', include('v45_api.urls')),
     path('reload/', reload, name='reload'),
     path('admin/', admin.site.urls),
     path('accounts/', include('allauth.urls')),

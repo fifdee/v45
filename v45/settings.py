@@ -96,6 +96,8 @@ INSTALLED_APPS = [
     'django.contrib.sites',
 
     'storages',
+    'rest_framework',
+    'rest_framework_api_key',
 ]
 
 MIDDLEWARE = [
