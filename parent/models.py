@@ -51,7 +51,7 @@ class UserProfile(models.Model):
 class CreditsPack(models.Model):  # create automatically via API call (Etsy sale)
     credits_amount = models.IntegerField()
     unique_id = models.CharField(max_length=255, default=uuid.uuid4)
-    bound_to_user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
+    bound_to_user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
 
     def __str__(self):
         return f'{self.credits_amount} credits - {self.unique_id} - {self.bound_to_user}'

@@ -6,7 +6,8 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import render
 
-from parent.models import UUID, UserProfile, UploadedImage
+from parent.forms import CreditsPackCodeForm
+from parent.models import UUID, UserProfile, UploadedImage, CreditsPack
 from django.conf import settings
 
 from parent.utility_functions import is_verified
@@ -38,7 +39,7 @@ def change_credits_of_uuid(uuid, value):
 
 
 @sync_to_async
-def change_credits_of_user(user, value):
+def lower_credits_of_user(user, value):
     with transaction.atomic():
         user_profile = UserProfile.objects.select_for_update().get(user=user)
         user_profile.credits -= value
@@ -100,6 +101,10 @@ async def delete_image(request, image_id):
 
 async def htmx_get_current_credits(request):
     if request.method == 'POST':
+        for key, value in request.POST.items():
+            if key == 'delay':
+                import asyncio
+                await asyncio.sleep(int(value))
         return HttpResponse(
             f'Credits: {await get_current_credits_of_user(request.user)}')
 
@@ -167,6 +172,34 @@ async def htmx_load_template(request, app_name, template_name):
             return render(request, f'{app_name}/{template_name}.html', context)
         else:
             return render(request, f'{template_name}.html', context)
+
+
+async def htmx_credits_pack_code(request):
+    if request.method == 'GET':
+        form = CreditsPackCodeForm()
+        return render(request, 'credits_pack_code.html', {'form': form})
+
+    elif request.method == 'POST':
+        form = CreditsPackCodeForm(request.POST)
+        if form.is_valid():
+            code = form.cleaned_data['unique_id']
+            print(f'code: {code}')
+            try:
+                credits_pack = await CreditsPack.objects.aget(unique_id=code)
+                if await sync_to_async(lambda x: x.bound_to_user is not None)(credits_pack):
+                    form.add_error(None, {'unique_id': 'This code has already been used.'})
+                    return render(request, 'credits_pack_code.html', {'form': form})
+                await lower_credits_of_user(request.user, -credits_pack.credits_amount)
+                credits_pack.bound_to_user = request.user
+                await credits_pack.asave()
+                return render(request, 'credits_pack_code.html',
+                              {'form': form, 'credits_added': credits_pack.credits_amount})
+            except CreditsPack.DoesNotExist:
+                form.add_error(None, {'unique_id': 'Invalid code'})
+                return render(request, 'credits_pack_code.html', {'form': form})
+        else:
+            form.add_error(None, {'unique_id': 'Provide a valid code.'})
+            return render(request, 'credits_pack_code.html', {'form': form})
 
 
 @sync_to_async

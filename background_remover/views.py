@@ -13,7 +13,7 @@ from parent.utility_functions import decode_base64_file, create_image_from_url_s
 from django.conf import settings
 from parent.aws_lambda_generic import upload_base64
 from background_remover.aws_lambda import remove_background
-from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, change_credits_of_user
+from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user
 
 
 async def perform_action(request):
@@ -89,7 +89,7 @@ async def perform_action(request):
                 if await get_current_credits_of_user(request.user) < BACKGROUND_REMOVER_COST:
                     return render(request, 'please_buy_credits.html')
 
-                await change_credits_of_user(request.user, BACKGROUND_REMOVER_COST)
+                await lower_credits_of_user(request.user, BACKGROUND_REMOVER_COST)
 
                 uploaded_image = await UploadedImage.objects.acreate(user=request.user, image=content_img,
                                                                      thumbnail=content_thumbnail,
@@ -110,7 +110,7 @@ async def perform_action(request):
                     removed = await remove_background(body)
                     thumbnail_base64 = removed.get('thumbnail_base64')
                 if not thumbnail_base64:
-                    await change_credits_of_user(request.user, -BACKGROUND_REMOVER_COST)
+                    await lower_credits_of_user(request.user, -BACKGROUND_REMOVER_COST)
                     return HttpResponse('Error occurred while processing image')
 
                 thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
