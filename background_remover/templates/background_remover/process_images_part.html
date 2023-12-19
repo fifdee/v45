@@ -8,10 +8,11 @@
                     <div class="w-full">
 
                         <div class="relative flex flex-col items-center justify-center p-6 h-44 text-center text-yellow-500 focus-within:border-yellow-500">
-                            <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}">
+                            <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                                 alt="select images">
 
                             <p class="mb-1 text-xl text-coolGray-800 font-medium">
-                                <span class="text-yellow-500">Select images</span>
+                                <span class="text-yellow-800">Select images</span>
                                 <span>or drag and drop</span>
                             </p>
                             <p class="text-coolGray-500 font-medium">PNG, JPG, GIF</p>
@@ -19,6 +20,7 @@
                                    name="images"
                                    accept="image/png, image/jpeg, image/gif"
                                    type="file" multiple
+                                   aria-label="Select images"
                             >
                         </div>
 
