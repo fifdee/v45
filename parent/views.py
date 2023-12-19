@@ -4,7 +4,8 @@ from allauth.utils import get_request_param
 from asgiref.sync import sync_to_async
 from django.db import transaction
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.template import TemplateDoesNotExist
 
 from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost
@@ -16,6 +17,20 @@ from parent.utility_functions import is_verified
 async def home(request):
     return render(request, 'base.html',
                   {'is_authenticated': await is_authenticated(request)})
+
+
+async def specific_page(request, template_folder, template_name):
+    return render(request, 'base.html',
+                  {'is_authenticated': await is_authenticated(request),
+                   'template_folder': template_folder,
+                   'template_name': template_name})
+
+
+async def specific_app(request, app_name):
+    return render(request, 'base.html',
+                  {'is_authenticated': await is_authenticated(request),
+                   'template_folder': app_name,
+                   'template_name': app_name})
 
 
 async def reload(request):
@@ -190,10 +205,17 @@ async def htmx_load_template(request, app_name, template_name):
                 return render(request, 'account/verification_sent.html', context)
 
         template_name = template_name.replace('>', '/')
-        if app_name != 'generic':
-            return render(request, f'{app_name}/{template_name}.html', context)
-        else:
-            return render(request, f'{template_name}.html', context)
+
+        try:
+            if app_name != 'generic':
+                return render(request, f'{app_name}/{template_name}.html', context)
+            else:
+                return render(request, f'{template_name}.html', context)
+        except TemplateDoesNotExist:
+            return render(request, '404.html', context)
+
+    else:
+        return redirect('home')
 
 
 async def htmx_credits_pack_code(request):
