@@ -22,6 +22,19 @@ async def reload(request):
     return render(request, 'reload.html')
 
 
+async def robots_txt_view(request):
+    lines = [
+        "User-Agent: *",
+        "Disallow: /private/",
+        # f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}"
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain")
+
+
+async def favicon_view(request):
+    return render(request, 'favicon.html')
+
+
 @sync_to_async
 def is_authenticated(request):
     if request.user.is_authenticated:

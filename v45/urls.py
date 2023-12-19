@@ -16,16 +16,18 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from parent.views import home, reload
+from parent.views import home, reload, robots_txt_view, favicon_view
 from parent.utility_functions import send_email_confirmation
 
 urlpatterns = [
     path('', home, name='home'),
     path('api/', include('v45_api.urls')),
     path('reload/', reload, name='reload'),
-    path('admin/', admin.site.urls),
+    path('private/admin781603/', admin.site.urls),
     path('accounts/', include('allauth.urls')),
     path('parent/', include('parent.urls')),
+    path('robots.txt/', robots_txt_view),
+    path('favicon.ico/', favicon_view),
     path('send_email_confirmation/', send_email_confirmation, name='send_email_confirmation'),
     path('background_remover/', include('background_remover.urls')),
 ]

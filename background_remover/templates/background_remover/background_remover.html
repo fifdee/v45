@@ -134,6 +134,7 @@
 
                             const loadingOverlayImg = document.createElement('img');
                             loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+                            loadingOverlayImg.alt = 'loading';
                             loadingOverlayImg.classList.add('animate-spin');
 
                             loadingOverlay.appendChild(loadingOverlayImg);
