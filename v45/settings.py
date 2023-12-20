@@ -176,7 +176,7 @@ DATABASES = {
     }
 }
 DATABASES['default'] = DATABASES['debug' if DEBUG else 'production']
-# DATABASES['default'] = DATABASES['production']
+DATABASES['default'] = DATABASES['production']
 
 
 # Password validation
@@ -281,6 +281,7 @@ if not DEBUG:
     ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
     CSRF_COOKIE_SECURE = True
     SESSION_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
 
 SITE_ID = 1
 MAX_IMAGES_PER_USER = 250
