@@ -6,26 +6,30 @@
         <div class="container px-4 mx-auto">
             <div class="max-w-xl mx-auto">
                 <div class="mb-6 ">
-                    <h3 class="mb-4 text-2xl md:text-3xl font-bold">Logged in as: {{ request.user.email }}</h3>
-                    <div class="">
-                        <p hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load"
-                           id="profile-credits"
-                           class="text-lg text-coolGray-500 font-medium m-3 p-3 rounded-lg border-2 border-yellow-500 text-center">
-                            Credits: ...</p>
-                    </div>
-                    <div>
-                        <div class="mt-5" id="credits-pack-form" hx-get="{% url 'parent:htmx_credits_pack_code' %}"
-                             hx-trigger="load">
-
+                    {% if is_authenticated %}
+                        <h3 class="mb-4 text-2xl md:text-3xl font-bold">Logged in as: {{ request.user.email }}</h3>
+                        <div class="">
+                            <p hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load"
+                               id="profile-credits"
+                               class="text-lg text-coolGray-500 font-medium m-3 p-3 rounded-lg border-2 border-yellow-500 text-center">
+                                Credits: ...</p>
                         </div>
-                    </div>
+                        <div>
+                            <div class="mt-5" id="credits-pack-form" hx-get="{% url 'parent:htmx_credits_pack_code' %}"
+                                 hx-trigger="load">
 
-                    <div class="flex justify-center mt-4">
-                        <a href="{% url 'account_logout' %}"
-                           class="inline-block py-3 px-7 mt-5 mb-4 max-w-md text-base text-yellow-50 font-medium text-center leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm">
-                            Logout
-                        </a>
-                    </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center mt-4">
+                            <a href="{% url 'account_logout' %}"
+                               class="inline-block py-3 px-7 mt-5 mb-4 max-w-md text-base text-yellow-50 font-medium text-center leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm">
+                                Logout
+                            </a>
+                        </div>
+                    {% else %}
+                        <h3 class="mb-4 text-2xl md:text-3xl font-bold">You must be logged in to access this page!</h3>
+                    {% endif %}
                 </div>
             </div>
     </section>
