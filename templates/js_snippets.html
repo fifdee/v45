@@ -2,11 +2,19 @@
 
 <script>
     function show(id) {
-        document.getElementById(id).classList.remove('hidden');
+        try {
+            document.getElementById(id).classList.remove('hidden');
+        } catch (e) {
+            {#console.log('Element with ID ' + id + ' not found.')#}
+        }
     }
 
     function hide(id) {
-        document.getElementById(id).classList.add('hidden');
+        try {
+            document.getElementById(id).classList.add('hidden');
+        } catch (e) {
+            {#console.log('Element with ID ' + id + ' not found.')#}
+        }
     }
 
     function hide_delayed(id) {

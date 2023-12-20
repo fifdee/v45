@@ -206,6 +206,10 @@ async def htmx_load_template(request, app_name, template_name):
 
         template_name = template_name.replace('>', '/')
 
+        if settings.DEBUG:
+            import asyncio
+            await asyncio.sleep(0.5)
+
         try:
             if app_name != 'generic':
                 return render(request, f'{app_name}/{template_name}.html', context)

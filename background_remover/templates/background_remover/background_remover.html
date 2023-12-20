@@ -1,5 +1,7 @@
 {% load static %}
 
+{% include 'hidden_loading.html' %}
+<div id="app_content_inner">
     <div class="py-0 lg:py-5">
         <section class="bg-white overflow-hidden"
                  style="background-image: url('{% static "flex-ui-assets/elements/pattern-white.svg" %}'); background-position: center;">
@@ -40,166 +42,167 @@
             </div>
         </section>
     </div>
+</div>
 
-    <script>
-        function resizeAndCompressImages(files, hash) {
-            function displaySelectedImages(files, index) {
-                if (index < files.length) {
-                    const file = files[index];
-                    const reader = new FileReader();
-                    reader.onload = function () {
-                        const image = new Image();
-                        image.src = reader.result;
+<script>
+    function resizeAndCompressImages(files, hash) {
+        function displaySelectedImages(files, index) {
+            if (index < files.length) {
+                const file = files[index];
+                const reader = new FileReader();
+                reader.onload = function () {
+                    const image = new Image();
+                    image.src = reader.result;
 
-                        image.onload = function () {
-                            const maxWidth = 2000;
-                            const maxHeight = 2000;
-                            const aspectRatio = image.width / image.height;
-                            let newWidth, newHeight;
+                    image.onload = function () {
+                        const maxWidth = 2000;
+                        const maxHeight = 2000;
+                        const aspectRatio = image.width / image.height;
+                        let newWidth, newHeight;
 
-                            if (image.width > maxWidth || image.height > maxHeight) {
-                                if (image.width > image.height) {
-                                    newWidth = maxWidth;
-                                    newHeight = maxWidth / aspectRatio;
-                                } else {
-                                    newHeight = maxHeight;
-                                    newWidth = maxHeight * aspectRatio;
-                                }
+                        if (image.width > maxWidth || image.height > maxHeight) {
+                            if (image.width > image.height) {
+                                newWidth = maxWidth;
+                                newHeight = maxWidth / aspectRatio;
                             } else {
-                                newWidth = image.width;
-                                newHeight = image.height;
+                                newHeight = maxHeight;
+                                newWidth = maxHeight * aspectRatio;
                             }
-
-                            const canvas = document.createElement('canvas');
-                            canvas.width = newWidth;
-                            canvas.height = newHeight;
-                            const ctx = canvas.getContext('2d');
-                            ctx.drawImage(image, 0, 0, newWidth, newHeight);
-                            const image_base = canvas.toDataURL('image/jpeg', 0.8);
-
-                            let thumb_width, thumb_height;
-                            if (aspectRatio > 1) {
-                                thumb_width = 256;
-                                thumb_height = 256 / aspectRatio;
-                            } else {
-                                thumb_width = 256;
-                                thumb_height = 256 * aspectRatio;
-                            }
-                            const thumbnailCanvas = document.createElement('canvas');
-                            thumbnailCanvas.width = thumb_width;
-                            thumbnailCanvas.height = thumb_height;
-                            const thumbnailCtx = thumbnailCanvas.getContext('2d');
-                            thumbnailCtx.drawImage(image, 0, 0, thumb_width, thumb_height);
-                            const thumbnail_base = thumbnailCanvas.toDataURL('image/png', 0.8);
-
-                            // Create a new div for the chosen image
-                            const chosenImageDiv = document.createElement('form');
-                            chosenImageDiv.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-                            chosenImageDiv.setAttribute('hx-trigger', 'load');
-                            chosenImageDiv.setAttribute('hx-post', '{% url 'background_remover:perform_action' %}');
-                            {#chosenImageDiv.setAttribute('hx-swap', 'innerHTML');#}
-                            chosenImageDiv.setAttribute('hx-swap', 'outerHTML');
-                            chosenImageDiv.setAttribute('hx-encoding', 'multipart/form-data');
-
-                            // set hidden input to send image data
-                            const imageInput = document.createElement('input');
-                            imageInput.setAttribute('type', 'hidden');
-                            imageInput.setAttribute('name', 'image');
-                            imageInput.setAttribute('value', image_base);
-                            chosenImageDiv.appendChild(imageInput);
-
-                            const thumbnailInput = document.createElement('input');
-                            thumbnailInput.setAttribute('type', 'hidden');
-                            thumbnailInput.setAttribute('name', 'thumbnail');
-                            thumbnailInput.setAttribute('value', thumbnail_base);
-                            chosenImageDiv.appendChild(thumbnailInput);
-
-                            const uuidInput = document.createElement('input');
-                            uuidInput.setAttribute('type', 'hidden');
-                            uuidInput.setAttribute('name', 'uuid');
-                            uuidInput.setAttribute('value', hash);
-                            chosenImageDiv.appendChild(uuidInput);
-
-                            // Create an img element and set its attributes
-                            const imgElement = document.createElement('img');
-                            imgElement.src = image_base // You can choose the desired format and quality
-                            imgElement.alt = 'image';
-                            imgElement.classList.add('static', 'max-h-48', 'z-0');
-
-                            // Append the img element to the chosen image div
-                            chosenImageDiv.appendChild(imgElement);
-
-                            const loadingOverlay = document.createElement('div');
-                            loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
-
-                            const loadingOverlayImg = document.createElement('img');
-                            loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
-                            loadingOverlayImg.alt = 'loading';
-                            loadingOverlayImg.classList.add('animate-spin');
-
-                            loadingOverlay.appendChild(loadingOverlayImg);
-
-                            chosenImageDiv.appendChild(loadingOverlay);
-
-                            // Append the chosen image div to the #results section
-                            document.querySelector('#results').appendChild(chosenImageDiv);
-
-                            // Process the next image in the queue
-                            displaySelectedImages(files, index + 1);
-                        };
-                    };
-
-                    reader.readAsDataURL(file);
-                }
-            }
-
-            // Start the process with the first image
-            displaySelectedImages(files, 0);
-        }
-
-        function collapseBgRemInfo(selectedFiles, hash) {
-            const bgRemInfo = document.getElementById('info-part');
-            if (!bgRemInfo) {
-                resizeAndCompressImages(selectedFiles, hash);
-                return;
-            }
-            bgRemInfo.style.maxHeight = '0';
-
-            setTimeout(() => {
-                {#bgRemInfo.remove();#}
-                bgRemInfo.hidden = true;
-                resizeAndCompressImages(selectedFiles, hash);
-            }, 500); // The duration should match the animation duration
-        }
-
-        try {
-            const fileInput = document.querySelector('input[name="images"]');
-            fileInput.addEventListener('change', async (event) => {
-                const selectedFiles = event.target.files;
-                const uniqueIdentifier = await generateUniqueIdentifier();
-                collapseBgRemInfo(selectedFiles, uniqueIdentifier);
-            });
-        } catch (e) {
-            console.log(e);
-        }
-    </script>
-
-    <script>
-        try {
-            const observer = new MutationObserver((mutations) => {
-                mutations.forEach((mutation) => {
-                    mutation.addedNodes.forEach((node) => {
-                        if (node.classList && node.classList.contains('chosen-image')) {
-                            htmx.process(node);
+                        } else {
+                            newWidth = image.width;
+                            newHeight = image.height;
                         }
-                    });
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = newWidth;
+                        canvas.height = newHeight;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(image, 0, 0, newWidth, newHeight);
+                        const image_base = canvas.toDataURL('image/jpeg', 0.8);
+
+                        let thumb_width, thumb_height;
+                        if (aspectRatio > 1) {
+                            thumb_width = 256;
+                            thumb_height = 256 / aspectRatio;
+                        } else {
+                            thumb_width = 256;
+                            thumb_height = 256 * aspectRatio;
+                        }
+                        const thumbnailCanvas = document.createElement('canvas');
+                        thumbnailCanvas.width = thumb_width;
+                        thumbnailCanvas.height = thumb_height;
+                        const thumbnailCtx = thumbnailCanvas.getContext('2d');
+                        thumbnailCtx.drawImage(image, 0, 0, thumb_width, thumb_height);
+                        const thumbnail_base = thumbnailCanvas.toDataURL('image/png', 0.8);
+
+                        // Create a new div for the chosen image
+                        const chosenImageDiv = document.createElement('form');
+                        chosenImageDiv.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+                        chosenImageDiv.setAttribute('hx-trigger', 'load');
+                        chosenImageDiv.setAttribute('hx-post', '{% url 'background_remover:perform_action' %}');
+                        {#chosenImageDiv.setAttribute('hx-swap', 'innerHTML');#}
+                        chosenImageDiv.setAttribute('hx-swap', 'outerHTML');
+                        chosenImageDiv.setAttribute('hx-encoding', 'multipart/form-data');
+
+                        // set hidden input to send image data
+                        const imageInput = document.createElement('input');
+                        imageInput.setAttribute('type', 'hidden');
+                        imageInput.setAttribute('name', 'image');
+                        imageInput.setAttribute('value', image_base);
+                        chosenImageDiv.appendChild(imageInput);
+
+                        const thumbnailInput = document.createElement('input');
+                        thumbnailInput.setAttribute('type', 'hidden');
+                        thumbnailInput.setAttribute('name', 'thumbnail');
+                        thumbnailInput.setAttribute('value', thumbnail_base);
+                        chosenImageDiv.appendChild(thumbnailInput);
+
+                        const uuidInput = document.createElement('input');
+                        uuidInput.setAttribute('type', 'hidden');
+                        uuidInput.setAttribute('name', 'uuid');
+                        uuidInput.setAttribute('value', hash);
+                        chosenImageDiv.appendChild(uuidInput);
+
+                        // Create an img element and set its attributes
+                        const imgElement = document.createElement('img');
+                        imgElement.src = image_base // You can choose the desired format and quality
+                        imgElement.alt = 'image';
+                        imgElement.classList.add('static', 'max-h-48', 'z-0');
+
+                        // Append the img element to the chosen image div
+                        chosenImageDiv.appendChild(imgElement);
+
+                        const loadingOverlay = document.createElement('div');
+                        loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+
+                        const loadingOverlayImg = document.createElement('img');
+                        loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+                        loadingOverlayImg.alt = 'loading';
+                        loadingOverlayImg.classList.add('animate-spin');
+
+                        loadingOverlay.appendChild(loadingOverlayImg);
+
+                        chosenImageDiv.appendChild(loadingOverlay);
+
+                        // Append the chosen image div to the #results section
+                        document.querySelector('#results').appendChild(chosenImageDiv);
+
+                        // Process the next image in the queue
+                        displaySelectedImages(files, index + 1);
+                    };
+                };
+
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Start the process with the first image
+        displaySelectedImages(files, 0);
+    }
+
+    function collapseBgRemInfo(selectedFiles, hash) {
+        const bgRemInfo = document.getElementById('info-part');
+        if (!bgRemInfo) {
+            resizeAndCompressImages(selectedFiles, hash);
+            return;
+        }
+        bgRemInfo.style.maxHeight = '0';
+
+        setTimeout(() => {
+            {#bgRemInfo.remove();#}
+            bgRemInfo.hidden = true;
+            resizeAndCompressImages(selectedFiles, hash);
+        }, 500); // The duration should match the animation duration
+    }
+
+    try {
+        const fileInput = document.querySelector('input[name="images"]');
+        fileInput.addEventListener('change', async (event) => {
+            const selectedFiles = event.target.files;
+            const uniqueIdentifier = await generateUniqueIdentifier();
+            collapseBgRemInfo(selectedFiles, uniqueIdentifier);
+        });
+    } catch (e) {
+        console.log(e);
+    }
+</script>
+
+<script>
+    try {
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                    if (node.classList && node.classList.contains('chosen-image')) {
+                        htmx.process(node);
+                    }
                 });
             });
+        });
 
-            observer.observe(document.querySelector('#results'), {
-                childList: true,
-            });
-        } catch (e) {
-            console.log(e);
-        }
-    </script>
+        observer.observe(document.querySelector('#results'), {
+            childList: true,
+        });
+    } catch (e) {
+        console.log(e);
+    }
+</script>
