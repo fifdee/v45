@@ -6,6 +6,23 @@ from allauth.account.models import EmailAddress
 from django.http import HttpResponse
 
 
+async def time_to_log_in(uuid, app_cost):
+    from parent.models import UUID
+    if not uuid:
+        return True
+
+    try:
+        uuid_model, created = await UUID.objects.aget_or_create(unique_id=uuid,
+                                                                defaults={'unique_id': uuid})
+    except UUID.DoesNotExist:
+        return True
+
+    if uuid_model.credits < app_cost:
+        return True
+
+    return False
+
+
 @sync_to_async
 def send_email_confirmation(request):
     from allauth.account.utils import send_email_confirmation
@@ -115,13 +132,19 @@ def decode_base64_file(data):
         return ContentFile(decoded_file, name=complete_file_name)
 
 
-async def verify_base64_image(base64_image):
+async def base64_image_verified(base64_image):
     from PIL import Image
     from io import BytesIO
     import base64
 
-    input_image = base64_image
-    img_data = input_image.split(',')[1]
-    img_decoded = base64.b64decode(img_data)
-    img = Image.open(BytesIO(img_decoded))
-    img.verify()
+    try:
+        input_image = base64_image
+        img_data = input_image.split(',')[1]
+        img_decoded = base64.b64decode(img_data)
+        img = Image.open(BytesIO(img_decoded))
+        img.verify()
+    except Exception as e:
+        print(e)
+        return False
+
+    return True
