@@ -1,0 +1,49 @@
+{% load static %}
+
+{% include 'hidden_loading.html' %}
+<div id="app_content_inner">
+    <div class="py-0 lg:py-5">
+        <section class="bg-white overflow-hidden"
+                 style="background-image: url('{% static "flex-ui-assets/elements/pattern-white.svg" %}'); background-position: center;">
+            <div class="container px-4 mx-auto">
+                <div class="mx-1 mt-3">
+                    <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
+                        {{ app_title }} </h1>
+                    <span class="mb-0 font-heading text-coolGray-500 md:leading-15 text-md">(Recently processed images)</span>
+                    {% if is_authenticated %}
+                        <div id="process-switch">
+                            <div id="rpi"
+                                 onclick="abort_htmx('recently-processed-images-request');hide('app_content_inner');show('loading');"
+                                 class="text-md mt-2 p-1 text-coolGray-500 hover:text-yellow-500 cursor-pointer"
+                                 hx-post="{% url 'parent:load_template' template_name template_name %}"
+                                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }} }'
+                                 hx-target="#app_content">
+                                >> Go back to {{ app_title }}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+        <section class="bg-white py-4">
+            <div id="recent"
+                 class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
+                            place-items-center">
+
+
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="recently-processed-images-request"
+     hx-trigger="load"
+     hx-post="{% url 'parent:htmx_show_recently_processed_image' template_name 0 %}"
+     hx-vals='{"is_authenticated": {{ is_authenticated|lower }} }'
+     hx-target="#recent">
+</div>
+
+<div hx-trigger="load"
+     hx-post="{% url 'parent:get_current_credits' %}"
+     hx-target="#credits">
+</div>
