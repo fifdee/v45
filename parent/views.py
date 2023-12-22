@@ -196,7 +196,7 @@ async def htmx_load_template(request, app_name, template_name):
                 context['is_authenticated'] = True
             elif key == 'get_social_login_url':
                 if value == 'yes':
-                    context['social_login_url'] = await provider_login_url(request, 'facebook')
+                    context['social_login_url'] = await provider_login_url(request, 'google')
             else:
                 context[key] = value
 
