@@ -16,7 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from parent.views import home, reload, robots_txt_view, favicon_view, specific_page, specific_app
+from parent.views import home, reload, robots_txt_view, favicon_view, specific_page, specific_app, privacy_policy, \
+    terms_of_use, user_profile, login, signup, reset_password
 from parent.utility_functions import send_email_confirmation
 
 urlpatterns = [
@@ -28,6 +29,12 @@ urlpatterns = [
     path('parent/', include('parent.urls')),
     path('robots.txt/', robots_txt_view),
     path('favicon.ico/', favicon_view),
+    path('privacy-policy/', privacy_policy, name='privacy_policy'),
+    path('terms-of-use/', terms_of_use, name='terms_of_use'),
+    path('user_profile/', user_profile, name='user_profile'),
+    path('login/', login, name='login'),
+    path('signup/', signup, name='signup'),
+    path('reset_password/', reset_password, name='reset_password'),
     path('send_email_confirmation/', send_email_confirmation, name='send_email_confirmation'),
     path('background_remover/', include('background_remover.urls')),
     path('<template_folder>/<template_name>', specific_page, name='specific_page'),

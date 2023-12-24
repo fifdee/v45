@@ -93,4 +93,10 @@
         thumbnail.remove();
     }
 
+    function set_url(url) {
+        window.history.pushState('main', '', location.origin + '/' + url + '/');
+        document.title = 'v45.org - ' + url
+
+    }
+
 </script>

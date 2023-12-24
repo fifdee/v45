@@ -14,6 +14,30 @@ from django.conf import settings
 from parent.utility_functions import is_verified
 
 
+async def reset_password(request):
+    return await specific_page(request, 'generic', 'account>password_reset')
+
+
+async def login(request):
+    return await specific_page(request, 'generic', 'account>login')
+
+
+async def signup(request):
+    return await specific_page(request, 'generic', 'account>signup')
+
+
+async def user_profile(request):
+    return await specific_page(request, 'generic', 'user_profile')
+
+
+async def privacy_policy(request):
+    return await specific_page(request, 'generic', 'privacy-policy')
+
+
+async def terms_of_use(request):
+    return await specific_page(request, 'generic', 'general-terms-conditions')
+
+
 async def home(request):
     return render(request, 'base.html',
                   {'is_authenticated': await is_authenticated(request)})
@@ -206,9 +230,9 @@ async def htmx_load_template(request, app_name, template_name):
 
         template_name = template_name.replace('>', '/')
 
-        if settings.DEBUG:
-            import asyncio
-            await asyncio.sleep(0.5)
+        # if settings.DEBUG:
+        #     import asyncio
+        #     await asyncio.sleep(0.5)
 
         try:
             if app_name != 'generic':

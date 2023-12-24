@@ -4,7 +4,7 @@
     <section class="overflow-hidden min-h-full">
         <div class="relative z-50 flex items-center justify-between xl:hidden bg-white px-8 py-5 -mx-3">
             <div class="w-auto px-3">
-                <a class="block max-w-max" href="#">
+                <div class="block max-w-max cursor-pointer">
                     <div class="flex items-center">
                         <img src="{% static 'images/logo.svg' %}" alt="v45.org" class="max-h-14 mr-2">
                         <div>
@@ -14,7 +14,7 @@
                             >magic for images</p>
                         </div>
                     </div>
-                </a>
+                </div>
             </div>
             <div class="w-auto px-3">
                 <div class="navbar-burger self-center ml-auto block xl:hidden">
@@ -32,7 +32,7 @@
             <div class="navbar-backdrop fixed xl:hidden inset-0 bg-coolGray-900 opacity-60"></div>
             <div class="relative bg-white">
                 <div class="fixed -left-4 p-8 pl-12 max-w-xs w-9/12 z-50 bg-white">
-                    <a class="block max-w-max" href="#">
+                    <div class="block max-w-max cursor-pointer">
                         <div class="flex items-center">
                             <img src="{% static 'images/logo.svg' %}" alt="v45.org" class="max-h-14 mr-2">
                             <div>
@@ -42,18 +42,19 @@
                                 >magic for images</p>
                             </div>
                         </div>
-                    </a>
+                    </div>
                 </div>
                 <div class="mt-34">
                     <p class="px-8 text-xs font-medium text-coolGray-500 uppercase">APPS</p>
                     <ul class="px-4 mb-8">
-                        <li onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading')"
+                        <li onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');
+                        set_url('background_remover')"
                             hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
                             hx-target="#app_content"
                             hx-vals='{"update_is_authenticated":"yes"}'
                         >
-                            <a class="p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
-                               href="#">
+                            <div class="cursor-pointer p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
+                               >
                                 <div class="flex items-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                          fill="currentColor" class="mr-2" viewbox="0 0 16 16">
@@ -61,7 +62,7 @@
                                     </svg>
                                     <p class="text-coolGray-800 font-medium text-base">Background Remover</p>
                                 </div>
-                            </a>
+                            </div>
                         </li>
                     </ul>
 
@@ -76,9 +77,10 @@
                         <li hx-post="{% url 'parent:load_template' 'generic' 'user_profile' %}"
                             hx-target="#app_content"
                             hx-vals='{"update_is_authenticated":"yes"}'
-                            onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading')">
-                            <a class="p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
-                               href="#">
+                            onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');
+                            set_url('user_profile')">
+                            <div class="cursor-pointer p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
+                               >
                                 <div class="flex items-center">
                                     <svg class="mr-2" width="24" height="24" viewbox="0 0 24 24" fill="none"
                                          xmlns="http://www.w3.org/2000/svg">
@@ -92,18 +94,18 @@
                                         ></p>
                                     </div>
                                 </div>
-                            </a>
+                            </div>
                         </li>
                         <div class="hidden" hx-post="{% url 'parent:get_current_credits' %}"
                              hx-target="#credits" hx-trigger="load"></div>
                     {% else %}
-                        <li onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading')"
+                        <li onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('signup')"
                             hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}"
                             hx-target="#app_content"
                             hx-vals='{"get_social_login_url": "yes" }'
                         >
-                            <a class="p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
-                               href="#">
+                            <div class="cursor-pointer p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
+                               >
                                 <div class="flex items-center">
                                     <svg class="mr-2" width="24" height="24" viewbox="0 0 24 24" fill="none"
                                          xmlns="http://www.w3.org/2000/svg">
@@ -112,15 +114,15 @@
                                     </svg>
                                     <p class="text-coolGray-800 font-medium text-base">Sign up</p>
                                 </div>
-                            </a>
+                            </div>
                         </li>
-                        <li onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading')"
+                        <li onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('login')"
                             hx-post="{% url 'parent:load_template' 'generic' 'account>login' %}"
                             hx-target="#app_content"
                             hx-vals='{"get_social_login_url": "yes" }'
                         >
-                            <a class="p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
-                               href="#">
+                            <div class="cursor-pointer p-3 py-4 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
+                               >
                                 <div class="flex items-center">
                                     <svg class="mr-2" width="24" height="24" viewbox="0 0 24 24" fill="none"
                                          xmlns="http://www.w3.org/2000/svg">
@@ -129,7 +131,7 @@
                                     </svg>
                                     <p class="text-coolGray-800 font-medium text-base">Log In</p>
                                 </div>
-                            </a>
+                            </div>
                         </li>
                     {% endif %}
                 </ul>
@@ -141,9 +143,9 @@
                     <li hx-post="{% url 'parent:load_template' 'generic' 'privacy-policy' %}"
                         hx-target="#app_content"
                         hx-vals='{"update_is_authenticated":"yes"}'
-                        onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading')">
-                        <a class="p-3 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
-                           href="#">
+                        onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('privacy-policy')">
+                        <div class="cursor-pointer p-3 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
+                           >
                             <div class="flex items-center">
                                 <svg class="mr-2" width="24" height="24" viewbox="0 0 24 24" fill="none"
                                      xmlns="http://www.w3.org/2000/svg">
@@ -155,14 +157,14 @@
                                     >Privacy policy</p>
                                 </div>
                             </div>
-                        </a>
+                        </div>
                     </li>
                     <li hx-post="{% url 'parent:load_template' 'generic' 'general-terms-conditions' %}"
                         hx-target="#app_content"
                         hx-vals='{"update_is_authenticated":"yes"}'
-                        onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading')">
-                        <a class="p-3 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
-                           href="#">
+                        onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('terms-of-use')">
+                        <div class="cursor-pointer p-3 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
+                           >
                             <div class="flex items-center">
                                 <svg class="mr-2" width="24" height="24" viewbox="0 0 24 24" fill="none"
                                      xmlns="http://www.w3.org/2000/svg">
@@ -174,7 +176,7 @@
                                     >Terms of use</p>
                                 </div>
                             </div>
-                        </a>
+                        </div>
                     </li>
 
                 </ul>

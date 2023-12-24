@@ -71,7 +71,7 @@ async def process_unauthenticated(request, uuid, app_cost):
 
     print('Done processing action')
 
-    return render(request, 'background_remover/processed_image.html',
+    return render(request, 'processed_image.html',
                   {
                       'thumbnail_base64': thumbnail_base64,
                       'output_image_url': output_image_url,
@@ -131,7 +131,7 @@ async def process_authenticated(request, app_cost):
     thread2 = threading.Thread(target=uploaded_image.delete, args=(), daemon=True)
     thread2.start()
 
-    return render(request, 'background_remover/processed_image.html',
+    return render(request, 'processed_image.html',
                   {
                       'thumbnail_base64': thumbnail_base64,
                       'output_image_url': output_image_url,
