@@ -1,6 +1,5 @@
 {% load static %}
-<a hx-post="{% url 'parent:load_template' 'generic' 'user_profile' %}" hx-target="#app_content"
-   href=""
-   class="m-2 p-2 chosen-image relative rounded-lg border-2 border-yellow-500 zoom-in-animation">
+<div hx-post="{% url 'parent:load_template' 'generic' 'user_profile' %}" hx-target="#app_content"
+   class="m-2 p-2 chosen-image relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer">
     <p>Please add more credits</p>
-</a>
+</div>

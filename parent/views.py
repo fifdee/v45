@@ -64,6 +64,10 @@ async def reload(request):
     return render(request, 'reload.html')
 
 
+async def reload_profile(request):
+    return render(request, 'reload_profile.html')
+
+
 async def robots_txt_view(request):
     lines = [
         "User-Agent: *",

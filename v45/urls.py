@@ -17,13 +17,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from parent.views import home, reload, robots_txt_view, favicon_view, specific_page, specific_app, privacy_policy, \
-    terms_of_use, user_profile, login, signup, reset_password
+    terms_of_use, user_profile, login, signup, reset_password, reload_profile
 from parent.utility_functions import send_email_confirmation
 
 urlpatterns = [
     path('', home, name='home'),
     path('api/', include('v45_api.urls')),
     path('reload/', reload, name='reload'),
+    path('reload-profile/', reload_profile, name='reload_profile'),
     path('private/admin781603/', admin.site.urls),
     path('accounts/', include('allauth.urls')),
     path('parent/', include('parent.urls')),
