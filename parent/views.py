@@ -1,3 +1,5 @@
+import time
+
 import boto3
 from allauth.socialaccount.adapter import get_adapter
 from allauth.utils import get_request_param
@@ -128,15 +130,32 @@ def generate_private_s3_url(filename):
 
 
 @sync_to_async
-def get_recently_processed_image(user, app_name, index):
-    recently_processed_images = UploadedImage.objects.filter(user=user, app_name=app_name,
-                                                             type='processed').order_by('-created_at')[0:100]
+def get_recently_processed_image(request, app_name, index):
+    t1 = time.time()
 
-    image = recently_processed_images[int(index)]
+    if int(index) == 0:
+        recently_processed_images = UploadedImage.objects.filter(user=request.user, app_name=app_name,
+                                                                 type='processed').order_by('-created_at')[0:300]
 
-    return {'image_url': generate_private_s3_url(image.image.name),
-            'thumbnail_url': generate_private_s3_url(image.thumbnail.name),
-            'id': image.id
+        request.session['recent'] = []
+        for image in recently_processed_images:
+            request.session['recent'].append({
+                'image_name': image.image.name,
+                'thumbnail_name': image.thumbnail.name,
+            })
+    else:
+        ...
+
+    image = request.session['recent'][int(index)]
+
+    print(time.time() - t1)
+
+    image_url = generate_private_s3_url(image['image_name'])
+    thumbnail_url = generate_private_s3_url(image['thumbnail_name'])
+
+    return {'image_url': image_url,
+            'thumbnail_url': thumbnail_url,
+            'id': index
             }
 
 
@@ -180,7 +199,7 @@ async def htmx_show_recently_processed_image(request, app_name, index):
     if request.method == 'POST':
         print(f'htmx_show_recently_processed_image, request.POST:')
         try:
-            recently_processed_image = await get_recently_processed_image(request.user, app_name, index)
+            recently_processed_image = await get_recently_processed_image(request, app_name, index)
 
             context = {'recently_processed_image': recently_processed_image,
                        'recently_processed_image_index': int(index) + 1,
