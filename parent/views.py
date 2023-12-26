@@ -53,6 +53,7 @@ async def specific_page(request, template_folder, template_name):
 
 
 async def specific_app(request, app_name):
+    app_name = app_name.replace('-', '_')
     return render(request, 'base.html',
                   {'is_authenticated': await is_authenticated(request),
                    'template_folder': app_name,
