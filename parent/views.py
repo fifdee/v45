@@ -142,6 +142,7 @@ def get_recently_processed_image(request, app_name, index):
             request.session['recent'].append({
                 'image_name': image.image.name,
                 'thumbnail_name': image.thumbnail.name,
+                'id': image.id
             })
     else:
         ...
@@ -152,10 +153,11 @@ def get_recently_processed_image(request, app_name, index):
 
     image_url = generate_private_s3_url(image['image_name'])
     thumbnail_url = generate_private_s3_url(image['thumbnail_name'])
+    id = image['id']
 
     return {'image_url': image_url,
             'thumbnail_url': thumbnail_url,
-            'id': index
+            'id': id
             }
 
 
