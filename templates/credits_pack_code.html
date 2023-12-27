@@ -1,4 +1,12 @@
-<form id="update-credits-trigger" hx-post="{% url 'parent:htmx_credits_pack_code' %}" hx-target="#credits-pack-form">
+{% load static %}
+
+<div id="loading-credits-pack" class="hidden">
+    <div class="flex justify-center">
+        <img class="animate-spin max-h-12" src="{% static 'images/loading.svg' %}" alt="Loading...">
+    </div>
+</div>
+
+<form onsubmit="hide('update-credits-trigger');show('loading-credits-pack')" id="update-credits-trigger" hx-post="{% url 'parent:htmx_credits_pack_code' %}" hx-target="#credits-pack-form">
     <div class="flex">
         <div class="w-full">
             <input class="appearance-none block w-full p-3 leading-5 text-coolGray-900 border border-coolGray-200 rounded-lg shadow-md placeholder-coolGray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50"
@@ -30,3 +38,4 @@
      hx-target="#credits"
      hx-vals='{"delay": 1 }'
 ></div>
+
