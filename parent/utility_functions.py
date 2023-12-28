@@ -6,6 +6,29 @@ from allauth.account.models import EmailAddress
 from django.http import HttpResponse
 
 
+async def get_model_class_fields_with_default_values(Model):
+    fields = Model._meta.get_fields()
+    fields_with_default_values = {}
+
+    for field in fields:
+        if field.has_default():
+            default_value = Model._meta.get_field(field.name).get_default()
+            fields_with_default_values[field.name] = default_value
+
+    return fields_with_default_values
+
+
+async def get_model_instance_fields_with_values(model_instance):
+    fields = model_instance._meta.get_fields()
+    fields_with_values = {}
+
+    for field in fields:
+        if not field.is_relation and not field.name == 'id':
+            fields_with_values[field.name] = getattr(model_instance, field.name)
+
+    return fields_with_values
+
+
 async def time_to_log_in(uuid, app_cost):
     from parent.models import UUID
     if not uuid:

@@ -8,6 +8,7 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.template import TemplateDoesNotExist
+from django.forms import ModelForm
 
 from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost
@@ -255,10 +256,6 @@ async def htmx_load_template(request, app_name, template_name):
                 return render(request, 'account/verification_sent.html', context)
 
         template_name = template_name.replace('>', '/')
-
-        # if settings.DEBUG:
-        #     import asyncio
-        #     await asyncio.sleep(0.5)
 
         try:
             if app_name != 'generic':

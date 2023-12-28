@@ -1,0 +1,26 @@
+<form id="options-inner" hx-post="{% url 'background_remover:htmx_options_form' %}" hx-target="#options">
+    {% if not is_authenticated %}
+        <div class="text-red-600">Please
+            <i onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('signup')"
+               hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}"
+               hx-target="#app_content"
+               hx-vals='{"get_social_login_url": "yes" }'
+                class="cursor-pointer"
+            >sign up</i> or
+            <i onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('login')"
+               hx-post="{% url 'parent:load_template' 'generic' 'account>login' %}"
+               hx-target="#app_content"
+               hx-vals='{"get_social_login_url": "yes" }'
+               class="cursor-pointer"
+            >log in</i> to your account in order to change settings!
+        </div>
+    {% endif %}
+    {{ options_form.non_field_errors }}
+    {{ options_form.as_p }}
+</form>
+
+<script>
+    document.getElementById("options-inner").addEventListener("change", function () {
+        htmx.trigger("#options-inner", "submit");
+    });
+</script>

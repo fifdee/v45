@@ -4,15 +4,48 @@ import threading
 
 from asgiref.sync import sync_to_async
 from django.db import transaction
+from django.http import HttpResponse
 from django.shortcuts import render
+
+from background_remover.forms import BackgroundRemoverOptionsForm
+from background_remover.models import BackgroundRemoverOptions
 from parent.models import UUID, UsageCost, UploadedImage, UserProfile
 from parent.utility_functions import decode_base64_file, create_image_from_url_save_to_db, base64_image_verified, \
-    delete_from_aws, time_to_log_in
+    delete_from_aws, time_to_log_in, get_model_class_fields_with_default_values, get_model_instance_fields_with_values
 
 from django.conf import settings
 from parent.aws_lambda_generic import upload_base64
 from background_remover.aws_lambda import remove_background
 from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user
+
+
+async def htmx_options_form(request):
+    if request.method == 'GET':
+        if not await is_authenticated(request):
+            options_form = BackgroundRemoverOptionsForm()
+            return render(request, 'background_remover/options_form.html',
+                          {'options_form': options_form, 'is_authenticated': False})
+
+        options = await BackgroundRemoverOptions.objects.aget_or_create(user=request.user)
+        options_form = BackgroundRemoverOptionsForm(instance=options[0])
+
+        return render(request, 'background_remover/options_form.html',
+                      {'options_form': options_form, 'is_authenticated': True})
+
+    elif request.method == 'POST':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in to change settings.")
+
+        options = await BackgroundRemoverOptions.objects.aget_or_create(user=request.user)
+        options_form = BackgroundRemoverOptionsForm(request.POST, instance=options[0])
+
+        if options_form.is_valid():
+            await sync_to_async(options_form.save)()
+            return render(request, 'background_remover/options_form.html',
+                          {'options_form': options_form, 'is_authenticated': True})
+        else:
+            return render(request, 'background_remover/options_form.html',
+                          {'options_form': options_form, 'is_authenticated': True})
 
 
 async def perform_action(request):
@@ -55,10 +88,12 @@ async def process_unauthenticated(request, uuid, app_cost):
         return render(request, 'processing_error.html',
                       {'processing_error': 'Error occurred while uploading image'})
 
-    processed = await remove_background({"input_image_url": uploaded_url})
+    options = await get_model_class_fields_with_default_values(BackgroundRemoverOptions)
+
+    processed = await remove_background({"input_image_url": uploaded_url, "options": options})
     thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
-        processed = await remove_background({"input_image_url": uploaded_url})
+        processed = await remove_background({"input_image_url": uploaded_url, "options": options})
         thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
         await change_credits_of_uuid(uuid, -app_cost)
@@ -102,10 +137,14 @@ async def process_authenticated(request, app_cost):
     uploaded_image_url = uploaded_image.image.url
     print(f'uploaded_image_url: {uploaded_image_url}')
 
+    options = await get_model_instance_fields_with_values(
+        (await BackgroundRemoverOptions.objects.aget_or_create(user=request.user))[0])
+
     body = {
         "uploaded_image_name": uploaded_image_name,  # available in S3
         "uploaded_bucket_name": settings.AWS_STORAGE_BUCKET_NAME,
         "uploaded_root_folder": 'media',
+        "options": options,
     }
     processed = await remove_background(body)
     thumbnail_base64 = processed.get('thumbnail_base64')

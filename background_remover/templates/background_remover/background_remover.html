@@ -170,6 +170,9 @@
 
         // Start the process with the first image
         displaySelectedImages(files, 0);
+
+        // set value of #image-input to '' to allow selecting the same image again
+        document.querySelector('#image-input').value = '';
     }
 
     function collapseBgRemInfo(selectedFiles, hash) {
