@@ -12,7 +12,8 @@
                     </div>
                 </details>
             </div>
-            <div class="w-full lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg">
+            <div onclick="set_value('select-images', '')"
+                 class="w-full lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg">
                 <div class="flex flex-wrap -m-3">
                     <div class="w-full">
 
@@ -25,8 +26,8 @@
                                 <span>or drag and drop</span>
                             </p>
                             <p class="text-coolGray-500 font-medium">PNG, JPG, GIF</p>
-                            <input id="image-input"
-                                    class="absolute top-0 left-0 w-full h-full opacity-0"
+                            <input id="select-images"
+                                   class="absolute top-0 left-0 w-full h-full opacity-0"
                                    name="images"
                                    accept="image/png, image/jpeg, image/gif"
                                    type="file" multiple

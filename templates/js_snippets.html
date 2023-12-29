@@ -96,7 +96,10 @@
     function set_url(url) {
         window.history.pushState('main', '', location.origin + '/' + url + '/');
         document.title = 'v45.org - ' + url.replaceAll('-', ' ')
+    }
 
+    function set_value(id, value) {
+        document.getElementById(id).value = value;
     }
 
 </script>
