@@ -297,6 +297,35 @@ async def htmx_credits_pack_code(request):
             return render(request, 'credits_pack_code.html', {'form': form})
 
 
+async def htmx_options_form_generic(request, app_name, form_class, model_class):
+    if request.method == 'GET':
+        if not await is_authenticated(request):
+            options_form = form_class()
+            return render(request, f'{app_name}/options_form.html',
+                          {'options_form': options_form, 'is_authenticated': False})
+
+        options = await model_class.objects.aget_or_create(user=request.user)
+        options_form = form_class(instance=options[0])
+
+        return render(request, f'{app_name}/options_form.html',
+                      {'options_form': options_form, 'is_authenticated': True})
+
+    elif request.method == 'POST':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in to change settings.")
+
+        options = await model_class.objects.aget_or_create(user=request.user)
+        options_form = form_class(request.POST, instance=options[0])
+
+        if options_form.is_valid():
+            await sync_to_async(options_form.save)()
+            return render(request, f'{app_name}/options_form.html',
+                          {'options_form': options_form, 'is_authenticated': True})
+        else:
+            return render(request, f'{app_name}/options_form.html',
+                          {'options_form': options_form, 'is_authenticated': True})
+
+
 @sync_to_async
 def provider_login_url(request, provider, **params):
     if isinstance(provider, str):

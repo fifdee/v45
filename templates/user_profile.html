@@ -18,7 +18,12 @@
                         <div>
                             <div class="mt-5" id="credits-pack-form" hx-get="{% url 'parent:htmx_credits_pack_code' %}"
                                  hx-trigger="load">
-
+                                <div id="loading-credits-pack" class="">
+                                    <div class="flex justify-center">
+                                        <img class="animate-spin max-h-12" src="{% static 'images/loading.svg' %}"
+                                             alt="Loading...">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

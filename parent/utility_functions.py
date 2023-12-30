@@ -6,6 +6,25 @@ from allauth.account.models import EmailAddress
 from django.http import HttpResponse
 
 
+async def get_images_list_from_post_request(request, name='image'):
+    images_list = []
+
+    try:
+        image = request.POST[f'{name}']
+        images_list.append(image)
+
+        i = 2
+        while True:
+            image = request.POST[f'{name}{i}']
+            images_list.append(image)
+            i += 1
+
+    except Exception as e:
+        ...
+
+    return images_list
+
+
 async def get_model_class_fields_with_default_values(Model):
     fields = Model._meta.get_fields()
     fields_with_default_values = {}

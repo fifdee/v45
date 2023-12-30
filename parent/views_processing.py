@@ -1,0 +1,170 @@
+import threading
+
+from django.conf import settings
+from django.shortcuts import render
+
+from background_remover.aws_lambda import remove_background
+from background_remover.models import BackgroundRemoverOptions
+from parent.aws_lambda_generic import upload_base64
+from parent.models import UsageCost, UploadedImage
+from parent.utility_functions import get_images_list_from_post_request, base64_image_verified, time_to_log_in, \
+    get_model_class_fields_with_default_values, decode_base64_file, get_model_instance_fields_with_values, \
+    create_image_from_url_save_to_db
+from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user
+
+
+async def perform_action_generic(request, app_name, store_uploaded):
+    try:
+        if request.method == 'POST':
+            usage_cost = await UsageCost.objects.aget(name=app_name)
+            app_cost = usage_cost.cost
+
+            images = await get_images_list_from_post_request(request)
+            thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
+
+            for image in images:
+                if not await base64_image_verified(image):
+                    return render(request, 'processing_error.html',
+                                  {'processing_error': 'Selected file is broken or not an image'})
+
+            uuid = request.POST.get('uuid')
+            print(f'uuid: {uuid}')
+
+            if not await is_authenticated(request):
+                return await process_unauthenticated(request, images, uuid, app_cost)
+            else:
+                return await process_authenticated(request, images, thumbnails, app_cost, app_name,
+                                                   store_uploaded=store_uploaded)
+    except Exception as e:
+        print(e)
+        return render(request, 'processing_error.html', {'processing_error': f'{str(e)[:50]}...'})
+
+
+async def process_unauthenticated(request, images, uuid, app_cost):
+    print('User is not authenticated')
+
+    if await time_to_log_in(uuid, app_cost):
+        return render(request, 'please_login.html')
+
+    await change_credits_of_uuid(uuid, app_cost)
+
+    uploaded_urls = []
+
+    for image in images:
+        uploaded = await upload_base64(image)
+        uploaded_url = uploaded.get('image_url')
+        if not uploaded_url:
+            uploaded = await upload_base64(request.POST.get('image'))
+            uploaded_url = uploaded.get('image_url')
+        if not uploaded_url:
+            await change_credits_of_uuid(uuid, -app_cost)
+            return render(request, 'processing_error.html',
+                          {'processing_error': 'Error occurred while uploading image'})
+        uploaded_urls.append(uploaded_url)
+
+    options = await get_model_class_fields_with_default_values(BackgroundRemoverOptions)
+
+    processed = await remove_background({"input_image_urls": uploaded_urls, "options": options})
+    thumbnail_base64 = processed.get('thumbnail_base64')
+    if not thumbnail_base64:
+        processed = await remove_background({"input_image_urls": uploaded_urls, "options": options})
+        thumbnail_base64 = processed.get('thumbnail_base64')
+    if not thumbnail_base64:
+        await change_credits_of_uuid(uuid, -app_cost)
+        return render(request, 'processing_error.html',
+                      {'processing_error': 'Error occurred while processing image'})
+
+    thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
+
+    output_image_url = processed.get('output_image_url')
+
+    print('Done processing action')
+
+    return render(request, 'processed_image.html',
+                  {
+                      'thumbnail_base64': thumbnail_base64,
+                      'output_image_url': output_image_url,
+                  })
+
+
+async def process_authenticated(request, images, thumbnails, app_cost, app_name, store_uploaded=False):
+    print('User is authenticated')
+
+    content_imgs = []
+    content_thumbnails = []
+    try:
+        for image in images:
+            content_img = await decode_base64_file(image)
+            content_imgs.append(content_img)
+
+        for thumbnail in thumbnails:
+            content_thumbnail = await decode_base64_file(thumbnail)
+            content_thumbnails.append(content_thumbnail)
+    except Exception as e:
+        print(e)
+        return render(request, 'processing_error.html', {'processing_error': str(e)[:100]})
+
+    if await get_current_credits_of_user(request.user) < app_cost:
+        return render(request, 'please_buy_credits.html')
+
+    await lower_credits_of_user(request.user, app_cost)
+
+    uploaded_images = []
+    uploaded_images_names = []
+    for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
+        uploaded_image = await UploadedImage.objects.acreate(user=request.user, image=content_img,
+                                                             thumbnail=content_thumbnail,
+                                                             type='user_uploaded',
+                                                             app_name=app_name)
+        uploaded_image_name = uploaded_image.image.name
+        print(f'uploaded_image_name: {uploaded_image_name}')
+        uploaded_images.append(uploaded_image)
+        uploaded_images_names.append(uploaded_image_name)
+
+    options = await get_model_instance_fields_with_values(
+        (await BackgroundRemoverOptions.objects.aget_or_create(user=request.user))[0])
+
+    body = {
+        "uploaded_images_names": uploaded_images_names,  # available in S3
+        "uploaded_bucket_name": settings.AWS_STORAGE_BUCKET_NAME,
+        "uploaded_root_folder": 'media',
+        "options": options,
+    }
+    processed = await remove_background(body)
+    thumbnail_base64 = processed.get('thumbnail_base64')
+    if not thumbnail_base64:
+        processed = await remove_background(body)
+        thumbnail_base64 = processed.get('thumbnail_base64')
+    if not thumbnail_base64:
+        await lower_credits_of_user(request.user, -app_cost)
+
+        for uploaded_image in uploaded_images:
+            thread = threading.Thread(target=uploaded_image.delete, args=(), daemon=True)
+            thread.start()
+
+        return render(request, 'processing_error.html',
+                      {'processing_error': 'Error occurred while processing image'})
+
+    thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
+    thumbnail_content_processed = await decode_base64_file(thumbnail_base64)
+
+    output_image_url = processed.get('output_image_url')
+    print('Done processing action')
+
+    thread = threading.Thread(target=create_image_from_url_save_to_db,
+                              args=(output_image_url, thumbnail_content_processed, request.user,
+                                    app_name), daemon=True)
+    thread.start()
+
+    if not store_uploaded:
+        for uploaded_image in uploaded_images:
+            thread = threading.Thread(target=uploaded_image.delete, args=(), daemon=True)
+            thread.start()
+
+    return render(request, 'processed_image.html',
+                  {
+                      'thumbnail_base64': thumbnail_base64,
+                      'output_image_url': output_image_url,
+                      'id': uploaded_images[0].id,  # TODO check how to handle multiple images
+                      'is_authenticated': True,
+                  })

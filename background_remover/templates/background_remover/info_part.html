@@ -3,27 +3,24 @@
 <div class="w-full md:w-1/2 px-4">
     <div class="max-w-xl mx-auto">
         <ul class="mb-6">
-            <li class="flex items-center mb-2">
+            <li class="flex items-center mb-1 md:mb-2">
                 <img class="mr-3"
                      src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
                      alt="">
-                <span class="text-lg md:text-xl font-heading text-coolGray-500">Automatically remove background from your images</span>
+                <span class="text-md lg:text-xl font-heading text-coolGray-500">Remove background automatically</span>
             </li>
-            <li class="flex items-center mb-2">
+            <li class="flex items-center mb-1 md:mb-2">
                 <img class="mr-3"
                      src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
                      alt="">
-                <span class="text-lg md:text-xl font-heading text-coolGray-500">Select multiple images</span>
+                <span class="text-md lg:text-xl font-heading text-coolGray-500">Process multiple images at once</span>
             </li>
-            {% if is_authenticated %}
-                <li class="flex items-center mb-2">
-                    <img class="mr-3"
-                         src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
-                         alt="">
-                    <span class="text-lg md:text-xl font-heading text-coolGray-500">Credits cost per 1 image: <span
-                    hx-post="{% url 'parent:htmx_get_credits_cost' 'background_remover' %}" hx-trigger="load">...</span></span>
-                </li>
-            {% endif %}
+            <li class="flex items-center mb-1 md:mb-2">
+                <img class="mr-3"
+                     src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
+                     alt="">
+                <span class="text-md lg:text-xl font-heading text-coolGray-500">Image dimensions up to 3000x3000 pixels</span>
+            </li>
         </ul>
         <div class="flex flex-wrap items-center">
 
