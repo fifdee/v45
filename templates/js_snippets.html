@@ -148,4 +148,60 @@
         return canvas.toDataURL(format, quality);
     }
 
+    function add_selected_image_to_results(image_base, thumbnail_base, hash, post_url) {
+
+        const chosenImageForm = document.createElement('form');
+        chosenImageForm.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+        chosenImageForm.setAttribute('hx-trigger', 'load');
+        if (post_url !== undefined ) {
+            chosenImageForm.setAttribute('hx-post', post_url);
+            chosenImageForm.setAttribute('hx-swap', 'outerHTML');
+            chosenImageForm.setAttribute('hx-encoding', 'multipart/form-data');
+        }
+
+        // set hidden input to send image data
+        const imageInput = document.createElement('input');
+        imageInput.setAttribute('type', 'hidden');
+        imageInput.setAttribute('name', 'image');
+        imageInput.setAttribute('value', image_base);
+        chosenImageForm.appendChild(imageInput);
+
+        const thumbnailInput = document.createElement('input');
+        thumbnailInput.setAttribute('type', 'hidden');
+        thumbnailInput.setAttribute('name', 'thumbnail');
+        thumbnailInput.setAttribute('value', thumbnail_base);
+        chosenImageForm.appendChild(thumbnailInput);
+
+        const uuidInput = document.createElement('input');
+        uuidInput.setAttribute('type', 'hidden');
+        uuidInput.setAttribute('name', 'uuid');
+        uuidInput.setAttribute('value', hash);
+        chosenImageForm.appendChild(uuidInput);
+
+        // Create an img element and set its attributes
+        const imgElement = document.createElement('img');
+        imgElement.src = image_base // You can choose the desired format and quality
+        imgElement.alt = 'image';
+        imgElement.classList.add('static', 'max-h-48', 'z-0');
+
+        // Append the img element to the chosen image div
+        chosenImageForm.appendChild(imgElement);
+
+        if (post_url !== undefined ) {
+            const loadingOverlay = document.createElement('div');
+            loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+
+            const loadingOverlayImg = document.createElement('img');
+            loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+            loadingOverlayImg.alt = 'loading';
+            loadingOverlayImg.classList.add('animate-spin');
+
+            loadingOverlay.appendChild(loadingOverlayImg);
+            chosenImageForm.appendChild(loadingOverlay);
+        }
+
+        // Append the chosen image div to the #results section
+        document.querySelector('#results').appendChild(chosenImageForm);
+    }
+
 </script>

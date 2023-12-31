@@ -15,9 +15,9 @@
                         <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
                             Background Remover</h1>
                         <div class="text-md px-1 text-coolGray-500">
-                                (credits cost per one image: <span
-                                              hx-post="{% url 'parent:htmx_get_credits_cost' 'background_remover' %}"
-                                              hx-trigger="load"></span><span>)</span></div>
+                            (credits cost per one image: <span
+                                hx-post="{% url 'parent:htmx_get_credits_cost' 'background_remover' %}"
+                                hx-trigger="load"></span><span>)</span></div>
 
                         <div id="process-switch">
                             <div id="rpi"
@@ -75,60 +75,11 @@
                         const image_base = get_base64_image(image, new_img_w, new_img_h, 'image/jpeg', 0.85)
                         const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 'image/jpeg', 0.7)
 
-                        // log time taken
                         const time_taken = new Date().getTime() - timestamp;
                         console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
 
-                        // Create a new div for the chosen image
-                        const chosenImageForm = document.createElement('form');
-                        chosenImageForm.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-                        chosenImageForm.setAttribute('hx-trigger', 'load');
-                        chosenImageForm.setAttribute('hx-post', '{% url 'background_remover:perform_action' %}');
-                        chosenImageForm.setAttribute('hx-swap', 'outerHTML');
-                        chosenImageForm.setAttribute('hx-encoding', 'multipart/form-data');
-
-                        // set hidden input to send image data
-                        const imageInput = document.createElement('input');
-                        imageInput.setAttribute('type', 'hidden');
-                        imageInput.setAttribute('name', 'image');
-                        imageInput.setAttribute('value', image_base);
-                        chosenImageForm.appendChild(imageInput);
-
-                        const thumbnailInput = document.createElement('input');
-                        thumbnailInput.setAttribute('type', 'hidden');
-                        thumbnailInput.setAttribute('name', 'thumbnail');
-                        thumbnailInput.setAttribute('value', thumbnail_base);
-                        chosenImageForm.appendChild(thumbnailInput);
-
-                        const uuidInput = document.createElement('input');
-                        uuidInput.setAttribute('type', 'hidden');
-                        uuidInput.setAttribute('name', 'uuid');
-                        uuidInput.setAttribute('value', hash);
-                        chosenImageForm.appendChild(uuidInput);
-
-                        // Create an img element and set its attributes
-                        const imgElement = document.createElement('img');
-                        imgElement.src = image_base // You can choose the desired format and quality
-                        imgElement.alt = 'image';
-                        imgElement.classList.add('static', 'max-h-48', 'z-0');
-
-                        // Append the img element to the chosen image div
-                        chosenImageForm.appendChild(imgElement);
-
-                        const loadingOverlay = document.createElement('div');
-                        loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
-
-                        const loadingOverlayImg = document.createElement('img');
-                        loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
-                        loadingOverlayImg.alt = 'loading';
-                        loadingOverlayImg.classList.add('animate-spin');
-
-                        loadingOverlay.appendChild(loadingOverlayImg);
-
-                        chosenImageForm.appendChild(loadingOverlay);
-
-                        // Append the chosen image div to the #results section
-                        document.querySelector('#results').appendChild(chosenImageForm);
+                        add_selected_image_to_results(image_base, thumbnail_base, hash,
+                            '{% url 'background_remover:perform_action' %}')
 
                         // Process the next image in the queue
                         displaySelectedImages(files, index + 1);
@@ -153,7 +104,6 @@
         bgRemInfo.style.maxHeight = '0';
 
         setTimeout(() => {
-            {#bgRemInfo.remove();#}
             bgRemInfo.hidden = true;
             resizeAndCompressImages(selectedFiles, hash);
         }, 500); // The duration should match the animation duration
