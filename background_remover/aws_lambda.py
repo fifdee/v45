@@ -2,7 +2,7 @@ import aiohttp as aiohttp
 from django.conf import settings
 
 
-async def remove_background(body_content):
+async def remove_background_aws(body_content):
     print('options: ', body_content['options'])
 
     async with aiohttp.ClientSession() as session:

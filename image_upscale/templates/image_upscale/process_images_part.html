@@ -1,0 +1,43 @@
+{% load static %}
+
+<div class="w-full p-0">
+    <div class="h-full overflow-hidden bg-white rounded-md">
+        <div class="py-0">
+            <div class="mb-6 mx-4">
+                <details class="cursor-pointer">
+                    <summary class="text-lg md:text-xl font-heading text-coolGray-500">Settings</summary>
+                    <div class="text-coolGray-500 font-medium text-base " id="options"
+                         hx-get="{% url 'image_upscale:htmx_options_form' %}" hx-trigger="load">
+
+                    </div>
+                </details>
+            </div>
+            <div onclick="set_value('select-images', '')"
+                 class="w-full lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mb-2">
+                <div class="flex flex-wrap -m-3">
+                    <div class="w-full">
+
+                        <div class="relative flex flex-col items-center justify-center p-6 h-44 text-center text-yellow-500 focus-within:border-yellow-500">
+                            <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                                 alt="select images">
+
+                            <p class="mb-1 text-xl text-coolGray-800 font-medium">
+                                <span class="">Select images</span>
+                                <span>or drag and drop</span>
+                            </p>
+                            <p class="text-coolGray-500 font-medium">PNG, JPG, GIF</p>
+                            <input id="select-images"
+                                   class="absolute top-0 left-0 w-full h-full opacity-0"
+                                   name="images"
+                                   accept="image/png, image/jpeg, image/gif"
+                                   type="file" multiple
+                                   aria-label="Select images"
+                            >
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

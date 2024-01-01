@@ -4,8 +4,6 @@ from parent.models import User
 
 
 class BackgroundRemoverOptions(models.Model):
-    # Method = models.TextChoices('Method', 'u2net isnet')
-
     Method = {
         "u2net": "General purpose (default)",
         "isnet": "Alternative (experimental)"

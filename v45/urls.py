@@ -38,6 +38,7 @@ urlpatterns = [
     path('reset-password/', reset_password, name='reset_password'),
     path('send-email-confirmation/', send_email_confirmation, name='send_email_confirmation'),
     path('background-remover/', include('background_remover.urls')),
+    path('image-upscale/', include('image_upscale.urls')),
     path('<template_folder>/<template_name>', specific_page, name='specific_page'),
     path('<app_name>/', specific_app, name='specific_app'),
 ]

@@ -3,8 +3,6 @@ import threading
 from django.conf import settings
 from django.shortcuts import render
 
-from background_remover.aws_lambda import remove_background
-from background_remover.models import BackgroundRemoverOptions
 from parent.aws_lambda_generic import upload_base64
 from parent.models import UsageCost, UploadedImage
 from parent.utility_functions import get_images_list_from_post_request, base64_image_verified, time_to_log_in, \
@@ -13,7 +11,7 @@ from parent.utility_functions import get_images_list_from_post_request, base64_i
 from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user
 
 
-async def perform_action_generic(request, app_name, store_uploaded):
+async def perform_action_generic(request, app_name, aws_lambda_function, app_model_options, store_uploaded):
     try:
         if request.method == 'POST':
             usage_cost = await UsageCost.objects.aget(name=app_name)
@@ -31,16 +29,18 @@ async def perform_action_generic(request, app_name, store_uploaded):
             print(f'uuid: {uuid}')
 
             if not await is_authenticated(request):
-                return await process_unauthenticated(request, images, uuid, app_cost)
+                return await process_unauthenticated(request, aws_lambda_function, app_model_options, images, uuid,
+                                                     app_cost)
             else:
-                return await process_authenticated(request, images, thumbnails, app_cost, app_name,
+                return await process_authenticated(request, aws_lambda_function, app_model_options, images, thumbnails,
+                                                   app_cost, app_name,
                                                    store_uploaded=store_uploaded)
     except Exception as e:
         print(e)
         return render(request, 'processing_error.html', {'processing_error': f'{str(e)[:50]}...'})
 
 
-async def process_unauthenticated(request, images, uuid, app_cost):
+async def process_unauthenticated(request, aws_lambda_function, app_model_options, images, uuid, app_cost):
     print('User is not authenticated')
 
     if await time_to_log_in(uuid, app_cost):
@@ -62,12 +62,12 @@ async def process_unauthenticated(request, images, uuid, app_cost):
                           {'processing_error': 'Error occurred while uploading image'})
         uploaded_urls.append(uploaded_url)
 
-    options = await get_model_class_fields_with_default_values(BackgroundRemoverOptions)
+    options = await get_model_class_fields_with_default_values(app_model_options)
 
-    processed = await remove_background({"input_image_urls": uploaded_urls, "options": options})
+    processed = await aws_lambda_function({"input_image_urls": uploaded_urls, "options": options})
     thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
-        processed = await remove_background({"input_image_urls": uploaded_urls, "options": options})
+        processed = await aws_lambda_function({"input_image_urls": uploaded_urls, "options": options})
         thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
         await change_credits_of_uuid(uuid, -app_cost)
@@ -87,7 +87,8 @@ async def process_unauthenticated(request, images, uuid, app_cost):
                   })
 
 
-async def process_authenticated(request, images, thumbnails, app_cost, app_name, store_uploaded=False):
+async def process_authenticated(request, aws_lambda_function, app_model_options, images, thumbnails, app_cost, app_name,
+                                store_uploaded=False):
     print('User is authenticated')
 
     content_imgs = []
@@ -122,7 +123,7 @@ async def process_authenticated(request, images, thumbnails, app_cost, app_name,
         uploaded_images_names.append(uploaded_image_name)
 
     options = await get_model_instance_fields_with_values(
-        (await BackgroundRemoverOptions.objects.aget_or_create(user=request.user))[0])
+        (await app_model_options.objects.aget_or_create(user=request.user))[0])
 
     body = {
         "uploaded_images_names": uploaded_images_names,  # available in S3
@@ -130,10 +131,10 @@ async def process_authenticated(request, images, thumbnails, app_cost, app_name,
         "uploaded_root_folder": 'media',
         "options": options,
     }
-    processed = await remove_background(body)
+    processed = await aws_lambda_function(body)
     thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
-        processed = await remove_background(body)
+        processed = await aws_lambda_function(body)
         thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
         await lower_credits_of_user(request.user, -app_cost)

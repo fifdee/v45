@@ -32,6 +32,7 @@ environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
 DEBUG = env('DEBUG')
 
+API_KEY_UPSCALE = env('API_KEY_UPSCALE')
 API_KEY_REMOVE_BACKGROUND = env('API_KEY_REMOVE_BACKGROUND')
 API_KEY_REMOVE_BACKGROUND_ISNET = env('API_KEY_REMOVE_BACKGROUND_ISNET')
 API_KEY_UPLOAD_BASE64 = env('API_KEY_UPLOAD_BASE64')
@@ -89,6 +90,7 @@ INSTALLED_APPS = [
 
     'parent.apps.ParentConfig',
     'background_remover.apps.BackgroundRemoverConfig',
+    'image_upscale.apps.ImageUpscaleConfig',
 
     'allauth',
     'allauth.account',
