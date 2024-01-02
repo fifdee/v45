@@ -3,6 +3,8 @@ from django.conf import settings
 
 
 async def send_request_to_aws(api_url, api_key, body_content):
+    print('options: ', body_content['options'])
+
     async with aiohttp.ClientSession() as session:
         params = {
             "body": body_content

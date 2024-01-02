@@ -72,8 +72,8 @@
                         let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(3000, image);
 
                         const timestamp = new Date().getTime();
-                        const image_base = get_base64_image(image, new_img_w, new_img_h, 'image/png', 0.85)
-                        const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 'image/png', 0.7)
+                        const image_base = get_base64_image(image, new_img_w, new_img_h, 0.85)
+                        const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 0.7)
 
                         const time_taken = new Date().getTime() - timestamp;
                         console.log('Time taken to resize and compress image: ' + time_taken + 'ms');

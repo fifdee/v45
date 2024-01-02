@@ -133,7 +133,18 @@
         return [new_img_w, new_img_h, new_thumb_w, new_thumb_h]
     }
 
-    function get_base64_image(image, width, height, format = 'image/jpeg', quality = 1) {
+    function get_base64_image(image, width, height, quality = 1) {
+        const input_image_extension = image.src.split(';')[0].split('/')[1];
+        console.log(input_image_extension)
+
+        let format = 'image/jpeg';
+
+        if (input_image_extension === 'png') {
+            format = 'image/png';
+        } else if (input_image_extension === 'webp') {
+            format = 'image/webp';
+        }
+
         if (!get_base64_image.canvas) {
             get_base64_image.canvas = document.createElement('canvas');
         }
