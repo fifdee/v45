@@ -36,6 +36,7 @@ API_KEY_UPSCALE = env('API_KEY_UPSCALE')
 API_KEY_REMOVE_BACKGROUND = env('API_KEY_REMOVE_BACKGROUND')
 API_KEY_REMOVE_BACKGROUND_ISNET = env('API_KEY_REMOVE_BACKGROUND_ISNET')
 API_KEY_UPLOAD_BASE64 = env('API_KEY_UPLOAD_BASE64')
+API_KEY_PATTERN_MAKER = env('API_KEY_PATTERN_MAKER')
 
 if not DEBUG:
     sentry_sdk.init(
@@ -91,6 +92,7 @@ INSTALLED_APPS = [
     'parent.apps.ParentConfig',
     'background_remover.apps.BackgroundRemoverConfig',
     'image_upscale.apps.ImageUpscaleConfig',
+    'pattern_maker.apps.PatternMakerConfig',
 
     'allauth',
     'allauth.account',

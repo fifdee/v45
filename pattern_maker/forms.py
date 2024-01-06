@@ -1,0 +1,24 @@
+from django import forms
+from django.forms import TextInput, NumberInput
+
+from pattern_maker.models import PatternMakerOptions
+
+
+class PatternMakerOptionsForm(forms.ModelForm):
+    class Meta:
+        model = PatternMakerOptions
+        exclude = ['user']
+
+        widgets = {
+            'chosen_background_color': TextInput(attrs={'type': 'color'}),
+        }
+
+        labels = {
+            'canvas_interior_width': 'Output pattern width (pixels)',
+            'canvas_interior_height': 'Output pattern height (pixels)',
+            'selected_option_max_image_size': 'Max image size (% of pattern size)',
+            'selected_option_rotation': 'Pasted image rotation',
+            'selected_option_horizontal_flip': 'Horizontal flip',
+            'selected_option_background_color': 'Background color',
+            'chosen_background_color': 'Pick your color',
+        }

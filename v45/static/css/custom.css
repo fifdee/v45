@@ -785,6 +785,10 @@ video {
   max-height: 3.5rem;
 }
 
+.max-h-24 {
+  max-height: 6rem;
+}
+
 .max-h-48 {
   max-height: 12rem;
 }
@@ -1419,4 +1423,3 @@ video {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
-

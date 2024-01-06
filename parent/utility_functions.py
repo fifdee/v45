@@ -12,15 +12,15 @@ async def get_images_list_from_post_request(request, name='image'):
     try:
         image = request.POST[f'{name}']
         images_list.append(image)
-
-        i = 2
-        while True:
-            image = request.POST[f'{name}{i}']
-            images_list.append(image)
-            i += 1
-
     except Exception as e:
         ...
+
+    for i in range(1, 300):
+        try:
+            image = request.POST[f'{name}{i}']
+            images_list.append(image)
+        except Exception as e:
+            ...
 
     return images_list
 

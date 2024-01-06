@@ -318,10 +318,12 @@ async def htmx_options_form_generic(request, app_name, form_class, model_class):
         options_form = form_class(request.POST, instance=options[0])
 
         if options_form.is_valid():
+            print('valid')
             await sync_to_async(options_form.save)()
             return render(request, f'{app_name}/options_form.html',
                           {'options_form': options_form, 'is_authenticated': True})
         else:
+            print('invalid')
             return render(request, f'{app_name}/options_form.html',
                           {'options_form': options_form, 'is_authenticated': True})
 

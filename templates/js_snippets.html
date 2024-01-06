@@ -17,6 +17,26 @@
         }
     }
 
+    function waitForElm(selector) {
+        return new Promise(resolve => {
+            if (document.querySelector(selector)) {
+                return resolve(document.querySelector(selector));
+            }
+
+            const observer = new MutationObserver(mutations => {
+                if (document.querySelector(selector)) {
+                    observer.disconnect();
+                    resolve(document.querySelector(selector));
+                }
+            });
+
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        });
+    }
+
     function hide_delayed(id) {
         setTimeout(function () {
             document.getElementById(id).classList.add('hidden');
@@ -135,7 +155,6 @@
 
     function get_base64_image(image, width, height, quality = 1) {
         const input_image_extension = image.src.split(';')[0].split('/')[1];
-        console.log(input_image_extension)
 
         let format = 'image/jpeg';
 
@@ -164,7 +183,7 @@
         const chosenImageForm = document.createElement('form');
         chosenImageForm.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
         chosenImageForm.setAttribute('hx-trigger', 'load');
-        if (post_url !== undefined ) {
+        if (post_url !== undefined) {
             chosenImageForm.setAttribute('hx-post', post_url);
             chosenImageForm.setAttribute('hx-swap', 'outerHTML');
             chosenImageForm.setAttribute('hx-encoding', 'multipart/form-data');
@@ -198,7 +217,7 @@
         // Append the img element to the chosen image div
         chosenImageForm.appendChild(imgElement);
 
-        if (post_url !== undefined ) {
+        if (post_url !== undefined) {
             const loadingOverlay = document.createElement('div');
             loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
 
@@ -213,6 +232,114 @@
 
         // Append the chosen image div to the #results section
         document.querySelector('#results').appendChild(chosenImageForm);
+    }
+
+    function add_selected_image_to_input(image_base, thumbnail_base, hash) {
+        const chosenImages = document.getElementById('chosen-images');
+        if (chosenImages.childElementCount >= 15) {
+            console.log('max images alert')
+            const alert = document.createElement('div');
+            alert.id = 'max-images-alert';
+            alert.classList.add('m-2', 'p-2', 'zoom-in-animation', 'relative');
+            alert.classList.add('static', 'max-h-24', 'z-0');
+            alert.innerHTML = 'No more images allowed.';
+            document.querySelector('#chosen-images').appendChild(alert);
+            remove_element_delayed('max-images-alert', 2000)
+
+            return;
+        }
+
+        let uuidInput = document.getElementById('uuid-input');
+        if (uuidInput) {
+            uuidInput.value = hash;
+        } else {
+            uuidInput = document.createElement('input');
+            uuidInput.id = 'uuid-input';
+            uuidInput.setAttribute('type', 'hidden');
+            uuidInput.setAttribute('name', 'uuid');
+            uuidInput.setAttribute('value', hash);
+            document.querySelector('body').appendChild(uuidInput);
+        }
+
+        // count number of child elements inside chosen-images
+        let next_image_id = document.getElementById('chosen-images').childElementCount + 1;
+        while (document.getElementById('chosen-image-' + next_image_id)) {
+            next_image_id++;
+        }
+
+        const imgElement = document.createElement('img');
+        imgElement.src = image_base
+        imgElement.id = 'chosen-image-' + next_image_id;
+        imgElement.alt = 'image';
+        imgElement.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+        imgElement.classList.add('static', 'max-h-24', 'z-0');
+
+        imgElement.setAttribute('onclick', 'remove_input_image("chosen-image-' + next_image_id + '")');
+
+        document.querySelector('#chosen-images').appendChild(imgElement);
+
+        show('create-pattern-button');
+    }
+
+    function remove_element(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.remove();
+        }
+    }
+
+    function remove_element_delayed(id, delay) {
+        setTimeout(function () {
+            remove_element(id);
+        }, delay);
+    }
+
+    function remove_input_image(id) {
+        remove_element(id)
+        remove_element('image-input-' + id.split('-')[2])
+        remove_element('thumbnail-input-' + id.split('-')[2])
+
+        const chosenImages = document.getElementById('chosen-images');
+        if (chosenImages.childElementCount === 0) {
+            hide('create-pattern-button');
+        }
+    }
+
+    function submit_new_form_htmx(post_url) {
+        const chosenImages = document.getElementById('chosen-images');
+        const chosenImagesForm = document.createElement('form');
+        chosenImagesForm.classList.add('m-2', 'p-2', 'chosen-images-form', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+        chosenImagesForm.setAttribute('hx-trigger', 'load');
+        chosenImagesForm.setAttribute('hx-post', post_url);
+        chosenImagesForm.setAttribute('hx-swap', 'outerHTML');
+        chosenImagesForm.setAttribute('hx-encoding', 'multipart/form-data');
+
+        const loadingOverlayImg = document.createElement('img');
+        loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+        loadingOverlayImg.alt = 'loading';
+        loadingOverlayImg.classList.add('animate-spin', 'h-44');
+
+        chosenImagesForm.appendChild(loadingOverlayImg);
+        document.getElementById('results').appendChild(chosenImagesForm);
+
+        for (let i = 0; i < chosenImages.childElementCount; i++) {
+            const imageInput = document.createElement('input');
+            imageInput.setAttribute('type', 'hidden');
+            imageInput.setAttribute('name', 'image' + (i + 1));
+            imageInput.setAttribute('value', chosenImages.children[i].src);
+            chosenImagesForm.appendChild(imageInput);
+
+            const thumbnailInput = document.createElement('input');
+            thumbnailInput.setAttribute('type', 'hidden');
+            thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));
+            thumbnailInput.setAttribute('value', chosenImages.children[i].src);
+            chosenImagesForm.appendChild(thumbnailInput);        }
+
+        const uuidInput = document.createElement('input');
+        uuidInput.setAttribute('type', 'hidden');
+        uuidInput.setAttribute('name', 'uuid');
+        uuidInput.setAttribute('value', document.getElementById('uuid-input').value);
+        chosenImagesForm.appendChild(uuidInput);
     }
 
 </script>

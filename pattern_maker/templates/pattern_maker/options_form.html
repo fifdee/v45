@@ -1,0 +1,100 @@
+{% load extras %}
+
+<form class=""
+      id="options-inner" hx-post="{% url 'pattern_maker:htmx_options_form' %}" hx-target="#options">
+    {% if not is_authenticated %}
+        {% include 'please_login_form.html' %}
+    {% endif %}
+
+    <table class="">
+        <tbody>
+        {{ options_form.non_field_errors }}
+        <tr>
+            <td class="">
+                {{ options_form.canvas_interior_width.label_tag }}
+            </td>
+            <td class="px-3">
+                {{ options_form.canvas_interior_width|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </td>
+        </tr>
+        <tr>
+            <td class="text-red-600" colspan="2">{{ options_form.canvas_interior_width.errors }}</td>
+        </tr>
+
+        <tr>
+            <td>
+                {{ options_form.canvas_interior_height.label_tag }}
+            </td>
+            <td class="px-3">
+                {{ options_form.canvas_interior_height|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </td>
+        </tr>
+        <tr>
+            <td class="text-red-600" colspan="2">{{ options_form.canvas_interior_height.errors }}</td>
+        </tr>
+
+        <tr>
+            <td>
+                {{ options_form.selected_option_max_image_size.label_tag }}
+            </td>
+            <td class="px-3">
+                {{ options_form.selected_option_max_image_size|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </td>
+        </tr>
+        <tr>
+            <td class="text-red-600" colspan="2">{{ options_form.selected_option_max_image_size.errors }}</td>
+        </tr>
+
+        <tr>
+            <td>
+                {{ options_form.selected_option_rotation.label_tag }}
+            </td>
+            <td class="px-3">
+                {{ options_form.selected_option_rotation|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </td>
+        </tr>
+        <tr>
+            <td class="text-red-600" colspan="2">{{ options_form.selected_option_rotation.errors }}</td>
+        </tr>
+
+        <tr>
+            <td>
+                {{ options_form.selected_option_horizontal_flip.label_tag }}
+            </td>
+            <td class="px-3">
+                {{ options_form.selected_option_horizontal_flip|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </td>
+        </tr>
+        <tr>
+            <td class="text-red-600" colspan="2">{{ options_form.selected_option_horizontal_flip.errors }}</td>
+        </tr>
+
+        <tr>
+            <td>
+                {{ options_form.selected_option_background_color.label_tag }}
+            </td>
+            <td class="px-3">
+                {{ options_form.selected_option_background_color|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </td>
+        </tr>
+        <tr>
+            <td class="text-red-600" colspan="2">{{ options_form.selected_option_background_color.errors }}</td>
+        </tr>
+
+        <tr {% if options_form.selected_option_background_color.value != 'chosen' %}class="hidden"{% endif %}>
+            <td>
+                {{ options_form.chosen_background_color.label_tag }}
+            </td>
+            <td class="px-3">
+                {{ options_form.chosen_background_color|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</form>
+
+<script>
+    document.getElementById("options-inner").addEventListener("change", function () {
+        htmx.trigger("#options-inner", "submit");
+    });
+</script>
