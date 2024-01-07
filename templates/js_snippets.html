@@ -159,7 +159,7 @@
         let format = 'image/jpeg';
 
         if (input_image_extension === 'png') {
-            format = 'image/png';
+            format = 'image/webp';
         } else if (input_image_extension === 'webp') {
             format = 'image/webp';
         }
@@ -236,7 +236,7 @@
 
     function add_selected_image_to_input(image_base, thumbnail_base, hash) {
         const chosenImages = document.getElementById('chosen-images');
-        if (chosenImages.childElementCount >= 15) {
+        if (chosenImages.childElementCount >= 10) {
             console.log('max images alert')
             const alert = document.createElement('div');
             alert.id = 'max-images-alert';
@@ -269,6 +269,7 @@
 
         const imgElement = document.createElement('img');
         imgElement.src = image_base
+        imgElement.dataset.thumbnail = thumbnail_base
         imgElement.id = 'chosen-image-' + next_image_id;
         imgElement.alt = 'image';
         imgElement.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
@@ -332,7 +333,7 @@
             const thumbnailInput = document.createElement('input');
             thumbnailInput.setAttribute('type', 'hidden');
             thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));
-            thumbnailInput.setAttribute('value', chosenImages.children[i].src);
+            thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail);
             chosenImagesForm.appendChild(thumbnailInput);        }
 
         const uuidInput = document.createElement('input');
