@@ -114,8 +114,13 @@
     }
 
     function set_url(url) {
-        window.history.pushState('main', '', location.origin + '/' + url + '/');
-        document.title = 'v45.org - ' + url.replaceAll('-', ' ')
+        if (url === '') {
+            window.history.pushState('main', '', location.origin);
+            document.title = 'v45.org'
+        } else {
+            window.history.pushState('main', '', location.origin + '/' + url + '/');
+            document.title = 'v45.org - ' + url.replaceAll('-', ' ')
+        }
     }
 
     function set_value(id, value) {

@@ -1,0 +1,41 @@
+{% load static %}
+
+{% include 'hidden_loading.html' %}
+<div id="app_content_inner" class="">
+    <section class="py-8 bg-white"
+             style="background-image: url('{% static "flex-ui-assets/elements/pattern-white.svg" %}'); background-position: center;">
+        <div class="container px-4 mx-auto">
+            <div class="max-w-5xl mx-auto">
+                <div class="mb-6">
+                    <h1 class="mb-2 text-2xl md:text-3xl font-bold">Image processing apps which save your time</h1>
+
+                    <div class="flex flex-wrap align-center">
+                        <div onclick="hide('app_content_inner');show('loading');set_url('background-remover')"
+                             hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
+                             hx-target="#app_content"
+                             hx-vals='{"update_is_authenticated":"yes"}'
+                             class="m-2 p-3 relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer">
+                            <h1 class="text-xl text-coolGray-500 font-medium">Background Remover</h1>
+                        </div>
+
+                        <div onclick="hide('app_content_inner');show('loading');set_url('image-upscale')"
+                             hx-post="{% url 'parent:load_template' 'image_upscale' 'image_upscale' %}"
+                             hx-target="#app_content"
+                             hx-vals='{"update_is_authenticated":"yes"}'
+                             class="m-2 p-3 relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer">
+                            <h1 class="text-xl text-coolGray-500 font-medium">Image Upscale</h1>
+                        </div>
+
+                        <div onclick="hide('app_content_inner');show('loading');set_url('pattern-maker')"
+                             hx-post="{% url 'parent:load_template' 'pattern_maker' 'pattern_maker' %}"
+                             hx-target="#app_content"
+                             hx-vals='{"update_is_authenticated":"yes"}'
+                             class="m-2 p-3 relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer">
+                            <h1 class="text-xl text-coolGray-500 font-medium">Seamless Pattern Maker</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

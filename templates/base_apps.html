@@ -7,8 +7,8 @@
                 <div class="block max-w-max cursor-pointer">
                     <div class="flex items-center"
                          onclick="hide('app_content_inner');show('loading');
-                            set_url('background-remover')"
-                         hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
+                            set_url('')"
+                         hx-post="{% url 'parent:load_template' 'generic' 'home' %}"
                          hx-target="#app_content"
                          hx-vals='{"update_is_authenticated":"yes"}'>
                         <img src="{% static 'images/logo.svg' %}" alt="v45.org" class="max-h-14 mr-2">
@@ -39,9 +39,9 @@
                 <div class="fixed -left-4 p-8 pl-12 max-w-xs w-9/12 z-50 bg-white">
                     <div class="block max-w-max cursor-pointer">
                         <div class="flex items-center"
-                             onclick="hide('app_content_inner');show('loading'); set_url('background-remover');
+                             onclick="hide('app_content_inner');show('loading'); set_url('');
                                 hide_delayed('navbar-menu');"
-                             hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
+                             hx-post="{% url 'parent:load_template' 'generic' 'home' %}"
                              hx-target="#app_content"
                              hx-vals='{"update_is_authenticated":"yes"}'>
                             <img src="{% static 'images/logo.svg' %}" alt="v45.org" class="max-h-14 mr-2">
@@ -226,9 +226,6 @@
                 </ul>
             </div>
         </div>
-        <noscript>
-            {% include 'javascript_required.html' %}
-        </noscript>
 
         {% if template_folder and template_name %}
             <div id="app_content" class="xl:ml-80"
@@ -238,12 +235,13 @@
             >
             </div>
         {% else %}
-            <div id="app_content" class="xl:ml-80"
-                 hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
-                 hx-trigger="load"
-                 hx-vals='{"update_is_authenticated":"yes"}'
-            >
+            <div id="app_content" class="xl:ml-80">
+                {% include 'home.html' %}
             </div>
         {% endif %}
+
+        <noscript>
+            {% include 'javascript_required.html' %}
+        </noscript>
     </section>
 </div>
