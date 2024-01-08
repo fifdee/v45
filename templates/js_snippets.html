@@ -145,10 +145,10 @@
             new_thumb_w = 256;
             new_thumb_h = 256 / aspectRatio;
         } else {
-            new_thumb_w = 256;
-            new_thumb_h = 256 * aspectRatio;
+            new_thumb_h = 256;
+            new_thumb_w = 256 * aspectRatio;
         }
-        console.log(new_img_w, new_img_h)
+        console.log(new_img_w, new_img_h, new_thumb_w, new_thumb_h)
 
         return [new_img_w, new_img_h, new_thumb_w, new_thumb_h]
     }
@@ -267,17 +267,32 @@
             next_image_id++;
         }
 
+        const divElement = document.createElement('div');
+        divElement.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+        divElement.setAttribute('onclick', 'remove_input_image("chosen-image-' + next_image_id + '")');
+        divElement.id = 'chosen-image-' + next_image_id;
+        divElement.dataset.thumbnail_base = thumbnail_base
+        divElement.dataset.image_base = image_base
+
         const imgElement = document.createElement('img');
-        imgElement.src = image_base
-        imgElement.dataset.thumbnail = thumbnail_base
-        imgElement.id = 'chosen-image-' + next_image_id;
+        imgElement.src = thumbnail_base
         imgElement.alt = 'image';
-        imgElement.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
         imgElement.classList.add('static', 'max-h-24', 'z-0');
 
-        imgElement.setAttribute('onclick', 'remove_input_image("chosen-image-' + next_image_id + '")');
+        const overlay = document.createElement('div');
+        overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0');
 
-        document.querySelector('#chosen-images').appendChild(imgElement);
+        const loadingOverlayImg = document.createElement('img');
+        loadingOverlayImg.src = '{% static 'images/remove.svg' %}';
+        loadingOverlayImg.alt = 'remove';
+        loadingOverlayImg.classList.add('max-h-8', 'zoom-in-animation', 'cursor-pointer');
+        overlay.appendChild(loadingOverlayImg);
+
+        divElement.appendChild(imgElement);
+        divElement.appendChild(overlay);
+
+        {#document.querySelector('#chosen-images').appendChild(imgElement);#}
+        document.querySelector('#chosen-images').appendChild(divElement);
 
         show('create-pattern-button');
     }
@@ -327,14 +342,15 @@
             const imageInput = document.createElement('input');
             imageInput.setAttribute('type', 'hidden');
             imageInput.setAttribute('name', 'image' + (i + 1));
-            imageInput.setAttribute('value', chosenImages.children[i].src);
+            imageInput.setAttribute('value', chosenImages.children[i].dataset.image_base);
             chosenImagesForm.appendChild(imageInput);
 
             const thumbnailInput = document.createElement('input');
             thumbnailInput.setAttribute('type', 'hidden');
             thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));
-            thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail);
-            chosenImagesForm.appendChild(thumbnailInput);        }
+            thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail_base);
+            chosenImagesForm.appendChild(thumbnailInput);
+        }
 
         const uuidInput = document.createElement('input');
         uuidInput.setAttribute('type', 'hidden');

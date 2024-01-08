@@ -6,91 +6,93 @@
         {% include 'please_login_form.html' %}
     {% endif %}
 
-    <table class="">
-        <tbody>
-        {{ options_form.non_field_errors }}
-        <tr>
-            <td class="">
-                {{ options_form.canvas_interior_width.label_tag }}
-            </td>
-            <td class="px-3">
-                {{ options_form.canvas_interior_width|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-            </td>
-        </tr>
-        <tr>
-            <td class="text-red-600" colspan="2">{{ options_form.canvas_interior_width.errors }}</td>
-        </tr>
+    {{ options_form.non_field_errors }}
 
-        <tr>
-            <td>
-                {{ options_form.canvas_interior_height.label_tag }}
-            </td>
-            <td class="px-3">
-                {{ options_form.canvas_interior_height|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-            </td>
-        </tr>
-        <tr>
-            <td class="text-red-600" colspan="2">{{ options_form.canvas_interior_height.errors }}</td>
-        </tr>
+    <div class="flex flex-wrap place-items-center">
+        <div class="">
+            {{ options_form.canvas_interior_width.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ options_form.canvas_interior_width|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ options_form.canvas_interior_width.errors }}</div>
+    </div>
 
-        <tr>
-            <td>
-                {{ options_form.selected_option_max_image_size.label_tag }}
-            </td>
-            <td class="px-3">
-                {{ options_form.selected_option_max_image_size|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-            </td>
-        </tr>
-        <tr>
-            <td class="text-red-600" colspan="2">{{ options_form.selected_option_max_image_size.errors }}</td>
-        </tr>
+    <div class="flex flex-wrap place-items-center mt-2">
+        <div>
+            {{ options_form.canvas_interior_height.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ options_form.canvas_interior_height|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ options_form.canvas_interior_height.errors }}</div>
+    </div>
 
-        <tr>
-            <td>
-                {{ options_form.selected_option_rotation.label_tag }}
-            </td>
-            <td class="px-3">
-                {{ options_form.selected_option_rotation|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-            </td>
-        </tr>
-        <tr>
-            <td class="text-red-600" colspan="2">{{ options_form.selected_option_rotation.errors }}</td>
-        </tr>
+    <div class="flex flex-wrap place-items-center mt-2">
+        <div>
+            {{ options_form.selected_option_max_image_size.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ options_form.selected_option_max_image_size|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ options_form.selected_option_max_image_size.errors }}</div>
+    </div>
 
-        <tr>
-            <td>
-                {{ options_form.selected_option_horizontal_flip.label_tag }}
-            </td>
-            <td class="px-3">
-                {{ options_form.selected_option_horizontal_flip|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-            </td>
-        </tr>
-        <tr>
-            <td class="text-red-600" colspan="2">{{ options_form.selected_option_horizontal_flip.errors }}</td>
-        </tr>
+    <div class="flex flex-wrap place-items-center mt-2">
+        <div>
+            {{ options_form.selected_option_rotation.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ options_form.selected_option_rotation|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ options_form.selected_option_rotation.errors }}</div>
+    </div>
 
-        <tr>
-            <td>
-                {{ options_form.selected_option_background_color.label_tag }}
-            </td>
-            <td class="px-3">
-                {{ options_form.selected_option_background_color|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-            </td>
-        </tr>
-        <tr>
-            <td class="text-red-600" colspan="2">{{ options_form.selected_option_background_color.errors }}</td>
-        </tr>
+    <div class="flex flex-wrap place-items-center mt-2">
+        <div>
+            {{ options_form.selected_option_horizontal_flip.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ options_form.selected_option_horizontal_flip|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ options_form.selected_option_horizontal_flip.errors }}</div>
+    </div>
 
-        <tr {% if options_form.selected_option_background_color.value != 'chosen' %}class="hidden"{% endif %}>
-            <td>
-                {{ options_form.chosen_background_color.label_tag }}
-            </td>
-            <td class="px-3">
-                {{ options_form.chosen_background_color|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-            </td>
-        </tr>
-        </tbody>
-    </table>
+    <div class="flex flex-wrap place-items-center mt-2">
+        <div>
+            {{ options_form.selected_option_background_color.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ options_form.selected_option_background_color|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ options_form.selected_option_background_color.errors }}</div>
+    </div>
+
+    <div class="flex flex-wrap place-items-center mt-2 {% if options_form.selected_option_background_color.value != 'chosen' %}hidden{% endif %}">
+        <div>
+            {{ options_form.chosen_background_color.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ options_form.chosen_background_color|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ options_form.chosen_background_color.errors }}</div>
+    </div>
+
+
 </form>
 
 <script>
