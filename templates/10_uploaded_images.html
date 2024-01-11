@@ -1,0 +1,30 @@
+{% load static %}
+
+{% for recently_processed_image in recently_processed_images %}
+    <div class="m-2 p-1 relative rounded-lg border-2 border-yellow-500 zoom-in-animation"
+         id="image-uploaded-{{ recently_processed_image.id }}"
+         data-thumbnail_name="{{ recently_processed_image.thumbnail_name }}"
+    >
+        <div id="" class="flex justify-center items-center">
+            <div onclick="check_or_uncheck('{{ recently_processed_image.image_url }}',
+                    '{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.thumbnail_name }}');
+                    toggle('check-{{ recently_processed_image.thumbnail_name }}');"
+                 class="text-center cursor-pointer zoom-in-animation">
+                <img class="max-h-12" src="{{ recently_processed_image.thumbnail_url }}" alt="">
+                <img id="check-{{ recently_processed_image.thumbnail_name }}"
+                     class="max-h-12 absolute top-1/2 left-1/2 z-10 transform -translate-x-1/2 -translate-y-1/2 hidden"
+                     src="{% static 'images/check.png' %}"
+                     alt="check">
+            </div>
+        </div>
+
+        {% if forloop.first %}
+            <div hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' type app_name recently_processed_image_index %}"
+                 hx-target="#modal-recent-uploaded"
+                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images"}'
+                 hx-trigger="revealed" hx-swap="beforeend"></div>
+        {% endif %}
+    </div>
+{% empty %}
+    {#    No more images#}
+{% endfor %}

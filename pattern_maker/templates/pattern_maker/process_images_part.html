@@ -12,29 +12,61 @@
                     </div>
                 </details>
             </div>
-            <div onclick="set_value('select-images', '')"
-                 class="w-full lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mb-2">
-                <div class="flex flex-wrap -m-3">
-                    <div class="w-full">
 
-                        <div class="relative flex flex-col items-center justify-center p-6 h-44 text-center text-yellow-500 focus-within:border-yellow-500">
-                            <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
-                                 alt="select images">
+            <div class="flex flex-wrap w-full">
+                <div onclick="show_images_on_server_modal();"
+                     class="w-full md:w-1/2"
+                     hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'user_uploaded' '0' %}"
+                     hx-target="#modal-recent-uploaded"
+                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images"}'
+                     hx-trigger="click" hx-swap="beforeend"
+                >
+                    <div class="">
+                        <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                            <div class="relative flex flex-col items-center justify-center p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                                <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                                     alt="select images">
 
-                            <p class="mb-1 text-xl text-coolGray-800 font-medium">
-                                <span class="">Select images</span>
-                                <span>or drag and drop</span>
-                            </p>
-                            <p class="text-coolGray-500 font-medium">PNG</p>
-                            <input id="select-images"
-                                   class="absolute top-0 left-0 w-full h-full opacity-0"
-                                   name="images"
-                                   accept="image/png"
-                                   type="file" multiple
-                                   aria-label="Select images"
-                            >
+                                <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
+                                    <span class="">Select images</span>
+                                    <span class="text-yellow-600 inline-block">from server <img class="max-h-8 inline-block"
+                                             alt="cloud"
+                                             src="{% static 'images/cloud.svg' %}">
+                                    </span>
+                                </p>
+                                <p class="text-coolGray-500 font-medium">previously uploaded</p>
+                            </div>
+
                         </div>
+                    </div>
+                </div>
 
+                <div onclick="set_value('select-images', '')"
+                     class="w-full md:w-1/2">
+                    <div class="">
+                        <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                            <div class="relative flex flex-col items-center justify-center p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                                <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                                     alt="select images">
+
+                                <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
+                                    <span class="">Select images</span>
+                                    <span class="text-yellow-600 inline-block">from device <img class="max-h-8 inline-block"
+                                             alt="device"
+                                             src="{% static 'images/device.svg' %}">
+                                    </span>
+                                </p>
+                                <p class="text-coolGray-500 font-medium">transparent PNG</p>
+                                <input id="select-images"
+                                       class="absolute top-0 left-0 w-full h-full opacity-0"
+                                       name="images"
+                                       accept="image/png"
+                                       type="file" multiple
+                                       aria-label="Select images"
+                                >
+                            </div>
+
+                        </div>
                     </div>
                 </div>
             </div>

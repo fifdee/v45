@@ -1,6 +1,7 @@
 from django.urls import path
 
-from parent.views import htmx_show_recently_processed_image, htmx_get_current_credits, htmx_clear, htmx_load_template, \
+from parent.views import htmx_show_recently_uploaded_or_processed_images, htmx_get_current_credits, htmx_clear, \
+    htmx_load_template, \
     delete_image, htmx_credits_pack_code, htmx_get_credits_cost
 
 app_name = 'parent'
@@ -10,8 +11,9 @@ urlpatterns = [
     path('get-current-credits', htmx_get_current_credits, name='get_current_credits'),
     path('htmx-credits-pack-code', htmx_credits_pack_code, name='htmx_credits_pack_code'),
     path('htmx-get-credits-cost/<app_name>', htmx_get_credits_cost, name='htmx_get_credits_cost'),
-    path('htmx-show-recently-processed-image/<app_name>/<index>', htmx_show_recently_processed_image,
-         name='htmx_show_recently_processed_image'),
+    path('htmx-show-recently-uploaded-or-processed-images/<app_name>/<type>/<index>',
+         htmx_show_recently_uploaded_or_processed_images,
+         name='htmx_show_recently_uploaded_or_processed_images'),
     path('htmx-clear', htmx_clear, name='clear'),
     path('htmx-load-template/<app_name>/<template_name>', htmx_load_template, name='load_template'),
 ]

@@ -11,10 +11,17 @@
 
     function getWebGLFingerprint() {
         const canvas = document.createElement('canvas');
-        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-        if (gl) {
-            const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-            return gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+
+        if (!getWebGLFingerprint.gl) {
+            getWebGLFingerprint.gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+        }
+
+        if (getWebGLFingerprint.gl) {
+            const debugInfo = getWebGLFingerprint.gl.getExtension('WEBGL_debug_renderer_info');
+            const vendor = getWebGLFingerprint.gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL);
+            const renderer = getWebGLFingerprint.gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+
+            return vendor + renderer;
         }
         return 'WebGLNotSupported';
     }
@@ -34,10 +41,8 @@
         const webGLFingerprint = getWebGLFingerprint();
         const hardwareConcurrency = navigator?.hardwareConcurrency;
         const languages = navigator?.languages;
-        const userAgent = navigator?.userAgent;
 
-        // Combine all data into a string
-        const dataToHash = fonts + webGLFingerprint + hardwareConcurrency + languages + userAgent;
+        const dataToHash = fonts + webGLFingerprint + hardwareConcurrency + languages;
         const hash = await sha256(dataToHash);
         return hash;
     }

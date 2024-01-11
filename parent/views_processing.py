@@ -1,14 +1,18 @@
 import threading
+import uuid
 
+from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.shortcuts import render
 
 from parent.aws_lambda_generic import upload_base64
+from parent.forms import ImageAsUrlCheck
 from parent.models import UsageCost, UploadedImage
 from parent.utility_functions import get_images_list_from_post_request, base64_image_verified, time_to_log_in, \
     get_model_class_fields_with_default_values, decode_base64_file, get_model_instance_fields_with_values, \
     create_image_from_url_save_to_db
-from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user
+from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user, \
+    generate_private_s3_url
 
 
 async def perform_action_generic(request, app_name, aws_lambda_function, app_model_options, store_uploaded):
@@ -20,8 +24,26 @@ async def perform_action_generic(request, app_name, aws_lambda_function, app_mod
             images = await get_images_list_from_post_request(request)
             thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
 
-            for image in images:
+            images_to_verify = []
+            thumbnails_to_verify = []
+
+            try:
+                for image, thumbnail in zip(images, thumbnails):
+                    form = ImageAsUrlCheck({'image': image, 'thumbnail': thumbnail})
+                    if not form.is_valid():
+                        images_to_verify.append(image)
+                        thumbnails_to_verify.append(thumbnail)
+            except Exception as e:
+                print(e)
+                return render(request, 'processing_error.html', {'processing_error': str(e)[:100]})
+
+            for image in images_to_verify:
                 if not await base64_image_verified(image):
+                    return render(request, 'processing_error.html',
+                                  {'processing_error': 'Selected file is broken or not an image'})
+
+            for thumbnail in thumbnails_to_verify:
+                if not await base64_image_verified(thumbnail):
                     return render(request, 'processing_error.html',
                                   {'processing_error': 'Selected file is broken or not an image'})
 
@@ -51,6 +73,10 @@ async def process_unauthenticated(request, aws_lambda_function, app_model_option
     uploaded_urls = []
 
     for image in images:
+        if image.startswith('http'):
+            uploaded_urls.append(image)
+            continue
+
         uploaded = await upload_base64(image)
         uploaded_url = uploaded.get('image_url')
         if not uploaded_url:
@@ -91,16 +117,24 @@ async def process_authenticated(request, aws_lambda_function, app_model_options,
                                 store_uploaded=False):
     print('User is authenticated')
 
+    uploaded_urls = []
+
     content_imgs = []
     content_thumbnails = []
     try:
         for image in images:
+            if image.startswith('http'):
+                uploaded_urls.append(image)
+                continue
             content_img = await decode_base64_file(image)
             content_imgs.append(content_img)
 
         for thumbnail in thumbnails:
+            if thumbnail.startswith('http'):
+                uploaded_urls.append(thumbnail)
+                continue
             content_thumbnail = await decode_base64_file(thumbnail)
-            content_thumbnails.append(content_thumbnail)
+            content_thumbnails.append({'content_thumbnail': content_thumbnail, 'base_thumbnail_short': thumbnail[:150]})
     except Exception as e:
         print(e)
         return render(request, 'processing_error.html', {'processing_error': str(e)[:100]})
@@ -114,23 +148,33 @@ async def process_authenticated(request, aws_lambda_function, app_model_options,
     uploaded_images_names = []
     for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
         uploaded_image = await UploadedImage.objects.acreate(user=request.user, image=content_img,
-                                                             thumbnail=content_thumbnail,
+                                                             thumbnail=content_thumbnail['content_thumbnail'],
                                                              type='user_uploaded',
                                                              app_name=app_name)
         uploaded_image_name = uploaded_image.image.name
         print(f'uploaded_image_name: {uploaded_image_name}')
         uploaded_images.append(uploaded_image)
         uploaded_images_names.append(uploaded_image_name)
+        content_thumbnail['uploaded_image'] = uploaded_image
 
     options = await get_model_instance_fields_with_values(
         (await app_model_options.objects.aget_or_create(user=request.user))[0])
 
+    for uploaded_image_name in uploaded_images_names:
+        url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
+        uploaded_urls.append(await url)
+
     body = {
-        "uploaded_images_names": uploaded_images_names,  # available in S3
-        "uploaded_bucket_name": settings.AWS_STORAGE_BUCKET_NAME,
-        "uploaded_root_folder": 'media',
+        "input_image_urls": uploaded_urls,
         "options": options,
     }
+
+    # body = {
+    #     "uploaded_images_names": uploaded_images_names,  # available in S3
+    #     "uploaded_bucket_name": settings.AWS_STORAGE_BUCKET_NAME,
+    #     "uploaded_root_folder": 'media',
+    #     "options": options,
+    # }
     processed = await aws_lambda_function(body)
     thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
@@ -161,11 +205,25 @@ async def process_authenticated(request, aws_lambda_function, app_model_options,
         for uploaded_image in uploaded_images:
             thread = threading.Thread(target=uploaded_image.delete, args=(), daemon=True)
             thread.start()
+    else:
+        thread = threading.Thread(target=remove_if_already_uploaded, args=(request, content_thumbnails), daemon=True)
+        thread.start()
+        # prevents storing same image twice or more if using image selected from device another time
+        # example: go to pattern maker, select image from device, click create pattern twice
 
     return render(request, 'processed_image.html',
                   {
                       'thumbnail_base64': thumbnail_base64,
                       'output_image_url': output_image_url,
-                      'id': uploaded_images[0].id,  # TODO check how to handle multiple images
+                      'id': f'processed-{str(uuid.uuid4())[0:8]}',
                       'is_authenticated': True,
                   })
+
+
+def remove_if_already_uploaded(request, content_thumbnails):
+    for thumbnail in content_thumbnails:
+        if thumbnail['base_thumbnail_short'] in request.session.get('base_thumbnails_short', []):
+            thumbnail['uploaded_image'].delete()
+        else:
+            request.session['base_thumbnails_short'] = request.session.get('base_thumbnails_short', []) + [
+                thumbnail['base_thumbnail_short']]

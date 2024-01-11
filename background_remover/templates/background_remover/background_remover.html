@@ -23,10 +23,11 @@
                             <div id="rpi"
                                  onclick="show('loading');hide('app_content_inner');"
                                  class="text-md p-1 text-coolGray-500 hover:text-yellow-500 cursor-pointer"
-                                 hx-post="{% url 'parent:load_template' 'generic' 'recently_processed_images' %}"
+                                 hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
                                  hx-vals='{
                                             "is_authenticated": {{ is_authenticated|lower }},
                                             "app_title": "Background Remover",
+                                            "type": "processed",
                                             "template_name": "background_remover"
                                          }'
                                  hx-target="#app_content">

@@ -13,4 +13,4 @@ async def htmx_options_form(request):
 async def perform_action(request):
     print('perform_action')
     return await perform_action_generic(request, 'pattern_maker', pattern_maker_aws, PatternMakerOptions,
-                                        store_uploaded=False)
+                                        store_uploaded=True)

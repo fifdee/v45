@@ -38,7 +38,7 @@
 
 <div class="recently-processed-images-request"
      hx-trigger="load"
-     hx-post="{% url 'parent:htmx_show_recently_processed_image' template_name 0 %}"
+     hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' template_name type 0 %}"
      hx-vals='{"is_authenticated": {{ is_authenticated|lower }} }'
      hx-target="#recent">
 </div>

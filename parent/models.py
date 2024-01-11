@@ -33,7 +33,7 @@ class UsageCost(models.Model):
 class UUID(models.Model):
     unique_id = models.CharField(max_length=255, unique=True)
     user = models.ManyToManyField(User)  # in case JS generated UUID is not unique (unlikely)
-    credits = models.IntegerField(default=50)
+    credits = models.IntegerField(default=25)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -81,7 +81,7 @@ class UploadedImage(models.Model):
     def save(
             self, force_insert=False, force_update=False, using=None, update_fields=None
     ):
-        if UploadedImage.objects.filter(user=self.user).count() >= settings.MAX_IMAGES_PER_USER:
-            UploadedImage.objects.filter(user=self.user).order_by('created_at')[0].delete()
+        if UploadedImage.objects.filter(user=self.user, type=self.type).count() >= settings.MAX_IMAGES_PER_USER:
+            UploadedImage.objects.filter(user=self.user, type=self.type).order_by('created_at')[0].delete()
 
         super().save(force_insert, force_update, using, update_fields)

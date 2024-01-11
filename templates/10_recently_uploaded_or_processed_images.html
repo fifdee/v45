@@ -1,0 +1,44 @@
+{% load static %}
+
+{% for recently_processed_image in recently_processed_images %}
+    <div class="recently-processed-images-request m-2 p-2 relative rounded-lg border-2 border-yellow-500 zoom-in-animation min-w-full"
+         id="image-{{ recently_processed_image.id }}"
+    >
+        <div class="flex justify-center items-center">
+            <img onclick="show_base_modal('{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.image_url }}', '{{ recently_processed_image.id }}');"
+                 class="text-center max-h-48 cursor-pointer zoom-in-animation"
+                 src="{{ recently_processed_image.thumbnail_url }}"
+                 alt="">
+        </div>
+
+        <div class="flex justify-between mt-2 mx-4 relative zoom-in-animation">
+            <img hx-post="{% url 'parent:delete_image' recently_processed_image.id %}"
+                 hx-sync="#image-{{ recently_processed_image.id }}:queue"
+                 hx-swap="None"
+                 class="flex justify-start max-h-8 cursor-pointer mt-1 p-1" src="{% static 'images/trash.svg' %}"
+                 alt="delete"
+                 hx-on="htmx:beforeRequest:delete_thumbnail('image-{{ recently_processed_image.id }}')"
+            >
+            <a class="flex justify-end mx-4" href="{{ recently_processed_image.image_url }}"><img
+                    class="max-h-8 mt-1 p-1"
+                    src="{% static 'images/download.svg' %}"
+                    alt="download"></a>
+        </div>
+
+        <div id="htmx-trash-request"
+             hx-trigger="click from:#image-{{ recently_processed_image.id }}"
+             hx-post="{% url 'parent:load_template' 'generic' 'modal-trash-image' %}"
+             hx-target="#modal-trash-image"
+             hx-vals='{"recently_processed_image_id": {{ recently_processed_image.id }},"is_authenticated": {{ is_authenticated|lower }} }'
+        ></div>
+
+        {% if forloop.first %}
+            <div hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' type app_name recently_processed_image_index %}"
+                 hx-target="#recent"
+                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }} }'
+                 hx-trigger="revealed" hx-swap="beforeend"></div>
+        {% endif %}
+    </div>
+{% empty %}
+    No more images
+{% endfor %}

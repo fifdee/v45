@@ -2,6 +2,10 @@
 
 {% include 'hidden_loading.html' %}
 
+<dialog id="images-on-server-modal">
+    {% include 'images_on_server_modal.html' %}
+</dialog>
+
 <div id="app_content_inner">
     <div class="py-0 lg:py-5">
         <section class="bg-white overflow-hidden"
@@ -20,10 +24,11 @@
                             <div id="rpi"
                                  onclick="show('loading');hide('app_content_inner');"
                                  class="text-md p-1 text-coolGray-500 hover:text-yellow-500 cursor-pointer"
-                                 hx-post="{% url 'parent:load_template' 'generic' 'recently_processed_images' %}"
+                                 hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
                                  hx-vals='{
                                             "is_authenticated": {{ is_authenticated|lower }},
                                             "app_title": "Pattern Maker",
+                                            "type": "processed",
                                             "template_name": "pattern_maker"
                                          }'
                                  hx-target="#app_content">
@@ -55,11 +60,6 @@
                             type="submit">Create pattern
                     </button>
                 </div>
-
-{#                <form id="chosen-images-form" hx-post="{% url 'pattern_maker:perform_action' %}"#}
-{#                      hx-encoding="multipart/form-data">#}
-{##}
-{#                </form>#}
 
                 <div id="results"
                      class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
@@ -93,7 +93,7 @@
                         const time_taken = new Date().getTime() - timestamp;
                         console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
 
-                        add_selected_image_to_input(image_base, thumbnail_base, hash)
+                        add_selected_image_to_input(image_base, thumbnail_base, thumbnail_base, hash)
 
                         // Process the next image in the queue
                         displaySelectedImages(files, index + 1);
@@ -153,4 +153,24 @@
     } catch (e) {
         console.log(e);
     }
+
+    try {
+        const observer2 = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                    toggle_if_chosen();
+                });
+            });
+        });
+
+        observer2.observe(document.querySelector('#modal-recent-uploaded'), {
+            childList: true,
+        });
+        observer2.observe(document.querySelector('#modal-recent-server'), {
+            childList: true,
+        });
+    } catch (e) {
+        console.log(e);
+    }
+
 </script>

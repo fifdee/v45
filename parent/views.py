@@ -136,15 +136,14 @@ def generate_private_s3_url(filename):
 
 
 @sync_to_async
-def get_recently_processed_image(request, app_name, index):
-    t1 = time.time()
-
+def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
     if int(index) == 0:
-        recently_processed_images = UploadedImage.objects.filter(user=request.user, app_name=app_name,
-                                                                 type='processed').order_by('-created_at')[0:300]
-
+        recent_images = UploadedImage.objects.filter(user=request.user, app_name=app_name,
+                                                     type=type).order_by('-created_at')[0:500]
+        print(request.user, app_name, type, index)
+        print(f'len(recent_images): {len(recent_images)}')
         request.session['recent'] = []
-        for image in recently_processed_images:
+        for image in recent_images:
             request.session['recent'].append({
                 'image_name': image.image.name,
                 'thumbnail_name': image.thumbnail.name,
@@ -153,18 +152,20 @@ def get_recently_processed_image(request, app_name, index):
     else:
         ...
 
-    image = request.session['recent'][int(index)]
+    images = request.session['recent'][int(index):int(index) + 5]
 
-    print(time.time() - t1)
+    output = []
+    for image in images:
+        image_url = generate_private_s3_url(image['image_name'])
+        thumbnail_url = generate_private_s3_url(image['thumbnail_name'])
+        id = image['id']
+        output.append({'image_url': image_url,
+                       'thumbnail_url': thumbnail_url,
+                       'thumbnail_name': image['thumbnail_name'],
+                       'id': id
+                       })
 
-    image_url = generate_private_s3_url(image['image_name'])
-    thumbnail_url = generate_private_s3_url(image['thumbnail_name'])
-    id = image['id']
-
-    return {'image_url': image_url,
-            'thumbnail_url': thumbnail_url,
-            'id': id
-            }
+    return output
 
 
 async def delete_image(request, image_id):
@@ -203,14 +204,16 @@ async def htmx_get_user_email(request):
             f'{await get_user_email(request.user)}')
 
 
-async def htmx_show_recently_processed_image(request, app_name, index):
+async def htmx_show_recently_uploaded_or_processed_images(request, app_name, type, index):
     if request.method == 'POST':
         print(f'htmx_show_recently_processed_image, request.POST:')
         try:
-            recently_processed_image = await get_recently_processed_image(request, app_name, index)
+            recently_processed_images = await get_x_recently_uploaded_or_processed_images(request, app_name, type,
+                                                                                          index)
 
-            context = {'recently_processed_image': recently_processed_image,
-                       'recently_processed_image_index': int(index) + 1,
+            context = {'recently_processed_images': recently_processed_images,
+                       'recently_processed_image_index': int(index) + len(recently_processed_images),
+                       'type': type,
                        'app_name': app_name}
 
             for key, value in request.POST.items():
@@ -220,11 +223,14 @@ async def htmx_show_recently_processed_image(request, app_name, index):
                 else:
                     context[key] = value
 
-            return render(request, f'recently_processed_image.html',
+            if context.get('template_to_load'):
+                return render(request, f'{context["template_to_load"]}.html', context=context)
+
+            return render(request, f'10_recently_uploaded_or_processed_images.html',
                           context=context)
         except Exception as e:
             print(e)
-            return HttpResponse('No more images to show')
+            return HttpResponse('No more images')
 
 
 async def htmx_clear(request):

@@ -5,7 +5,6 @@
         try {
             document.getElementById(id).classList.remove('hidden');
         } catch (e) {
-            {#console.log('Element with ID ' + id + ' not found.')#}
         }
     }
 
@@ -13,7 +12,13 @@
         try {
             document.getElementById(id).classList.add('hidden');
         } catch (e) {
-            {#console.log('Element with ID ' + id + ' not found.')#}
+        }
+    }
+
+    function toggle(id) {
+        try {
+            document.getElementById(id).classList.toggle('hidden');
+        } catch (e) {
         }
     }
 
@@ -65,6 +70,19 @@
             let element = elements[i];
             htmx.trigger(element, 'htmx:abort')
         }
+    }
+
+    function show_images_on_server_modal() {
+        remove_content('modal-recent-uploaded');
+        remove_content('modal-recent-server');
+
+        let dialog = document.getElementById('images-on-server-modal');
+        dialog.showModal();
+    }
+
+    function close_images_on_server_modal() {
+        let dialog = document.getElementById('images-on-server-modal');
+        dialog.close();
     }
 
     function show_base_modal(thumbnail_url, image_url, image_id) {
@@ -239,7 +257,7 @@
         document.querySelector('#results').appendChild(chosenImageForm);
     }
 
-    function add_selected_image_to_input(image_base, thumbnail_base, hash) {
+    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon=true) {
         const chosenImages = document.getElementById('chosen-images');
         if (chosenImages.childElementCount >= 10) {
             console.log('max images alert')
@@ -274,29 +292,43 @@
 
         const divElement = document.createElement('div');
         divElement.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-        divElement.setAttribute('onclick', 'remove_input_image("chosen-image-' + next_image_id + '")');
         divElement.id = 'chosen-image-' + next_image_id;
-        divElement.dataset.thumbnail_base = thumbnail_base
-        divElement.dataset.image_base = image_base
+        divElement.dataset.thumbnail = thumbnail
+        divElement.dataset.image = image
+        divElement.dataset.thumbnail_name = thumbnail_name
 
         const imgElement = document.createElement('img');
-        imgElement.src = thumbnail_base
+        imgElement.src = thumbnail
         imgElement.alt = 'image';
         imgElement.classList.add('static', 'max-h-24', 'z-0');
 
         const overlay = document.createElement('div');
         overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0');
 
-        const loadingOverlayImg = document.createElement('img');
-        loadingOverlayImg.src = '{% static 'images/remove.svg' %}';
-        loadingOverlayImg.alt = 'remove';
-        loadingOverlayImg.classList.add('max-h-8', 'zoom-in-animation', 'cursor-pointer');
-        overlay.appendChild(loadingOverlayImg);
+        const removeOverlayImg = document.createElement('img');
+        removeOverlayImg.src = '{% static 'images/remove.svg' %}';
+        removeOverlayImg.alt = 'remove';
+        removeOverlayImg.classList.add('max-h-8', 'zoom-in-animation', 'cursor-pointer');
+        removeOverlayImg.setAttribute('onclick', 'remove_input_image("chosen-image-' + next_image_id + '")');
+        overlay.appendChild(removeOverlayImg);
+
+        const overlay_2 = document.createElement('div');
+        overlay_2.classList.add('z-10', 'absolute', 'bottom-0', 'left-0');
+
+        const infoOverlayImg = document.createElement('img');
+        if (device_icon){
+            infoOverlayImg.src = '{% static 'images/device.svg' %}';
+        } else {
+            infoOverlayImg.src = '{% static 'images/cloud.svg' %}';
+        }
+        infoOverlayImg.alt = 'remove';
+        infoOverlayImg.classList.add('max-h-8', 'zoom-in-animation');
+        overlay_2.appendChild(infoOverlayImg);
 
         divElement.appendChild(imgElement);
         divElement.appendChild(overlay);
+        divElement.appendChild(overlay_2);
 
-        {#document.querySelector('#chosen-images').appendChild(imgElement);#}
         document.querySelector('#chosen-images').appendChild(divElement);
 
         show('create-pattern-button');
@@ -347,13 +379,13 @@
             const imageInput = document.createElement('input');
             imageInput.setAttribute('type', 'hidden');
             imageInput.setAttribute('name', 'image' + (i + 1));
-            imageInput.setAttribute('value', chosenImages.children[i].dataset.image_base);
+            imageInput.setAttribute('value', chosenImages.children[i].dataset.image);
             chosenImagesForm.appendChild(imageInput);
 
             const thumbnailInput = document.createElement('input');
             thumbnailInput.setAttribute('type', 'hidden');
             thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));
-            thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail_base);
+            thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail);
             chosenImagesForm.appendChild(thumbnailInput);
         }
 
@@ -364,4 +396,68 @@
         chosenImagesForm.appendChild(uuidInput);
     }
 
+    async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name) {
+        const uniqueIdentifier = await generateUniqueIdentifier();
+
+        const chosenImages = document.getElementById('chosen-images');
+        for (let i = 0; i < chosenImages.childElementCount; i++) {
+            if (chosenImages.children[i].dataset.thumbnail_name === thumbnail_name) {
+                remove_input_image(chosenImages.children[i].id);
+                return;
+            }
+        }
+
+        add_selected_image_to_input(image_url, thumbnail_url, thumbnail_name, uniqueIdentifier, false);
+    }
+
+    function toggle_if_chosen() {
+        let chosen_images = document.getElementById('chosen-images');
+
+        let chosen_images_thumbnail_names = Array.from(chosen_images.children).map(function (element) {
+            return element.dataset.thumbnail_name;
+        });
+
+        let modal_recent_uploaded = document.getElementById('modal-recent-uploaded');
+        let modal_recent_uploaded_thumbnail_names = Array.from(modal_recent_uploaded.children).map(function (element) {
+            return element.dataset.thumbnail_name;
+        });
+
+        let modal_recent_server = document.getElementById('modal-recent-server');
+        let modal_recent_server_thumbnail_names = Array.from(modal_recent_server.children).map(function (element) {
+            return element.dataset.thumbnail_name;
+        });
+
+        if (modal_recent_uploaded_thumbnail_names.length > 0) {
+            for (let i = 0; i < modal_recent_uploaded_thumbnail_names.length; i++) {
+               if (chosen_images_thumbnail_names.includes(modal_recent_uploaded_thumbnail_names[i])) {
+                   show('check-' + modal_recent_uploaded_thumbnail_names[i]);
+               } else {
+                   hide('check-' + modal_recent_uploaded_thumbnail_names[i]);
+                }
+            }
+        }
+
+        if (modal_recent_server_thumbnail_names.length > 0) {
+            for (let i = 0; i < modal_recent_server_thumbnail_names.length; i++) {
+                if (chosen_images_thumbnail_names.includes(modal_recent_server_thumbnail_names[i])) {
+                    show('check-' + modal_recent_server_thumbnail_names[i]);
+                } else {
+                    hide('check-' + modal_recent_server_thumbnail_names[i]);
+                }
+            }
+        }
+    }
+
+    function getBase64Image(img) {
+        if (!getBase64Image.canvas) {
+            getBase64Image.canvas = document.createElement('canvas');
+        }
+
+        getBase64Image.canvas.width = img.width;
+        getBase64Image.canvas.height = img.height;
+        let ctx = getBase64Image.canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        let dataURL = getBase64Image.canvas.toDataURL("image/png");
+        return dataURL.replace(/^data:image\/?[A-z]*;base64,/);
+    }
 </script>
