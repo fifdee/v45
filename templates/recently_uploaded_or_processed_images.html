@@ -9,7 +9,7 @@
                 <div class="mx-1 mt-3">
                     <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
                         {{ app_title }} </h1>
-                    <span class="mb-0 font-heading text-coolGray-500 md:leading-15 text-md">(Recently processed images)</span>
+                    <span class="mb-0 font-heading text-coolGray-500 md:leading-15 text-md">{{ subtitle|default:'(Recently processed images)' }}</span>
                     {% if is_authenticated %}
                         <div id="process-switch">
                             <div id="rpi"

@@ -131,7 +131,7 @@ async def process_authenticated(request, aws_lambda_function, app_model_options,
 
         for thumbnail in thumbnails:
             if thumbnail.startswith('http'):
-                uploaded_urls.append(thumbnail)
+                # uploaded_urls.append(thumbnail)
                 continue
             content_thumbnail = await decode_base64_file(thumbnail)
             content_thumbnails.append({'content_thumbnail': content_thumbnail, 'base_thumbnail_short': thumbnail[:150]})

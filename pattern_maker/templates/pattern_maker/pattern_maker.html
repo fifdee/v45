@@ -27,7 +27,8 @@
                                  hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
                                  hx-vals='{
                                             "is_authenticated": {{ is_authenticated|lower }},
-                                            "app_title": "Pattern Maker",
+                                            "app_title": "Seamless Pattern Maker",
+                                            "subtitle": "(Recently generated patterns)",
                                             "type": "processed",
                                             "template_name": "pattern_maker"
                                          }'

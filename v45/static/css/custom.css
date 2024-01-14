@@ -799,6 +799,10 @@ video {
   max-height: 2rem;
 }
 
+.max-h-4 {
+  max-height: 1rem;
+}
+
 .max-h-96 {
   max-height: 24rem;
 }
