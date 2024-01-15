@@ -13,18 +13,7 @@
         <div class="grid gap-2 grid-cols-2 place-items-center">
             <div class="flex flex-wrap justify-center w-full p-2">
                 <h1 class="text-md lg:text-xl font-semibold text-center text-coolGray-800">
-                    Uploaded by you {% if is_authenticated %}<span
-                        onclick="close_images_on_server_modal();show('loading');hide('app_content_inner');"
-                        hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
-                        hx-vals='{
-                                            "is_authenticated": {{ is_authenticated|lower }},
-                                            "app_title": "Seamless Pattern Maker",
-                                            "subtitle": "(Recently uploaded images)",
-                                            "type": "user_uploaded",
-                                            "template_name": "pattern_maker"
-                                         }'
-                        hx-target="#app_content">
-                    (<img src="{% static 'images/trash.svg' %}" alt="remove" class="max-h-8 p-1 inline-block cursor-pointer">)</span>
+                    Uploaded by you {% if is_authenticated %}<span id="modal-images-on-server-upload-delete"></span>
                 {% else %}
                     <p>(you need to be logged in to use this feature)</p>
                 {% endif %}

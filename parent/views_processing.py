@@ -117,64 +117,25 @@ async def process_authenticated(request, aws_lambda_function, app_model_options,
                                 store_uploaded=False):
     print('User is authenticated')
 
-    uploaded_urls = []
-
-    content_imgs = []
-    content_thumbnails = []
-    try:
-        for image in images:
-            if image.startswith('http'):
-                uploaded_urls.append(image)
-                continue
-            content_img = await decode_base64_file(image)
-            content_imgs.append(content_img)
-
-        for thumbnail in thumbnails:
-            if thumbnail.startswith('http'):
-                # uploaded_urls.append(thumbnail)
-                continue
-            content_thumbnail = await decode_base64_file(thumbnail)
-            content_thumbnails.append({'content_thumbnail': content_thumbnail, 'base_thumbnail_short': thumbnail[:150]})
-    except Exception as e:
-        print(e)
-        return render(request, 'processing_error.html', {'processing_error': str(e)[:100]})
-
     if await get_current_credits_of_user(request.user) < app_cost:
         return render(request, 'please_buy_credits.html')
 
     await lower_credits_of_user(request.user, app_cost)
 
+    uploaded_urls = []
     uploaded_images = []
-    uploaded_images_names = []
-    for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
-        uploaded_image = await UploadedImage.objects.acreate(user=request.user, image=content_img,
-                                                             thumbnail=content_thumbnail['content_thumbnail'],
-                                                             type='user_uploaded',
-                                                             app_name=app_name)
-        uploaded_image_name = uploaded_image.image.name
-        print(f'uploaded_image_name: {uploaded_image_name}')
-        uploaded_images.append(uploaded_image)
-        uploaded_images_names.append(uploaded_image_name)
-        content_thumbnail['uploaded_image'] = uploaded_image
+    content_thumbnails = []
+
+    await perform_upload(request, app_name, images, thumbnails, uploaded_urls, uploaded_images, content_thumbnails)
 
     options = await get_model_instance_fields_with_values(
         (await app_model_options.objects.aget_or_create(user=request.user))[0])
-
-    for uploaded_image_name in uploaded_images_names:
-        url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
-        uploaded_urls.append(await url)
 
     body = {
         "input_image_urls": uploaded_urls,
         "options": options,
     }
 
-    # body = {
-    #     "uploaded_images_names": uploaded_images_names,  # available in S3
-    #     "uploaded_bucket_name": settings.AWS_STORAGE_BUCKET_NAME,
-    #     "uploaded_root_folder": 'media',
-    #     "options": options,
-    # }
     processed = await aws_lambda_function(body)
     thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
@@ -227,3 +188,80 @@ def remove_if_already_uploaded(request, content_thumbnails):
         else:
             request.session['base_thumbnails_short'] = request.session.get('base_thumbnails_short', []) + [
                 thumbnail['base_thumbnail_short']]
+
+
+async def perform_upload_only_generic(request, app_name):
+    print('perform_upload_only_generic')
+    try:
+        if request.method == 'POST':
+            images = await get_images_list_from_post_request(request)
+            thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
+
+            for image in images:
+                if not await base64_image_verified(image):
+                    return render(request, 'processing_error.html',
+                                  {'processing_error': 'Selected file is broken or not an image'})
+
+            for thumbnail in thumbnails:
+                if not await base64_image_verified(thumbnail):
+                    return render(request, 'processing_error.html',
+                                  {'processing_error': 'Selected file is broken or not an image'})
+
+            uploaded_urls = []
+            uploaded_images = []
+
+            await perform_upload(request, app_name, images, thumbnails, uploaded_urls, uploaded_images, [])
+
+            context = {}
+            recently_processed_images = []
+            for uploaded_image in uploaded_images:
+                recently_processed_images.append({
+                    'id': uploaded_image.id,
+                    'thumbnail_name': uploaded_image.thumbnail.name,
+                    'image_url': await sync_to_async(generate_private_s3_url)(uploaded_image.image.name),
+                    'thumbnail_url': await sync_to_async(generate_private_s3_url)(uploaded_image.thumbnail.name),
+                    'fresh_upload': True,
+                })
+            context['recently_processed_images'] = recently_processed_images
+
+            return render(request, '10_uploaded_images.html', context)
+
+    except Exception as e:
+        print(e)
+        return render(request, 'processing_error.html', {'processing_error': f'{str(e)[:50]}...'})
+
+
+async def perform_upload(request, app_name, images, thumbnails, uploaded_urls, uploaded_images, content_thumbnails):
+    content_imgs = []
+    try:
+        for image in images:
+            if image.startswith('http'):
+                uploaded_urls.append(image)
+                continue
+            content_img = await decode_base64_file(image)
+            content_imgs.append(content_img)
+
+        for thumbnail in thumbnails:
+            if thumbnail.startswith('http'):
+                continue
+            content_thumbnail = await decode_base64_file(thumbnail)
+            content_thumbnails.append({'content_thumbnail': content_thumbnail, 'base_thumbnail_short': thumbnail[:150]})
+    except Exception as e:
+        print(e)
+        return render(request, 'processing_error.html', {'processing_error': str(e)[:100]})
+
+    uploaded_images_names = []
+    for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
+        uploaded_image = await UploadedImage.objects.acreate(user=request.user, image=content_img,
+                                                             thumbnail=content_thumbnail['content_thumbnail'],
+                                                             type='user_uploaded',
+                                                             app_name=app_name)
+        uploaded_image_name = uploaded_image.image.name
+        print(f'uploaded_image_name: {uploaded_image_name}')
+        uploaded_images.append(uploaded_image)
+        uploaded_images_names.append(uploaded_image_name)
+        content_thumbnail['uploaded_image'] = uploaded_image
+
+    for uploaded_image_name in uploaded_images_names:
+        url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
+        uploaded_urls.append(await url)

@@ -15,6 +15,7 @@
 
             <div class="flex flex-wrap w-full">
                 <div onclick="show_images_on_server_modal();"
+                     id="show-images-on-server-element"
                      class="w-full md:w-1/2"
                      {% if is_authenticated %}
                      hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'user_uploaded' '0' %}"
@@ -37,6 +38,20 @@
                                     </span>
                                 </p>
                                 <p class="text-coolGray-500 font-medium">previously uploaded</p>
+                                {% if is_authenticated %}
+                                <div hx-post="{% url 'parent:load_template' 'generic' 'modal_images_on_server_upload_delete' %}"
+                                     hx-target="#modal-images-on-server-upload-delete"
+                                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }},
+                                                "template_name": "pattern_maker",
+                                                "app_name": "pattern_maker",
+                                                "app_title": "Seamless Pattern Maker",
+                                                "subtitle": "(previously uploaded images)",
+                                                "resize_value": 1200
+                                                }'
+                                     hx-trigger="click from:#show-images-on-server-element" hx-swap="outerHTML"
+                                     class="hidden">
+                                </div>
+                                {% endif %}
                             </div>
 
                         </div>

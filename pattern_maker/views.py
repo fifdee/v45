@@ -1,6 +1,7 @@
 from pattern_maker.aws_lambda import pattern_maker_aws
 from parent.views import htmx_options_form_generic
 from parent.views_processing import perform_action_generic
+from parent.views_processing import perform_upload_only_generic
 from pattern_maker.forms import PatternMakerOptionsForm
 from pattern_maker.models import PatternMakerOptions
 

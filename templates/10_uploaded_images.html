@@ -18,7 +18,7 @@
             </div>
         </div>
 
-        {% if forloop.first %}
+        {% if forloop.first and not recently_processed_image.fresh_upload %}
             <div hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' type app_name recently_processed_image_index %}"
                  hx-target="#modal-recent-uploaded"
                  hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images"}'
