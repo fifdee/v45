@@ -1,7 +1,7 @@
 {% load static %}
 
 <section
-        class="fixed top-0 left-0 right-0 bottom-0 flex items-center w-full h-full p-2 bg-coolGray-800 bg-opacity-80 overflow-y-auto">
+        class="fixed top-0 left-0 right-0 bottom-0 flex items-center w-full h-full p-2 bg-coolGray-800 bg-opacity-80">
     <div class="max-w-5xl w-full m-auto p-2 bg-white rounded-md">
 
         <div class="flex flex-wrap justify-center w-full p-2">
@@ -26,16 +26,18 @@
             </div>
         </div>
 
-        <div class="grid gap-2 grid-cols-2 place-items-center">
-            <div id="modal-recent-uploaded"
-                 class="flex flex-wrap mb-2 justify-center align-center">
+        <div class="overflow-y-auto" style="max-height: 60vh;">
+            <div class="grid gap-2 grid-cols-2 place-items-center">
+                <div id="modal-recent-uploaded"
+                     class="flex flex-wrap mb-2 justify-center align-center">
 
-            </div>
+                </div>
 
-            <div id="modal-recent-server"
-                 class="flex flex-wrap mb-2 justify-center align-center">
+                <div id="modal-recent-server"
+                     class="flex flex-wrap mb-2 justify-center align-center">
 
 
+                </div>
             </div>
         </div>
 
