@@ -126,7 +126,7 @@ async def process_authenticated(request, aws_lambda_function, app_model_options,
     uploaded_images = []
     content_thumbnails = []
 
-    await perform_upload(request, app_name, images, thumbnails, uploaded_urls, uploaded_images, content_thumbnails)
+    await perform_upload(request, app_name, 'user_uploaded', images, thumbnails, uploaded_urls, uploaded_images, content_thumbnails)
 
     options = await get_model_instance_fields_with_values(
         (await app_model_options.objects.aget_or_create(user=request.user))[0])
@@ -190,7 +190,7 @@ def remove_if_already_uploaded(request, content_thumbnails):
                 thumbnail['base_thumbnail_short']]
 
 
-async def perform_upload_only_generic(request, app_name):
+async def perform_upload_only_generic(request, app_name, type):
     print('perform_upload_only_generic')
     try:
         if request.method == 'POST':
@@ -210,7 +210,7 @@ async def perform_upload_only_generic(request, app_name):
             uploaded_urls = []
             uploaded_images = []
 
-            await perform_upload(request, app_name, images, thumbnails, uploaded_urls, uploaded_images, [])
+            await perform_upload(request, app_name, type, images, thumbnails, uploaded_urls, uploaded_images, [])
 
             context = {}
             recently_processed_images = []
@@ -231,7 +231,7 @@ async def perform_upload_only_generic(request, app_name):
         return render(request, 'processing_error.html', {'processing_error': f'{str(e)[:50]}...'})
 
 
-async def perform_upload(request, app_name, images, thumbnails, uploaded_urls, uploaded_images, content_thumbnails):
+async def perform_upload(request, app_name, type, images, thumbnails, uploaded_urls, uploaded_images, content_thumbnails):
     content_imgs = []
     try:
         for image in images:
@@ -254,7 +254,7 @@ async def perform_upload(request, app_name, images, thumbnails, uploaded_urls, u
     for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
         uploaded_image = await UploadedImage.objects.acreate(user=request.user, image=content_img,
                                                              thumbnail=content_thumbnail['content_thumbnail'],
-                                                             type='user_uploaded',
+                                                             type=type,
                                                              app_name=app_name)
         uploaded_image_name = uploaded_image.image.name
         print(f'uploaded_image_name: {uploaded_image_name}')

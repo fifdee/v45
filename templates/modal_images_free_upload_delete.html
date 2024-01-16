@@ -1,0 +1,91 @@
+{% load static %}
+<div id="modal-images-free-upload-delete">
+    <span onclick="" class="cursor-pointer">
+        <input id="select-images-upload-only"
+               class="absolute opacity-0"
+               name="images-upload-only-free"
+               accept="image/png"
+               type="file" multiple
+               aria-label="Select images"
+               style="max-width: 40px;"
+        >
+        <img src="{% static 'images/upload.svg' %}" alt="upload"
+             class="max-h-8 p-0 mx-4 inline-block">
+    </span>
+
+    <span onclick="close_images_on_server_modal();show('loading');hide('app_content_inner');"
+          hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
+          hx-vals='{
+                                                "is_authenticated": {{ is_authenticated|lower }},
+                                                "app_title": "{{ app_title }}",
+                                                "subtitle": "{{ subtitle }}",
+                                                "type": "free",
+                                                "template_name": "{{ template_name }}"
+                                             }'
+          hx-target="#app_content">
+                        <img src="{% static 'images/trash.svg' %}" alt="remove"
+                             class="max-h-8 p-1 mx-4 inline-block cursor-pointer">
+    </span>
+</div>
+
+<script>
+    function resizeAndCompressImagesForUploadFree(files) {
+        function displaySelectedImagesForUploadFree(files, index) {
+            if (index < files.length) {
+                const file = files[index];
+                const reader = new FileReader();
+                reader.onload = function () {
+                    const image = new Image();
+                    image.src = reader.result;
+                    image.onload = function () {
+                        let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height({{ resize_value }}, image);
+
+                        const image_base = get_base64_image(image, new_img_w, new_img_h, 0.85)
+                        const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 0.7)
+
+                        add_selected_image_to_recent_uploaded(image_base, thumbnail_base,  "{% url 'parent:perform_upload_only' app_name 'free' %}", 'modal-recent-free')
+
+                        // Process the next image in the queue
+                        displaySelectedImagesForUploadFree(files, index + 1);
+                    };
+                };
+
+                reader.readAsDataURL(file);
+                console.log('Uploading image ' + (index + 1) + ' of ' + files.length);
+            }
+        }
+
+        // Start the process with the first image
+        displaySelectedImagesForUploadFree(files, 0);
+    }
+
+    try {
+        const fileInput = document.querySelector('input[name="images-upload-only-free"]');
+        fileInput.addEventListener('change', async (event) => {
+            const selectedFiles = event.target.files;
+            resizeAndCompressImagesForUploadFree(selectedFiles);
+        });
+    } catch (e) {
+        console.log(e);
+    }
+</script>
+
+<script>
+    try {
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                    if (node.classList && node.classList.contains('chosen-image-upload')) {
+                        htmx.process(node);
+                    }
+                });
+            });
+        });
+
+        observer.observe(document.querySelector('#modal-recent-free'), {
+            childList: true,
+        });
+    } catch (e) {
+        console.log(e);
+    }
+</script>

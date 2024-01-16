@@ -10,7 +10,7 @@
                             set_url('')"
                          hx-post="{% url 'parent:load_template' 'generic' 'home' %}"
                          hx-target="#app_content"
-                         hx-vals='{"update_is_authenticated":"yes"}'>
+                         hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'>
                         <img src="{% static 'images/logo.svg' %}" alt="v45.org" class="max-h-14 mr-2">
                         <div>
                             <p class="text-coolGray-900 font-heading font-bold text-3xl"
@@ -43,7 +43,7 @@
                                 hide_delayed('navbar-menu');"
                              hx-post="{% url 'parent:load_template' 'generic' 'home' %}"
                              hx-target="#app_content"
-                             hx-vals='{"update_is_authenticated":"yes"}'>
+                             hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'>
                             <img src="{% static 'images/logo.svg' %}" alt="v45.org" class="max-h-14 mr-2">
                             <div>
                                 <p class="text-coolGray-900 font-heading font-bold text-3xl"
@@ -61,7 +61,7 @@
                         set_url('background-remover')"
                             hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
                             hx-target="#app_content"
-                            hx-vals='{"update_is_authenticated":"yes"}'
+                            hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                         >
                             <div class="cursor-pointer px-3 py-2 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
                             >
@@ -79,7 +79,7 @@
                         set_url('image-upscale')"
                             hx-post="{% url 'parent:load_template' 'image_upscale' 'image_upscale' %}"
                             hx-target="#app_content"
-                            hx-vals='{"update_is_authenticated":"yes"}'
+                            hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                         >
                             <div class="cursor-pointer px-3 py-2 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
                             >
@@ -97,7 +97,7 @@
                         set_url('pattern-maker')"
                             hx-post="{% url 'parent:load_template' 'pattern_maker' 'pattern_maker' %}"
                             hx-target="#app_content"
-                            hx-vals='{"update_is_authenticated":"yes"}'
+                            hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                         >
                             <div class="cursor-pointer px-3 py-2 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
                             >
@@ -120,7 +120,7 @@
                     {% if is_authenticated %}
                         <li hx-post="{% url 'parent:load_template' 'generic' 'user_profile' %}"
                             hx-target="#app_content"
-                            hx-vals='{"update_is_authenticated":"yes"}'
+                            hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                             onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');
                             set_url('user-profile')">
                             <div class="cursor-pointer px-3 py-2 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
@@ -186,7 +186,7 @@
                 <ul class="px-4 mb-8">
                     <li hx-post="{% url 'parent:load_template' 'generic' 'privacy-policy' %}"
                         hx-target="#app_content"
-                        hx-vals='{"update_is_authenticated":"yes"}'
+                        hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                         onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('privacy-policy')">
                         <div class="cursor-pointer px-3 py-2 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
                         >
@@ -205,7 +205,7 @@
                     </li>
                     <li hx-post="{% url 'parent:load_template' 'generic' 'general-terms-conditions' %}"
                         hx-target="#app_content"
-                        hx-vals='{"update_is_authenticated":"yes"}'
+                        hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                         onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('terms-of-use')">
                         <div class="cursor-pointer px-3 py-2 flex items-center justify-between text-coolGray-500 hover:text-yellow-500 hover:bg-coolGray-50 rounded-md"
                         >
@@ -231,7 +231,7 @@
             <div id="app_content" class="xl:ml-80"
                  hx-post="{% url 'parent:load_template' template_folder template_name %}"
                  hx-trigger="load"
-                 hx-vals='{"update_is_authenticated":"yes", "get_social_login_url": "yes"}'
+                 hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes","get_social_login_url": "yes"}'
             >
             </div>
         {% else %}

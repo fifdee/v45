@@ -68,7 +68,7 @@ class UploadedImage(models.Model):
     image = models.ImageField(upload_to=user_directory_path)
     thumbnail = models.ImageField(upload_to=user_directory_path)
     app_name = models.CharField(max_length=255, default='background_remover')
-    type = models.CharField(max_length=255, default='user_uploaded')
+    type = models.CharField(max_length=255, default='user_uploaded')  # user_uploaded, processed, free
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

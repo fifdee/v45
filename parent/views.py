@@ -43,12 +43,16 @@ async def terms_of_use(request):
 
 async def home(request):
     return render(request, 'base.html',
-                  {'is_authenticated': await is_authenticated(request)})
+                  {
+                      'is_authenticated': await is_authenticated(request),
+                      'is_admin': await is_admin(request),
+                  })
 
 
 async def specific_page(request, template_folder, template_name):
     return render(request, 'base.html',
                   {'is_authenticated': await is_authenticated(request),
+                   'is_admin': await is_admin(request),
                    'template_folder': template_folder,
                    'template_name': template_name})
 
@@ -57,6 +61,7 @@ async def specific_app(request, app_name):
     app_name = app_name.replace('-', '_')
     return render(request, 'base.html',
                   {'is_authenticated': await is_authenticated(request),
+                   'is_admin': await is_admin(request),
                    'template_folder': app_name,
                    'template_name': app_name})
 
@@ -85,6 +90,14 @@ async def favicon_view(request):
 @sync_to_async
 def is_authenticated(request):
     if request.user.is_authenticated:
+        return True
+    else:
+        return False
+
+
+@sync_to_async
+def is_admin(request):
+    if request.user.is_superuser:
         return True
     else:
         return False
@@ -137,32 +150,53 @@ def generate_private_s3_url(filename):
 
 @sync_to_async
 def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
-    if int(index) == 0:
-        recent_images = UploadedImage.objects.filter(user=request.user, app_name=app_name,
-                                                     type=type).order_by('-created_at')[0:500]
-        print(request.user, app_name, type, index)
-        print(f'len(recent_images): {len(recent_images)}')
-        request.session['recent'] = []
-        for image in recent_images:
-            request.session['recent'].append({
-                'image_name': image.image.name,
-                'thumbnail_name': image.thumbnail.name,
-                'id': image.id
-            })
-    else:
-        ...
+    # session_key = f'recent_{app_name}_{type}'
+    # print(session_key)
+    #
+    # if int(index) == 0:
+    #     if type != 'free':
+    #         recent_images = UploadedImage.objects.filter(user=request.user, app_name=app_name,
+    #                                                      type=type).order_by('-created_at')[0:500]
+    #     else:
+    #         recent_images = UploadedImage.objects.filter(app_name=app_name,
+    #                                                      type=type).order_by('-created_at')[0:500]
+    #     print(request.user, app_name, type, index)
+    #     request.session[session_key] = []
+    #     for image in recent_images:
+    #         request.session[session_key].append({
+    #             'image_name': image.image.name,
+    #             'thumbnail_name': image.thumbnail.name,
+    #             'id': image.id
+    #         })
+    #
+    # else:
+    #     ...
+    #
+    # print(f'len(request.session[{session_key}]): {len(request.session[session_key])}')
+    #
+    # images = request.session[session_key][int(index):int(index) + 5]
 
-    images = request.session['recent'][int(index):int(index) + 5]
+    if type == 'free':
+        images = UploadedImage.objects.filter(app_name=app_name,
+                                              type=type).order_by('-created_at')[int(index):int(index) + 5]
+    else:
+        images = UploadedImage.objects.filter(user=request.user, app_name=app_name,
+                                              type=type).order_by('-created_at')[int(index):int(index) + 5]
 
     output = []
     for image in images:
-        image_url = generate_private_s3_url(image['image_name'])
-        thumbnail_url = generate_private_s3_url(image['thumbnail_name'])
-        id = image['id']
-        output.append({'image_url': image_url,
-                       'thumbnail_url': thumbnail_url,
-                       'thumbnail_name': image['thumbnail_name'],
-                       'id': id
+        # image_url = generate_private_s3_url(image['image_name'])
+        # thumbnail_url = generate_private_s3_url(image['thumbnail_name'])
+        # id = image['id']
+        # output.append({'image_url': image_url,
+        #                'thumbnail_url': thumbnail_url,
+        #                'thumbnail_name': image['thumbnail_name'],
+        #                'id': id
+        #                })
+        output.append({'image_url': generate_private_s3_url(image.image.name),
+                       'thumbnail_url': generate_private_s3_url(image.thumbnail.name),
+                       'thumbnail_name': image.thumbnail.name,
+                       'id': image.id
                        })
 
     return output
@@ -212,7 +246,7 @@ async def htmx_show_recently_uploaded_or_processed_images(request, app_name, typ
                                                                                           index)
 
             context = {'recently_processed_images': recently_processed_images,
-                       'recently_processed_image_index': int(index) + len(recently_processed_images),
+                       f'recently_processed_image_index': int(index) + len(recently_processed_images),
                        'type': type,
                        'app_name': app_name}
 
@@ -220,6 +254,8 @@ async def htmx_show_recently_uploaded_or_processed_images(request, app_name, typ
                 print(f'{key}: {value}')
                 if key == 'is_authenticated' and value == 'true':
                     context['is_authenticated'] = True
+                elif key == 'is_admin' and value == 'true':
+                    context['is_admin'] = True
                 else:
                     context[key] = value
 
@@ -251,6 +287,11 @@ async def htmx_load_template(request, app_name, template_name):
                     context['is_authenticated'] = await is_authenticated(request)
             elif key == 'is_authenticated' and value == 'true':
                 context['is_authenticated'] = True
+            elif key == 'update_is_admin':
+                if value == 'yes':
+                    context['is_admin'] = await is_admin(request)
+            elif key == 'is_admin' and value == 'true':
+                context['is_admin'] = True
             elif key == 'get_social_login_url':
                 if value == 'yes':
                     context['social_login_url'] = await provider_login_url(request, 'google')

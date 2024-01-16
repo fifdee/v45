@@ -74,7 +74,7 @@
 
     function show_images_on_server_modal() {
         remove_content('modal-recent-uploaded');
-        remove_content('modal-recent-server');
+        remove_content('modal-recent-free');
 
         let dialog = document.getElementById('images-on-server-modal');
         dialog.showModal();
@@ -201,7 +201,7 @@
         return canvas.toDataURL(format, quality);
     }
 
-    function add_selected_image_to_recent_uploaded(image_base, thumbnail_base, post_url) {
+    function add_selected_image_to_recent_uploaded(image_base, thumbnail_base, post_url, id_to_insert) {
         const chosenImageForm = document.createElement('form');
         chosenImageForm.classList.add('m-2', 'p-1', 'chosen-image-upload', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
         chosenImageForm.setAttribute('hx-trigger', 'load');
@@ -243,7 +243,7 @@
             chosenImageForm.appendChild(loadingOverlay);
         }
 
-        document.querySelector('#modal-recent-uploaded').prepend(chosenImageForm);
+        document.getElementById(id_to_insert).prepend(chosenImageForm);
     }
 
     function add_selected_image_to_results(image_base, thumbnail_base, hash, post_url) {
@@ -467,7 +467,7 @@
             return element.dataset.thumbnail_name;
         });
 
-        let modal_recent_server = document.getElementById('modal-recent-server');
+        let modal_recent_server = document.getElementById('modal-recent-free');
         let modal_recent_server_thumbnail_names = Array.from(modal_recent_server.children).map(function (element) {
             return element.dataset.thumbnail_name;
         });

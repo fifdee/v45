@@ -21,19 +21,19 @@
             </div>
             <div class="flex flex-wrap justify-center w-full p-2">
                 <h1 class="text-md lg:text-xl font-semibold text-center text-coolGray-800">
-                    Free to use
+                    Free to use {% if is_admin %}<span id="modal-images-free-upload-delete"></span>{% endif %}
                 </h1>
             </div>
         </div>
 
         <div class="overflow-y-auto" style="max-height: 60vh;">
-            <div class="grid gap-2 grid-cols-2 place-items-center">
+            <div class="grid gap-2 grid-cols-2" style="place-items: start center;">
                 <div id="modal-recent-uploaded"
                      class="flex flex-wrap mb-2 justify-center align-center">
 
                 </div>
 
-                <div id="modal-recent-server"
+                <div id="modal-recent-free"
                      class="flex flex-wrap mb-2 justify-center align-center">
 
 

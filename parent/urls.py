@@ -17,5 +17,5 @@ urlpatterns = [
          name='htmx_show_recently_uploaded_or_processed_images'),
     path('htmx-clear', htmx_clear, name='clear'),
     path('htmx-load-template/<app_name>/<template_name>', htmx_load_template, name='load_template'),
-    path('upload-only/<app_name>', perform_upload_only_generic, name='perform_upload_only'),
+    path('upload-only/<app_name>/<type>/', perform_upload_only_generic, name='perform_upload_only'),
 ]

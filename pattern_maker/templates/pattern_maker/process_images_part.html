@@ -17,12 +17,12 @@
                 <div onclick="show_images_on_server_modal();"
                      id="show-images-on-server-element"
                      class="w-full md:w-1/2"
-                     {% if is_authenticated %}
+                        {% if is_authenticated %}
                      hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'user_uploaded' '0' %}"
                      hx-target="#modal-recent-uploaded"
                      hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images"}'
                      hx-trigger="click" hx-swap="beforeend"
-                     {% endif %}
+                        {% endif %}
                 >
                     <div class="">
                         <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
@@ -32,28 +32,51 @@
 
                                 <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
                                     <span class="">Select images</span>
-                                    <span class="text-yellow-600 inline-block">from server <img class="max-h-8 inline-block"
-                                             alt="cloud"
-                                             src="{% static 'images/cloud.svg' %}">
+                                    <span class="text-yellow-600 inline-block">from server <img
+                                            class="max-h-8 inline-block"
+                                            alt="cloud"
+                                            src="{% static 'images/cloud.svg' %}">
                                     </span>
                                 </p>
                                 <p class="text-coolGray-500 font-medium">previously uploaded</p>
                                 {% if is_authenticated %}
-                                <div hx-post="{% url 'parent:load_template' 'generic' 'modal_images_on_server_upload_delete' %}"
-                                     hx-target="#modal-images-on-server-upload-delete"
-                                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }},
-                                                "template_name": "pattern_maker",
-                                                "app_name": "pattern_maker",
-                                                "app_title": "Seamless Pattern Maker",
-                                                "subtitle": "(previously uploaded images)",
-                                                "resize_value": 1200
-                                                }'
-                                     hx-trigger="click from:#show-images-on-server-element" hx-swap="outerHTML"
-                                     class="hidden">
+                                    <div hx-post="{% url 'parent:load_template' 'generic' 'modal_images_on_server_upload_delete' %}"
+                                         hx-target="#modal-images-on-server-upload-delete"
+                                         hx-vals='{"is_authenticated": {{ is_authenticated|lower }},
+                                                                                "template_name": "pattern_maker",
+                                                                                "app_name": "pattern_maker",
+                                                                                "app_title": "Seamless Pattern Maker",
+                                                                                "subtitle": "(previously uploaded images)",
+                                                                                "resize_value": 1200
+                                                                                }'
+                                         hx-trigger="click from:#show-images-on-server-element" hx-swap="outerHTML"
+                                         class="hidden">
+                                    </div>
+                                {% endif %}
+                                <div id="show-images-free-element"
+                                     class="hidden"
+                                     hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'free' '0' %}"
+                                     hx-target="#modal-recent-free"
+                                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "is_admin": {{ is_admin|lower }}, "template_to_load": "10_uploaded_images"}'
+                                     hx-trigger="click from:#show-images-on-server-element" hx-swap="beforeend">
+
                                 </div>
+                                {% if is_admin %}
+                                    <div hx-post="{% url 'parent:load_template' 'generic' 'modal_images_free_upload_delete' %}"
+                                         hx-target="#modal-images-free-upload-delete"
+                                         hx-vals='{"is_authenticated": {{ is_authenticated|lower }},
+                                                                                "is_admin": {{ is_admin|lower }},
+                                                                                "template_name": "pattern_maker",
+                                                                                "app_name": "pattern_maker",
+                                                                                "app_title": "Seamless Pattern Maker",
+                                                                                "subtitle": "(previously uploaded images)",
+                                                                                "resize_value": 1200
+                                                                                }'
+                                         hx-trigger="click from:#show-images-on-server-element" hx-swap="outerHTML"
+                                         class="hidden">
+                                    </div>
                                 {% endif %}
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -68,9 +91,10 @@
 
                                 <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
                                     <span class="">Select images</span>
-                                    <span class="text-yellow-600 inline-block">from device <img class="max-h-8 inline-block"
-                                             alt="device"
-                                             src="{% static 'images/device.svg' %}">
+                                    <span class="text-yellow-600 inline-block">from device <img
+                                            class="max-h-8 inline-block"
+                                            alt="device"
+                                            src="{% static 'images/device.svg' %}">
                                     </span>
                                 </p>
                                 <p class="text-coolGray-500 font-medium">transparent PNG</p>
