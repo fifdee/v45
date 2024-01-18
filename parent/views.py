@@ -150,32 +150,6 @@ def generate_private_s3_url(filename):
 
 @sync_to_async
 def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
-    # session_key = f'recent_{app_name}_{type}'
-    # print(session_key)
-    #
-    # if int(index) == 0:
-    #     if type != 'free':
-    #         recent_images = UploadedImage.objects.filter(user=request.user, app_name=app_name,
-    #                                                      type=type).order_by('-created_at')[0:500]
-    #     else:
-    #         recent_images = UploadedImage.objects.filter(app_name=app_name,
-    #                                                      type=type).order_by('-created_at')[0:500]
-    #     print(request.user, app_name, type, index)
-    #     request.session[session_key] = []
-    #     for image in recent_images:
-    #         request.session[session_key].append({
-    #             'image_name': image.image.name,
-    #             'thumbnail_name': image.thumbnail.name,
-    #             'id': image.id
-    #         })
-    #
-    # else:
-    #     ...
-    #
-    # print(f'len(request.session[{session_key}]): {len(request.session[session_key])}')
-    #
-    # images = request.session[session_key][int(index):int(index) + 5]
-
     if type == 'free':
         images = UploadedImage.objects.filter(app_name=app_name,
                                               type=type).order_by('-created_at')[int(index):int(index) + 5]
@@ -185,14 +159,6 @@ def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
 
     output = []
     for image in images:
-        # image_url = generate_private_s3_url(image['image_name'])
-        # thumbnail_url = generate_private_s3_url(image['thumbnail_name'])
-        # id = image['id']
-        # output.append({'image_url': image_url,
-        #                'thumbnail_url': thumbnail_url,
-        #                'thumbnail_name': image['thumbnail_name'],
-        #                'id': id
-        #                })
         output.append({'image_url': generate_private_s3_url(image.image.name),
                        'thumbnail_url': generate_private_s3_url(image.thumbnail.name),
                        'thumbnail_name': image.thumbnail.name,

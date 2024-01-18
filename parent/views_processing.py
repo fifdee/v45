@@ -15,7 +15,7 @@ from parent.views import is_authenticated, change_credits_of_uuid, get_current_c
     generate_private_s3_url
 
 
-async def perform_action_generic(request, app_name, aws_lambda_function, app_model_options, store_uploaded):
+async def perform_action_generic(request, app_name, aws_lambda_or_runpod_function, app_model_options, store_uploaded):
     try:
         if request.method == 'POST':
             usage_cost = await UsageCost.objects.aget(name=app_name)
@@ -51,10 +51,10 @@ async def perform_action_generic(request, app_name, aws_lambda_function, app_mod
             print(f'uuid: {uuid}')
 
             if not await is_authenticated(request):
-                return await process_unauthenticated(request, aws_lambda_function, app_model_options, images, uuid,
+                return await process_unauthenticated(request, aws_lambda_or_runpod_function, app_model_options, images, uuid,
                                                      app_cost)
             else:
-                return await process_authenticated(request, aws_lambda_function, app_model_options, images, thumbnails,
+                return await process_authenticated(request, aws_lambda_or_runpod_function, app_model_options, images, thumbnails,
                                                    app_cost, app_name,
                                                    store_uploaded=store_uploaded)
     except Exception as e:
@@ -62,7 +62,7 @@ async def perform_action_generic(request, app_name, aws_lambda_function, app_mod
         return render(request, 'processing_error.html', {'processing_error': f'{str(e)[:50]}...'})
 
 
-async def process_unauthenticated(request, aws_lambda_function, app_model_options, images, uuid, app_cost):
+async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_model_options, images, uuid, app_cost):
     print('User is not authenticated')
 
     if await time_to_log_in(uuid, app_cost):
@@ -90,10 +90,10 @@ async def process_unauthenticated(request, aws_lambda_function, app_model_option
 
     options = await get_model_class_fields_with_default_values(app_model_options)
 
-    processed = await aws_lambda_function({"input_image_urls": uploaded_urls, "options": options})
+    processed = await aws_lambda_or_runpod_function({"input_image_urls": uploaded_urls, "options": options})
     thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
-        processed = await aws_lambda_function({"input_image_urls": uploaded_urls, "options": options})
+        processed = await aws_lambda_or_runpod_function({"input_image_urls": uploaded_urls, "options": options})
         thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
         await change_credits_of_uuid(uuid, -app_cost)
@@ -113,7 +113,7 @@ async def process_unauthenticated(request, aws_lambda_function, app_model_option
                   })
 
 
-async def process_authenticated(request, aws_lambda_function, app_model_options, images, thumbnails, app_cost, app_name,
+async def process_authenticated(request, aws_lambda_or_runpod_function, app_model_options, images, thumbnails, app_cost, app_name,
                                 store_uploaded=False):
     print('User is authenticated')
 
@@ -136,10 +136,10 @@ async def process_authenticated(request, aws_lambda_function, app_model_options,
         "options": options,
     }
 
-    processed = await aws_lambda_function(body)
+    processed = await aws_lambda_or_runpod_function(body)
     thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
-        processed = await aws_lambda_function(body)
+        processed = await aws_lambda_or_runpod_function(body)
         thumbnail_base64 = processed.get('thumbnail_base64')
     if not thumbnail_base64:
         await lower_credits_of_user(request.user, -app_cost)

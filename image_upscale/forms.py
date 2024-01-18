@@ -6,8 +6,8 @@ from image_upscale.models import ImageUpscaleOptions
 class ImageUpscaleOptionsForm(forms.ModelForm):
     class Meta:
         model = ImageUpscaleOptions
-        fields = ['factor']
+        fields = ['model']
 
         labels = {
-            'factor': 'Image upscale factor',
+            'model': 'Image upscale model',
         }
