@@ -23,7 +23,7 @@
                              hx-target="#app_content"
                              hx-vals='{"update_is_authenticated":"yes", "update_is_admin":"yes"}'
                              class="m-2 p-3 relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer">
-                            <h1 class="text-xl text-coolGray-500 font-medium">Image Upscale</h1>
+                            <h1 class="text-xl text-coolGray-500 font-medium">Image Upscale & Repair</h1>
                         </div>
 
                         <div onclick="hide('app_content_inner');show('loading');set_url('pattern-maker')"
@@ -32,6 +32,14 @@
                              hx-vals='{"update_is_authenticated":"yes", "update_is_admin":"yes"}'
                              class="m-2 p-3 relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer">
                             <h1 class="text-xl text-coolGray-500 font-medium">Seamless Pattern Maker</h1>
+                        </div>
+
+                        <div onclick="hide('app_content_inner');show('loading');set_url('pattern-repeater')"
+                             hx-post="{% url 'parent:load_template' 'pattern_repeater' 'pattern_repeater' %}"
+                             hx-target="#app_content"
+                             hx-vals='{"update_is_authenticated":"yes", "update_is_admin":"yes"}'
+                             class="m-2 p-3 relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer">
+                            <h1 class="text-xl text-coolGray-500 font-medium">Pattern Repeater</h1>
                         </div>
                     </div>
                 </div>

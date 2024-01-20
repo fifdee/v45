@@ -28,6 +28,7 @@
         <option value="$MODULE_DIR$/background_remover/templates" />
         <option value="$MODULE_DIR$/image_upscale/templates" />
         <option value="$MODULE_DIR$/pattern_maker/templates" />
+        <option value="$MODULE_DIR$/pattern_repeater/templates" />
       </list>
     </option>
   </component>

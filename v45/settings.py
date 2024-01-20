@@ -37,6 +37,7 @@ API_KEY_REMOVE_BACKGROUND = env('API_KEY_REMOVE_BACKGROUND')
 API_KEY_REMOVE_BACKGROUND_ISNET = env('API_KEY_REMOVE_BACKGROUND_ISNET')
 API_KEY_UPLOAD_BASE64 = env('API_KEY_UPLOAD_BASE64')
 API_KEY_PATTERN_MAKER = env('API_KEY_PATTERN_MAKER')
+API_KEY_PATTERN_REPEATER = env('API_KEY_PATTERN_REPEATER')
 RUNPOD_API_SECRET = env('RUNPOD_API_SECRET')
 
 if not DEBUG:
@@ -94,6 +95,7 @@ INSTALLED_APPS = [
     'background_remover.apps.BackgroundRemoverConfig',
     'image_upscale.apps.ImageUpscaleConfig',
     'pattern_maker.apps.PatternMakerConfig',
+    'pattern_repeater.apps.PatternRepeaterConfig',
 
     'allauth',
     'allauth.account',

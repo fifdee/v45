@@ -40,6 +40,7 @@ urlpatterns = [
     path('background-remover/', include('background_remover.urls')),
     path('image-upscale/', include('image_upscale.urls')),
     path('pattern-maker/', include('pattern_maker.urls')),
+    path('pattern-repeater/', include('pattern_repeater.urls')),
     path('<template_folder>/<template_name>', specific_page, name='specific_page'),
     path('<app_name>/', specific_app, name='specific_app'),
 ]

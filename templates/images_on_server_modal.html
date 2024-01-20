@@ -5,29 +5,32 @@
     <div class="max-w-5xl w-full m-auto p-2 bg-white rounded-md">
 
         <div class="flex flex-wrap justify-center w-full p-2">
-            <h1 class="text-lg lg:text-xl font-bold text-center text-coolGray-800">
-                Choose images you would like to use on the pattern
+            <h1 id="modal-main-text" class="text-lg lg:text-xl font-bold text-center text-coolGray-800">
+                Choose images you would like to use
             </h1>
         </div>
 
-        <div class="grid gap-2 grid-cols-2 place-items-center">
-            <div class="flex flex-wrap justify-center w-full p-2">
-                <h1 class="text-md lg:text-xl font-semibold text-center text-coolGray-800">
-                    Uploaded by you {% if is_authenticated %}<span id="modal-images-on-server-upload-delete"></span>
+        <div id="modal-cols-container" class="grid gap-2 grid-cols-2 place-items-center">
+            <div id="modal-col1-container" class="w-full p-2">
+                <h1 id="modal-col1-text" class="text-md lg:text-xl font-semibold text-center text-coolGray-800">
+                    Uploaded by you</h1>
+                {% if is_authenticated %}
+                    <p class="text-center flex justify-center" id="modal-images-on-server-upload-delete"></p>
                 {% else %}
-                    <p>(you need to be logged in to use this feature)</p>
+                    <p class="text-center">(you need to be logged in to use this feature)</p>
                 {% endif %}
-                </h1>
             </div>
-            <div class="flex flex-wrap justify-center w-full p-2">
-                <h1 class="text-md lg:text-xl font-semibold text-center text-coolGray-800">
-                    Free to use {% if is_admin %}<span id="modal-images-free-upload-delete"></span>{% endif %}
+            <div id="modal-col2-container" class="w-full p-2">
+                <h1 id="modal-col2-text" class="text-md lg:text-xl font-semibold text-center text-coolGray-800">
+                    Free to use
                 </h1>
+                {% if is_admin %}<p id="modal-images-free-upload-delete"></p>{% endif %}
             </div>
         </div>
 
         <div class="overflow-y-auto" style="max-height: 60vh;">
-            <div class="grid gap-2 grid-cols-2" style="place-items: start center;">
+            <div id="modal-cols-images-container"
+                 class="grid gap-2 grid-cols-2" style="place-items: start center;">
                 <div id="modal-recent-uploaded"
                      class="flex flex-wrap mb-2 justify-center align-center">
 

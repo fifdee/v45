@@ -1,8 +1,8 @@
 {% load static %}
-<div id="modal-images-free-upload-delete">
-    <span onclick="" class="cursor-pointer">
+<div id="modal-images-free-upload-delete" class="flex justify-center">
+    <span onclick="" class="">
         <input id="select-images-upload-only"
-               class="absolute opacity-0"
+               class="absolute opacity-0 mx-4"
                name="images-upload-only-free"
                accept="image/png"
                type="file" multiple
@@ -24,7 +24,7 @@
                                              }'
           hx-target="#app_content">
                         <img src="{% static 'images/trash.svg' %}" alt="remove"
-                             class="max-h-8 p-1 mx-4 inline-block cursor-pointer">
+                             class="max-h-8 p-1 mx-4 inline-block">
     </span>
 </div>
 

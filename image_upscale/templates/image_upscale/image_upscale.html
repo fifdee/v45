@@ -10,10 +10,10 @@
                 <div class="mx-1 mt-3">
                     {% if not is_authenticated %}
                         <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
-                            Image Upscale</h1>
+                            Image Upscale & Repair</h1>
                     {% else %}
                         <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
-                            Image Upscale</h1>
+                            Image Upscale & Repair</h1>
                         <div class="text-md px-1 text-coolGray-500">
                             (credits cost per one image: <span
                                 hx-post="{% url 'parent:htmx_get_credits_cost' 'image_upscale' %}"

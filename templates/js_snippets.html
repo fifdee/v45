@@ -72,9 +72,31 @@
         }
     }
 
-    function show_images_on_server_modal() {
+    function show_images_on_server_modal(main_text, col1_name, col2_name) {
         remove_content('modal-recent-uploaded');
         remove_content('modal-recent-free');
+
+        document.getElementById('modal-main-text').innerHTML = main_text;
+        document.getElementById('modal-col1-text').innerHTML = col1_name;
+        document.getElementById('modal-col2-text').innerHTML = col2_name;
+        document.getElementById('modal-cols-container').className = 'grid gap-2 grid-cols-2 place-items-center';
+        document.getElementById('modal-cols-images-container').className = 'grid gap-2 grid-cols-2';
+
+        if (col1_name === ''){
+            document.getElementById('modal-col1-container').classList.add('hidden');
+            document.getElementById('modal-cols-container').className = 'flex justify-center'
+            document.getElementById('modal-cols-images-container').className = 'flex justify-center'
+        } else {
+            document.getElementById('modal-col1-container').classList.remove('hidden');
+        }
+
+        if (col2_name === ''){
+            document.getElementById('modal-col2-container').classList.add('hidden');
+            document.getElementById('modal-cols-container').className = 'flex justify-center'
+            document.getElementById('modal-cols-images-container').className = 'flex justify-center'
+        } else {
+            document.getElementById('modal-col2-container').classList.remove('hidden');
+        }
 
         let dialog = document.getElementById('images-on-server-modal');
         dialog.showModal();
@@ -246,7 +268,11 @@
         document.getElementById(id_to_insert).prepend(chosenImageForm);
     }
 
-    function add_selected_image_to_results(image_base, thumbnail_base, hash, post_url) {
+    async function add_selected_image_to_results(image_base, thumbnail_base, hash, post_url) {
+
+        if (hash === undefined) {
+            hash = await generateUniqueIdentifier();
+        }
 
         const chosenImageForm = document.createElement('form');
         chosenImageForm.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
