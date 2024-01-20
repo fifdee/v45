@@ -10,7 +10,7 @@ class PatternRepeaterOptionsForm(forms.ModelForm):
         exclude = ['user']
 
         labels = {
-            'number_of_repeats_width': 'Number of tiles repeated (width)',
-            'number_of_repeats_height': 'Number of tiles repeated (height)',
+            'number_of_repeats_width': 'Number of tiles repeated (horizontally)',
+            'number_of_repeats_height': 'Number of tiles repeated (vertically)',
             'max_dimension_output': 'Max dimension of output image for bigger side (px)'
         }
