@@ -1400,6 +1400,10 @@ video {
     font-size: 1.875rem;
   }
 
+  .md\:text-lg {
+  font-size: 1.125rem;
+}
+
   .md\:text-xl {
     font-size: 1.25rem;
   }
@@ -1417,6 +1421,10 @@ video {
   .lg\:py-5 {
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
+  }
+
+    .lg\:text-lg {
+    font-size: 1.125rem;
   }
 
   .lg\:text-xl {

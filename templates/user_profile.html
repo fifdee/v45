@@ -5,27 +5,82 @@
     <section class="py-8 bg-white"
              style="background-image: url('{% static "flex-ui-assets/elements/pattern-white.svg" %}'); background-position: center;">
         <div class="container px-4 mx-auto">
-            <div class="max-w-xl mx-auto">
+            <div class="max-w-5xl mx-auto">
                 <div class="mb-6 ">
                     {% if is_authenticated %}
-                        <h3 class="mb-4 text-2xl md:text-3xl font-bold">Logged in as: {{ request.user.email }}</h3>
-                        <div class="">
-                            <p hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load"
-                               id="profile-credits"
-                               class="text-lg text-coolGray-500 font-medium m-3 p-3 rounded-lg border-2 border-yellow-500 text-center">
-                                Credits: ...</p>
-                        </div>
                         <div>
-                            <div class="mt-5" id="credits-pack-form" hx-get="{% url 'parent:htmx_credits_pack_code' %}"
-                                 hx-trigger="load">
-                                <div id="loading-credits-pack" class="">
-                                    <div class="flex justify-center">
-                                        <img class="animate-spin max-h-12" src="{% static 'images/loading.svg' %}"
-                                             alt="Loading...">
+                            <h3 class="mb-4 text-2xl md:text-3xl font-bold text-center">Logged in
+                                as: {{ request.user.email }}</h3>
+                            <div class="flex flex-wrap justify-center">
+                                <div class="max-w-md text-center">
+                                    <p hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load"
+                                       id="profile-credits"
+                                       class="text-lg text-coolGray-500 font-medium m-3 mt-5 p-2 px-4 rounded-lg border-2 border-yellow-500 text-center">
+                                        Credits: ...</p>
+                                </div>
+                                <div class="max-w-xl">
+                                    <div class="mt-5" id="credits-pack-form"
+                                         hx-get="{% url 'parent:htmx_credits_pack_code' %}"
+                                         hx-trigger="load">
+                                        <div id="loading-credits-pack" class="">
+                                            <div class="flex justify-center">
+                                                <img class="animate-spin max-h-12"
+                                                     src="{% static 'images/loading.svg' %}"
+                                                     alt="Loading...">
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+
+                        <div class="mt-5 text-xl text-coolGray-500 text-center font-medium">Pay as you go. Credits do not expire.</div>
+
+                        <div class="md:text-lg text-coolGray-500 font-medium grid gap-2 grid-cols-2 md:grid-cols-4 mt-2 mb-2">
+                            <div class="m-1 p-1 rounded-lg border-2 border-yellow-500 text-center">
+                                <ul class="">
+                                    <li>1000 credits pack</li>
+                                    <li class="m-3">$ 1.99</li>
+                                    <li><a href="https://knv.gumroad.com/l/vxklk">&#10132; Get on Gumroad</a></li>
+{#                                    <li class="mt-2">&#10132; Get on Etsy</li>#}
+                                </ul>
+                            </div>
+
+                            <div class="m-1 p-1 rounded-lg border-2 border-yellow-500 text-center">
+                                <ul>
+                                    <li>2000 credits pack</li>
+                                    <li class="text-green-600">10% gratis</li>
+                                    <li>total: <span class="text-yellow-500">2200 credits</span></li>
+                                    <li class="m-3">$ 3.99</li>
+                                    <li><a href="https://knv.gumroad.com/l/ntlwge">&#10132; Get on Gumroad</a></li>
+{#                                    <li class="mt-2">&#10132; Get on Etsy</li>#}
+                                </ul>
+                            </div>
+
+                            <div class="m-1 p-1 rounded-lg border-2 border-yellow-500 text-center">
+                                <ul>
+                                    <li>5000 credits pack</li>
+                                    <li class="text-green-600">20% gratis</li>
+                                    <li>total: <span class="text-yellow-500">6000 credits</span></li>
+                                    <li class="m-3">$ 9.99</li>
+                                    <li><a href="https://knv.gumroad.com/l/irxfda">&#10132; Get on Gumroad</a></li>
+{#                                    <li class="mt-2">&#10132; Get on Etsy</li>#}
+                                </ul>
+                            </div>
+
+                            <div class="m-1 p-1 rounded-lg border-2 border-yellow-500 text-center">
+                                <ul>
+                                    <li>10000 credits pack</li>
+                                    <li class="text-green-600">30% gratis</li>
+                                    <li>total: <span class="text-yellow-500">13000 credits</span></li>
+                                    <li class="m-3">$ 19.99</li>
+                                    <li><a href="https://knv.gumroad.com/l/khozq">&#10132; Get on Gumroad</a></li>
+{#                                    <li class="mt-2">&#10132; Get on Etsy</li>#}
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="text-md text-coolGray-500 text-center">Once you buy credits via Gumroad or Etsy, you will receive an e-mail with credits pack code.</div>
+                        <div class="text-md text-coolGray-500 text-center">Paste the code in the form above and click "Redeem".</div>
 
                         <div class="flex justify-center mt-4">
                             <a href="{% url 'account_logout' %}"
