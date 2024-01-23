@@ -1,24 +1,23 @@
 import json
-import time
 
-from asgiref.sync import sync_to_async
+import aiohttp
 
 
-@sync_to_async
-def send_request_to_runpod(api_endpoint, api_secret, body_content):
+async def send_request_to_runpod(api_url, api_key, body_content):
     print('options: ', body_content['options'])
 
-    import runpod
-    runpod.api_key = api_secret
-    endpoint = runpod.Endpoint(api_endpoint)
+    async with aiohttp.ClientSession() as session:
+        params = {
+            "input": body_content
+        }
+        async with session.post(api_url,
+                                headers={
+                                    'Authorization': api_key,
+                                    'content-type': 'application/json',
+                                },
+                                json=params) as resp:
 
-    run_request = endpoint.run(
-        body_content
-    )
+            server_response = await resp.json()
 
-    while run_request.status() in ["IN_QUEUE", "IN_PROGRESS"]:
-        time.sleep(0.25)
-
-    output = run_request.output()['body']
-
-    return json.loads(output)
+            print(server_response)
+            return json.loads(server_response['output']['body'])
