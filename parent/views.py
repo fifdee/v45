@@ -17,6 +17,11 @@ from django.conf import settings
 from parent.utility_functions import is_verified
 
 
+def csrf_failure(request, reason=""):
+    print(f'csrf_failure')
+    return render(request, '403_csrf.html')
+
+
 async def reset_password(request):
     return await specific_page(request, 'generic', 'account>password_reset')
 
