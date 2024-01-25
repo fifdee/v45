@@ -1381,12 +1381,21 @@ video {
   .sm\:grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .sm\:block{display:block;}
+  .sm\:inline-block{display:inline-block;}
+  .sm\:inline{display:inline;}
+  .sm\:flex{display:flex}
+  .sm\:inline-flex{display:inline-flex}
 }
 
 @media (min-width: 768px) {
   .md\:mb-2 {
     margin-bottom: 0.5rem;
   }
+
+  .md\:block{display:block;}
+  .md\:inline-block{display:inline-block;}
+  .md\:inline{display:inline;}
 
   .md\:w-1\/2 {
     width: 50%;
