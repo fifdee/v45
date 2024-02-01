@@ -16,9 +16,9 @@ class CreditsPackSerializer(serializers.ModelSerializer):
         gratis_multiplication = 1
         if credits_amount >= 2000:
             gratis_multiplication = 1.1
-        elif credits_amount >= 5000:
+        if credits_amount >= 5000:
             gratis_multiplication = 1.2
-        elif credits_amount >= 10000:
+        if credits_amount >= 10000:
             gratis_multiplication = 1.3
 
         if credits_amount is None:
