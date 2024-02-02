@@ -1,0 +1,63 @@
+{% load extras %}
+{% load static %}
+
+<div class="">
+    {{ options_form.non_field_errors }}
+
+    <div class="">
+        {{ options_form.prompt|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full h-44" }}
+    </div>
+
+    <button id="generate-image-button"
+            onclick="submit_new_form_htmx_prompt('{% url 'image_generator:perform_action' %}');collapseInfo();"
+            class="zoom-in-animation p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
+            type="submit">Generate image
+    </button>
+</div>
+
+<script>
+    function collapseInfo() {
+        const info_part = document.getElementById('info-part');
+        if (!info_part) {
+            return;
+        }
+        info_part.style.maxHeight = '0';
+
+        setTimeout(() => {
+            info_part.hidden = true;
+        }, 500); // The duration should match the animation duration
+    }
+
+    async function submit_new_form_htmx_prompt(post_url) {
+        const promptForm = document.createElement('form');
+        promptForm.classList.add('m-2', 'p-2', 'chosen-prompt-form', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+        promptForm.setAttribute('hx-post', post_url);
+        promptForm.setAttribute('hx-swap', 'outerHTML');
+        promptForm.setAttribute('hx-encoding', 'multipart/form-data');
+
+        const loadingOverlayImg = document.createElement('img');
+        loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+        loadingOverlayImg.alt = 'loading';
+        loadingOverlayImg.classList.add('animate-spin', 'h-44');
+
+        promptForm.appendChild(loadingOverlayImg);
+        document.getElementById('results').appendChild(promptForm);
+
+        const uuidInput = document.createElement('input');
+        uuidInput.setAttribute('type', 'hidden');
+        uuidInput.setAttribute('name', 'uuid');
+        const uniqueIdentifier = await generateUniqueIdentifier();
+        uuidInput.setAttribute('value', uniqueIdentifier);
+
+        const promptInput = document.createElement('input');
+        promptInput.setAttribute('type', 'hidden');
+        promptInput.setAttribute('name', 'prompt');
+        promptInput.setAttribute('value', document.getElementById('id_prompt').value);
+
+        promptForm.appendChild(uuidInput);
+        promptForm.appendChild(promptInput);
+
+        htmx.trigger(promptForm, 'submit');
+    }
+</script>
+

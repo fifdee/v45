@@ -96,6 +96,7 @@ INSTALLED_APPS = [
     'image_upscale.apps.ImageUpscaleConfig',
     'pattern_maker.apps.PatternMakerConfig',
     'pattern_repeater.apps.PatternRepeaterConfig',
+    'image_generator.apps.ImageGeneratorConfig',
 
     'allauth',
     'allauth.account',

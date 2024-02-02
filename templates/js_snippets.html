@@ -451,24 +451,29 @@
         chosenImagesForm.appendChild(loadingOverlayImg);
         document.getElementById('results').appendChild(chosenImagesForm);
 
-        for (let i = 0; i < chosenImages.childElementCount; i++) {
-            const imageInput = document.createElement('input');
-            imageInput.setAttribute('type', 'hidden');
-            imageInput.setAttribute('name', 'image' + (i + 1));
-            imageInput.setAttribute('value', chosenImages.children[i].dataset.image);
-            chosenImagesForm.appendChild(imageInput);
+        try {
+            for (let i = 0; i < chosenImages.childElementCount; i++) {
+                const imageInput = document.createElement('input');
+                imageInput.setAttribute('type', 'hidden');
+                imageInput.setAttribute('name', 'image' + (i + 1));
+                imageInput.setAttribute('value', chosenImages.children[i].dataset.image);
+                chosenImagesForm.appendChild(imageInput);
 
-            const thumbnailInput = document.createElement('input');
-            thumbnailInput.setAttribute('type', 'hidden');
-            thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));
-            thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail);
-            chosenImagesForm.appendChild(thumbnailInput);
+                const thumbnailInput = document.createElement('input');
+                thumbnailInput.setAttribute('type', 'hidden');
+                thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));
+                thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail);
+                chosenImagesForm.appendChild(thumbnailInput);
+            }
+        } catch (e) {
+
         }
 
         const uuidInput = document.createElement('input');
         uuidInput.setAttribute('type', 'hidden');
         uuidInput.setAttribute('name', 'uuid');
         uuidInput.setAttribute('value', document.getElementById('uuid-input').value);
+
         chosenImagesForm.appendChild(uuidInput);
     }
 

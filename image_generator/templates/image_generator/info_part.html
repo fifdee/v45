@@ -1,0 +1,41 @@
+{% load static %}
+
+<div class="w-full md:w-1/2 px-4">
+    <div class="max-w-xl mx-auto">
+        <ul class="mb-6">
+            <li class="flex items-center mb-1 md:mb-2">
+                <img class="mr-3"
+                     src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
+                     alt="">
+                <span class="text-md lg:text-xl font-heading text-coolGray-500">Generate images with AI</span>
+            </li>
+            <li class="hidden sm:flex items-center mb-1 md:mb-2">
+                <img class="mr-3"
+                     src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
+                     alt="">
+                <span class="text-md lg:text-xl font-heading text-coolGray-500">Generate multiple images at once</span>
+            </li>
+            <li class="hidden sm:flex items-center mb-1 md:mb-2">
+                <img class="mr-3"
+                     src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
+                     alt="">
+                <span class="text-md lg:text-xl font-heading text-coolGray-500">Output image resolution: 1024x1024 px</span>
+            </li>
+{#            <li class="flex items-center mb-1 md:mb-2">#}
+{#                <a href="https://www.youtube.com/watch?v=AZ70WugSi4o">#}
+{#                <img class="mr-2 max-h-8 p-1 inline-block"#}
+{#                     src="{% static 'images/yt.png' %}"#}
+{#                     alt="">#}
+{#                    <span class="text-md lg:text-xl font-heading text-coolGray-500">Watch video</span></a>#}
+{#            </li>#}
+        </ul>
+        <div class="flex flex-wrap items-center">
+
+        </div>
+    </div>
+</div>
+<div class="w-full md:w-1/2 px-4 mb-4">
+    <div class="relative max-w-max mx-auto">
+        <img class="relative max-h-48" src="{% static 'images/image_generator.webp' %}" alt="preview">
+    </div>
+</div>

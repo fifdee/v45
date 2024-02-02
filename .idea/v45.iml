@@ -30,6 +30,7 @@
         <option value="$MODULE_DIR$/image_upscale/templates" />
         <option value="$MODULE_DIR$/pattern_maker/templates" />
         <option value="$MODULE_DIR$/pattern_repeater/templates" />
+        <option value="$MODULE_DIR$/image_generator/templates" />
       </list>
     </option>
   </component>

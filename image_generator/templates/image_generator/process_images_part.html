@@ -1,0 +1,15 @@
+{% load static %}
+
+<div class="w-full p-0">
+    <div class="h-full overflow-hidden bg-white rounded-md">
+        <div class="py-0">
+            <div class="mb-6 mx-4">
+                <div class="text-coolGray-500 font-medium text-base " id="options"
+                     hx-get="{% url 'image_generator:htmx_options_form' %}" hx-trigger="load">
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
