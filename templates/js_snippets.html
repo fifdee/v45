@@ -159,7 +159,12 @@
             document.title = 'v45.org'
         } else {
             window.history.pushState('main', '', location.origin + '/' + url + '/');
-            document.title = 'v45.org - ' + url.replaceAll('-', ' ')
+
+            try {
+                document.title = 'v45.org - ' + url.replaceAll('-', ' ')
+            } catch (e) {
+                document.title = 'v45.org'
+            }
         }
     }
 
