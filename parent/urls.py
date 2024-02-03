@@ -2,7 +2,7 @@ from django.urls import path
 
 from parent.views import htmx_show_recently_uploaded_or_processed_images, htmx_get_current_credits, htmx_clear, \
     htmx_load_template, \
-    delete_image, htmx_credits_pack_code, htmx_get_credits_cost
+    delete_image, htmx_credits_pack_code, htmx_get_credits_cost, htmx_get_time_taken
 from parent.views_processing import perform_upload_only_generic
 
 app_name = 'parent'
@@ -17,5 +17,6 @@ urlpatterns = [
          name='htmx_show_recently_uploaded_or_processed_images'),
     path('htmx-clear', htmx_clear, name='clear'),
     path('htmx-load-template/<app_name>/<template_name>', htmx_load_template, name='load_template'),
+    path('htmx-get-time-taken/<app_name>', htmx_get_time_taken, name='get_time_taken'),
     path('upload-only/<app_name>/<type>/', perform_upload_only_generic, name='perform_upload_only'),
 ]

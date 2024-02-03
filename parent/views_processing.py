@@ -1,4 +1,5 @@
 import threading
+import time
 import uuid
 
 from asgiref.sync import sync_to_async
@@ -7,7 +8,7 @@ from django.shortcuts import render
 
 from parent.aws_lambda_generic import upload_base64
 from parent.forms import ImageAsUrlCheck
-from parent.models import UsageCost, UploadedImage
+from parent.models import UsageCost, UploadedImage, TimeTaken
 from parent.utility_functions import get_images_list_from_post_request, base64_image_verified, time_to_log_in, \
     get_model_class_fields_with_default_values, decode_base64_file, get_model_instance_fields_with_values, \
     create_image_from_url_save_to_db
@@ -53,12 +54,10 @@ async def perform_action_generic(request, app_name, aws_lambda_or_runpod_functio
 
             if not await is_authenticated(request):
                 return await process_unauthenticated(request, aws_lambda_or_runpod_function, app_model_options, images,
-                                                     uuid,
-                                                     app_cost, additional_fields=additional_fields)
+                                                     uuid, app_cost, app_name, additional_fields=additional_fields)
             else:
                 return await process_authenticated(request, aws_lambda_or_runpod_function, app_model_options, images,
-                                                   thumbnails,
-                                                   app_cost, app_name,
+                                                   thumbnails, app_cost, app_name,
                                                    store_uploaded=store_uploaded, additional_fields=additional_fields)
     except Exception as e:
         print(e)
@@ -66,8 +65,9 @@ async def perform_action_generic(request, app_name, aws_lambda_or_runpod_functio
 
 
 async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_model_options, images, uuid, app_cost,
-                                  additional_fields):
+                                  app_name, additional_fields):
     print('User is not authenticated')
+    t1 = time.time()
 
     if await time_to_log_in(uuid, app_cost):
         return render(request, 'please_login.html')
@@ -117,17 +117,21 @@ async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_mo
     output_image_url = processed.get('output_image_url')
 
     print('Done processing action')
+    t2 = time.time()
+    create_time_taken_instance(app_name, t2 - t1)
 
     return render(request, 'processed_image.html',
                   {
                       'thumbnail_base64': thumbnail_base64,
                       'output_image_url': output_image_url,
+                      'app_name': app_name,
                   })
 
 
 async def process_authenticated(request, aws_lambda_or_runpod_function, app_model_options, images, thumbnails, app_cost,
                                 app_name, store_uploaded=False, additional_fields=None):
     print('User is authenticated')
+    t1 = time.time()
 
     if await get_current_credits_of_user(request.user) < app_cost:
         return render(request, 'please_buy_credits.html')
@@ -171,7 +175,6 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     thumbnail_content_processed = await decode_base64_file(thumbnail_base64)
 
     output_image_url = processed.get('output_image_url')
-    print('Done processing action')
 
     thread = threading.Thread(target=create_image_from_url_save_to_db,
                               args=(output_image_url, thumbnail_content_processed, request.user,
@@ -188,12 +191,17 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         # prevents storing same image twice or more if using image selected from device another time
         # example: go to pattern maker, select image from device, click create pattern twice
 
+    print('Done processing action')
+    t2 = time.time()
+    create_time_taken_instance(app_name, t2 - t1)
+
     return render(request, 'processed_image.html',
                   {
                       'thumbnail_base64': thumbnail_base64,
                       'output_image_url': output_image_url,
                       'id': f'processed-{str(uuid.uuid4())[0:8]}',
                       'is_authenticated': True,
+                      'app_name': app_name,
                   })
 
 
@@ -282,3 +290,13 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
     for uploaded_image_name in uploaded_images_names:
         url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
         uploaded_urls.append(await url)
+
+
+def create_time_taken_instance(app_name, time_taken):
+    print(f'create_time_taken_instance: {app_name} - {time_taken}')
+
+    def create_time_taken_instance_sync():
+        TimeTaken.objects.create(app_name=app_name, time_taken=time_taken)
+
+    thread = threading.Thread(target=create_time_taken_instance_sync, daemon=True)
+    thread.start()

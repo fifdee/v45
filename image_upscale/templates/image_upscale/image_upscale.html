@@ -47,6 +47,12 @@
                 <div id="process-images-part" class="flex flex-wrap -m-2 mb-0">
                     {% include 'image_upscale/process_images_part.html' %}
                 </div>
+
+                <div id="time-taken"
+                     class="text-md lg:text-xl font-heading text-coolGray-500 hidden"
+                     hx-post="{% url 'parent:get_time_taken' 'image_upscale' %}" hx-trigger="load">
+                </div>
+
                 <div id="results"
                      class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
                             place-items-center">
@@ -61,8 +67,8 @@
 </div>
 
 <script>
-    function resizeAndCompressImages(files, hash) {
-        function displaySelectedImages(files, index) {
+    function resizeAndCompressImagesImageUpscale(files, hash) {
+        function displaySelectedImagesImageUpscale(files, index) {
             if (index < files.length) {
                 const file = files[index];
                 const reader = new FileReader();
@@ -83,7 +89,7 @@
                             '{% url 'image_upscale:perform_action' %}')
 
                         // Process the next image in the queue
-                        displaySelectedImages(files, index + 1);
+                        displaySelectedImagesImageUpscale(files, index + 1);
                     };
                 };
 
@@ -93,20 +99,21 @@
         }
 
         // Start the process with the first image
-        displaySelectedImages(files, 0);
+        displaySelectedImagesImageUpscale(files, 0);
     }
 
-    function collapseInfo(selectedFiles, hash) {
+    function collapseInfoImageUpscale(selectedFiles, hash) {
         const info_part = document.getElementById('info-part');
         if (!info_part) {
-            resizeAndCompressImages(selectedFiles, hash);
+            resizeAndCompressImagesImageUpscale(selectedFiles, hash);
             return;
         }
         info_part.style.maxHeight = '0';
+        show('time-taken');
 
         setTimeout(() => {
             info_part.hidden = true;
-            resizeAndCompressImages(selectedFiles, hash);
+            resizeAndCompressImagesImageUpscale(selectedFiles, hash);
         }, 500); // The duration should match the animation duration
     }
 
@@ -115,7 +122,7 @@
         fileInput.addEventListener('change', async (event) => {
             const selectedFiles = event.target.files;
             const uniqueIdentifier = await generateUniqueIdentifier();
-            collapseInfo(selectedFiles, uniqueIdentifier);
+            collapseInfoImageUpscale(selectedFiles, uniqueIdentifier);
         });
     } catch (e) {
         console.log(e);

@@ -85,3 +85,20 @@ class UploadedImage(models.Model):
             UploadedImage.objects.filter(user=self.user, type=self.type).order_by('created_at')[0].delete()
 
         super().save(force_insert, force_update, using, update_fields)
+
+
+class TimeTaken(models.Model):
+    time_taken = models.FloatField(default=0)
+    app_name = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.app_name} - {self.time_taken} seconds'
+
+    def save(
+            self, force_insert=False, force_update=False, using=None, update_fields=None
+    ):
+        while TimeTaken.objects.filter(app_name=self.app_name).count() >= 50:
+            TimeTaken.objects.filter(app_name=self.app_name).order_by('created_at')[0].delete()
+
+        super().save(force_insert, force_update, using, update_fields)

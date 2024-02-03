@@ -16,18 +16,6 @@
 </div>
 
 <script>
-    function collapseInfo() {
-        const info_part = document.getElementById('info-part');
-        if (!info_part) {
-            return;
-        }
-        info_part.style.maxHeight = '0';
-
-        setTimeout(() => {
-            info_part.hidden = true;
-        }, 500); // The duration should match the animation duration
-    }
-
     async function submit_new_form_htmx_prompt(post_url) {
         const promptForm = document.createElement('form');
         promptForm.classList.add('m-2', 'p-2', 'chosen-prompt-form', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
@@ -39,6 +27,9 @@
         loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
         loadingOverlayImg.alt = 'loading';
         loadingOverlayImg.classList.add('animate-spin', 'h-44');
+
+        let counter = create_counter();
+        promptForm.appendChild(counter);
 
         promptForm.appendChild(loadingOverlayImg);
         document.getElementById('results').appendChild(promptForm);

@@ -54,6 +54,11 @@
                      class="flex flex-wrap">
                 </div>
 
+                <div id="time-taken"
+                     class="text-md lg:text-xl font-heading text-coolGray-500 hidden"
+                     hx-post="{% url 'parent:get_time_taken' 'pattern_repeater' %}" hx-trigger="load">
+                </div>
+
                 <div id="results"
                      class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
                             place-items-center">
@@ -68,7 +73,7 @@
 </div>
 
 <script>
-    function resizeAndCompressImages(files, hash) {
+    function resizeAndCompressImagesPatternRepeater(files, hash) {
         function displaySelectedImages(files, index) {
             if (index < files.length) {
                 const file = files[index];
@@ -103,17 +108,18 @@
         displaySelectedImages(files, 0);
     }
 
-    function collapseBgRemInfo(selectedFiles, hash) {
+    function collapseInfoPatternRepeater(selectedFiles, hash) {
         const bgRemInfo = document.getElementById('info-part');
         if (!bgRemInfo) {
-            resizeAndCompressImages(selectedFiles, hash);
+            resizeAndCompressImagesPatternRepeater(selectedFiles, hash);
             return;
         }
         bgRemInfo.style.maxHeight = '0';
+        show('time-taken');
 
         setTimeout(() => {
             bgRemInfo.hidden = true;
-            resizeAndCompressImages(selectedFiles, hash);
+            resizeAndCompressImagesPatternRepeater(selectedFiles, hash);
         }, 500); // The duration should match the animation duration
     }
 
@@ -122,7 +128,7 @@
         fileInput.addEventListener('change', async (event) => {
             const selectedFiles = event.target.files;
             const uniqueIdentifier = await generateUniqueIdentifier();
-            collapseBgRemInfo(selectedFiles, uniqueIdentifier);
+            collapseInfoPatternRepeater(selectedFiles, uniqueIdentifier);
         });
     } catch (e) {
         console.log(e);

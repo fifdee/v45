@@ -11,7 +11,7 @@ from django.template import TemplateDoesNotExist
 from django.forms import ModelForm
 
 from parent.forms import CreditsPackCodeForm
-from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost
+from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken
 from django.conf import settings
 
 from parent.utility_functions import is_verified
@@ -344,6 +344,21 @@ async def htmx_options_form_generic(request, app_name, form_class, model_class):
             print('invalid')
             return render(request, f'{app_name}/options_form.html',
                           {'options_form': options_form, 'is_authenticated': True})
+
+
+async def htmx_get_time_taken(request, app_name):
+    if request.method == 'POST':
+        time_taken_objects = TimeTaken.objects.filter(app_name=app_name)
+        if await sync_to_async(time_taken_objects.count)() > 0:
+            average_time = await sync_to_async(lambda x: sum([y.time_taken for y in x]) / len(x))(time_taken_objects)
+            minimum_time = await sync_to_async(lambda x: min([y.time_taken for y in x]))(time_taken_objects)
+            maximum_time = await sync_to_async(lambda x: max([y.time_taken for y in x]))(time_taken_objects)
+
+            return render(request, 'time_taken.html', {'average_time': average_time,
+                                                       'minimum_time': minimum_time,
+                                                       'maximum_time': maximum_time})
+        else:
+            return HttpResponse('')
 
 
 @sync_to_async

@@ -318,14 +318,25 @@
 
         if (post_url !== undefined) {
             const loadingOverlay = document.createElement('div');
-            loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+            loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2', 'w-full', 'h-full', 'flex', 'justify-center', 'items-center');
 
             const loadingOverlayImg = document.createElement('img');
             loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
             loadingOverlayImg.alt = 'loading';
             loadingOverlayImg.classList.add('animate-spin');
 
+            loadingOverlayImg.onload = function () {
+                if (imgElement.width < imgElement.height) {
+                    loadingOverlayImg.style.width = imgElement.width + 'px';
+                } else {
+                    loadingOverlayImg.style.height = imgElement.height + 'px';
+                }
+            }
+
             loadingOverlay.appendChild(loadingOverlayImg);
+            const counter = create_counter();
+            loadingOverlay.appendChild(counter);
+
             chosenImageForm.appendChild(loadingOverlay);
         }
 
@@ -448,6 +459,9 @@
         loadingOverlayImg.alt = 'loading';
         loadingOverlayImg.classList.add('animate-spin', 'h-44');
 
+        let counter = create_counter();
+        chosenImagesForm.appendChild(counter);
+
         chosenImagesForm.appendChild(loadingOverlayImg);
         document.getElementById('results').appendChild(chosenImagesForm);
 
@@ -540,5 +554,30 @@
         ctx.drawImage(img, 0, 0);
         let dataURL = getBase64Image.canvas.toDataURL("image/png");
         return dataURL.replace(/^data:image\/?[A-z]*;base64,/);
+    }
+
+    function collapseInfo() {
+        const info_part = document.getElementById('info-part');
+        if (!info_part) {
+            return;
+        }
+        show('time-taken');
+        info_part.style.maxHeight = '0';
+
+        setTimeout(() => {
+            info_part.hidden = true;
+        }, 500); // The duration should match the animation duration
+    }
+
+    function create_counter() {
+        const counter = document.createElement('div');
+        counter.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+        counter.innerText = '0';
+        let count = 0;
+        setInterval(() => {
+            count++;
+            counter.innerText = count.toString();
+        }, 1000);
+        return counter;
     }
 </script>

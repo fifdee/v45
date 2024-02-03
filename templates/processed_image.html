@@ -14,7 +14,10 @@
 
     <div class="flex justify-center mt-2 relative zoom-in-animation">
         <a class="flex justify-center" href="{{ output_image_url }}"><img class="max-h-8 mt-1 p-1"
-                                                                       src="{% static 'images/download.svg' %}"
-                                                                       alt="download"></a>
+                                                                          src="{% static 'images/download.svg' %}"
+                                                                          alt="download"></a>
+    </div>
+
+    <div hx-post="{% url 'parent:get_time_taken' app_name %}" hx-trigger="load" hx-target="#time-taken">
     </div>
 </div>

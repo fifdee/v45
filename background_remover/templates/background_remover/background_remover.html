@@ -44,6 +44,12 @@
                 <div id="process-images-part" class="flex flex-wrap -m-2 mb-0">
                     {% include 'background_remover/process_images_part.html' %}
                 </div>
+
+                <div id="time-taken"
+                     class="text-md lg:text-xl font-heading text-coolGray-500 hidden"
+                     hx-post="{% url 'parent:get_time_taken' 'background_remover' %}" hx-trigger="load">
+                </div>
+
                 <div id="results"
                      class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
                             place-items-center">
@@ -58,7 +64,7 @@
 </div>
 
 <script>
-    function resizeAndCompressImages(files, hash) {
+    function resizeAndCompressImagesBackgroundRemover(files, hash) {
         function displaySelectedImages(files, index) {
             if (index < files.length) {
                 const file = files[index];
@@ -96,14 +102,15 @@
     function collapseBgRemInfo(selectedFiles, hash) {
         const bgRemInfo = document.getElementById('info-part');
         if (!bgRemInfo) {
-            resizeAndCompressImages(selectedFiles, hash);
+            resizeAndCompressImagesBackgroundRemover(selectedFiles, hash);
             return;
         }
         bgRemInfo.style.maxHeight = '0';
+        show('time-taken');
 
         setTimeout(() => {
             bgRemInfo.hidden = true;
-            resizeAndCompressImages(selectedFiles, hash);
+            resizeAndCompressImagesBackgroundRemover(selectedFiles, hash);
         }, 500); // The duration should match the animation duration
     }
 
