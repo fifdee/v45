@@ -14,9 +14,9 @@
             </div>
 
             <div class="flex flex-wrap w-full">
-                <div onclick="show_images_on_server_modal('Choose images you would like to generate pattern with', 'Uploaded by you', 'Free to use');"
-                     id="show-images-on-server-element"
-                     class="w-full md:w-1/2"
+                <div onclick="show_images_on_server_modal('Select images for pattern', 'Uploaded by you', 'Free to use');"
+                     id="show-images-on-server-element-1"
+                     class="w-full md:w-1/3"
                         {% if is_authenticated %}
                      hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'user_uploaded' '0' %}"
                      hx-target="#modal-recent-uploaded"
@@ -26,19 +26,20 @@
                 >
                     <div class="">
                         <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
-                            <div class="relative flex flex-col items-center justify-center p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                            <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">
                                 <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
                                      alt="select images">
 
                                 <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
-                                    <span class="">Select images</span>
-                                    <span class="text-yellow-600 inline-block">from server <img
+                                    <span class="">Select from </span>
+                                    <span class="text-yellow-600 inline-block">uploaded </span>
+                                    <span class="">images </span>
+                                    <span class="text-yellow-600 inline-block"><img
                                             class="max-h-8 inline-block"
-                                            alt="cloud"
-                                            src="{% static 'images/cloud.svg' %}">
-                                    </span>
+                                            alt="server"
+                                            src="{% static 'images/cloud.svg' %}"></span>
                                 </p>
-                                <p class="text-coolGray-500 font-medium">previously uploaded</p>
+                                <p class="hidden md:block text-coolGray-500 font-medium">stored in the cloud</p>
                                 {% if is_authenticated %}
                                     <div hx-post="{% url 'parent:load_template' 'generic' 'modal_images_on_server_upload_delete' %}"
                                          hx-target="#modal-images-on-server-upload-delete"
@@ -49,7 +50,7 @@
                                                                                 "subtitle": "(previously uploaded images)",
                                                                                 "resize_value": 1200
                                                                                 }'
-                                         hx-trigger="click from:#show-images-on-server-element" hx-swap="outerHTML"
+                                         hx-trigger="click from:#show-images-on-server-element-1" hx-swap="outerHTML"
                                          class="hidden">
                                     </div>
                                 {% endif %}
@@ -58,7 +59,7 @@
                                      hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'free' '0' %}"
                                      hx-target="#modal-recent-free"
                                      hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "is_admin": {{ is_admin|lower }}, "template_to_load": "10_uploaded_images"}'
-                                     hx-trigger="click from:#show-images-on-server-element" hx-swap="beforeend">
+                                     hx-trigger="click from:#show-images-on-server-element-1" hx-swap="beforeend">
 
                                 </div>
                                 {% if is_admin %}
@@ -72,7 +73,7 @@
                                                                                 "subtitle": "(previously uploaded images)",
                                                                                 "resize_value": 1200
                                                                                 }'
-                                         hx-trigger="click from:#show-images-on-server-element" hx-swap="outerHTML"
+                                         hx-trigger="click from:#show-images-on-server-element-1" hx-swap="outerHTML"
                                          class="hidden">
                                     </div>
                                 {% endif %}
@@ -81,11 +82,53 @@
                     </div>
                 </div>
 
-                <div onclick="set_value('select-images', '')"
-                     class="w-full md:w-1/2">
+                <div onclick="show_images_on_server_modal('Select images for pattern', 'from Image Upscale app', 'from Background Remover app');"
+                     id="show-images-on-server-element-2"
+                     class="w-full md:w-1/3"
+                        {% if is_authenticated %}
+                     hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_upscale' 'processed' '0' %}"
+                     hx-target="#modal-recent-uploaded"
+                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "click_to_process": "no", "perform_action_url": "{% url 'pattern_maker:perform_action' %}"}'
+                     hx-trigger="click" hx-swap="beforeend"
+                        {% endif %}
+                >
                     <div class="">
                         <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
-                            <div class="relative flex flex-col items-center justify-center p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                            <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                                <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                                     alt="select images">
+
+                                <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
+                                    <span class="">Select from </span>
+                                    <span class="text-yellow-600 inline-block">processed </span>
+                                    <span class="">images </span>
+                                    <span class="text-yellow-600 inline-block"><img
+                                            class="max-h-8 inline-block"
+                                            alt="server"
+                                            src="{% static 'images/cloud.svg' %}"></span>
+                                </p>
+                                <p class="hidden md:block text-coolGray-500 font-medium">stored in the cloud</p>
+
+                                <div id=""
+                                     class="hidden"
+                                        {% if is_authenticated %}
+                                     hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'background_remover' 'processed' '0' %}"
+                                     hx-target="#modal-recent-free"
+                                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "click_to_process": "no", "perform_action_url": "{% url 'pattern_maker:perform_action' %}", "column": "right" }'
+                                     hx-trigger="click from:#show-images-on-server-element-2" hx-swap="beforeend"
+                                        {% endif %}
+                                >
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="set_value('select-images', '')"
+                     class="w-full md:w-1/3">
+                    <div class="">
+                        <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                            <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">
                                 <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
                                      alt="select images">
 
@@ -97,7 +140,7 @@
                                             src="{% static 'images/device.svg' %}">
                                     </span>
                                 </p>
-                                <p class="text-coolGray-500 font-medium">transparent PNG</p>
+                                <p class="hidden md:block text-coolGray-500 font-medium">transparent PNG</p>
                                 <input id="select-images"
                                        class="absolute top-0 left-0 w-full h-full opacity-0"
                                        name="images"

@@ -20,25 +20,25 @@
                         {% if is_authenticated %}
                      hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'processed' '0' %}"
                      hx-target="#modal-recent-uploaded"
-                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "click_to_process": "yes"}'
+                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "click_to_process": "yes", "perform_action_url": "{% url 'pattern_repeater:perform_action' %}"}'
                      hx-trigger="click" hx-swap="beforeend"
                         {% endif %}
                 >
                     <div class="">
                         <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
-                            <div class="relative flex flex-col items-center justify-center p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                            <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">
                                 <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
                                      alt="select images">
 
                                 <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
                                     <span class="">Select patterns</span>
-                                    <span class="text-yellow-600 inline-block">from server <img
+                                    <span class="text-yellow-600 inline-block">from the cloud <img
                                             class="max-h-8 inline-block"
                                             alt="cloud"
                                             src="{% static 'images/cloud.svg' %}">
                                     </span>
                                 </p>
-                                <p class="text-coolGray-500 font-medium">previously generated</p>
+                                <p class="hidden md:block text-coolGray-500 font-medium">from Seamless Pattern Maker</p>
                             </div>
                         </div>
                     </div>
@@ -48,7 +48,7 @@
                      class="w-full md:w-1/2">
                     <div class="">
                         <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
-                            <div class="relative flex flex-col items-center justify-center p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                            <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">
                                 <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
                                      alt="select images">
 
@@ -60,7 +60,7 @@
                                             src="{% static 'images/device.svg' %}">
                                     </span>
                                 </p>
-                                <p class="text-coolGray-500 font-medium">PNG, JPG, GIF, WEBP</p>
+                                <p class="hidden md:block text-coolGray-500 font-medium">PNG, JPG, GIF, WEBP</p>
                                 <input id="select-images"
                                        class="absolute top-0 left-0 w-full h-full opacity-0"
                                        name="images"

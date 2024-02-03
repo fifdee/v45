@@ -771,6 +771,10 @@ video {
   display: none;
 }
 
+.h-22 {
+  height: 5.5rem;
+}
+
 .h-44 {
   height: 11rem;
 }
@@ -1397,8 +1401,16 @@ video {
   .md\:inline-block{display:inline-block;}
   .md\:inline{display:inline;}
 
+  .md\:p-6 {
+    padding: 1.5rem;
+  }
+
   .md\:w-1\/2 {
     width: 50%;
+  }
+
+  .md\:w-1\/3 {
+    width: 33%;
   }
 
   .md\:grid-cols-4 {

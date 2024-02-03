@@ -10,7 +10,7 @@
                 collapseInfo();
                 remove_element('image-uploaded-{{ recently_processed_image.id }}');
                 add_selected_image_to_results('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', undefined,
-                '{% url 'pattern_repeater:perform_action' %}');
+                '{{ perform_action_url }}');
             {% else %}
                 check_or_uncheck('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.thumbnail_name }}');
                 toggle('check-{{ recently_processed_image.thumbnail_name }}');{% endif %}"
@@ -25,9 +25,9 @@
 
         {% if forloop.first and not recently_processed_image.fresh_upload %}
             <div hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' app_name type recently_processed_image_index %}"
-                 {% if type == 'free' %}hx-target="#modal-recent-free"
+                 {% if type == 'free' or column == 'right' %}hx-target="#modal-recent-free"
                  {% else %}hx-target="#modal-recent-uploaded"{% endif %}
-                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "click_to_process": "{{ click_to_process|default:'no' }}"}'
+                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "click_to_process": "{{ click_to_process|default:'no' }}", "perform_action_url": "{{ perform_action_url }}", "column": "{{ column|default:'left' }}" }'
                  hx-trigger="revealed" hx-swap="beforeend"></div>
         {% endif %}
     </div>
