@@ -341,7 +341,11 @@
         }
 
         // Append the chosen image div to the #results section
-        document.querySelector('#results').appendChild(chosenImageForm);
+        try {
+            document.querySelector('#results').appendChild(chosenImageForm);
+        } catch (e) {
+        {#  In case someone tries to load many images and goes to another site during loading  #}
+        }
     }
 
     function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon=true) {
@@ -416,7 +420,11 @@
         divElement.appendChild(overlay);
         divElement.appendChild(overlay_2);
 
-        document.querySelector('#chosen-images').appendChild(divElement);
+        try {
+            document.querySelector('#chosen-images').appendChild(divElement);
+        } catch (e) {
+            {#  In case someone tries to load many images and goes to another site during loading  #}
+        }
 
         show('create-pattern-button');
     }
