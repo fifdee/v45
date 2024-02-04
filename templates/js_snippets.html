@@ -60,7 +60,7 @@
                 parentElement.removeChild(parentElement.firstChild);
             }
         } else {
-            console.error(`Element with ID '${elementId}' not found.`);
+
         }
     }
 
@@ -75,6 +75,8 @@
     function show_images_on_server_modal(main_text, col1_name, col2_name) {
         remove_content('modal-recent-uploaded');
         remove_content('modal-recent-free');
+        remove_content('modal-images-free-upload-delete');
+        remove_content('modal-images-on-server-upload-delete');
 
         document.getElementById('modal-main-text').innerHTML = main_text;
         document.getElementById('modal-col1-text').innerHTML = col1_name;
