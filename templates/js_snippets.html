@@ -137,7 +137,9 @@
         }
 
         let dialog = document.getElementById('base-modal');
-        dialog.close();
+        if (dialog) {
+            dialog.close();
+        }
     }
 
     function delete_modal_image_with_thumbnail() {

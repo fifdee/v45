@@ -46,6 +46,10 @@ async def terms_of_use(request):
     return await specific_page(request, 'generic', 'general-terms-conditions')
 
 
+async def how_to_make_money(request):
+    return await specific_page(request, 'generic', 'how-to-make-money')
+
+
 async def home(request):
     return render(request, 'base.html',
                   {
