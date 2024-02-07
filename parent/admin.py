@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import UUID, User, UserProfile, CreditsPack, UploadedImage, UsageCost, TimeTaken
+from .models import UUID, User, UserProfile, CreditsPack, UploadedImage, UsageCost, TimeTaken, Redirection
 
 admin.site.register(User)
 admin.site.register(UsageCost)
@@ -8,3 +8,4 @@ admin.site.register(UserProfile)
 admin.site.register(CreditsPack)
 admin.site.register(UploadedImage)
 admin.site.register(TimeTaken)
+admin.site.register(Redirection)

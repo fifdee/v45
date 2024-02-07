@@ -202,7 +202,7 @@ async def htmx_get_credits_cost(request, app_name):
     if request.method == 'POST':
         try:
             usage_cost = await UsageCost.objects.aget(name=app_name)
-            return HttpResponse(f'{usage_cost.cost}')
+            return HttpResponse(f'{usage_cost.cost} credits = ${(1.99 * usage_cost.cost)/1000:.3f}')
         except UsageCost.DoesNotExist:
             return HttpResponse('')
 

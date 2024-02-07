@@ -102,3 +102,8 @@ class TimeTaken(models.Model):
             TimeTaken.objects.filter(app_name=self.app_name).order_by('created_at')[0].delete()
 
         super().save(force_insert, force_update, using, update_fields)
+
+
+class Redirection(models.Model):
+    name = models.CharField(max_length=255)
+    url = models.URLField()

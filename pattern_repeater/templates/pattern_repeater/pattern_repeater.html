@@ -14,12 +14,13 @@
                 <div class="mx-1 mt-3">
                     <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
                         Pattern Repeater</h1>
-                    {% if is_authenticated %}
-                        <div class="text-md px-1 text-coolGray-500">
-                            (credits cost per one pattern: <span
-                                hx-post="{% url 'parent:htmx_get_credits_cost' 'pattern_repeater' %}"
-                                hx-trigger="load"></span><span>)</span></div>
 
+                    <div class="text-md px-1 text-coolGray-500">
+                        (cost per one pattern: <span
+                            hx-post="{% url 'parent:htmx_get_credits_cost' 'pattern_repeater' %}"
+                            hx-trigger="load"></span><span>)</span></div>
+
+                    {% if is_authenticated %}
                         <div id="process-switch">
                             <div id="rpi"
                                  onclick="show('loading');hide('app_content_inner');"
