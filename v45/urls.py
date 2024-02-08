@@ -34,6 +34,7 @@ urlpatterns = [
     path('how-to-make-money/', how_to_make_money, name='how_to_make_money'),
     path('terms-of-use/', terms_of_use, name='terms_of_use'),
     path('user-profile/', user_profile, name='user_profile'),
+    path('user-profile/successfully-added-credits/', user_profile, name='user_profile'),
     path('login/', login, name='login'),
     path('signup/', signup, name='signup'),
     path('reset-password/', reset_password, name='reset_password'),
