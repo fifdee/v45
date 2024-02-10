@@ -42,7 +42,7 @@ class UUID(models.Model):
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='userprofile')
-    credits = models.IntegerField(default=100)
+    credits = models.IntegerField(default=30)
 
     def __str__(self):
         return f'{self.user.username} - {self.credits} credits'
