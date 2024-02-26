@@ -46,23 +46,23 @@ async def etsy_sends_code(request):
         user_profile = await get_user_profile(request.user)
         try:
             etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, state=state)
+            etsy_token.code = code
+            await etsy_token.asave()
         except EtsyToken.DoesNotExist:
             return render(request, "etsy_uploader/etsy_code.html", context={"error": "State does not match"})
 
-        return render(request, "etsy_uploader/etsy_code.html", context={"code": code})
+        return render(request, "etsy_uploader/etsy_code.html")
 
 
 async def request_token_with_code(request):
     if request.method == 'POST':
-        code = request.POST.get('code')
-        print('code:', code)
         user_profile = await get_user_profile(request.user)
         etsy_token = await EtsyToken.objects.aget(user_profile=user_profile)
         data = {
             'grant_type': 'authorization_code',
             'client_id': settings.ETSY_CLIENT_ID,
             'client_secret': settings.ETSY_CLIENT_SECRET,
-            'code': code,
+            'code': etsy_token.code,
             'redirect_uri': settings.ETSY_REDIRECT_URI,
             'code_verifier': etsy_token.code_verifier,
         }

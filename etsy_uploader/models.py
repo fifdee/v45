@@ -13,3 +13,4 @@ class EtsyToken(models.Model):
     state = models.CharField(max_length=255, blank=True, null=True)
     code_verifier = models.CharField(max_length=255, blank=True, null=True)
     code_challenge = models.CharField(max_length=255, blank=True, null=True)
+    code = models.CharField(max_length=255, blank=True, null=True)
