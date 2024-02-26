@@ -70,12 +70,17 @@ async def request_token_with_code(request):
             api_url = 'https://api.etsy.com/v3/public/oauth/token'
             async with session.post(api_url, data=data) as resp:
                 server_response = await resp.json()
+                print(server_response)
                 try:
                     etsy_token.access_token = server_response['access_token']
                     etsy_token.refresh_token = server_response['refresh_token']
                     etsy_token.token_age = now()
                     await etsy_token.asave()
                 except KeyError:
-                    return HttpResponse('Error connecting to Etsy. Please try again.')
+                    try:
+                        error_description = server_response['error_description']
+                        return HttpResponse(f'Error connecting to Etsy ({error_description}). Please try again.')
+                    except KeyError:
+                        return HttpResponse('Error connecting to Etsy. Please try again.')
 
         return render(request, "etsy_uploader/etsy_successful_connection.html")
