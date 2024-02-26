@@ -39,6 +39,9 @@ API_KEY_UPLOAD_BASE64 = env('API_KEY_UPLOAD_BASE64')
 API_KEY_PATTERN_MAKER = env('API_KEY_PATTERN_MAKER')
 API_KEY_PATTERN_REPEATER = env('API_KEY_PATTERN_REPEATER')
 RUNPOD_API_SECRET = env('RUNPOD_API_SECRET')
+ETSY_CLIENT_ID = env('ETSY_CLIENT_ID')
+ETSY_CLIENT_SECRET = env('ETSY_CLIENT_SECRET')
+ETSY_REDIRECT_URI = env('ETSY_REDIRECT_URI')
 
 if not DEBUG:
     sentry_sdk.init(
@@ -97,6 +100,7 @@ INSTALLED_APPS = [
     'pattern_maker.apps.PatternMakerConfig',
     'pattern_repeater.apps.PatternRepeaterConfig',
     'image_generator.apps.ImageGeneratorConfig',
+    'etsy_uploader.apps.EtsyUploaderConfig',
 
     'allauth',
     'allauth.account',

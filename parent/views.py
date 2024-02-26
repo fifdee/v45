@@ -146,6 +146,15 @@ def get_user_email(user):
         return ''
 
 
+@sync_to_async
+def get_user_profile(user):
+    try:
+        return user.userprofile
+    except Exception as e:
+        print(e)
+        return ''
+
+
 def generate_private_s3_url(filename):
     s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
     key = f"media/{filename}"

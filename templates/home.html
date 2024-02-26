@@ -16,6 +16,15 @@
                           class="cursor-pointer mb-2 text-2xl md:text-3xl font-bold text-yellow-600">Learn how.</span>
 
                     <div class="flex flex-wrap align-center">
+                        <div onclick="hide('app_content_inner');show('loading');set_url('etsy-uploader')"
+                             hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
+                             hx-target="#app_content"
+                             hx-vals='{"update_is_authenticated":"yes", "update_is_admin":"yes"}'
+                             class="m-2 p-3 relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer hidden">
+                            <h1 class="text-xl text-coolGray-500 font-medium">Etsy Uploader</h1>
+                        </div>
+
+
                         <div onclick="hide('app_content_inner');show('loading');set_url('image-generator')"
                              hx-post="{% url 'parent:load_template' 'image_generator' 'image_generator' %}"
                              hx-target="#app_content"
