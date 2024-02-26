@@ -55,6 +55,7 @@ async def etsy_sends_code(request):
 async def request_token_with_code(request):
     if request.method == 'POST':
         code = request.POST.get('code')
+        print('code:', code)
         user_profile = await get_user_profile(request.user)
         etsy_token = await EtsyToken.objects.aget(user_profile=user_profile)
         data = {
