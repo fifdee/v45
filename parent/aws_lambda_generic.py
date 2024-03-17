@@ -1,9 +1,29 @@
+import json
+
 import aiohttp as aiohttp
+from asgiref.sync import sync_to_async
 from django.conf import settings
 
 
+@sync_to_async(thread_sensitive=False)
+def aws_invoke_lambda(function_name, payload, invocation_type="RequestResponse"):
+
+    client = settings.LAMBDA_CLIENT
+    response = client.invoke(
+        FunctionName=function_name,
+        InvocationType=invocation_type,
+        Payload=json.dumps({'body': payload})
+    )
+    print('response: ', response)
+
+    try:
+        return json.loads(json.load(response['Payload'])['body'])
+    except Exception as e:
+        return None
+
+
 async def send_request_to_aws(api_url, api_key, body_content):
-    print('options: ', body_content['options'])
+    print('body content: ', body_content)
 
     async with aiohttp.ClientSession() as session:
         params = {

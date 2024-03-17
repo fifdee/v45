@@ -1,0 +1,77 @@
+from django import forms
+
+from etsy_uploader.models import EtsyPreset, EtsyPreviewImage
+
+
+class ImageAsUrlCheckNoThumbnail(forms.Form):
+    image = forms.URLField(max_length=1000, required=True)
+
+
+class EtsyPresetForm(forms.ModelForm):
+    class Meta:
+        model = EtsyPreset
+        fields = ['name', 'title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
+                  'tag11', 'tag12', 'tag13', 'keywords', 'description', 'price', 'should_auto_renew',
+                  'publish_immediately']
+        labels = {
+            'name': 'Chosen preset:',
+            'title': 'Title',
+            'tag1': 'Tag 1',
+            'tag2': 'Tag 2',
+            'tag3': 'Tag 3',
+            'tag4': 'Tag 4',
+            'tag5': 'Tag 5',
+            'tag6': 'Tag 6',
+            'tag7': 'Tag 7',
+            'tag8': 'Tag 8',
+            'tag9': 'Tag 9',
+            'tag10': 'Tag 10',
+            'tag11': 'Tag 11',
+            'tag12': 'Tag 12',
+            'tag13': 'Tag 13',
+            'description': 'Description',
+            'price': 'Price',
+            # 'taxonomy_id': 'Taxonomy ID (numeric ID of the category)',
+            'should_auto_renew': 'Auto renew listing',
+            # 'when_made': 'When made',
+            'publish_immediately': 'Select if you want to publish listing immediately. If not, it will be saved as draft.',
+            'keywords': 'Comma separated keywords for the purpose of title and tags preparation.',
+        }
+        widgets = {
+            # 'title': forms.Textarea(attrs={'rows': 2}),
+            # 'description': forms.Textarea(attrs={'rows': 2}),
+            'price': forms.NumberInput(attrs={'step': '0.01'}),
+            'name': forms.TextInput(attrs={'readonly': 'readonly'}),
+            # 'taxonomy_id': forms.TextInput(attrs={'placeholder': 'Optional'})
+        }
+
+
+class EtsyPreviewImageForm(forms.ModelForm):
+    class Meta:
+        model = EtsyPreviewImage
+        fields = ['etsy_preset', 'preview_number', 'type', 'watermark', 'watermark_text', 'line_1_text', 'line_1_font_name', 'line_2_text',
+                  'line_2_font_name', 'line_3_text', 'line_3_font_name', 'font_color', 'background_color',
+                  'background_transparency']
+        labels = {
+            'type': 'Type of preview image',
+            'watermark': 'Add watermark',
+            'watermark_text': 'Watermark text',
+            'line_1_text': 'Line 1 text',
+            'line_1_font_name': 'Line 1 font name',
+            'line_2_text': 'Line 2 text',
+            'line_2_font_name': 'Line 2 font name',
+            'line_3_text': 'Line 3 text',
+            'line_3_font_name': 'Line 3 font name',
+            'font_color': 'Font color for text lines',
+            'background_color': 'Background color behind text lines',
+            'background_transparency': 'Background transparency (0.0 covers the image, 0.9 is barely visible)'
+        }
+
+        widgets = {
+            'line_1_text': forms.TextInput(attrs={'placeholder': 'Optional'}),
+            'line_2_text': forms.TextInput(attrs={'placeholder': 'Optional'}),
+            'line_3_text': forms.TextInput(attrs={'placeholder': 'Optional'}),
+            'font_color': forms.TextInput(attrs={'type': 'color'}),
+            'background_color': forms.TextInput(attrs={'type': 'color'}),
+            'background_transparency': forms.NumberInput(attrs={'step': '0.1', 'min': '0.0', 'max': '0.9'}),
+        }

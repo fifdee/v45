@@ -13,32 +13,13 @@
             <div class="container px-4 mx-auto">
                 <div class="mx-1 mt-3">
                     <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
-                        Etsy Uploader - assets and listing creation helper</h1>
+                        Digital art listing creator & uploader for Etsy</h1>
 
-                        <div class="text-md px-1 text-coolGray-500">
-                            (cost per one created listing: <span
+                    <div class="text-md px-1 text-coolGray-500">
+                        <span
                                 hx-post="{% url 'parent:htmx_get_credits_cost' 'etsy_uploader' %}"
-                                hx-trigger="load"></span><span>)</span></div>
+                                hx-trigger="load"></span><span> per one created listing</span></div>
 
-
-{#                    {% if is_authenticated %}#}
-{#                        <div id="process-switch">#}
-{#                            <div id="rpi"#}
-{#                                 onclick="show('loading');hide('app_content_inner');"#}
-{#                                 class="text-md p-1 text-coolGray-500 hover:text-yellow-500 cursor-pointer"#}
-{#                                 hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"#}
-{#                                 hx-vals='{#}
-{#                                            "is_authenticated": {{ is_authenticated|lower }},#}
-{#                                            "app_title": "Pattern Repeater",#}
-{#                                            "subtitle": "(Recently repeated patterns)",#}
-{#                                            "type": "processed",#}
-{#                                            "template_name": "pattern_repeater"#}
-{#                                         }'#}
-{#                                 hx-target="#app_content">#}
-{#                                >> View your recently repeated patterns#}
-{#                            </div>#}
-{#                        </div>#}
-{#                    {% endif %}#}
                 </div>
                 <div id="info-part"
                      class="mt-5 flex flex-wrap -mx-4 overflow-hidden max-h-96 transition-max-h ease-in-out duration-500">
@@ -48,12 +29,87 @@
         </section>
         <section class="bg-white py-4">
             <div id="insert-results-recent" class="container px-4 mx-auto">
-                <div id="process-images-part" class="flex flex-wrap -m-2 mb-0">
-                    {% include 'etsy_uploader/process_part.html' %}
+
+                <div id="etsy-uploader-to-hide" class="transition-max-h ease-in-out duration-500"
+                     style="max-height: 192rem;">
+                    <div id="process-images-part" class="flex flex-wrap -m-2 mb-0">
+                        {% include 'etsy_uploader/process_part.html' %}
+                    </div>
+
+                    <div id="chosen-images"
+                         class="flex flex-wrap">
+                    </div>
+
+                    <div id="warning-part" class="text-md md:text-lg font-medium text-coolGray-500 hidden">
+                        Etsy total file size limit is 100MB (5 zip files of 20MB each). In case your selected images
+                        exceed
+                        this limit, they will be automatically resized to fit the limit and you will be notified about
+                        it.
+                    </div>
+
+                    <div id="etsy-uploader-preset" class="mt-3 hidden">
+                        <form class="">
+                            <label for="user-title"></label>
+                            <input class="bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" type="text"
+                                   style="height: 3rem;"
+                                   id="user-title" name="user-title"
+                                   placeholder="Optional: type few words for title beginning">
+                        </form>
+
+                        <div class="text-md lg:text-xl font-heading text-coolGray-500 mb-2 mt-2">Choose your preset
+                            (affects suggested keywords and preview images):
+                        </div>
+
+                        <div class="flex flex-wrap">
+                            <button id=""
+                                    onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'generic');"
+                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                            >Generic Digital Art
+                            </button>
+
+                            <button id=""
+                                    disabled
+                                    onclick=""
+                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-600 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                            >Clip art (coming soon)
+                            </button>
+
+                            <button id=""
+                                    disabled
+                                    onclick=""
+                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-600 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                            >Digital Paper (coming soon)
+                            </button>
+
+                            <button id=""
+                                    disabled
+                                    onclick=""
+                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-600 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                            >Wall Art (coming soon)
+                            </button>
+
+                            <button id=""
+                                    disabled
+                                    onclick=""
+                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-600 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                            >Tumbler Wrap (coming soon)
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <div id="chosen-images"
-                     class="flex flex-wrap">
+                <div id="chosen-images-final" class="flex flex-wrap">
+
+                </div>
+
+                <div id="etsy-uploader-tags-part"
+                     class="text-md lg:text-xl font-heading text-coolGray-500 hidden transition-max-h ease-in-out duration-500"
+                     style="max-height: 512rem;"
+                >
+                    Analyzing your images to suggest keywords for title and tags, checking files size on disk.
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                    </div>
                 </div>
 
                 <div id="time-taken"
@@ -62,14 +118,177 @@
                 </div>
 
                 <div id="results"
-                     class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
-                            place-items-center">
+                     class="flex">
                 </div>
                 <div id="recent"
                      class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
                             place-items-center">
                 </div>
+
+                <button id="new-listing-button"
+                        hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
+                        hx-target="#app_content"
+                        hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
+                        class="hidden mt-4 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                        type="button">Select new images for sale
+                </button>
             </div>
         </section>
     </div>
 </div>
+
+<script>
+    function submit_new_form_htmx_etsy_tags(post_url, preset_name) {
+        const chosenImages = document.getElementById('chosen-images');
+        const chosenImagesForm = document.createElement('form');
+        chosenImagesForm.classList.add('hidden', 'chosen-images-form');
+        chosenImagesForm.setAttribute('hx-trigger', 'load');
+        chosenImagesForm.setAttribute('hx-target', '#etsy-uploader-tags-part');
+        chosenImagesForm.setAttribute('hx-post', post_url);
+        chosenImagesForm.setAttribute('hx-encoding', 'multipart/form-data');
+
+        document.getElementById('etsy-uploader-preset').appendChild(chosenImagesForm);
+        {#document.getElementById('results').appendChild(chosenImagesForm);#}
+
+        try {
+            for (let i = 0; i < chosenImages.childElementCount; i++) {
+                const imageInput = document.createElement('input');
+                imageInput.setAttribute('type', 'hidden');
+                imageInput.setAttribute('name', 'image' + (i + 1));
+                imageInput.setAttribute('value', chosenImages.children[i].dataset.image);
+                chosenImagesForm.appendChild(imageInput);
+
+                const thumbnailInput = document.createElement('input');
+                thumbnailInput.setAttribute('type', 'hidden');
+                thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));
+                thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail);
+                chosenImagesForm.appendChild(thumbnailInput);
+            }
+        } catch (e) {
+
+        }
+
+        const uuidInput = document.createElement('input');
+        uuidInput.setAttribute('type', 'hidden');
+        uuidInput.setAttribute('name', 'uuid');
+        uuidInput.setAttribute('value', document.getElementById('uuid-input').value);
+
+        chosenImagesForm.appendChild(uuidInput);
+
+        const titlePart = document.getElementById('user-title');
+        if (titlePart) {
+            const titlePartInput = document.createElement('input');
+            titlePartInput.setAttribute('type', 'hidden');
+            titlePartInput.setAttribute('name', 'title_part');
+            titlePartInput.setAttribute('value', titlePart.value);
+            chosenImagesForm.appendChild(titlePartInput);
+        }
+
+        const presetNameInput = document.createElement('input');
+        presetNameInput.setAttribute('type', 'hidden');
+        presetNameInput.setAttribute('name', 'preset_name');
+        presetNameInput.setAttribute('value', preset_name);
+        chosenImagesForm.appendChild(presetNameInput);
+
+        console.log('submitting form');
+        {#htmx.trigger(chosenImagesForm, 'submit');#}
+    }
+</script>
+
+<script>
+    try {
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                    if (node.classList && node.classList.contains('chosen-images-form')) {
+                        htmx.process(node);
+                    }
+                });
+            });
+        });
+
+        observer.observe(document.querySelector('#etsy-uploader-preset'), {
+            childList: true,
+        });
+
+        observer.observe(document.querySelector('#results'), {
+            childList: true,
+        });
+
+    } catch (e) {
+        console.log(e);
+    }
+
+    try {
+        const observer2 = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                    toggle_if_chosen();
+                });
+            });
+        });
+
+        observer2.observe(document.querySelector('#modal-recent-uploaded'), {
+            childList: true,
+        });
+        observer2.observe(document.querySelector('#modal-recent-free'), {
+            childList: true,
+        });
+    } catch (e) {
+        console.log(e);
+    }
+
+</script>
+
+<script>
+    function collapseInfoAndWait() {
+        const infoPart = document.getElementById('info-part');
+        const etsyUploaderToHide = document.getElementById('etsy-uploader-to-hide');
+
+        if (!infoPart || !etsyUploaderToHide) {
+            return;
+        }
+
+        show('etsy-uploader-tags-part');
+
+        infoPart.style.maxHeight = '0';
+        etsyUploaderToHide.style.maxHeight = '0';
+
+        setTimeout(() => {
+            infoPart.hidden = true;
+            etsyUploaderToHide.hidden = true;
+            copyChosenImagesToFinal();
+
+        }, 500); // The duration should match the animation duration
+
+    }
+
+    function collapseEtsyUploaderTagsPart() {
+        const etsyUploaderTagsPart = document.getElementById('etsy-uploader-tags-part');
+        if (!etsyUploaderTagsPart) {
+            return;
+        }
+        etsyUploaderTagsPart.style.maxHeight = '0';
+        setTimeout(() => {
+            etsyUploaderTagsPart.hidden = true;
+            show('new-listing-button');
+        }, 500); // The duration should match the animation duration
+    }
+
+    function copyChosenImagesToFinal() {
+        console.log("copying chosen images to final");
+        let chosenImages = document.getElementById("chosen-images");
+        let chosenImagesFinal = document.getElementById("chosen-images-final");
+        let chosenImagesChildren = chosenImages.children;
+        for (let i = 0; i < chosenImagesChildren.length; i++) {
+            let chosenImage = chosenImagesChildren[i];
+            let chosenImageFinal = document.createElement("img");
+            chosenImageFinal.src = chosenImage.dataset.thumbnail;
+            chosenImageFinal.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500', 'max-h-24');
+            chosenImageFinal.dataset.thumbnail = chosenImage.dataset.thumbnail;
+            chosenImageFinal.dataset.image = chosenImage.dataset.image;
+            chosenImagesFinal.appendChild(chosenImageFinal);
+        }
+    }
+</script>
+

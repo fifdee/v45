@@ -1,0 +1,159 @@
+{% load static %}
+
+<div class="flex flex-wrap w-full">
+    <div onclick="show_images_on_server_modal('Select images you want to sell', 'from Image Upscale & Repair app', '');"
+         id="show-images-on-server-element-1"
+         class="w-full md:w-1/3"
+            {% if is_authenticated %}
+         hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_upscale' 'processed' '0' %}"
+         hx-target="#modal-recent-uploaded"
+         hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "max_images_count": 16 }'
+         hx-trigger="click" hx-swap="beforeend"
+            {% endif %}
+    >
+        <div class="">
+            <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                    <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                         alt="select images">
+
+                    <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
+                        <span class="">Select from </span>
+                        <span class="text-yellow-600 inline-block">upscaled </span>
+                        <span class="">images </span>
+                        <span class="text-yellow-600 inline-block"><img
+                                class="max-h-8 inline-block"
+                                alt="server"
+                                src="{% static 'images/cloud.svg' %}"></span>
+                    </p>
+                    <p class="hidden md:block text-coolGray-500 font-medium">stored in the cloud</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div onclick="show_images_on_server_modal('Select images you want to sell', 'from Pattern Maker app', 'from Pattern Repeater app');"
+         id="show-images-on-server-element-2"
+         class="w-full md:w-1/3"
+            {% if is_authenticated %}
+         hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'processed' '0' %}"
+         hx-target="#modal-recent-uploaded"
+         hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "max_images_count": 16 }'
+         hx-trigger="click" hx-swap="beforeend"
+            {% endif %}
+    >
+        <div class="">
+            <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                    <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                         alt="select images">
+
+                    <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
+                        <span class="">Select from </span>
+                        <span class="text-yellow-600 inline-block">generated patterns </span>
+                        <span class=""> </span>
+                        <span class="text-yellow-600 inline-block"><img
+                                class="max-h-8 inline-block"
+                                alt="server"
+                                src="{% static 'images/cloud.svg' %}"></span>
+                    </p>
+                    <p class="hidden md:block text-coolGray-500 font-medium">stored in the cloud</p>
+
+                    <div id=""
+                         class="hidden"
+                            {% if is_authenticated %}
+                         hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_repeater' 'processed' '0' %}"
+                         hx-target="#modal-recent-free"
+                         hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "click_to_process": "no", "perform_action_url": "{% url 'pattern_maker:perform_action' %}", "column": "right" }'
+                         hx-trigger="click from:#show-images-on-server-element-2" hx-swap="beforeend"
+                            {% endif %}
+                    >
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div onclick="set_value('select-images', '')"
+         class="w-full md:w-1/3">
+        <div class="">
+            <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                    <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                         alt="select images">
+
+                    <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
+                        <span class="">Select images</span>
+                        <span class="text-yellow-600 inline-block">from device <img
+                                class="max-h-8 inline-block"
+                                alt="device"
+                                src="{% static 'images/device.svg' %}">
+                                    </span>
+                    </p>
+                    <p class="hidden md:block text-coolGray-500 font-medium">PNG, JPG, WEBP</p>
+                    <input id="select-images"
+                           class="absolute top-0 left-0 w-full h-full opacity-0"
+                           name="etsy-uploader-images"
+                           accept="image/png, image/jpeg, image/gif, image/webp"
+                           type="file" multiple
+                           aria-label="Select images"
+                    >
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function resizeAndCompressImagesEtsyUploader(files, hash) {
+        function displaySelectedImages(files, index) {
+            if (index < files.length) {
+                const file = files[index];
+                const reader = new FileReader();
+                reader.onload = function () {
+                    const image = new Image();
+                    image.src = reader.result;
+                    image.onload = function () {
+                        let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(4096, image);
+
+                        const timestamp = new Date().getTime();
+                        const image_base = get_base64_image(image, new_img_w, new_img_h, 0.9)
+                        const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 0.7)
+
+                        const time_taken = new Date().getTime() - timestamp;
+                        console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
+                        console.log('Image size: ' + image_base.length / 1000 + 'KB');
+
+                        add_selected_image_to_input(image_base, thumbnail_base, thumbnail_base, hash, true, 16);
+
+                        // Process the next image in the queue
+                        displaySelectedImages(files, index + 1);
+                    };
+                };
+
+                reader.readAsDataURL(file);
+                console.log('Processing image ' + (index + 1) + ' of ' + files.length);
+            }
+        }
+
+        // Start the process with the first image
+        displaySelectedImages(files, 0);
+    }
+
+    function collapseInfoAndCompressEtsyUploader(selectedFiles, hash) {
+        resizeAndCompressImagesEtsyUploader(selectedFiles, hash);
+    }
+
+    try {
+        const fileInput = document.querySelector('input[name="etsy-uploader-images"]');
+        fileInput.addEventListener('change', async (event) => {
+            const selectedFiles = event.target.files;
+            const uniqueIdentifier = await generateUniqueIdentifier();
+            collapseInfoAndCompressEtsyUploader(selectedFiles, uniqueIdentifier);
+        });
+    } catch (e) {
+        console.log(e);
+    }
+</script>

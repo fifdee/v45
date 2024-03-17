@@ -1,0 +1,39 @@
+{% load extras %}
+
+<div>
+    <details class="mt-2">
+        <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Preview images options (saved
+            for
+            chosen preset)
+        </summary>
+        <div class="mx-4">
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="text-md md:text-lg font-medium text-coolGray-500">Info: maximum preview images for Etsy
+                    listing
+                    is 10. Duplicated preview images will not be created.
+                </div>
+            </div>
+            {% for preview_form in preview_images_forms %}
+                {% include 'etsy_uploader/etsy_preview_images_form.html' %}
+            {% empty %}
+                <div class="text-coolGray-500 font-medium text-base">
+                    No saved data for preview images for this preset
+                </div>
+            {% endfor %}
+        </div>
+    </details>
+</div>
+
+
+<script>
+    function submitPreviewInnerForm(num) {
+        console.log("preview inner change");
+        htmx.trigger(`#preview-inner-form-${num}`, "submit");
+        {# make form disabled #}
+        let form = document.getElementById(`preview-inner-form-${num}`);
+        let inputs = form.getElementsByTagName('input');
+        for (let i = 0; i < inputs.length; i++) {
+            inputs[i].disabled = true;
+        }
+    }
+</script>

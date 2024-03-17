@@ -771,6 +771,11 @@ video {
   display: none;
 }
 
+.h-16
+{
+  height: 4rem;
+}
+
 .h-22 {
   height: 5.5rem;
 }
@@ -1032,6 +1037,11 @@ video {
 .bg-yellow-500 {
   --tw-bg-opacity: 1;
   background-color: rgb(245 158 11 / var(--tw-bg-opacity));
+}
+
+.bg-yellow-600 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(221 142 10 / var(--tw-bg-opacity));
 }
 
 .bg-opacity-80 {

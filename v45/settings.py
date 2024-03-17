@@ -17,6 +17,7 @@ import environ
 import os
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
+from azure.ai.vision.imageanalysis.models import VisualFeatures
 
 env = environ.Env(
     # set casting, default value
@@ -38,6 +39,9 @@ API_KEY_REMOVE_BACKGROUND_ISNET = env('API_KEY_REMOVE_BACKGROUND_ISNET')
 API_KEY_UPLOAD_BASE64 = env('API_KEY_UPLOAD_BASE64')
 API_KEY_PATTERN_MAKER = env('API_KEY_PATTERN_MAKER')
 API_KEY_PATTERN_REPEATER = env('API_KEY_PATTERN_REPEATER')
+API_KEY_ETSY_UPLOADER = env('API_KEY_ETSY_UPLOADER')
+API_KEY_GET_TAGS = env('API_KEY_GET_TAGS')
+API_KEY_SIZE_CHECK = env('API_KEY_SIZE_CHECK')
 RUNPOD_API_SECRET = env('RUNPOD_API_SECRET')
 ETSY_CLIENT_ID = env('ETSY_CLIENT_ID')
 ETSY_CLIENT_SECRET = env('ETSY_CLIENT_SECRET')
@@ -257,6 +261,7 @@ SESSION = boto3.Session(
     aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
 )
 S3_CLIENT = SESSION.client('s3')
+LAMBDA_CLIENT = SESSION.client('lambda')
 AWS_DEFAULT_ACL = None
 AWS_STORAGE_BUCKET_NAME = 'v45'
 AWS_S3_CUSTOM_DOMAIN = '%s.s3.amazonaws.com' % AWS_STORAGE_BUCKET_NAME

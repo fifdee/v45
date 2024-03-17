@@ -11,7 +11,7 @@ from parent.forms import ImageAsUrlCheck
 from parent.models import UsageCost, UploadedImage, TimeTaken
 from parent.utility_functions import get_images_list_from_post_request, base64_image_verified, time_to_log_in, \
     get_model_class_fields_with_default_values, decode_base64_file, get_model_instance_fields_with_values, \
-    create_image_from_url_save_to_db
+    create_image_from_url_save_to_db, verify_images
 from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user, \
     generate_private_s3_url
 
@@ -24,30 +24,12 @@ async def perform_action_generic(request, app_name, aws_lambda_or_runpod_functio
             app_cost = usage_cost.cost
 
             images = await get_images_list_from_post_request(request)
+            print(f'images len: {len(images)}')
             thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
 
-            images_to_verify = []
-            thumbnails_to_verify = []
-
-            try:
-                for image, thumbnail in zip(images, thumbnails):
-                    form = ImageAsUrlCheck({'image': image, 'thumbnail': thumbnail})
-                    if not form.is_valid():
-                        images_to_verify.append(image)
-                        thumbnails_to_verify.append(thumbnail)
-            except Exception as e:
-                print(e)
-                return render(request, 'processing_error.html', {'processing_error': str(e)[:100]})
-
-            for image in images_to_verify:
-                if not await base64_image_verified(image):
-                    return render(request, 'processing_error.html',
-                                  {'processing_error': 'Selected file is broken or not an image'})
-
-            for thumbnail in thumbnails_to_verify:
-                if not await base64_image_verified(thumbnail):
-                    return render(request, 'processing_error.html',
-                                  {'processing_error': 'Selected file is broken or not an image'})
+            res = await verify_images(images, thumbnails)
+            if res.get('processing_error'):
+                return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
 
             uuid = request.POST.get('uuid')
             print(f'uuid: {uuid}')
@@ -142,11 +124,26 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     uploaded_images = []
     content_thumbnails = []
 
-    await perform_upload(request, app_name, 'user_uploaded', images, thumbnails, uploaded_urls, uploaded_images,
-                         content_thumbnails)
+    res = await perform_upload(request, app_name, 'user_uploaded', images, thumbnails, uploaded_urls, uploaded_images,
+                               content_thumbnails)
+    if res.get('processing_error'):
+        return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
 
-    options = await get_model_instance_fields_with_values(
-        (await app_model_options.objects.aget_or_create(user=request.user))[0])
+    # check if app_model_options is a model class or an instance
+    from django.db import models
+    if isinstance(app_model_options, list):
+        options = {}
+        for app_model_option in app_model_options:
+            if isinstance(app_model_option, models.Model):
+                options.update(await get_model_instance_fields_with_values(app_model_option))
+            else:
+                options.update(await get_model_instance_fields_with_values(
+                    (await app_model_option.objects.aget_or_create(user=request.user))[0]))
+    elif isinstance(app_model_options, models.Model):
+        options = await get_model_instance_fields_with_values(app_model_options)
+    else:
+        options = await get_model_instance_fields_with_values(
+            (await app_model_options.objects.aget_or_create(user=request.user))[0])
 
     body = {
         "input_image_urls": uploaded_urls,
@@ -157,29 +154,32 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         body.update(additional_fields)
 
     processed = await aws_lambda_or_runpod_function(body)
-    thumbnail_base64 = processed.get('thumbnail_base64')
-    if not thumbnail_base64:
-        processed = await aws_lambda_or_runpod_function(body)
+    print(f'processed: {processed}')
+
+    if not body.get('text_result'):
         thumbnail_base64 = processed.get('thumbnail_base64')
-    if not thumbnail_base64:
-        await lower_credits_of_user(request.user, -app_cost)
+        if not thumbnail_base64:
+            processed = await aws_lambda_or_runpod_function(body)
+            thumbnail_base64 = processed.get('thumbnail_base64')
+        if not thumbnail_base64:
+            await lower_credits_of_user(request.user, -app_cost)
 
-        for uploaded_image in uploaded_images:
-            thread = threading.Thread(target=uploaded_image.delete, args=(), daemon=True)
-            thread.start()
+            for uploaded_image in uploaded_images:
+                thread = threading.Thread(target=uploaded_image.delete, args=(), daemon=True)
+                thread.start()
 
-        return render(request, 'processing_error.html',
-                      {'processing_error': 'Error occurred while processing image'})
+            return render(request, 'processing_error.html',
+                          {'processing_error': 'Error occurred while processing image'})
 
-    thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
-    thumbnail_content_processed = await decode_base64_file(thumbnail_base64)
+        thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
+        thumbnail_content_processed = await decode_base64_file(thumbnail_base64)
 
-    output_image_url = processed.get('output_image_url')
+        output_image_url = processed.get('output_image_url')
 
-    thread = threading.Thread(target=create_image_from_url_save_to_db,
-                              args=(output_image_url, thumbnail_content_processed, request.user,
-                                    app_name), daemon=True)
-    thread.start()
+        thread = threading.Thread(target=create_image_from_url_save_to_db,
+                                  args=(output_image_url, thumbnail_content_processed, request.user,
+                                        app_name), daemon=True)
+        thread.start()
 
     if not store_uploaded:
         for uploaded_image in uploaded_images:
@@ -195,14 +195,18 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     t2 = time.time()
     create_time_taken_instance(app_name, t2 - t1)
 
-    return render(request, 'processed_image.html',
-                  {
-                      'thumbnail_base64': thumbnail_base64,
-                      'output_image_url': output_image_url,
-                      'id': f'processed-{str(uuid.uuid4())[0:8]}',
-                      'is_authenticated': True,
-                      'app_name': app_name,
-                  })
+    if not body.get('text_result'):
+        return render(request, 'processed_image.html',
+                      {
+                          'thumbnail_base64': thumbnail_base64,
+                          'output_image_url': output_image_url,
+                          'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                          'is_authenticated': True,
+                          'app_name': app_name,
+                      })
+    else:
+        return render(request, 'processed_text.html',
+                      {'result': processed, 'app_name': app_name, 'is_authenticated': True})
 
 
 def remove_if_already_uploaded(request, content_thumbnails):
@@ -256,7 +260,7 @@ async def perform_upload_only_generic(request, app_name, type):
 
 
 async def perform_upload(request, app_name, type, images, thumbnails, uploaded_urls, uploaded_images,
-                         content_thumbnails):
+                         content_thumbnails, uploaded_urls_thumbnails=[]):
     content_imgs = []
     try:
         for image in images:
@@ -268,14 +272,16 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
 
         for thumbnail in thumbnails:
             if thumbnail.startswith('http'):
+                uploaded_urls_thumbnails.append(thumbnail)
                 continue
             content_thumbnail = await decode_base64_file(thumbnail)
             content_thumbnails.append({'content_thumbnail': content_thumbnail, 'base_thumbnail_short': thumbnail[:150]})
     except Exception as e:
         print(e)
-        return render(request, 'processing_error.html', {'processing_error': str(e)[:100]})
+        return {'processing_error': str(e)[:100]}
 
     uploaded_images_names = []
+    uploaded_thumbnails_names = []
     for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
         uploaded_image = await UploadedImage.objects.acreate(user=request.user, image=content_img,
                                                              thumbnail=content_thumbnail['content_thumbnail'],
@@ -285,11 +291,19 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
         print(f'uploaded_image_name: {uploaded_image_name}')
         uploaded_images.append(uploaded_image)
         uploaded_images_names.append(uploaded_image_name)
+        uploaded_thumbnail_name = uploaded_image.thumbnail.name
+        uploaded_thumbnails_names.append(uploaded_thumbnail_name)
         content_thumbnail['uploaded_image'] = uploaded_image
 
     for uploaded_image_name in uploaded_images_names:
         url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
         uploaded_urls.append(await url)
+
+    for uploaded_thumbnail_name in uploaded_thumbnails_names:
+        url = sync_to_async(generate_private_s3_url)(uploaded_thumbnail_name)
+        uploaded_urls_thumbnails.append(await url)
+
+    return {}
 
 
 def create_time_taken_instance(app_name, time_taken):

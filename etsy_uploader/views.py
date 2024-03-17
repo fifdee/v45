@@ -1,18 +1,296 @@
+import datetime
+import time
+
 import aiohttp
 import pkce as pkce
 import uuid
 
+from asgiref.sync import sync_to_async
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.conf import settings
 from django.utils.timezone import now
 
-from parent.views import get_user_profile, specific_page
-from .models import EtsyToken
+from parent.models import UsageCost
+from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
+    get_model_instance_fields_with_values
+from parent.views import get_user_profile, specific_page, is_authenticated
+from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
+from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check
+from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
+from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm
+from .models import EtsyToken, EtsyPreset, EtsyPreviewImage
+from .utils import send_request, get_preset_form
+
+
+async def perform_action(request):
+    if not await is_authenticated(request):
+        return HttpResponse("You must be logged in.")
+
+    print('perform_action')
+    user_profile = await get_user_profile(request.user)
+    preset_options_instance = await EtsyPreset.objects.aget(user_profile=user_profile,
+                                                            name=request.POST.get('preset_name'))
+    # user_token = await EtsyToken.objects.aget(user_profile=user_profile)
+    user_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+
+    images = preset_options_instance.images_urls.split(',')
+    usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
+    app_cost = usage_cost.cost
+
+    preview_images_options = []
+    async for e in EtsyPreviewImage.objects.filter(etsy_preset=preset_options_instance):
+        preview_images_options.append(await get_model_instance_fields_with_values(e))
+
+    additional_fields = {
+        "access_token": user_token.access_token,
+        "shop_id": user_token.shop_id,
+        "preview_images_options": preview_images_options,
+        "text_result": True,
+    }
+
+    print('additional_fields', additional_fields)
+
+    return await process_authenticated(request, etsy_uploader_process_aws,
+                                       preset_options_instance,
+                                       images, [], app_cost, 'etsy_uploader', store_uploaded=False,
+                                       additional_fields=additional_fields)
+
+
+async def htmx_preset_form(request):
+    print('htmx_preset_form')
+    if request.method == "POST":
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        try:
+            preset_name = request.POST.get('name', 'generic')
+            preset = await EtsyPreset.objects.aget(user_profile=await get_user_profile(request.user), name=preset_name)
+            preset_form = EtsyPresetForm(request.POST, instance=preset)
+            details_open = request.POST.get('details_open', False)
+
+            invalid = False
+            if preset_form.is_valid():
+                fields_to_check = ['title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9',
+                                   'tag10',
+                                   'tag11', 'tag12', 'tag13', 'description']
+                for field in fields_to_check:
+                    if preset_form.cleaned_data[field] == '':
+                        invalid = True
+                        preset_form.add_error(field, 'This field cannot be empty')
+
+                if not invalid:
+                    print('valid')
+                    await sync_to_async(preset_form.save)()
+
+            else:
+                invalid = True
+                print('invalid', preset_form.errors)
+
+            return render(request, f'etsy_uploader/etsy_form_with_tags.html',
+                          {'form': preset_form, 'is_authenticated': True, 'preset_error': invalid,
+                           'open': details_open})
+
+        except EtsyPreset.DoesNotExist:
+            return HttpResponse('Preset does not exist')
+
+
+async def htmx_preview_form(request):
+    print('htmx_preview_form')
+    if request.method == "POST":
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        try:
+            preset_id = request.POST.get('etsy_preset')
+            preset = await EtsyPreset.objects.aget(id=preset_id, user_profile=await get_user_profile(request.user))
+            preview_number = request.POST.get('preview_number')
+            preview_image = await EtsyPreviewImage.objects.aget(etsy_preset=preset, preview_number=preview_number)
+            preview_form = EtsyPreviewImageForm(request.POST, instance=preview_image)
+
+            def process_form():
+                invalid = False
+                if preview_form.is_valid():
+                    fields_to_check = []
+                    for field in fields_to_check:
+                        if preview_form.cleaned_data[field] == '':
+                            invalid = True
+                            preview_form.add_error(field, 'This field cannot be empty')
+
+                    if not invalid:
+                        print('valid')
+                        preview_form.save()
+
+                else:
+                    invalid = True
+                    print('invalid', preview_form.errors)
+
+                return render(request, f'etsy_uploader/etsy_preview_images_form.html',
+                              {'preview_form': preview_form, 'is_authenticated': True, 'preview_error': invalid,
+                               'open': True})
+
+            return await sync_to_async(process_form)()
+
+        except EtsyPreset.DoesNotExist:
+            return HttpResponse('Preset does not exist')
+        except EtsyPreviewImage.DoesNotExist:
+            return HttpResponse('Preview image does not exist')
+
+
+async def prepare_tags(request):
+    if request.method == "POST":
+        print('prepare_tags view')
+        preset_name = request.POST.get('preset_name')
+        title_part = str(request.POST.get('title_part', ''))
+        title_part = ''.join(e for e in title_part if e.isalnum() or e == ' ')
+
+        images = await get_images_list_from_post_request(request)
+        thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
+
+        res = await verify_images(images, thumbnails)
+        if res.get('processing_error'):
+            return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
+
+        uploaded_urls = []
+        uploaded_images = []
+        content_thumbnails = []
+        uploaded_urls_thumbnails = []
+        res = await perform_upload(request, 'etsy_uploader', 'user_uploaded', images, thumbnails, uploaded_urls,
+                                   uploaded_images, content_thumbnails, uploaded_urls_thumbnails)
+
+        print(uploaded_urls_thumbnails)
+        if res.get('processing_error'):
+            return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
+
+        preset_options, just_created = await EtsyPreset.objects.aget_or_create(
+            user_profile=await get_user_profile(request.user), name=preset_name,
+            defaults=await get_preset_defaults(preset_name))
+        if just_created:
+            await create_preview_image_defaults(preset_options)
+
+        result = etsy_uploader_get_tags_aws(
+            {"input_image_urls": uploaded_urls_thumbnails, "title_part": title_part,
+             "keywords": preset_options.keywords})
+
+        file_size_info = etsy_uploader_size_check({"input_image_urls": uploaded_urls})
+
+        result = await result
+        file_size_info = await file_size_info
+        try:
+            file_size_info_message = file_size_info['result']
+            resize_value = file_size_info['resize_value']
+        except KeyError:
+            file_size_info_message = None
+            resize_value = None
+
+        print('result', result)
+        print('file_size_info', file_size_info)
+
+        if 'error' in result:
+            return HttpResponse(result['error'])
+
+        try:
+            preset_options.title = result['title']
+            for i, tag in enumerate(result['tags']):
+                setattr(preset_options, f'tag{i + 1}', tag)
+
+            preset_options.images_urls = ','.join(uploaded_urls)
+            preset_options.resize_value = resize_value
+            await preset_options.asave()
+        except KeyError:
+            return HttpResponse('Error getting tags')
+
+        preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user))
+        return await sync_to_async(render)(request, "etsy_uploader/etsy_files_info_and_form.html",
+                                           {'form': preset_form, 'preview_images_forms': preview_images_forms,
+                                            'file_size_info': file_size_info_message, 'resize_value': resize_value})
 
 
 async def etsy_uploader(request):
     return await specific_page(request, 'etsy_uploader', 'etsy_uploader')
+
+
+async def etsy_uploader_content(request):
+    if request.method == "POST":
+        if is_authenticated(request):
+            user_profile = await get_user_profile(request.user)
+            try:
+                # etsy_token = await EtsyToken.objects.aget(user_profile=user_profile)
+                etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+                if etsy_token.access_token == '':
+                    return await etsy_authenticate_link(request)
+                else:
+                    res = await refresh_token_if_old(etsy_token)
+                    if 'error' in res:
+                        return HttpResponse(res['error'])
+
+                    response = await ask_for_shop_id(etsy_token)
+                    if 'error' in response:
+                        return HttpResponse(response['error'])
+
+                    shop_name = await ask_for_shop_name(etsy_token, response['shop_id'])
+                    if 'error' in shop_name:
+                        return HttpResponse(shop_name['error'])
+
+                    return render(request, "etsy_uploader/etsy_content.html",
+                                  context={"shop_id": response["shop_id"],
+                                           "shop_name": shop_name,
+                                           "is_authenticated": True})
+            except EtsyToken.DoesNotExist:
+                return await etsy_authenticate_link(request)
+        else:
+            return HttpResponse('You are not authenticated')
+
+
+async def ask_for_shop_id(etsy_token):
+    response = await send_request({}, 'https://openapi.etsy.com/v3/application/users/me', etsy_token)
+    try:
+        shop_id = response['shop_id']
+        etsy_token.shop_id = shop_id
+        await etsy_token.asave()
+        return response
+    except KeyError:
+        return {'error': 'Error getting shop id.'}
+
+
+async def ask_for_shop_name(etsy_token, shop_id):
+    response = await send_request({}, f'https://openapi.etsy.com/v3/application/shops/{shop_id}', etsy_token)
+    try:
+        shop_name = response['shop_name']
+        etsy_token.shop_name = shop_name
+        await etsy_token.asave()
+        return shop_name
+
+    except KeyError:
+        return {'error': 'Error getting shop name.'}
+
+
+async def refresh_token_if_old(etsy_token):
+    if now() - etsy_token.token_age > datetime.timedelta(seconds=etsy_token.expires_in):
+        print('Refreshing token')
+        async with aiohttp.ClientSession() as session:
+            api_url = 'https://api.etsy.com/v3/public/oauth/token'
+            data = {
+                'grant_type': 'refresh_token',
+                'client_id': settings.ETSY_CLIENT_ID,
+                'refresh_token': etsy_token.refresh_token,
+            }
+            async with session.post(api_url, data=data) as resp:
+                server_response = await resp.json()
+                print(server_response)
+                try:
+                    etsy_token.access_token = server_response['access_token']
+                    etsy_token.refresh_token = server_response['refresh_token']
+                    etsy_token.token_age = now()
+                    await etsy_token.asave()
+                    return {}
+                except KeyError:
+                    try:
+                        error_description = server_response['error_description']
+                        return {'error': f'Error refreshing token ({error_description}).'}
+                    except KeyError:
+                        return {'error': 'Error refreshing token.'}
+    return {}
 
 
 async def etsy_authenticate_link(request):
@@ -22,12 +300,14 @@ async def etsy_authenticate_link(request):
         scope = 'listings_w%20shops_r'
         user_profile = await get_user_profile(request.user)
 
-        etsy_token, created = await EtsyToken.objects.aget_or_create(user_profile=user_profile, defaults={
-            'user_profile': request.user.userprofile,
-            'state': state,
-            'code_verifier': code_verifier,
-            'code_challenge': code_challenge,
-        })
+        etsy_token, created = await EtsyToken.objects.aget_or_create(user_profile=user_profile,
+                                                                     chosen_in_user_profile=user_profile, defaults={
+                'user_profile': request.user.userprofile,
+                'chosen_in_user_profile': request.user.userprofile,
+                'state': state,
+                'code_verifier': code_verifier,
+                'code_challenge': code_challenge,
+            })
         etsy_token.state = state
         etsy_token.code_verifier = code_verifier
         etsy_token.code_challenge = code_challenge
@@ -45,7 +325,8 @@ async def etsy_sends_code(request):
         state = request.GET.get('state')
         user_profile = await get_user_profile(request.user)
         try:
-            etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, state=state)
+            # etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, state=state)
+            etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile, state=state)
             etsy_token.code = code
             await etsy_token.asave()
         except EtsyToken.DoesNotExist:
@@ -57,7 +338,8 @@ async def etsy_sends_code(request):
 async def request_token_with_code(request):
     if request.method == 'POST':
         user_profile = await get_user_profile(request.user)
-        etsy_token = await EtsyToken.objects.aget(user_profile=user_profile)
+        # etsy_token = await EtsyToken.objects.aget(user_profile=user_profile)
+        etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
         data = {
             'grant_type': 'authorization_code',
             'client_id': settings.ETSY_CLIENT_ID,
@@ -75,6 +357,9 @@ async def request_token_with_code(request):
                 try:
                     etsy_token.access_token = server_response['access_token']
                     etsy_token.refresh_token = server_response['refresh_token']
+                    etsy_token.code = ''
+                    etsy_token.code_verifier = ''
+                    etsy_token.code_challenge = ''
                     etsy_token.token_age = now()
                     await etsy_token.asave()
                 except KeyError:

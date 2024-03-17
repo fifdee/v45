@@ -1,0 +1,250 @@
+{% load extras %}
+<div id="preset-outer-form">
+    <form class="preset-inner text-coolGray-500 font-medium text-base" onchange="submitPresetInnerForm();"
+          id="preset-inner-form" hx-post="{% url 'etsy_uploader:htmx_preset_form' %}"
+          hx-target="#preset-outer-form">
+
+        {{ form.non_field_errors }}
+
+        <div class="flex flex-wrap place-items-center">
+            <div class="">
+                {{ form.name.label_tag }}
+            </div>
+            <div class="px-3">
+                {{ form.name|add_class:"text-yellow-600" }}
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ form.name.errors }}</div>
+        </div>
+
+        <div class="flex flex-wrap place-items-center mt-2">
+            <div>Title (140 characters limit):</div>
+        </div>
+
+        <div class="flex flex-wrap place-items-center w-full">
+            <div class="px-3 w-full">
+                {{ form.title|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full h-16" }}
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ form.title.errors }}</div>
+        </div>
+
+        <div class="flex flex-wrap place-items-center mt-2">
+            <div>Tags (20 characters limit):</div>
+        </div>
+
+        <div class="flex flex-wrap" style="align-items: center">
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag1|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag1.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag2|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag2.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag3|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag3.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag4|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag4.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag5|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag5.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag6|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag6.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag7|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag7.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag8|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag8.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag9|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag9.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag10|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag10.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag11|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag11.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag12|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag12.errors }}</div>
+            </div>
+
+            <div class="flex flex-wrap place-items-center mt-2">
+                <div class="px-3">
+                    {{ form.tag13|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                </div>
+            </div>
+            <div>
+                <div class="text-red-600">{{ form.tag13.errors }}</div>
+            </div>
+        </div>
+
+        <details id="description_details" class="mt-2" {% if open %}open{% endif %}>
+            <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Description, price & other
+                settings (saved for chosen preset)
+            </summary>
+            <div class="mx-4">
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>Description:</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2 w-full">
+                    <div class="px-3 w-full">
+                        {{ form.description|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full h-22" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.description.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>
+                        {{ form.price.label_tag }}
+                    </div>
+                    <div class="px-3">
+                        {{ form.price|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.price.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>
+                        {{ form.should_auto_renew.label_tag }}
+                    </div>
+                    <div class="px-3">
+                        {{ form.should_auto_renew|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.should_auto_renew.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>
+                        {{ form.publish_immediately.label_tag }}
+                    </div>
+                    <div class="px-3">
+                        {{ form.publish_immediately|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.publish_immediately.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>Comma separated keywords used for title and tags combinations (beside tags generated from your
+                        image). This
+                        will take effect on new listing preparation:
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2 w-full">
+                    <div class="px-3 w-full">
+                        {{ form.keywords|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.keywords.errors }}</div>
+                </div>
+            </div>
+        </details>
+    </form>
+</div>
+
+<script>
+    function submitPresetInnerForm() {
+        console.log("preset inner change");
+
+        {# add hidden value specifying if details is open or not #}
+        const details = document.getElementById("description_details");
+        const open = details.hasAttribute("open");
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "details_open";
+        input.value = open.toString();
+        document.getElementById("preset-inner-form").appendChild(input);
+
+        htmx.trigger("#preset-inner-form", "submit");
+    }
+
+    function get_preset_name() {
+        return document.getElementById("id_name").value;
+    }
+</script>

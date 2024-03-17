@@ -1,12 +1,17 @@
 from django.urls import path
 
-from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request_token_with_code, etsy_uploader
+from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request_token_with_code, etsy_uploader, \
+    etsy_uploader_content, prepare_tags, htmx_preset_form, perform_action, htmx_preview_form
 
 app_name = 'etsy_uploader'
 
 urlpatterns = [
     path('', etsy_uploader, name='etsy_uploader_home'),
-    path('grant-access/', etsy_authenticate_link, name='etsy_authenticate'),
+    path('app-content/', etsy_uploader_content, name='etsy_app_content'),
     path('auth', etsy_sends_code, name='etsy_sends_code'),
     path('request-token/', request_token_with_code, name='request_token'),
+    path('prepare-tags/', prepare_tags, name='prepare_tags'),
+    path('update-preset-form/', htmx_preset_form, name='htmx_preset_form'),
+    path('update-preview-form/', htmx_preview_form, name='htmx_preview_form'),
+    path('perform-action/', perform_action, name='perform_action'),
 ]

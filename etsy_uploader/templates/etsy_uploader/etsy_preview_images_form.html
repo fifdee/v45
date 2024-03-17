@@ -1,0 +1,149 @@
+{% load extras %}
+
+<div id="preview-outer-form-{{ preview_form.preview_number.value }}" class="">
+    <details class="mt-2" {% if open %}open{% endif %}>
+        <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Preview
+            image {{ preview_form.preview_number.value }}
+        </summary>
+        <form class="mx-4 preview-inner text-coolGray-500 font-medium text-base mb-2" onchange="submitPreviewInnerForm({{ preview_form.preview_number.value }});"
+              id="preview-inner-form-{{ preview_form.preview_number.value }}" hx-post="{% url 'etsy_uploader:htmx_preview_form' %}" hx-target="#preview-outer-form-{{ preview_form.preview_number.value }}">
+
+            {{ preview_form.non_field_errors }}
+
+            <input type="hidden" name="etsy_preset" value="{{ preview_form.etsy_preset.value }}">
+            <input type="hidden" name="preview_number" value="{{ preview_form.preview_number.value }}">
+
+            <div class="flex flex-wrap place-items-center w-full">
+                {{ preview_form.type.label_tag }}
+                <span>
+                        {{ preview_form.type|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+            </div>
+            <div>
+                <div class="text-red-600">{{ preview_form.type.errors }}</div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.watermark.label_tag }}
+                    <span>
+                        {{ preview_form.watermark|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.watermark.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.watermark_text.label_tag }}
+                    <span>
+                        {{ preview_form.watermark_text|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.watermark_text.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.line_1_text.label_tag }}
+                    <span>
+                        {{ preview_form.line_1_text|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.line_1_text.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.line_1_font_name.label_tag }}
+                    <span>
+                        {{ preview_form.line_1_font_name|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.line_1_font_name.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.line_2_text.label_tag }}
+                    <span>
+                        {{ preview_form.line_2_text|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.line_2_text.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.line_2_font_name.label_tag }}
+                    <span>
+                        {{ preview_form.line_2_font_name|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.line_2_font_name.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.line_3_text.label_tag }}
+                    <span>
+                        {{ preview_form.line_3_text|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.line_3_text.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.line_3_font_name.label_tag }}
+                    <span>
+                        {{ preview_form.line_3_font_name|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.line_3_font_name.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.font_color.label_tag }}
+                    <span>
+                        {{ preview_form.font_color|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.font_color.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.background_color.label_tag }}
+                    <span>
+                        {{ preview_form.background_color|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.background_color.errors }}</div>
+                </div>
+            </div>
+            <div class="mt-1">
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.background_transparency.label_tag }}
+                    <span>
+                        {{ preview_form.background_transparency|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ preview_form.background_transparency.errors }}</div>
+                </div>
+            </div>
+
+        </form>
+    </details>
+</div>

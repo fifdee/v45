@@ -162,7 +162,7 @@ def generate_private_s3_url(filename):
     return settings.S3_CLIENT.generate_presigned_url(
         "get_object",
         Params={"Bucket": s3_bucket, "Key": key, "ResponseContentDisposition": f"attachment; filename={filename}"},
-        ExpiresIn=300  # URL expiration time in seconds
+        ExpiresIn=7200  # URL expiration time in seconds
     )
 
 
@@ -212,7 +212,10 @@ async def htmx_get_credits_cost(request, app_name):
         try:
             usage_cost = await UsageCost.objects.aget(name=app_name)
             dollar_cost = f'{(1.99 * usage_cost.cost)/1000:.3f}'.rstrip('0')
-            return HttpResponse(f'{usage_cost.cost} credits = ${dollar_cost}')
+
+            if usage_cost.cost == 1:
+                return HttpResponse(f'{usage_cost.cost} credit')
+            return HttpResponse(f'{usage_cost.cost} credits')
         except UsageCost.DoesNotExist:
             return HttpResponse('')
 

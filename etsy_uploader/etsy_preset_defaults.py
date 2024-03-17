@@ -1,0 +1,33 @@
+import datetime
+
+from etsy_uploader.models import EtsyPreviewImage
+
+
+async def get_preset_defaults(preset_name):
+    if preset_name == 'generic':
+        return {
+            'name': preset_name,
+            'description': 'Generic description',
+            'keywords': 'digital image,printable,digital art,instant download',
+            'price': 3.00,
+            'taxonomy_id': '2078',
+            'should_auto_renew': True,
+            'when_made': f'2020_{datetime.datetime.now().year}',
+            'publish_immediately': False,
+        }
+
+
+async def create_preview_image_defaults(preset):
+    if preset.name == 'generic':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='collage_squares', watermark=False,
+                                               line_1_text='Instant download', line_2_text='Digital art', font_color='#ffffff', background_color='#000000', background_transparency=0.5)
+
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='collage_squares', watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image', watermark=True, watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image', watermark=True, watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image', watermark=True, watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image', watermark=True, watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image', watermark=True, watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image', watermark=True, watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image', watermark=True, watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image', watermark=True, watermark_text='preview')

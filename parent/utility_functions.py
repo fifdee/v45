@@ -6,6 +6,32 @@ from allauth.account.models import EmailAddress
 from django.http import HttpResponse
 
 
+async def verify_images(images, thumbnails):
+    images_to_verify = []
+    thumbnails_to_verify = []
+
+    try:
+        for image, thumbnail in zip(images, thumbnails):
+            from parent.forms import ImageAsUrlCheck
+            form = ImageAsUrlCheck({'image': image, 'thumbnail': thumbnail})
+            if not form.is_valid():
+                images_to_verify.append(image)
+                thumbnails_to_verify.append(thumbnail)
+    except Exception as e:
+        print(e)
+        return {'processing_error': str(e)[:100]}
+
+    for image in images_to_verify:
+        if not await base64_image_verified(image):
+            return {'processing_error': 'Selected file is broken or not an image'}
+
+    for thumbnail in thumbnails_to_verify:
+        if not await base64_image_verified(thumbnail):
+            return {'processing_error': 'Selected file is broken or not an image'}
+
+    return {}
+
+
 async def get_images_list_from_post_request(request, name='image'):
     images_list = []
 
@@ -43,7 +69,13 @@ async def get_model_instance_fields_with_values(model_instance):
 
     for field in fields:
         if not field.is_relation and not field.name == 'id':
-            fields_with_values[field.name] = getattr(model_instance, field.name)
+            # if DecimalField, convert to string
+            if field.get_internal_type() == 'DecimalField':
+                fields_with_values[field.name] = str(getattr(model_instance, field.name))
+            elif field.get_internal_type() == 'DateTimeField':
+                fields_with_values[field.name] = getattr(model_instance, field.name).strftime('%Y-%m-%d %H:%M:%S')
+            else:
+                fields_with_values[field.name] = getattr(model_instance, field.name)
 
     return fields_with_values
 

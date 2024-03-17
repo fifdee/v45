@@ -1,16 +1,96 @@
+import datetime
+
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator, MinLengthValidator, MaxLengthValidator
 from django.db import models
 
 from parent.models import UserProfile
 
 
+def validate_not_empty(value):
+    print('value', value)
+    if value == '':
+        raise ValidationError('This field cannot be empty')
+
+
 class EtsyToken(models.Model):
-    user_profile = models.OneToOneField(UserProfile, on_delete=models.CASCADE, related_name='etsytoken')
+    user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='etsytoken')
+    chosen_in_user_profile = models.OneToOneField(UserProfile, on_delete=models.CASCADE,
+                                                  related_name='chosen_etsytoken',
+                                                  null=True, blank=True)
     access_token = models.CharField(max_length=255, default='')
     token_type = models.CharField(max_length=50, default='Bearer')
-    expires_in = models.IntegerField(default=3600)
+    expires_in = models.IntegerField(
+        default=1800)  # 30 minutes - give 30 minutes threshold for tag preparation and listing creation
     refresh_token = models.CharField(max_length=255, default='')
     token_age = models.DateTimeField(auto_now_add=True)
     state = models.CharField(max_length=255, blank=True, null=True)
     code_verifier = models.CharField(max_length=255, blank=True, null=True)
     code_challenge = models.CharField(max_length=255, blank=True, null=True)
     code = models.CharField(max_length=255, blank=True, null=True)
+    shop_id = models.CharField(max_length=255, blank=True, null=True)
+    shop_name = models.CharField(max_length=255, blank=True, null=True)
+
+
+class EtsyPreset(models.Model):
+    user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='etsy_preset')
+    name = models.CharField(max_length=255, default='generic')
+    title = models.TextField(validators=[MinLengthValidator(3), MaxLengthValidator(140)], blank=True)
+    tag1 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag2 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag3 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag4 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag5 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag6 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag7 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag8 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag9 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag10 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag11 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag12 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    tag13 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
+    keywords = models.CharField(max_length=100, default='', blank=True)
+    description = models.TextField(blank=True, validators=[MinLengthValidator(30)])
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=1.0,
+                                validators=[MinValueValidator(0.2), MaxValueValidator(5000)], blank=True)
+    taxonomy_id = models.CharField(max_length=255, default='', validators=[MinLengthValidator(1)], blank=True)
+    should_auto_renew = models.BooleanField(default=True)
+    when_made = models.CharField(max_length=255, default=f'2020_{datetime.datetime.now().year}')
+    publish_immediately = models.BooleanField(default=False)
+    images_urls = models.TextField(default='', blank=True)
+    resize_value = models.IntegerField(default=None, blank=True, null=True)
+
+    def __str__(self):
+        return self.name
+
+
+class EtsyPreviewImage(models.Model):
+    Types = {
+        "collage_squares": "Collage of square images",
+        # "collage_rectangles": "Collage of rectangular images (good for patterns)",
+        "image": "Single image",
+    }
+
+    Fonts = {
+        "default": "default",
+    }
+
+    etsy_preset = models.ForeignKey(EtsyPreset, on_delete=models.CASCADE, related_name='preview_image')
+    preview_number = models.IntegerField(default=1)
+    type = models.CharField(max_length=30, choices=Types,
+                            default='collage_squares')  # collage_squares, collage_rectangles, image, wall art mockup, tumbler mockup,
+    watermark = models.BooleanField(default=True)
+    watermark_text = models.CharField(max_length=30, default='preview')
+    line_1_text = models.CharField(max_length=26, blank=True, null=True)
+    line_1_font_name = models.CharField(max_length=30, choices=Fonts, default='default')
+    line_2_text = models.CharField(max_length=26, blank=True, null=True)
+    line_2_font_name = models.CharField(max_length=30, choices=Fonts, default='default')
+    line_3_text = models.CharField(max_length=26, blank=True, null=True)
+    line_3_font_name = models.CharField(max_length=30, choices=Fonts, default='default')
+    font_color = models.CharField(max_length=7, default='#ffffff')
+    background_color = models.CharField(max_length=7, default='#000000')
+    background_transparency = models.FloatField(default=0.5,
+                                                validators=[MinValueValidator(0.0), MaxValueValidator(0.9)])
+
+    def __str__(self):
+        return f'{self.etsy_preset.name} preview image, type: {self.type}, number: {self.preview_number}'

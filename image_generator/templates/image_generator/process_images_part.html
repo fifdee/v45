@@ -7,6 +7,9 @@
                 <div class="text-coolGray-500 font-medium text-base " id="options"
                      hx-get="{% url 'image_generator:htmx_options_form' %}" hx-trigger="load">
 
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                    </div>
                 </div>
             </div>
 

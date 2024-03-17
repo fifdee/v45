@@ -16,11 +16,11 @@
                         Seamless Pattern Maker</h1>
 
                     <div class="text-md px-1 text-coolGray-500">
-                        (cost per one pattern: <span
-                            hx-post="{% url 'parent:htmx_get_credits_cost' 'pattern_maker' %}"
-                            hx-trigger="load"></span><span>)</span></div>
-
                     {% if is_authenticated %}
+                        <span
+                            hx-post="{% url 'parent:htmx_get_credits_cost' 'pattern_maker' %}"
+                            hx-trigger="load"></span><span> per one pattern</span></div>
+
                         <div id="process-switch">
                             <div id="rpi"
                                  onclick="show('loading');hide('app_content_inner');"

@@ -1,0 +1,11 @@
+{% load static %}
+
+<div id=""
+     class="m-2 p-2 relative rounded-lg border-2 border-yellow-500 zoom-in-animation">
+        <div {% if is_authenticated %}hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load" hx-target="#credits"{% endif %}>
+            {{ result }}
+        </div>
+
+    <div hx-post="{% url 'parent:get_time_taken' app_name %}" hx-trigger="load" hx-target="#time-taken">
+    </div>
+</div>

@@ -84,7 +84,7 @@
         document.getElementById('modal-cols-container').className = 'grid gap-2 grid-cols-2 place-items-center';
         document.getElementById('modal-cols-images-container').className = 'grid gap-2 grid-cols-2';
 
-        if (col1_name === ''){
+        if (col1_name === '') {
             document.getElementById('modal-col1-container').classList.add('hidden');
             document.getElementById('modal-cols-container').className = 'flex justify-center'
             document.getElementById('modal-cols-images-container').className = 'flex justify-center'
@@ -92,7 +92,7 @@
             document.getElementById('modal-col1-container').classList.remove('hidden');
         }
 
-        if (col2_name === ''){
+        if (col2_name === '') {
             document.getElementById('modal-col2-container').classList.add('hidden');
             document.getElementById('modal-cols-container').className = 'flex justify-center'
             document.getElementById('modal-cols-images-container').className = 'flex justify-center'
@@ -348,13 +348,13 @@
         try {
             document.querySelector('#results').appendChild(chosenImageForm);
         } catch (e) {
-        {#  In case someone tries to load many images and goes to another site during loading  #}
+            {#  In case someone tries to load many images and goes to another site during loading  #}
         }
     }
 
-    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon=true) {
+    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon = true, max_images_count = 10) {
         const chosenImages = document.getElementById('chosen-images');
-        if (chosenImages.childElementCount >= 10) {
+        if (chosenImages.childElementCount >= max_images_count) {
             console.log('max images alert')
             const alert = document.createElement('div');
             alert.id = 'max-images-alert';
@@ -411,7 +411,7 @@
         overlay_2.classList.add('z-10', 'absolute', 'bottom-0', 'left-0');
 
         const infoOverlayImg = document.createElement('img');
-        if (device_icon){
+        if (device_icon) {
             infoOverlayImg.src = '{% static 'images/device.svg' %}';
         } else {
             infoOverlayImg.src = '{% static 'images/cloud.svg' %}';
@@ -431,6 +431,10 @@
         }
 
         show('create-pattern-button');
+        show('etsy-uploader-preset');
+        if (document.getElementById('chosen-images').childElementCount > 5) {
+            show('warning-part');
+        }
     }
 
     function remove_element(id) {
@@ -454,10 +458,11 @@
         const chosenImages = document.getElementById('chosen-images');
         if (chosenImages.childElementCount === 0) {
             hide('create-pattern-button');
+            hide('etsy-uploader-preset');
         }
     }
 
-    function submit_new_form_htmx(post_url) {
+    function submit_new_form_htmx(post_url, additional_data = null) {
         const chosenImages = document.getElementById('chosen-images');
         const chosenImagesForm = document.createElement('form');
         chosenImagesForm.classList.add('m-2', 'p-2', 'chosen-images-form', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
@@ -501,9 +506,19 @@
         uuidInput.setAttribute('value', document.getElementById('uuid-input').value);
 
         chosenImagesForm.appendChild(uuidInput);
+
+        if (additional_data !== null) {
+            for (const [key, value] of Object.entries(additional_data)) {
+                const additionalInput = document.createElement('input');
+                additionalInput.setAttribute('type', 'hidden');
+                additionalInput.setAttribute('name', key);
+                additionalInput.setAttribute('value', value);
+                chosenImagesForm.appendChild(additionalInput);
+            }
+        }
     }
 
-    async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name) {
+    async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name, max_images_count = 10) {
         const uniqueIdentifier = await generateUniqueIdentifier();
 
         const chosenImages = document.getElementById('chosen-images');
@@ -514,7 +529,7 @@
             }
         }
 
-        add_selected_image_to_input(image_url, thumbnail_url, thumbnail_name, uniqueIdentifier, false);
+        add_selected_image_to_input(image_url, thumbnail_url, thumbnail_name, uniqueIdentifier, false, max_images_count);
     }
 
     function toggle_if_chosen() {
@@ -536,10 +551,10 @@
 
         if (modal_recent_uploaded_thumbnail_names.length > 0) {
             for (let i = 0; i < modal_recent_uploaded_thumbnail_names.length; i++) {
-               if (chosen_images_thumbnail_names.includes(modal_recent_uploaded_thumbnail_names[i])) {
-                   show('check-' + modal_recent_uploaded_thumbnail_names[i]);
-               } else {
-                   hide('check-' + modal_recent_uploaded_thumbnail_names[i]);
+                if (chosen_images_thumbnail_names.includes(modal_recent_uploaded_thumbnail_names[i])) {
+                    show('check-' + modal_recent_uploaded_thumbnail_names[i]);
+                } else {
+                    hide('check-' + modal_recent_uploaded_thumbnail_names[i]);
                 }
             }
         }
@@ -591,5 +606,12 @@
             counter.innerText = count.toString();
         }, 1000);
         return counter;
+    }
+
+
+    function reload() {
+        const url = window.location.href;
+        window.location.href = url;
+        console.log('reloaded');
     }
 </script>
