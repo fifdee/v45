@@ -1,6 +1,7 @@
 {% load extras %}
 <div id="preset-outer-form">
-    <form class="preset-inner text-coolGray-500 font-medium text-base" onchange="submitPresetInnerForm();"
+    <form data-error="{{ preset_error }}"
+            class="preset-inner text-coolGray-500 font-medium text-base" onchange="submitPresetInnerForm();"
           id="preset-inner-form" hx-post="{% url 'etsy_uploader:htmx_preset_form' %}"
           hx-target="#preset-outer-form">
 

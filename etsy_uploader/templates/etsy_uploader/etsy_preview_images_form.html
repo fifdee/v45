@@ -5,8 +5,12 @@
         <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Preview
             image {{ preview_form.preview_number.value }}
         </summary>
-        <form class="mx-4 preview-inner text-coolGray-500 font-medium text-base mb-2" onchange="submitPreviewInnerForm({{ preview_form.preview_number.value }});"
-              id="preview-inner-form-{{ preview_form.preview_number.value }}" hx-post="{% url 'etsy_uploader:htmx_preview_form' %}" hx-target="#preview-outer-form-{{ preview_form.preview_number.value }}">
+        <form data-error="{{ preview_error }}"
+              class="mx-4 preview-inner text-coolGray-500 font-medium text-base mb-2"
+              onchange="submitPreviewInnerForm({{ preview_form.preview_number.value }});"
+              id="preview-inner-form-{{ preview_form.preview_number.value }}"
+              hx-post="{% url 'etsy_uploader:htmx_preview_form' %}"
+              hx-target="#preview-outer-form-{{ preview_form.preview_number.value }}">
 
             {{ preview_form.non_field_errors }}
 
