@@ -17,7 +17,6 @@ import environ
 import os
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
-from azure.ai.vision.imageanalysis.models import VisualFeatures
 
 env = environ.Env(
     # set casting, default value
