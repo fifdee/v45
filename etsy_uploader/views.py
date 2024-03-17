@@ -73,9 +73,9 @@ async def htmx_preset_form(request):
             if preset_form.is_valid():
                 fields_to_check = ['title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9',
                                    'tag10',
-                                   'tag11', 'tag12', 'tag13', 'description']
+                                   'tag11', 'tag12', 'tag13', 'description', 'price']
                 for field in fields_to_check:
-                    if preset_form.cleaned_data[field] == '':
+                    if not preset_form.cleaned_data[field] or preset_form.cleaned_data[field] == '':
                         invalid = True
                         preset_form.add_error(field, 'This field cannot be empty')
 

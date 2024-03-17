@@ -1,11 +1,11 @@
 <div id="etsy-uploader-forms">
-    <h2 class="text-md md:text-lg font-medium {% if not resize_value %}text-coolGray-500{% else %}text-red-600{% endif %}mb-2">{{ file_size_info }}</h2>
+    <h2 class="text-md md:text-lg font-medium text-coolGray-500 mb-2">{{ file_size_info }}</h2>
     {% include 'etsy_uploader/etsy_form_with_tags.html' %}
     {% include 'etsy_uploader/etsy_preview_images_forms.html' %}
-
-    <button id="create-listing-button"
-            onclick="collapseEtsyUploaderTagsPart();submit_new_form_htmx('{% url 'etsy_uploader:perform_action' %}', {'preset_name': get_preset_name()}); this.disabled=true;"
-            class="mt-4 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-            type="button">Create listing
-    </button>
 </div>
+
+<button id="create-listing-button"
+        onclick="collapseEtsyUploaderTagsPart();submit_new_form_htmx('{% url 'etsy_uploader:perform_action' %}', {'preset_name': get_preset_name()}); this.disabled=true;"
+        class="mt-4 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+        type="button">Create listing
+</button>
