@@ -67,7 +67,7 @@ async def htmx_preset_form(request):
             preset_name = request.POST.get('name', 'generic')
             preset = await EtsyPreset.objects.aget(user_profile=await get_user_profile(request.user), name=preset_name)
             preset_form = EtsyPresetForm(request.POST, instance=preset)
-            details_open = request.POST.get('details_open', False)
+            details_open = request.POST.get('details_open', None)
 
             invalid = False
             if preset_form.is_valid():

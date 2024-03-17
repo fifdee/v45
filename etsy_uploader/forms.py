@@ -34,7 +34,7 @@ class EtsyPresetForm(forms.ModelForm):
             # 'taxonomy_id': 'Taxonomy ID (numeric ID of the category)',
             'should_auto_renew': 'Auto renew listing',
             # 'when_made': 'When made',
-            'publish_immediately': 'Select if you want to publish listing immediately. If not, it will be saved as draft.',
+            'publish_immediately': 'Select if you want to publish listing immediately (Etsy fees will apply). If not, it will be saved as draft (you will have to publish it manually via Etsy dashboard).',
             'keywords': 'Comma separated keywords for the purpose of title and tags preparation.',
         }
         widgets = {

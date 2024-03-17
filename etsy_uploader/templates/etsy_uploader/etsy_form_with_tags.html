@@ -154,7 +154,19 @@
             </div>
         </div>
 
-        <details id="description_details" class="mt-2" {% if open %}open{% endif %}>
+        <div class="flex flex-wrap place-items-center mt-2">
+            <div>
+                {{ form.publish_immediately.label_tag }}
+            </div>
+            <div class="px-3">
+                {{ form.publish_immediately|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ form.publish_immediately.errors }}</div>
+        </div>
+
+        <details id="description_details" class="mt-2" {% if open == 'open' %}open{% endif %}>
             <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Description, price & other
                 settings (saved for chosen preset)
             </summary>
@@ -197,18 +209,6 @@
                 </div>
 
                 <div class="flex flex-wrap place-items-center mt-2">
-                    <div>
-                        {{ form.publish_immediately.label_tag }}
-                    </div>
-                    <div class="px-3">
-                        {{ form.publish_immediately|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-                    </div>
-                </div>
-                <div>
-                    <div class="text-red-600">{{ form.publish_immediately.errors }}</div>
-                </div>
-
-                <div class="flex flex-wrap place-items-center mt-2">
                     <div>Comma separated keywords used for title and tags combinations (beside tags generated from your
                         image). This
                         will take effect on new listing preparation:
@@ -238,7 +238,11 @@
         const input = document.createElement("input");
         input.type = "hidden";
         input.name = "details_open";
-        input.value = open.toString();
+        if (open) {
+            input.value = "open";
+        } else {
+            input.value = "closed";
+        }
         document.getElementById("preset-inner-form").appendChild(input);
 
         htmx.trigger("#preset-inner-form", "submit");
