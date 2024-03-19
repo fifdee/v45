@@ -1,6 +1,8 @@
 from django import forms
 
 from etsy_uploader.models import EtsyPreset, EtsyPreviewImage
+from django.templatetags.static import static
+from django.forms.widgets import Select
 
 
 class ImageAsUrlCheckNoThumbnail(forms.Form):
@@ -57,11 +59,11 @@ class EtsyPreviewImageForm(forms.ModelForm):
             'watermark': 'Add watermark',
             'watermark_text': 'Watermark text',
             'line_1_text': 'Line 1 text',
-            'line_1_font_name': 'Line 1 font name',
+            'line_1_font_name': 'Line 1 font',
             'line_2_text': 'Line 2 text',
-            'line_2_font_name': 'Line 2 font name',
+            'line_2_font_name': 'Line 2 font',
             'line_3_text': 'Line 3 text',
-            'line_3_font_name': 'Line 3 font name',
+            'line_3_font_name': 'Line 3 font',
             'font_color': 'Font color for text lines',
             'background_color': 'Background color behind text lines',
             'background_transparency': 'Background transparency (0.0 covers the image, 0.9 is barely visible)'

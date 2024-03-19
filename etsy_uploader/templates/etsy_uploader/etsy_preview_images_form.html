@@ -1,4 +1,5 @@
 {% load extras %}
+{% load static %}
 
 <div id="preview-outer-form-{{ preview_form.preview_number.value }}" class="">
     <details class="mt-2" {% if open %}open{% endif %}>
@@ -37,7 +38,7 @@
                     <div class="text-red-600">{{ preview_form.watermark.errors }}</div>
                 </div>
             </div>
-            <div class="mt-1">
+            <div class="mt-1 {% if not preview_form.watermark.value %}hidden{% endif %}">
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.watermark_text.label_tag }}
                     <span>
@@ -59,11 +60,14 @@
                     <div class="text-red-600">{{ preview_form.line_1_text.errors }}</div>
                 </div>
             </div>
-            <div class="mt-1">
+
+            <div class="mt-1 {% if not preview_form.line_1_text.value %}hidden{% endif %}">
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.line_1_font_name.label_tag }}
                     <span>
                         {{ preview_form.line_1_font_name|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                        <img src="{% static 'font_preview' %}/{{ preview_form.line_1_font_name.value }}.webp"
+                             alt="{{ preview_form.line_1_font_name.value }}" class="inline-block max-h-12">
                     </span>
                 </div>
                 <div>
@@ -81,11 +85,13 @@
                     <div class="text-red-600">{{ preview_form.line_2_text.errors }}</div>
                 </div>
             </div>
-            <div class="mt-1">
+            <div class="mt-1 {% if not preview_form.line_2_text.value %}hidden{% endif %}">
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.line_2_font_name.label_tag }}
                     <span>
                         {{ preview_form.line_2_font_name|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                        <img src="{% static 'font_preview' %}/{{ preview_form.line_2_font_name.value }}.webp"
+                             alt="{{ preview_form.line_2_font_name.value }}" class="inline-block max-h-12">
                     </span>
                 </div>
                 <div>
@@ -103,48 +109,52 @@
                     <div class="text-red-600">{{ preview_form.line_3_text.errors }}</div>
                 </div>
             </div>
-            <div class="mt-1">
+            <div class="mt-1 {% if not preview_form.line_3_text.value %}hidden{% endif %}">
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.line_3_font_name.label_tag }}
                     <span>
                         {{ preview_form.line_3_font_name|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                        <img src="{% static 'font_preview' %}/{{ preview_form.line_3_font_name.value }}.webp"
+                             alt="{{ preview_form.line_3_font_name.value }}" class="inline-block max-h-12">
                     </span>
                 </div>
                 <div>
                     <div class="text-red-600">{{ preview_form.line_3_font_name.errors }}</div>
                 </div>
             </div>
-            <div class="mt-1">
-                <div class="flex flex-wrap place-items-center w-full">
-                    {{ preview_form.font_color.label_tag }}
-                    <span>
+            <div class="{% if not preview_form.line_1_text.value and not preview_form.line_2_text.value and not preview_form.line_3_text.value %}hidden{% endif %}">
+                <div class="mt-1">
+                    <div class="flex flex-wrap place-items-center w-full">
+                        {{ preview_form.font_color.label_tag }}
+                        <span>
                         {{ preview_form.font_color|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
                     </span>
+                    </div>
+                    <div>
+                        <div class="text-red-600">{{ preview_form.font_color.errors }}</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-red-600">{{ preview_form.font_color.errors }}</div>
-                </div>
-            </div>
-            <div class="mt-1">
-                <div class="flex flex-wrap place-items-center w-full">
-                    {{ preview_form.background_color.label_tag }}
-                    <span>
+                <div class="mt-1">
+                    <div class="flex flex-wrap place-items-center w-full">
+                        {{ preview_form.background_color.label_tag }}
+                        <span>
                         {{ preview_form.background_color|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
                     </span>
+                    </div>
+                    <div>
+                        <div class="text-red-600">{{ preview_form.background_color.errors }}</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-red-600">{{ preview_form.background_color.errors }}</div>
-                </div>
-            </div>
-            <div class="mt-1">
-                <div class="flex flex-wrap place-items-center w-full">
-                    {{ preview_form.background_transparency.label_tag }}
-                    <span>
+                <div class="mt-1">
+                    <div class="flex flex-wrap place-items-center w-full">
+                        {{ preview_form.background_transparency.label_tag }}
+                        <span>
                         {{ preview_form.background_transparency|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
                     </span>
-                </div>
-                <div>
-                    <div class="text-red-600">{{ preview_form.background_transparency.errors }}</div>
+                    </div>
+                    <div>
+                        <div class="text-red-600">{{ preview_form.background_transparency.errors }}</div>
+                    </div>
                 </div>
             </div>
 

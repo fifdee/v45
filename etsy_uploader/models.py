@@ -73,6 +73,21 @@ class EtsyPreviewImage(models.Model):
 
     Fonts = {
         "default": "default",
+        "YatraOne": "YatraOne",
+        "Yomogi": "Yomogi",
+        "ProtestRiot": "ProtestRiot",
+        "RubikBeastly": "RubikBeastly",
+        "SonsieOne": "SonsieOne",
+        "MouseMemoirs": "MouseMemoirs",
+        "NewRocker": "NewRocker",
+        "KaushanScript": "KaushanScript",
+        "Mansalva": "Mansalva",
+        "ClickerScript": "ClickerScript",
+        "BlackOpsOne": "BlackOpsOne",
+        "CaveatBrush": "CaveatBrush",
+        "BaiJamjuree": "BaiJamjuree",
+        "Armata": "Armata",
+        "XanhMono": "XanhMono",
     }
 
     etsy_preset = models.ForeignKey(EtsyPreset, on_delete=models.CASCADE, related_name='preview_image')
@@ -81,11 +96,11 @@ class EtsyPreviewImage(models.Model):
                             default='collage_squares')  # collage_squares, collage_rectangles, image, wall art mockup, tumbler mockup,
     watermark = models.BooleanField(default=True)
     watermark_text = models.CharField(max_length=30, default='preview')
-    line_1_text = models.CharField(max_length=26, blank=True, null=True)
+    line_1_text = models.CharField(max_length=80, blank=True, null=True)
     line_1_font_name = models.CharField(max_length=30, choices=Fonts, default='default')
-    line_2_text = models.CharField(max_length=26, blank=True, null=True)
+    line_2_text = models.CharField(max_length=80, blank=True, null=True)
     line_2_font_name = models.CharField(max_length=30, choices=Fonts, default='default')
-    line_3_text = models.CharField(max_length=26, blank=True, null=True)
+    line_3_text = models.CharField(max_length=80, blank=True, null=True)
     line_3_font_name = models.CharField(max_length=30, choices=Fonts, default='default')
     font_color = models.CharField(max_length=7, default='#ffffff')
     background_color = models.CharField(max_length=7, default='#000000')

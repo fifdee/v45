@@ -5,6 +5,7 @@ import aiohttp
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from itertools import combinations
+from django.templatetags.static import static
 
 from etsy_uploader.etsy_preset_defaults import get_preset_defaults, create_preview_image_defaults
 from etsy_uploader.forms import EtsyPresetForm, EtsyPreviewImageForm

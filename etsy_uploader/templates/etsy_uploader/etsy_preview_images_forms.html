@@ -1,4 +1,5 @@
 {% load extras %}
+{% load static %}
 
 <div>
     <details class="mt-2">
@@ -8,9 +9,10 @@
         </summary>
         <div class="mx-4">
             <div class="flex flex-wrap place-items-center mt-2">
-                <div class="text-md md:text-lg font-medium text-coolGray-500">Info: maximum preview images for Etsy
+                <div class="text-base text-coolGray-500">Info: maximum number of preview images for Etsy
                     listing
-                    is 10. Duplicated preview images will not be created.
+                    is 10. Duplicated preview images will not be created. Font size for text on preview images is adaptive - it will be adjusted to fit the line.
+                    Keep in mind that preview images with collage type will be created only if there are at least 2 images selected for sale.
                 </div>
             </div>
             {% for preview_form in preview_images_forms %}
