@@ -299,6 +299,7 @@ async def clear_token(etsy_token):
     etsy_token.access_token = ''
     etsy_token.refresh_token = ''
     etsy_token.token_age = now()
+    etsy_token.shop_id = uuid.uuid4()
     await etsy_token.asave()
 
 
