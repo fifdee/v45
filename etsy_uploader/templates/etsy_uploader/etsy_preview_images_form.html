@@ -11,6 +11,7 @@
               onchange="submitPreviewInnerForm({{ preview_form.preview_number.value }});"
               id="preview-inner-form-{{ preview_form.preview_number.value }}"
               hx-post="{% url 'etsy_uploader:htmx_preview_form' %}"
+              hx-sync="this:replace"
               hx-target="#preview-outer-form-{{ preview_form.preview_number.value }}">
 
             {{ preview_form.non_field_errors }}
@@ -67,7 +68,7 @@
                     <span>
                         {{ preview_form.line_1_font_name|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
                         <img src="{% static 'font_preview' %}/{{ preview_form.line_1_font_name.value }}.webp"
-                             alt="{{ preview_form.line_1_font_name.value }}" class="inline-block max-h-12">
+                             alt="{{ preview_form.line_1_font_name.value }}" class="inline-block max-h-8">
                     </span>
                 </div>
                 <div>
@@ -91,7 +92,7 @@
                     <span>
                         {{ preview_form.line_2_font_name|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
                         <img src="{% static 'font_preview' %}/{{ preview_form.line_2_font_name.value }}.webp"
-                             alt="{{ preview_form.line_2_font_name.value }}" class="inline-block max-h-12">
+                             alt="{{ preview_form.line_2_font_name.value }}" class="inline-block max-h-8">
                     </span>
                 </div>
                 <div>
@@ -115,7 +116,7 @@
                     <span>
                         {{ preview_form.line_3_font_name|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
                         <img src="{% static 'font_preview' %}/{{ preview_form.line_3_font_name.value }}.webp"
-                             alt="{{ preview_form.line_3_font_name.value }}" class="inline-block max-h-12">
+                             alt="{{ preview_form.line_3_font_name.value }}" class="inline-block max-h-8">
                     </span>
                 </div>
                 <div>

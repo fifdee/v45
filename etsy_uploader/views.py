@@ -111,11 +111,15 @@ async def htmx_preview_form(request):
             def process_form():
                 invalid = False
                 if preview_form.is_valid():
-                    fields_to_check = []
+                    fields_to_check = ['background_transparency']
                     for field in fields_to_check:
                         if preview_form.cleaned_data[field] == '':
                             invalid = True
                             preview_form.add_error(field, 'This field cannot be empty')
+                    if preview_form.cleaned_data['background_transparency'] < 0 or \
+                            preview_form.cleaned_data['background_transparency'] > 0.9:
+                        invalid = True
+                        preview_form.add_error('background_transparency', 'This value must be between 0 and 0.9')
 
                     if not invalid:
                         print('valid')
@@ -147,7 +151,8 @@ async def htmx_select_shop(request):
             etsy_tokens = EtsyToken.objects.filter(user_profile=user_profile)
             chosen_shop_id = (await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)).shop_id
 
-            connected_shops_form = await sync_to_async(ConnectedShopsForm)(initial={'shops': etsy_tokens, 'chosen': chosen_shop_id})
+            connected_shops_form = await sync_to_async(ConnectedShopsForm)(
+                initial={'shops': etsy_tokens, 'chosen': chosen_shop_id})
             return render(request, "etsy_uploader/etsy_select_shop.html", context={"form": connected_shops_form})
         except EtsyToken.DoesNotExist:
             return HttpResponse('')
@@ -157,7 +162,8 @@ async def htmx_select_shop(request):
             return HttpResponse("You must be logged in.")
 
         user_profile = await get_user_profile(request.user)
-        form = await sync_to_async(ConnectedShopsForm)(request.POST, initial={'shops': EtsyToken.objects.filter(user_profile=user_profile), 'chosen': None})
+        form = await sync_to_async(ConnectedShopsForm)(request.POST, initial={
+            'shops': EtsyToken.objects.filter(user_profile=user_profile), 'chosen': None})
         if form.is_valid():
             etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
             etsy_token.chosen_in_user_profile = None

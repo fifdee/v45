@@ -31,11 +31,5 @@
     function submitPreviewInnerForm(num) {
         console.log("preview inner change");
         htmx.trigger(`#preview-inner-form-${num}`, "submit");
-        {# make form disabled #}
-        let form = document.getElementById(`preview-inner-form-${num}`);
-        let inputs = form.getElementsByTagName('input');
-        for (let i = 0; i < inputs.length; i++) {
-            inputs[i].disabled = true;
-        }
     }
 </script>

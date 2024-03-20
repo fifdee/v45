@@ -1,4 +1,5 @@
-<div hx-trigger="load"
+<div class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer"
+     hx-trigger="load"
      hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
      hx-target="#app_content"
      hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'>

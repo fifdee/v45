@@ -53,7 +53,7 @@ class EtsyPreset(models.Model):
     keywords = models.CharField(max_length=100, default='', blank=True)
     description = models.TextField(blank=True, validators=[MinLengthValidator(30)])
     price = models.DecimalField(max_digits=10, decimal_places=2, default=1.0,
-                                validators=[MinValueValidator(0.2), MaxValueValidator(5000)], blank=True)
+                                validators=[MinValueValidator(0.7), MaxValueValidator(5000)], blank=True)
     taxonomy_id = models.CharField(max_length=255, default='', validators=[MinLengthValidator(1)], blank=True)
     should_auto_renew = models.BooleanField(default=True)
     when_made = models.CharField(max_length=255, default=f'2020_{datetime.datetime.now().year}')
