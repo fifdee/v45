@@ -1,0 +1,12 @@
+<div>
+    You are already connected to this shop. If you want to connect another shop, go to Etsy and sign out, then sign in
+    with another account.
+
+    <button
+            hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
+            hx-target="#app_content"
+            hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
+            class="mt-4 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+            type="button">Understood
+    </button>
+</div>

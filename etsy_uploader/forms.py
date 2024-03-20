@@ -15,7 +15,7 @@ class ConnectedShopsForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super(ConnectedShopsForm, self).__init__(*args, **kwargs)
         choices = [(token.shop_id, token.shop_name) for token in kwargs['initial']['shops']]
-        self.fields['shop_name'] = forms.ChoiceField(choices=choices)
+        self.fields['shop_name'] = forms.ChoiceField(choices=sorted(choices))
         self.initial['shop_name'] = kwargs['initial']['chosen']
 
 

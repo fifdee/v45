@@ -31,7 +31,7 @@ async def perform_action(request):
     user_profile = await get_user_profile(request.user)
     preset_options_instance = await EtsyPreset.objects.aget(user_profile=user_profile,
                                                             name=request.POST.get('preset_name'))
-    # user_token = await EtsyToken.objects.aget(user_profile=user_profile)
+
     user_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
 
     images = preset_options_instance.images_urls.split(',')
@@ -288,12 +288,25 @@ async def etsy_uploader(request):
     return await specific_page(request, 'etsy_uploader', 'etsy_uploader')
 
 
+async def is_already_connected(user_profile, shop_id):
+    if await EtsyToken.objects.filter(user_profile=user_profile, shop_id=shop_id).acount() > 1:
+        return True
+
+    return False
+
+
+async def clear_token(etsy_token):
+    etsy_token.access_token = ''
+    etsy_token.refresh_token = ''
+    etsy_token.token_age = now()
+    await etsy_token.asave()
+
+
 async def etsy_uploader_content(request):
     if request.method == "POST":
         if is_authenticated(request):
             user_profile = await get_user_profile(request.user)
             try:
-                # etsy_token = await EtsyToken.objects.aget(user_profile=user_profile)
                 etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
                 if etsy_token.access_token == '':
                     return await etsy_authenticate_link(request)
@@ -305,6 +318,10 @@ async def etsy_uploader_content(request):
                     response = await ask_for_shop_id(etsy_token)
                     if 'error' in response:
                         return HttpResponse(response['error'])
+
+                    if await is_already_connected(user_profile, response['shop_id']):
+                        await clear_token(etsy_token)
+                        return render(request, "etsy_uploader/etsy_duplicate_shop.html")
 
                     shop_name = await ask_for_shop_name(etsy_token, response['shop_id'])
                     if 'error' in shop_name:
@@ -403,7 +420,6 @@ async def etsy_sends_code(request):
         state = request.GET.get('state')
         user_profile = await get_user_profile(request.user)
         try:
-            # etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, state=state)
             etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile, state=state)
             etsy_token.code = code
             await etsy_token.asave()
@@ -416,7 +432,6 @@ async def etsy_sends_code(request):
 async def request_token_with_code(request):
     if request.method == 'POST':
         user_profile = await get_user_profile(request.user)
-        # etsy_token = await EtsyToken.objects.aget(user_profile=user_profile)
         etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
         data = {
             'grant_type': 'authorization_code',
