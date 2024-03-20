@@ -18,7 +18,7 @@ from parent.views import get_user_profile, specific_page, is_authenticated
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
-from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm
+from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage
 from .utils import send_request, get_preset_form
 
@@ -135,6 +135,78 @@ async def htmx_preview_form(request):
             return HttpResponse('Preset does not exist')
         except EtsyPreviewImage.DoesNotExist:
             return HttpResponse('Preview image does not exist')
+
+
+async def htmx_select_shop(request):
+    if request.method == "GET":
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        try:
+            user_profile = await get_user_profile(request.user)
+            etsy_tokens = EtsyToken.objects.filter(user_profile=user_profile)
+            chosen_shop_id = (await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)).shop_id
+
+            connected_shops_form = await sync_to_async(ConnectedShopsForm)(initial={'shops': etsy_tokens, 'chosen': chosen_shop_id})
+            return render(request, "etsy_uploader/etsy_select_shop.html", context={"form": connected_shops_form})
+        except EtsyToken.DoesNotExist:
+            return HttpResponse('')
+
+    elif request.method == "POST":
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+        form = await sync_to_async(ConnectedShopsForm)(request.POST, initial={'shops': EtsyToken.objects.filter(user_profile=user_profile), 'chosen': None})
+        if form.is_valid():
+            etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+            etsy_token.chosen_in_user_profile = None
+            await etsy_token.asave()
+
+            etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_id=form.cleaned_data['shop_name'])
+            etsy_token.chosen_in_user_profile = user_profile
+            await etsy_token.asave()
+            return render(request, "etsy_uploader/etsy_token_reload.html")
+
+        return render(request, "etsy_uploader/etsy_token_reload.html")
+
+
+async def htmx_add_shop(request):
+    if request.method == "POST":
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+
+        current_bound_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+        current_bound_token.chosen_in_user_profile = None
+        await current_bound_token.asave()
+
+        etsy_token = await EtsyToken.objects.acreate(user_profile=user_profile)
+        user_profile.chosen_etsytoken = etsy_token
+        await user_profile.asave()
+        await etsy_token.asave()
+
+        return render(request, "etsy_uploader/etsy_token_reload.html")
+
+
+async def htmx_remove_shop(request):
+    if request.method == "POST":
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+        current_bound_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+        current_bound_token.chosen_in_user_profile = None
+        await current_bound_token.asave()
+        await current_bound_token.adelete()
+
+        if await EtsyToken.objects.filter(user_profile=user_profile).acount() > 0:
+            etsy_token = await EtsyToken.objects.filter(user_profile=user_profile).afirst()
+            etsy_token.chosen_in_user_profile = user_profile
+            await etsy_token.asave()
+
+        return render(request, "etsy_uploader/etsy_token_reload.html")
 
 
 async def prepare_tags(request):

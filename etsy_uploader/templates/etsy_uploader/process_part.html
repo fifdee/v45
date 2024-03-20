@@ -3,26 +3,21 @@
 <div class="w-full p-0">
     <div class="h-full overflow-hidden bg-white rounded-md">
         <div class="py-0">
-{#            <div class="mb-6 mx-4">#}
-{#                                <details class="">#}
-{#                                    <summary class="cursor-pointer text-lg md:text-xl font-heading text-coolGray-500">Settings</summary>#}
-{#                                    <div class="text-coolGray-500 font-medium text-base " id="options">#}
-{#                                         hx-get="{% url 'etsy_uploader:htmx_options_form' %}" hx-trigger="load">#}
-{##}
-{#                                    </div>#}
-{#                                </details>#}
-{#            </div>#}
-
             <div class="w-full mx-auto">
                 <h3 class="mb-2 text-xl md:text-2xl font-bold">The term 'Etsy' is a trademark of Etsy, Inc. This
                     application uses the Etsy API but is not endorsed or certified by Etsy, Inc.</h3>
 
                 {% if is_authenticated %}
-                    <div hx-post="{% url 'etsy_uploader:etsy_app_content' %}" hx-trigger="load">
+                    <div id="shops-selection">
+
+                    </div>
+
+                    <div id="etsy-content-load" hx-post="{% url 'etsy_uploader:etsy_app_content' %}" hx-trigger="load">
                         <div class="flex justify-center">
                             <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
                         </div>
                     </div>
+                    <div hx-sync="#etsy-content-load:queue" hx-trigger="load" hx-get="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#shops-selection"></div>
                 {% else %}
                     <p class="mb-2 text-xl md:text-2xl font-bold text-yellow-600 cursor-pointer"
                        hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}" hx-target="#app_content">

@@ -1,4 +1,5 @@
 import datetime
+import uuid
 
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, MinLengthValidator, MaxLengthValidator
@@ -28,8 +29,8 @@ class EtsyToken(models.Model):
     code_verifier = models.CharField(max_length=255, blank=True, null=True)
     code_challenge = models.CharField(max_length=255, blank=True, null=True)
     code = models.CharField(max_length=255, blank=True, null=True)
-    shop_id = models.CharField(max_length=255, blank=True, null=True)
-    shop_name = models.CharField(max_length=255, blank=True, null=True)
+    shop_id = models.CharField(max_length=255, blank=True, null=True, default=uuid.uuid4)
+    shop_name = models.CharField(max_length=255, blank=True, null=True, default='waiting for connection')
 
 
 class EtsyPreset(models.Model):

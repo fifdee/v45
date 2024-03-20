@@ -9,6 +9,16 @@ class ImageAsUrlCheckNoThumbnail(forms.Form):
     image = forms.URLField(max_length=1000, required=True)
 
 
+class ConnectedShopsForm(forms.Form):
+    shop_name = forms.Select()
+
+    def __init__(self, *args, **kwargs):
+        super(ConnectedShopsForm, self).__init__(*args, **kwargs)
+        choices = [(token.shop_id, token.shop_name) for token in kwargs['initial']['shops']]
+        self.fields['shop_name'] = forms.ChoiceField(choices=choices)
+        self.initial['shop_name'] = kwargs['initial']['chosen']
+
+
 class EtsyPresetForm(forms.ModelForm):
     class Meta:
         model = EtsyPreset
@@ -51,7 +61,8 @@ class EtsyPresetForm(forms.ModelForm):
 class EtsyPreviewImageForm(forms.ModelForm):
     class Meta:
         model = EtsyPreviewImage
-        fields = ['etsy_preset', 'preview_number', 'type', 'watermark', 'watermark_text', 'line_1_text', 'line_1_font_name', 'line_2_text',
+        fields = ['etsy_preset', 'preview_number', 'type', 'watermark', 'watermark_text', 'line_1_text',
+                  'line_1_font_name', 'line_2_text',
                   'line_2_font_name', 'line_3_text', 'line_3_font_name', 'font_color', 'background_color',
                   'background_transparency']
         labels = {

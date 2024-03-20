@@ -1,0 +1,74 @@
+{% load extras %}
+
+<div id="outer-select-shop-form" class="flex flex-wrap">
+    <form id="inner-select-shop-form" class="mb-1 mt-2" onchange="submitSelectShopForm();"
+          hx-post="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#outer-select-shop-form">
+        Select your shop: {{ form.shop_name|add_class:"p-1 border border-2 border-yellow-500 rounded-lg" }}
+    </form>
+
+    <div class="flex justify-between">
+        <div id="outer-add-shop" class="inline-block">
+            <div hx-post="{% url 'etsy_uploader:htmx_add_shop' %}" hx-target="#outer-add-shop"
+                 class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer">
+                Connect new shop
+            </div>
+        </div>
+
+        <div id="outer-remove-shop" class="inline-block">
+            {#            <div hx-post="{% url 'etsy_uploader:htmx_remove_shop' %}" hx-target="#outer-add-shop"#}
+            <form id="inner-remove-shop" onclick="removeShop();"
+                  hx-post="{% url 'etsy_uploader:htmx_remove_shop' %}" hx-target="#outer-add-shop"
+                  class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer text-xs">
+                Remove selected
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function submitSelectShopForm() {
+        htmx.trigger("#inner-select-shop-form", "submit");
+    }
+
+    function get_preset_name() {
+        return document.getElementById("id_name").value;
+    }
+
+    {#   hide #outer-add-shop if "waiting for connection" in any form option #}
+
+    function hideAddShop() {
+        let options = document.getElementById("id_shop_name").options;
+        for (let i = 0; i < options.length; i++) {
+            if (options[i].text.includes("waiting for connection")) {
+                document.getElementById("outer-add-shop").style.display = "none";
+                return;
+            }
+        }
+        document.getElementById("outer-add-shop").style.display = "block";
+    }
+
+    hideAddShop();
+    document.getElementById("id_shop_name").addEventListener("change", hideAddShop);
+
+    function hideRemoveShop() {
+        let options = document.getElementById("id_shop_name").options;
+        {# if currently selected option is "waiting for connection" #}
+        if (options[document.getElementById("id_shop_name").selectedIndex].text.includes("waiting for connection")) {
+            document.getElementById("outer-remove-shop").style.display = "none";
+            return;
+        }
+        document.getElementById("outer-remove-shop").style.display = "block";
+    }
+
+    hideRemoveShop();
+    document.getElementById("id_shop_name").addEventListener("change", hideRemoveShop);
+
+    function removeShop() {
+        if (!confirm("Are you sure you want to remove currently selected shop connection? \nThis will delete all your personal settings associated with this shop presets.")) {
+            return;
+        }
+
+        htmx.trigger("#inner-remove-shop", "submit")
+    }
+
+</script>
