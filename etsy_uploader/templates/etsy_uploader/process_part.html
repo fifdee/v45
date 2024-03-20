@@ -8,19 +8,19 @@
                     application uses the Etsy API but is not endorsed or certified by Etsy, Inc.</h3>
 
                 {% if is_authenticated %}
-                    {% if is_admin %}
-                        <div id="shops-selection">
+                    <div id="shops-selection">
 
-                        </div>
-                    {% endif %}
+                    </div>
 
                     <div id="etsy-content-load" hx-post="{% url 'etsy_uploader:etsy_app_content' %}" hx-trigger="load">
                         <div class="flex justify-center">
                             <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
                         </div>
                     </div>
-                    <div hx-sync="#etsy-content-load:queue" hx-trigger="load"
-                         hx-get="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#shops-selection"></div>
+                    {% if is_admin %}
+                        <div hx-sync="#etsy-content-load:queue" hx-trigger="load"
+                             hx-get="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#shops-selection"></div>
+                    {% endif %}
                 {% else %}
                     <p class="mb-2 text-xl md:text-2xl font-bold text-yellow-600 cursor-pointer"
                        hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}" hx-target="#app_content">
