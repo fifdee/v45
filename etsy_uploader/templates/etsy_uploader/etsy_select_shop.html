@@ -3,7 +3,7 @@
 <div id="outer-select-shop-form" class="flex flex-wrap">
     <form id="inner-select-shop-form" class="mb-1 mt-2" onchange="submitSelectShopForm();"
           hx-post="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#outer-select-shop-form">
-        Select your shop: {{ form.shop_name|add_class:"p-1 border border-2 border-yellow-500 rounded-lg" }}
+        Select your shop: {{ form.shop_name|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
     </form>
 
     <div class="flex justify-between">

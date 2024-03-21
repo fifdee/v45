@@ -37,8 +37,8 @@ class PatternMakerOptions(models.Model):
     }
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    canvas_interior_width = models.IntegerField(default=1500, validators=[MinValueValidator(500), MaxValueValidator(3600)])
-    canvas_interior_height = models.IntegerField(default=1500, validators=[MinValueValidator(500), MaxValueValidator(3600)])
+    canvas_interior_width = models.IntegerField(default=1500, validators=[MinValueValidator(500), MaxValueValidator(4000)])
+    canvas_interior_height = models.IntegerField(default=1500, validators=[MinValueValidator(500), MaxValueValidator(4000)])
     selected_option_max_image_size = models.CharField(max_length=100, choices=OPTIONS_MAX_IMAGE_SIZE, default=30)
     selected_option_rotation = models.CharField(max_length=100, choices=OPTIONS_ROTATION, default='rot_0_to_360')
     selected_option_horizontal_flip = models.CharField(max_length=100, choices=OPTIONS_HORIZONTAL_FLIP, default='allow')
