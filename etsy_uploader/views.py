@@ -32,7 +32,9 @@ async def perform_action(request):
     preset_options_instance = await EtsyPreset.objects.aget(user_profile=user_profile,
                                                             name=request.POST.get('preset_name'))
 
-    user_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+    res = await refresh_token_if_old(await EtsyToken.objects.aget(chosen_in_user_profile=user_profile))
+    if 'error' in res:
+        return HttpResponse(res['error'])
 
     images = preset_options_instance.images_urls.split(',')
     usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
@@ -41,6 +43,8 @@ async def perform_action(request):
     preview_images_options = []
     async for e in EtsyPreviewImage.objects.filter(etsy_preset=preset_options_instance):
         preview_images_options.append(await get_model_instance_fields_with_values(e))
+
+    user_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
 
     additional_fields = {
         "access_token": user_token.access_token,

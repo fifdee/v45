@@ -17,10 +17,8 @@
                             <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
                         </div>
                     </div>
-                    {% if is_admin %}
-                        <div hx-sync="#etsy-content-load:queue" hx-trigger="load"
-                             hx-get="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#shops-selection"></div>
-                    {% endif %}
+                    <div hx-sync="#etsy-content-load:queue" hx-trigger="load"
+                         hx-get="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#shops-selection"></div>
                 {% else %}
                     <p class="mb-2 text-xl md:text-2xl font-bold text-yellow-600 cursor-pointer"
                        hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}" hx-target="#app_content">
