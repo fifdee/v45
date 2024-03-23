@@ -33,6 +33,7 @@ class PatternMakerOptions(models.Model):
         'similar': 'similar to images',
         'white': 'white',
         'black': 'black',
+        'pastel': 'random pastel',
         'chosen': 'chosen color',
     }
 
