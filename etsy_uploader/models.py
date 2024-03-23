@@ -67,9 +67,9 @@ class EtsyPreset(models.Model):
 
 class EtsyPreviewImage(models.Model):
     Types = {
-        "collage_squares": "Collage of square images",
-        # "collage_rectangles": "Collage of rectangular images (good for patterns)",
         "image": "Single image",
+        "collage_squares": "Collage of square images",
+        "collage_rectangles": "Digital paper collage (seamless patterns only)",
     }
 
     Fonts = {

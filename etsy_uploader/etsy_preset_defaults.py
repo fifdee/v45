@@ -18,7 +18,20 @@ Please note that this is a digital product; no physical items will be shipped.""
             'when_made': f'2020_{datetime.datetime.now().year}',
             'publish_immediately': False,
         }
-
+    elif preset_name == 'digital_paper':
+        return {
+            'name': preset_name,
+            'description': """High-quality digital paper - repeatable tiles (seamless pattern). Instant download. Printable. 
+Perfect to wrap gifts for any occasion.             
+Upon purchase, you will receive a digital download containing high-resolution PNG files compatible with all major design software, including Adobe Photoshop, Illustrator, and more.             
+Please note that this is a digital product; no physical items will be shipped.""",
+            'keywords': 'seamless pattern,digital paper,gift wrap,printable paper',
+            'price': 3.00,
+            'taxonomy_id': '6586',
+            'should_auto_renew': True,
+            'when_made': f'2020_{datetime.datetime.now().year}',
+            'publish_immediately': False,
+        }
 
 async def create_preview_image_defaults(preset):
     if preset.name == 'generic':
@@ -30,6 +43,35 @@ async def create_preview_image_defaults(preset):
 
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='collage_squares',
                                                watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image', watermark=True,
+                                               watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image', watermark=True,
+                                               watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image', watermark=True,
+                                               watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image', watermark=True,
+                                               watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image', watermark=True,
+                                               watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image', watermark=True,
+                                               watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image', watermark=True,
+                                               watermark_text='preview')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image', watermark=True,
+                                               watermark_text='preview')
+
+    elif preset.name == 'digital_paper':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='collage_rectangles',
+                                               watermark=False,
+                                               line_1_text='Digital Paper', line_2_text='High quality 4000x4000 px tiles',
+                                               line_3_text='Check it now!',
+                                               line_1_font_name='KaushanScript', line_2_font_name='KaushanScript',
+                                                line_3_font_name='ClickerScript',
+                                               font_color='#000000', background_color='#ffffff',
+                                               background_transparency=0.25)
+
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='image', watermark=True,
+                                               watermark_text='preview')
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image', watermark=True,
                                                watermark_text='preview')
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image', watermark=True,
