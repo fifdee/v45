@@ -1,19 +1,20 @@
 {% load static %}
 
-<div id="image-{{ id }}"
+{% for result_image in result_images %}
+<div id="image-{{ result_image.id }}"
      class="m-2 p-2 chosen-image relative rounded-lg border-2 border-yellow-500 zoom-in-animation">
     {% if is_authenticated %}
-        <img class="max-h-48 cursor-pointer" src="{{ thumbnail_base64 }}" alt="image preview"
-             onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}', '{{ id }}' );"
+        <img class="max-h-48 cursor-pointer" src="{{ result_image.thumbnail_base64 }}" alt="image preview"
+             onclick="show_base_modal('{{ result_image.thumbnail_base64 }}', '{{ result_image.output_image_url }}', '{{ result_image.id }}' );"
              hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load" hx-target="#credits">
     {% else %}
-        <img class="max-h-48 cursor-pointer" src="{{ thumbnail_base64 }}" alt="image preview"
-             onclick="show_base_modal('{{ thumbnail_base64 }}', '{{ output_image_url }}', '{{ id }}' );"
+        <img class="max-h-48 cursor-pointer" src="{{ result_image.thumbnail_base64 }}" alt="image preview"
+             onclick="show_base_modal('{{ result_image.thumbnail_base64 }}', '{{ result_image.output_image_url }}', '{{ result_image.id }}' );"
         >
     {% endif %}
 
     <div class="flex justify-center mt-2 relative zoom-in-animation">
-        <a class="flex justify-center" href="{{ output_image_url }}"><img class="max-h-8 mt-1 p-1"
+        <a class="flex justify-center" href="{{ result_image.output_image_url }}"><img class="max-h-8 mt-1 p-1"
                                                                           src="{% static 'images/download.svg' %}"
                                                                           alt="download"></a>
     </div>
@@ -21,3 +22,4 @@
     <div hx-post="{% url 'parent:get_time_taken' app_name %}" hx-trigger="load" hx-target="#time-taken">
     </div>
 </div>
+{% endfor %}

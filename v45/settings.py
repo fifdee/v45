@@ -41,6 +41,7 @@ API_KEY_PATTERN_REPEATER = env('API_KEY_PATTERN_REPEATER')
 API_KEY_ETSY_UPLOADER = env('API_KEY_ETSY_UPLOADER')
 API_KEY_GET_TAGS = env('API_KEY_GET_TAGS')
 API_KEY_SIZE_CHECK = env('API_KEY_SIZE_CHECK')
+API_KEY_IMAGE_CROP = env('API_KEY_IMAGE_CROP')
 RUNPOD_API_SECRET = env('RUNPOD_API_SECRET')
 ETSY_CLIENT_ID = env('ETSY_CLIENT_ID')
 ETSY_CLIENT_SECRET = env('ETSY_CLIENT_SECRET')
@@ -104,6 +105,7 @@ INSTALLED_APPS = [
     'pattern_repeater.apps.PatternRepeaterConfig',
     'image_generator.apps.ImageGeneratorConfig',
     'etsy_uploader.apps.EtsyUploaderConfig',
+    'image_crop.apps.ImageCropConfig',
 
     'allauth',
     'allauth.account',

@@ -70,6 +70,8 @@ class EtsyPreviewImage(models.Model):
         "image": "Single image",
         "collage_squares": "Collage of square images",
         "collage_rectangles": "Digital paper collage (seamless patterns only)",
+        "wallart_mockup": "Wall art mockup",
+        "collage_ar": "Collage of images with aspect ratios",
     }
 
     Fonts = {

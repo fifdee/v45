@@ -32,6 +32,7 @@
         <option value="$MODULE_DIR$/pattern_repeater/templates" />
         <option value="$MODULE_DIR$/image_generator/templates" />
         <option value="$MODULE_DIR$/etsy_uploader/templates" />
+        <option value="$MODULE_DIR$/image_crop/templates" />
       </list>
     </option>
   </component>

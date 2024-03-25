@@ -32,6 +32,20 @@ Please note that this is a digital product; no physical items will be shipped.""
             'when_made': f'2020_{datetime.datetime.now().year}',
             'publish_immediately': False,
         }
+    elif preset_name == 'wall_art':
+        return {
+            'name': preset_name,
+            'description': """High-quality digital wall art. Instant download. Printable. Support for most common frame sizes. Perfect for home decor.
+Upon purchase, you will receive a digital download containing high-resolution JPG / PNG files compatible with all major design software, including Adobe Photoshop, Illustrator, and more.
+Please note that this is a digital product; no physical items will be shipped.""",
+            'keywords': 'digital art,wall art,printable,instant download',
+            'price': 3.00,
+            'taxonomy_id': '2078',
+            'should_auto_renew': True,
+            'when_made': f'2020_{datetime.datetime.now().year}',
+            'publish_immediately': False,
+        }
+
 
 async def create_preview_image_defaults(preset):
     if preset.name == 'generic':
@@ -63,10 +77,11 @@ async def create_preview_image_defaults(preset):
     elif preset.name == 'digital_paper':
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='collage_rectangles',
                                                watermark=False,
-                                               line_1_text='Digital Paper', line_2_text='High quality 4000x4000 px tiles',
+                                               line_1_text='Digital Paper',
+                                               line_2_text='High quality 4000x4000 px tiles',
                                                line_3_text='Check it now!',
                                                line_1_font_name='KaushanScript', line_2_font_name='KaushanScript',
-                                                line_3_font_name='ClickerScript',
+                                               line_3_font_name='ClickerScript',
                                                font_color='#000000', background_color='#ffffff',
                                                background_transparency=0.25)
 
@@ -88,3 +103,30 @@ async def create_preview_image_defaults(preset):
                                                watermark_text='preview')
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image', watermark=True,
                                                watermark_text='preview')
+
+    elif preset.name == 'wall_art':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='wallart_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='wallart_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='wallart_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='wallart_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='wallart_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='wallart_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='collage_ar', watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='wallart_mockup',
+                                               watermark=False,
+                                               line_1_text='Printable wall art', line_1_font_name='KaushanScript',
+                                               font_color='#000000', background_color='#ffffff',
+                                               background_transparency=0.25)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='wallart_mockup',
+                                               watermark=False,
+                                               line_1_text='Included versions for common frame sizes', line_1_font_name='KaushanScript',
+                                               font_color='#000000', background_color='#ffffff',
+                                               background_transparency=0.25)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='wallart_mockup',
+                                               watermark=False)

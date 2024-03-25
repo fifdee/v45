@@ -1,0 +1,41 @@
+{% load static %}
+
+<div class="w-full md:w-1/2 px-4">
+    <div class="max-w-xl mx-auto">
+        <ul class="mb-6">
+            <li class="flex items-center mb-1 md:mb-2">
+                <img class="mr-3"
+                     src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
+                     alt="">
+                <span class="text-md lg:text-xl font-heading text-coolGray-500">Crop image so it fits most common frame sizes</span>
+            </li>
+            <li class="hidden sm:flex items-center mb-1 md:mb-2">
+                <img class="mr-3"
+                     src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
+                     alt="">
+                <span class="text-md lg:text-xl font-heading text-coolGray-500">Get all chosen results in one go</span>
+            </li>
+            <li class="hidden sm:flex items-center mb-1 md:mb-2">
+                <img class="mr-3"
+                     src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
+                     alt="">
+                <span class="text-md lg:text-xl font-heading text-coolGray-500">Set horizontal and vertical alignment for cropping</span>
+            </li>
+{#            <li class="flex items-center mb-1 md:mb-2">#}
+{#                <a href="https://www.youtube.com/watch?v=3SrhqFZHi3Q">#}
+{#                <img class="mr-2 max-h-8 p-1 inline-block"#}
+{#                     src="{% static 'images/yt.png' %}"#}
+{#                     alt="">#}
+{#                    <span class="text-md lg:text-xl font-heading text-coolGray-500">Watch video</span></a>#}
+{#            </li>#}
+        </ul>
+        <div class="flex flex-wrap items-center">
+
+        </div>
+    </div>
+</div>
+<div class="w-full md:w-1/2 px-4 mb-4">
+    <div class="relative max-w-max mx-auto">
+        <img class="relative max-h-48" src="{% static 'images/image_crop.webp' %}" alt="preview">
+    </div>
+</div>

@@ -44,6 +44,7 @@ urlpatterns = [
     path('pattern-maker/', include('pattern_maker.urls')),
     path('pattern-repeater/', include('pattern_repeater.urls')),
     path('image-generator/', include('image_generator.urls')),
+    path('image-crop/', include('image_crop.urls')),
     path('listing-creator-for-etsy/', include('etsy_uploader.urls')),
     path('<template_folder>/<template_name>', specific_page, name='specific_page'),
     path('<app_name>/', specific_app, name='specific_app'),

@@ -49,6 +49,14 @@
                             <h1 class="text-xl text-coolGray-500 font-medium">Image Upscale & Repair</h1>
                         </div>
 
+                        <div onclick="hide('app_content_inner');show('loading');set_url('image-crop')"
+                             hx-post="{% url 'parent:load_template' 'image_crop' 'image_crop' %}"
+                             hx-target="#app_content"
+                             hx-vals='{"update_is_authenticated":"yes", "update_is_admin":"yes"}'
+                             class="m-2 p-3 relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer">
+                            <h1 class="text-xl text-coolGray-500 font-medium">Crop to common frame size</h1>
+                        </div>
+
                         <div onclick="hide('app_content_inner');show('loading');set_url('pattern-maker')"
                              hx-post="{% url 'parent:load_template' 'pattern_maker' 'pattern_maker' %}"
                              hx-target="#app_content"

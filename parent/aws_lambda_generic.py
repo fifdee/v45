@@ -53,5 +53,5 @@ async def upload_base64(base64_image):
                                 },
                                 json=params) as resp:
             server_response = await resp.json()
-            # print(server_response)
+            print(server_response)
             return server_response

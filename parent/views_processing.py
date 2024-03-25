@@ -71,7 +71,7 @@ async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_mo
         if not uploaded_url:
             await change_credits_of_uuid(uuid, -app_cost)
             return render(request, 'processing_error.html',
-                          {'processing_error': 'Error occurred while uploading image'})
+                          {'processing_error': 'Please login to upload such a big image'})
         uploaded_urls.append(uploaded_url)
 
     options = await get_model_class_fields_with_default_values(app_model_options)
@@ -94,18 +94,32 @@ async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_mo
         return render(request, 'processing_error.html',
                       {'processing_error': 'Error occurred while processing image'})
 
-    thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
+    output_image_urls = []
+    thumbnail_base64s = []
 
-    output_image_url = processed.get('output_image_url')
+    if type(thumbnail_base64) == str:
+        thumbnail_base64s.append(f'data:image/png;base64,{thumbnail_base64}')
+        output_image_urls.append(processed.get('output_image_url'))
+    else:
+        for i in range(len(thumbnail_base64)):
+            thumbnail_base64s.append(f'data:image/png;base64,{thumbnail_base64[i]}')
+            output_image_urls.append(processed.get('output_image_url')[i])
 
     print('Done processing action')
     t2 = time.time()
     create_time_taken_instance(app_name, t2 - t1)
 
+    import uuid
     return render(request, 'processed_image.html',
                   {
-                      'thumbnail_base64': thumbnail_base64,
-                      'output_image_url': output_image_url,
+                      'result_images': [
+                          {
+                              'thumbnail_base64': thumbnail_base64s[i],
+                              'output_image_url': output_image_urls[i],
+                              'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                          } for i in range(len(output_image_urls))
+                      ],
+                      'is_authenticated': True,
                       'app_name': app_name,
                   })
 
@@ -171,15 +185,25 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
             return render(request, 'processing_error.html',
                           {'processing_error': 'Error occurred while processing image'})
 
-        thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
-        thumbnail_content_processed = await decode_base64_file(thumbnail_base64)
+        output_image_urls = []
+        thumbnail_base64s = []
 
-        output_image_url = processed.get('output_image_url')
+        async def add_to_result(thumbnail_base64, output_image_url):
+            thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
+            thumbnail_content_processed = await decode_base64_file(thumbnail_base64)
 
-        thread = threading.Thread(target=create_image_from_url_save_to_db,
-                                  args=(output_image_url, thumbnail_content_processed, request.user,
-                                        app_name), daemon=True)
-        thread.start()
+            thread = threading.Thread(target=create_image_from_url_save_to_db,
+                                      args=(output_image_url, thumbnail_content_processed, request.user,
+                                            app_name), daemon=True)
+            thread.start()
+            thumbnail_base64s.append(thumbnail_base64)
+            output_image_urls.append(output_image_url)
+
+        if type(thumbnail_base64) == str:
+            await add_to_result(thumbnail_base64, processed.get('output_image_url'))
+        else:
+            for i in range(len(thumbnail_base64)):
+                await add_to_result(thumbnail_base64[i], processed.get('output_image_url')[i])
 
     if not store_uploaded:
         for uploaded_image in uploaded_images:
@@ -198,12 +222,17 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     if not body.get('text_result'):
         return render(request, 'processed_image.html',
                       {
-                          'thumbnail_base64': thumbnail_base64,
-                          'output_image_url': output_image_url,
-                          'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                          'result_images': [
+                              {
+                                  'thumbnail_base64': thumbnail_base64s[i],
+                                  'output_image_url': output_image_urls[i],
+                                  'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                              } for i in range(len(output_image_urls))
+                          ],
                           'is_authenticated': True,
                           'app_name': app_name,
                       })
+
     else:
         return render(request, 'processed_text.html',
                       {'result': processed, 'app_name': app_name, 'is_authenticated': True})
