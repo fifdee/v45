@@ -1,16 +1,22 @@
+from threading import Thread
+
 from django.conf import settings
+import asyncio
 
 from parent.aws_lambda_generic import send_request_to_aws, aws_invoke_lambda
 
 
 async def etsy_uploader_process_aws(body_content):
-    # api_url = 'https://z77yjz5i99.execute-api.us-east-1.amazonaws.com/default/listing-creator'
-    # api_key = settings.API_KEY_ETSY_UPLOADER
-    #
-    # return await send_request_to_aws(api_url, api_key, body_content)
+    api_url = 'https://z77yjz5i99.execute-api.us-east-1.amazonaws.com/default/listing-creator'
+    api_key = settings.API_KEY_ETSY_UPLOADER
 
-    function_name = 'listing-creator'
-    await aws_invoke_lambda(function_name, body_content, invocation_type="Event")
+    def f():
+        asyncio.run(send_request_to_aws(api_url, api_key, body_content))
+
+    Thread(target=f, daemon=True).start()
+
+    # function_name = 'listing-creator'
+    # await aws_invoke_lambda(function_name, body_content, invocation_type="Event")
     return 'Your listing is being created. It may take from 10 seconds up to 2 minutes to appear on Etsy (depending on the size of your images). You may leave this page.'
 
 
