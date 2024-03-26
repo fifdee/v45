@@ -44,6 +44,7 @@ Please note that this is a digital product; no physical items will be shipped.""
             'should_auto_renew': True,
             'when_made': f'2020_{datetime.datetime.now().year}',
             'publish_immediately': False,
+            'one_image_for_video': True,
         }
 
 

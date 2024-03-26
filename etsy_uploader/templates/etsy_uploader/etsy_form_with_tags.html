@@ -225,6 +225,18 @@
                 <div>
                     <div class="text-red-600">{{ form.keywords.errors }}</div>
                 </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>
+                        {{ form.one_image_for_video.label_tag }}
+                    </div>
+                    <div class="px-3">
+                        {{ form.one_image_for_video|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.one_image_for_video.errors }}</div>
+                </div>
             </div>
         </details>
     </form>

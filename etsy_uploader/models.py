@@ -60,6 +60,7 @@ class EtsyPreset(models.Model):
     publish_immediately = models.BooleanField(default=False)
     images_urls = models.TextField(default='', blank=True)
     resize_value = models.IntegerField(default=None, blank=True, null=True)
+    one_image_for_video = models.BooleanField(default=False)
 
     def __str__(self):
         return self.name

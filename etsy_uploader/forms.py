@@ -24,7 +24,7 @@ class EtsyPresetForm(forms.ModelForm):
         model = EtsyPreset
         fields = ['name', 'title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
                   'tag11', 'tag12', 'tag13', 'keywords', 'description', 'price', 'should_auto_renew',
-                  'publish_immediately']
+                  'publish_immediately', 'one_image_for_video']
         labels = {
             'name': 'Chosen preset:',
             'title': 'Title',
@@ -48,6 +48,7 @@ class EtsyPresetForm(forms.ModelForm):
             # 'when_made': 'When made',
             'publish_immediately': 'Select if you want to publish listing immediately (Etsy fees will apply). If not, it will be saved as draft (you will have to publish it manually via Etsy dashboard).',
             'keywords': 'Comma separated keywords for the purpose of title and tags preparation.',
+            'one_image_for_video': 'Select if you want to use only first image for video creation.'
         }
         widgets = {
             # 'title': forms.Textarea(attrs={'rows': 2}),
