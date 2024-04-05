@@ -11,10 +11,20 @@ from django.template import TemplateDoesNotExist
 from django.forms import ModelForm
 
 from parent.forms import CreditsPackCodeForm
-from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken
+from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken, Redirection
 from django.conf import settings
 
 from parent.utility_functions import is_verified
+
+
+async def redirection(request, name):
+    print(f'redirection, name: {name}')
+    try:
+        rdr = await Redirection.objects.aget(name=name)
+        url = rdr.url
+        return redirect(url)
+    except Redirection.DoesNotExist:
+        return redirect('home')
 
 
 def csrf_failure(request, reason=""):
@@ -211,7 +221,7 @@ async def htmx_get_credits_cost(request, app_name):
     if request.method == 'POST':
         try:
             usage_cost = await UsageCost.objects.aget(name=app_name)
-            dollar_cost = f'{(1.99 * usage_cost.cost)/1000:.3f}'.rstrip('0')
+            dollar_cost = f'{(1.99 * usage_cost.cost) / 1000:.3f}'.rstrip('0')
 
             if usage_cost.cost == 1:
                 return HttpResponse(f'{usage_cost.cost} credit')
