@@ -33,7 +33,7 @@ class UsageCost(models.Model):
 class UUID(models.Model):
     unique_id = models.CharField(max_length=255, unique=True)
     user = models.ManyToManyField(User)  # in case JS generated UUID is not unique (unlikely)
-    credits = models.IntegerField(default=25)
+    credits = models.IntegerField(default=30)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -42,7 +42,7 @@ class UUID(models.Model):
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='userprofile')
-    credits = models.IntegerField(default=30)
+    credits = models.IntegerField(default=0)
 
     def __str__(self):
         return f'{self.user.username} - {self.credits} credits'

@@ -11,23 +11,29 @@
                         to be an artist!)</h1>
                     <h1 class="mb-2 text-xl md:text-2xl font-bold">Three main approaches:</h1>
                     <h1 class="mb-2 text-xl md:text-2xl font-bold">1. Selling digital art on <span
-                            class="text-yellow-600"><a href="https://etsy.me/3SqcXDA">Etsy</a></span></h1>
+                            class="text-yellow-600"><a href="https://etsy.me/3SqcXDA" target="_blank">Etsy</a></span></h1>
                     <h1 class="mb-2 text-xl md:text-2xl font-bold">2. Selling print on demand (POD) products with <span
                             class="text-yellow-600"><a
-                            href="https://www.printful.com/a/7815054:d049508febbd7138ec12ee45ea2adffc">Printful</a></span>
+                            href="https://www.printful.com/a/7815054:d049508febbd7138ec12ee45ea2adffc" target="_blank">Printful</a></span>
                     </h1>
                     <h1 class="mb-2 text-xl md:text-2xl font-bold">3. Combine both.</h1>
                     <p class="text-lg text-coolGray-500 font-bold mb-4 mt-5">1. Selling digital art on Etsy</p>
                     <p class="text-lg text-coolGray-500 font-medium mb-4">First of all you need to <a
-                            class="text-yellow-600" href="https://etsy.me/3SqcXDA">open your shop</a>. If you use the
+                            class="text-yellow-600" href="https://etsy.me/3SqcXDA" target="_blank">open your shop</a>. If you use the
                         provided link, you'll be able to submit your first 40 product listings for free. Follow the
                         instructions on Etsy to finish setting up your shop.</p>
                     <p class="text-lg text-coolGray-500 font-medium mb-4">Read official Etsy seller handbook on <a
-                            class="text-yellow-600" href="https://www.etsy.com/seller-handbook/article/47330319230">how
+                            class="text-yellow-600" href="https://www.etsy.com/seller-handbook/article/47330319230" target="_blank">how
                         to sell digital downloads on Etsy.</a></p>
+                    <p class="text-lg text-coolGray-500 font-medium mb-4">Do you want to quickly create listing for digital art? Use <span class="text-yellow-600 cursor-pointer"
+                                  onclick="hide('app_content_inner');show('loading');set_url('listing-creator-for-etsy')"
+                                  hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
+                                  hx-target="#app_content"
+                                  hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
+                        >Digital art listing creator and uploader for Etsy</span>.</p>
                     <p class="text-lg text-coolGray-500 font-medium mb-4">Some ideas what to sell:</p>
                     <p class="text-lg text-coolGray-500 font-medium mb-4"><a class="text-yellow-600"
-                                                                             href="https://www.etsy.com/search?q=clipart">>Clip
+                                                                             href="https://www.etsy.com/search?q=clipart" target="_blank">>Clip
                         art.</a> Usually packs of images similar in style, i.e. watercolor flowers, cartoon animals.
                         They should be transparent PNG images (no background) in high resolution, so first you should
                         use <span class="text-yellow-600 cursor-pointer"
@@ -63,7 +69,7 @@
 
 
                     <p class="text-lg text-coolGray-500 font-medium mb-4"><a class="text-yellow-600"
-                                                                             href="https://www.etsy.com/pl/search?q=seamless%20pattern">>Seamless
+                                                                             href="https://www.etsy.com/pl/search?q=seamless%20pattern" target="_blank">>Seamless
                         patterns.</a> Designs of repeatable images, i.e. for digital paper (to pack gifts), phone cases,
                         mugs, tumbler wraps and so on. After you create images with <span
                                 class="text-yellow-600 cursor-pointer"
@@ -94,12 +100,12 @@
                         set number of tiles to repeat horizontally and vertically in app settings).</p>
 
                     <p class="text-lg text-coolGray-500 font-medium mb-4"><a class="text-yellow-600"
-                                                                             href="https://www.etsy.com/pl/search?q=wall%20art">>Wall
+                                                                             href="https://www.etsy.com/pl/search?q=wall%20art" target="_blank">>Wall
                         art, </a>
                         <a class="text-yellow-600"
-                           href="https://www.etsy.com/pl/search?q=poster">poster, </a>
+                           href="https://www.etsy.com/pl/search?q=poster" target="_blank">poster, </a>
                         <a class="text-yellow-600"
-                           href="https://www.etsy.com/pl/search?q=canvas">canvas.</a> Any kind of art that can be
+                           href="https://www.etsy.com/pl/search?q=canvas" target="_blank">canvas.</a> Any kind of art that can be
                         printed and hanged on the wall. Generate images with <span
                                 class="text-yellow-600 cursor-pointer"
                                 onclick="hide('app_content_inner');show('loading');set_url('image-generator')"
@@ -119,7 +125,7 @@
                         with Printful</p>
                     <p class="text-lg text-coolGray-500 font-medium mb-4">Firstly, <a
                             class="text-yellow-600"
-                            href="https://www.printful.com/a/7815054:d049508febbd7138ec12ee45ea2adffc">set up your
+                            href="https://www.printful.com/a/7815054:d049508febbd7138ec12ee45ea2adffc" target="_blank">set up your
                         account</a>. In short, selling POD products means that you provide artwork and Printful takes
                         care of the rest - printing, packaging, shipping and customer service. You can sell your designs
                         on various products like t-shirts, hoodies, mugs, posters, phone cases, pillows, blankets, hats,
@@ -138,7 +144,7 @@
                         Printful account, each time you add a product to your Printful shop, this item is also listed on
                         your Etsy shop. This way you get organic traffic available thanks to Etsy. <a
                                 class="text-yellow-600"
-                                href="https://help.printful.com/hc/en-us/articles/360014008560-How-do-I-connect-Etsy-with-Printful">Printful
+                                href="https://help.printful.com/hc/en-us/articles/360014008560-How-do-I-connect-Etsy-with-Printful" target="_blank">Printful
                             guide on connecting with Etsy.</a></p>
 
                     <p class="text-lg text-coolGray-500 font-medium mb-4">Keep in mind that although when using Printful
@@ -147,7 +153,7 @@
                         two Etsy shops - one for digital downloads only, second for POD products from Printful. Etsy
                         allows creating second (or more) shop, but you must use different e-mail address. Check <a
                                 class="text-yellow-600"
-                                href="https://help.etsy.com/hc/en-us/articles/360017604474-How-to-Open-a-Second-Shop-on-Etsy?segment=selling">this
+                                href="https://help.etsy.com/hc/en-us/articles/360017604474-How-to-Open-a-Second-Shop-on-Etsy?segment=selling" target="_blank">this
                             article</a> for details.</p>
                 </div>
             </div>

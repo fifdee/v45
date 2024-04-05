@@ -19,7 +19,7 @@ from parent.views_processing import perform_action_generic, perform_upload, proc
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm
-from .models import EtsyToken, EtsyPreset, EtsyPreviewImage
+from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop
 from .utils import send_request, get_preset_form
 
 
@@ -313,6 +313,7 @@ async def etsy_uploader_content(request):
             user_profile = await get_user_profile(request.user)
             try:
                 etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+
                 if etsy_token.access_token == '':
                     return await etsy_authenticate_link(request)
                 else:
@@ -328,6 +329,8 @@ async def etsy_uploader_content(request):
                         await clear_token(etsy_token)
                         return render(request, "etsy_uploader/etsy_duplicate_shop.html")
 
+                    bonus_credits = await add_credits_if_new_shop_id(user_profile, response['shop_id'])
+
                     shop_name = await ask_for_shop_name(etsy_token, response['shop_id'])
                     if 'error' in shop_name:
                         return HttpResponse(shop_name['error'])
@@ -335,11 +338,22 @@ async def etsy_uploader_content(request):
                     return render(request, "etsy_uploader/etsy_content.html",
                                   context={"shop_id": response["shop_id"],
                                            "shop_name": shop_name,
-                                           "is_authenticated": True})
+                                           "is_authenticated": True,
+                                           "bonus_credits": bonus_credits})
             except EtsyToken.DoesNotExist:
                 return await etsy_authenticate_link(request)
         else:
             return HttpResponse('You are not authenticated')
+
+
+async def add_credits_if_new_shop_id(user_profile, shop_id):
+    shop, created = await EtsyConnectedShop.objects.aget_or_create(shop_id=shop_id, defaults={'date_connected': now(),
+                                                                                              'shop_id': shop_id})
+    if created:
+        user_profile.credits += 250
+        await user_profile.asave()
+        return "yes"
+    return "no"
 
 
 async def ask_for_shop_id(etsy_token):

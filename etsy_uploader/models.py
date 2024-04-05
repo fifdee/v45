@@ -14,6 +14,11 @@ def validate_not_empty(value):
         raise ValidationError('This field cannot be empty')
 
 
+class EtsyConnectedShop(models.Model):
+    shop_id = models.CharField(max_length=255, unique=True)
+    date_connected = models.DateTimeField(auto_now_add=True)
+
+
 class EtsyToken(models.Model):
     user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='etsytoken')
     chosen_in_user_profile = models.OneToOneField(UserProfile, on_delete=models.CASCADE,
