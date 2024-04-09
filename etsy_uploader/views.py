@@ -318,7 +318,7 @@ async def clear_token(etsy_token):
 
 async def etsy_uploader_content(request):
     if request.method == "POST":
-        if is_authenticated(request):
+        if await is_authenticated(request):
             user_profile = await get_user_profile(request.user)
             try:
                 etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)

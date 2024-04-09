@@ -78,6 +78,7 @@ class EtsyPreviewImage(models.Model):
         "collage_rectangles": "Digital paper collage (seamless patterns only)",
         "wallart_mockup": "Wall art mockup",
         "collage_ar": "Collage of images with aspect ratios",
+        "tumbler_mockup": "Tumbler wrap mockup",
     }
 
     Fonts = {

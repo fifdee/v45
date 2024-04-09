@@ -80,18 +80,18 @@
                             </button>
 
                             <button id=""
-                                    disabled
-                                    onclick=""
-                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-600 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                            >Clip art (coming soon)
+                                    onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'tumbler_wrap');"
+                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                            >Tumbler Wrap
                             </button>
 
                             <button id=""
                                     disabled
                                     onclick=""
                                     class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-600 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                            >Tumbler Wrap (coming soon)
+                            >Clip art (coming soon)
                             </button>
+
                         </div>
                     </div>
                 </div>
@@ -104,7 +104,7 @@
                      class="text-md lg:text-xl font-heading text-coolGray-500 hidden transition-max-h ease-in-out duration-500"
                      style="max-height: 512rem;"
                 >
-                    Analyzing your images to suggest keywords for title and tags, checking files size on disk.
+                    Analyzing your images to suggest keywords for title and tags, checking files size on disk. If you selected images from device, they are being uploaded to the server (this may take a while depending on your network upload speed).
                     <div class="flex justify-center">
                         <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
                     </div>

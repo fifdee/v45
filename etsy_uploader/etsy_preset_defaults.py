@@ -46,6 +46,20 @@ Please note that this is a digital product; no physical items will be shipped.""
             'publish_immediately': False,
             'one_image_for_video': True,
         }
+    elif preset_name == 'tumbler_wrap':
+        return {
+            'name': preset_name,
+            'description': """High-quality tumbler wrap design. Instant download.
+    Upon purchase, you will receive a digital download containing high-resolution JPG / PNG files compatible with all major design software, including Adobe Photoshop, Illustrator, and more.
+    Please note that this is a digital product; no physical items will be shipped.""",
+            'keywords': 'tumbler wrap,instant download,20 oz,sublimation design',
+            'price': 3.00,
+            'taxonomy_id': '77',
+            'should_auto_renew': True,
+            'when_made': f'2020_{datetime.datetime.now().year}',
+            'publish_immediately': False,
+            'one_image_for_video': False,
+        }
 
 
 async def create_preview_image_defaults(preset):
@@ -131,3 +145,30 @@ async def create_preview_image_defaults(preset):
                                                background_transparency=0.25)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='wallart_mockup',
                                                watermark=False)
+
+    elif preset.name == 'tumbler_wrap':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tumbler_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='tumbler_mockup',
+                                               watermark=False, line_1_text='Tumbler wrap design', line_1_font_name='KaushanScript',
+                                               line_2_text='Digital download', line_2_font_name='KaushanScript',
+                                               font_color='#000000', background_color='#ffffff',
+                                               background_transparency=0.25)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='tumbler_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='tumbler_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='tumbler_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='tumbler_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='tumbler_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='tumbler_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='collage_squares',
+                                               watermark=False, line_1_text='Designs included', line_1_font_name='KaushanScript',
+                                               font_color='#000000', background_color='#ffffff',
+                                               background_transparency=0.25)
