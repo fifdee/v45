@@ -217,6 +217,7 @@ async def base64_image_verified(base64_image):
         img_decoded = base64.b64decode(img_data)
         img = Image.open(BytesIO(img_decoded))
         img.verify()
+        img.close()
     except Exception as e:
         print(e)
         return False

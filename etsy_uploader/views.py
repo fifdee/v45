@@ -4,6 +4,7 @@ import time
 import aiohttp
 import pkce as pkce
 import uuid
+import tracemalloc
 
 from asgiref.sync import sync_to_async
 from django.http import HttpResponse
@@ -221,6 +222,10 @@ async def htmx_remove_shop(request):
 
 async def prepare_tags(request):
     if request.method == "POST":
+        current, peak = tracemalloc.get_traced_memory()
+        current, peak = current / 10 ** 6, peak / 10 ** 6
+        print('Current and peak memory usage, start of prepare_tags: {} {}'.format(current, peak))
+
         print('prepare_tags view')
         preset_name = request.POST.get('preset_name')
         title_part = str(request.POST.get('title_part', ''))
@@ -281,6 +286,10 @@ async def prepare_tags(request):
             await preset_options.asave()
         except KeyError:
             return HttpResponse('Error getting tags')
+
+        current, peak = tracemalloc.get_traced_memory()
+        current, peak = current / 10 ** 6, peak / 10 ** 6
+        print('Current and peak memory usage, end of prepare_tags: {} {}'.format(current, peak))
 
         preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user))
         return await sync_to_async(render)(request, "etsy_uploader/etsy_files_info_and_form.html",

@@ -5,6 +5,7 @@ import uuid
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.shortcuts import render
+import tracemalloc
 
 from parent.aws_lambda_generic import upload_base64
 from parent.forms import ImageAsUrlCheck
@@ -33,6 +34,10 @@ async def perform_action_generic(request, app_name, aws_lambda_or_runpod_functio
 
             uuid = request.POST.get('uuid')
             print(f'uuid: {uuid}')
+
+            current, peak = tracemalloc.get_traced_memory()
+            current, peak = current / 10 ** 6, peak / 10 ** 6
+            print('Current and peak memory usage: {} {}'.format(current, peak))
 
             if not await is_authenticated(request):
                 return await process_unauthenticated(request, aws_lambda_or_runpod_function, app_model_options, images,
@@ -218,6 +223,10 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     print('Done processing action')
     t2 = time.time()
     create_time_taken_instance(app_name, t2 - t1)
+
+    current, peak = tracemalloc.get_traced_memory()
+    current, peak = current / 10 ** 6, peak / 10 ** 6
+    print('Current and peak memory usage: {} {}'.format(current, peak))
 
     if not body.get('text_result'):
         return render(request, 'processed_image.html',

@@ -17,6 +17,9 @@ import environ
 import os
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
+import tracemalloc
+
+tracemalloc.start()
 
 env = environ.Env(
     # set casting, default value
