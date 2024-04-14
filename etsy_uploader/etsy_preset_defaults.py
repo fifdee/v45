@@ -60,6 +60,20 @@ Please note that this is a digital product; no physical items will be shipped.""
             'publish_immediately': False,
             'one_image_for_video': False,
         }
+    elif preset_name == 'clipart':
+        return {
+            'name': preset_name,
+            'description': """High-quality clipart bundle. Instant download.
+    Upon purchase, you will receive a digital download containing high-resolution PNG files compatible with all major design software, including Adobe Photoshop, Illustrator, and more.
+    Please note that this is a digital product; no physical items will be shipped.""",
+            'keywords': 'clipart,instant download,sublimation design, clip art',
+            'price': 3.00,
+            'taxonomy_id': '6844',
+            'should_auto_renew': True,
+            'when_made': f'2020_{datetime.datetime.now().year}',
+            'publish_immediately': False,
+            'one_image_for_video': False,
+        }
 
 
 async def create_preview_image_defaults(preset):
@@ -172,3 +186,27 @@ async def create_preview_image_defaults(preset):
                                                watermark=False, line_1_text='Designs included', line_1_font_name='KaushanScript',
                                                font_color='#000000', background_color='#ffffff',
                                                background_transparency=0.25)
+
+    elif preset.name == 'clipart':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='collage_original',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='collage_original',
+                                               watermark=False, line_1_text='Clipart bundle', line_1_font_name='KaushanScript',
+                                               line_2_text='Digital download', line_2_font_name='KaushanScript',
+                                               font_color='#000000', background_color='#ffffff',)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='mug_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='tshirt_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='mug_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='tshirt_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='mug_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='tshirt_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='mug_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='tshirt_mockup',
+                                               watermark=False)

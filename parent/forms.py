@@ -8,3 +8,8 @@ class CreditsPackCodeForm(forms.Form):
 class ImageAsUrlCheck(forms.Form):
     image = forms.URLField(max_length=1000, required=True)
     thumbnail = forms.URLField(max_length=1000, required=True)
+
+
+class ImageAsFileCheck(forms.Form):
+    image = forms.ImageField(required=True)
+    thumbnail = forms.ImageField(required=True)

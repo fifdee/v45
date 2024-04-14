@@ -4,6 +4,7 @@ import uuid
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.shortcuts import render
 import tracemalloc
 
@@ -12,7 +13,7 @@ from parent.forms import ImageAsUrlCheck
 from parent.models import UsageCost, UploadedImage, TimeTaken
 from parent.utility_functions import get_images_list_from_post_request, base64_image_verified, time_to_log_in, \
     get_model_class_fields_with_default_values, decode_base64_file, get_model_instance_fields_with_values, \
-    create_image_from_url_save_to_db, verify_images
+    create_image_from_url_save_to_db, verify_images, print_memory_allocation, encode_to_base64
 from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user, \
     generate_private_s3_url
 
@@ -21,6 +22,8 @@ async def perform_action_generic(request, app_name, aws_lambda_or_runpod_functio
                                  additional_fields=None):
     try:
         if request.method == 'POST':
+            print_memory_allocation('perform action beginning')
+
             usage_cost = await UsageCost.objects.aget(name=app_name)
             app_cost = usage_cost.cost
 
@@ -35,9 +38,7 @@ async def perform_action_generic(request, app_name, aws_lambda_or_runpod_functio
             uuid = request.POST.get('uuid')
             print(f'uuid: {uuid}')
 
-            current, peak = tracemalloc.get_traced_memory()
-            current, peak = current / 10 ** 6, peak / 10 ** 6
-            print('Current and peak memory usage: {} {}'.format(current, peak))
+            print_memory_allocation('after verification')
 
             if not await is_authenticated(request):
                 return await process_unauthenticated(request, aws_lambda_or_runpod_function, app_model_options, images,
@@ -64,20 +65,29 @@ async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_mo
     uploaded_urls = []
 
     for image in images:
-        if image.startswith('http'):
-            uploaded_urls.append(image)
-            continue
-
-        uploaded = await upload_base64(image)
-        uploaded_url = uploaded.get('image_url')
-        if not uploaded_url:
-            uploaded = await upload_base64(request.POST.get('image'))
-            uploaded_url = uploaded.get('image_url')
-        if not uploaded_url:
-            await change_credits_of_uuid(uuid, -app_cost)
-            return render(request, 'processing_error.html',
-                          {'processing_error': 'Please login to upload such a big image'})
-        uploaded_urls.append(uploaded_url)
+        try:
+            if image.startswith('http'):
+                uploaded_urls.append(image)
+                continue
+        except Exception as e:
+            if "object has no attribute 'startswith'" in str(e):
+                try:
+                    image = await encode_to_base64(image)
+                    uploaded = await upload_base64(image)
+                    uploaded_url = uploaded.get('image_url')
+                    if not uploaded_url:
+                        image = await encode_to_base64(image)
+                        uploaded = await upload_base64(image)
+                        uploaded_url = uploaded.get('image_url')
+                    if not uploaded_url:
+                        await change_credits_of_uuid(uuid, -app_cost)
+                        return render(request, 'processing_error.html',
+                                      {'processing_error': 'Please login to upload such a big image'})
+                    uploaded_urls.append(uploaded_url)
+                except Exception as e:
+                    await change_credits_of_uuid(uuid, -app_cost)
+                    return render(request, 'processing_error.html',
+                                  {'processing_error': 'Please login to upload such a big image'})
 
     options = await get_model_class_fields_with_default_values(app_model_options)
 
@@ -90,24 +100,24 @@ async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_mo
         body.update(additional_fields)
 
     processed = await aws_lambda_or_runpod_function(body)
-    thumbnail_base64 = processed.get('thumbnail_base64')
-    if not thumbnail_base64:
+    output_thumbnail_url = processed.get('thumbnail_url')
+    if not output_thumbnail_url:
         processed = await aws_lambda_or_runpod_function(body)
-        thumbnail_base64 = processed.get('thumbnail_base64')
-    if not thumbnail_base64:
+        output_thumbnail_url = processed.get('thumbnail_url')
+    if not output_thumbnail_url:
         await change_credits_of_uuid(uuid, -app_cost)
         return render(request, 'processing_error.html',
                       {'processing_error': 'Error occurred while processing image'})
 
     output_image_urls = []
-    thumbnail_base64s = []
+    output_thumbnail_urls = []
 
-    if type(thumbnail_base64) == str:
-        thumbnail_base64s.append(f'data:image/png;base64,{thumbnail_base64}')
+    if type(output_thumbnail_url) == str:
+        output_thumbnail_urls.append(output_thumbnail_url)
         output_image_urls.append(processed.get('output_image_url'))
     else:
-        for i in range(len(thumbnail_base64)):
-            thumbnail_base64s.append(f'data:image/png;base64,{thumbnail_base64[i]}')
+        for i in range(len(output_thumbnail_url)):
+            output_thumbnail_urls.append(output_thumbnail_url[i])
             output_image_urls.append(processed.get('output_image_url')[i])
 
     print('Done processing action')
@@ -119,7 +129,7 @@ async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_mo
                   {
                       'result_images': [
                           {
-                              'thumbnail_base64': thumbnail_base64s[i],
+                              'output_thumbnail_url': output_thumbnail_urls[i],
                               'output_image_url': output_image_urls[i],
                               'id': f'processed-{str(uuid.uuid4())[0:8]}',
                           } for i in range(len(output_image_urls))
@@ -143,8 +153,10 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     uploaded_images = []
     content_thumbnails = []
 
+    print_memory_allocation('before perform_upload')
     res = await perform_upload(request, app_name, 'user_uploaded', images, thumbnails, uploaded_urls, uploaded_images,
                                content_thumbnails)
+    print_memory_allocation('after perform_upload')
     if res.get('processing_error'):
         return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
 
@@ -173,14 +185,13 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         body.update(additional_fields)
 
     processed = await aws_lambda_or_runpod_function(body)
-    print(f'processed: {processed}')
 
     if not body.get('text_result'):
-        thumbnail_base64 = processed.get('thumbnail_base64')
-        if not thumbnail_base64:
+        output_thumbnail_url = processed.get('thumbnail_url')
+        if not output_thumbnail_url:
             processed = await aws_lambda_or_runpod_function(body)
-            thumbnail_base64 = processed.get('thumbnail_base64')
-        if not thumbnail_base64:
+            output_thumbnail_url = processed.get('thumbnail_url')
+        if not output_thumbnail_url:
             await lower_credits_of_user(request.user, -app_cost)
 
             for uploaded_image in uploaded_images:
@@ -191,24 +202,21 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                           {'processing_error': 'Error occurred while processing image'})
 
         output_image_urls = []
-        thumbnail_base64s = []
+        output_thumbnail_urls = []
 
-        async def add_to_result(thumbnail_base64, output_image_url):
-            thumbnail_base64 = f'data:image/png;base64,{thumbnail_base64}'
-            thumbnail_content_processed = await decode_base64_file(thumbnail_base64)
-
+        async def add_to_result(output_thumbnail_url, output_image_url):
             thread = threading.Thread(target=create_image_from_url_save_to_db,
-                                      args=(output_image_url, thumbnail_content_processed, request.user,
+                                      args=(output_image_url, output_thumbnail_url, request.user,
                                             app_name), daemon=True)
             thread.start()
-            thumbnail_base64s.append(thumbnail_base64)
+            output_thumbnail_urls.append(output_thumbnail_url)
             output_image_urls.append(output_image_url)
 
-        if type(thumbnail_base64) == str:
-            await add_to_result(thumbnail_base64, processed.get('output_image_url'))
+        if type(output_thumbnail_url) == str:
+            await add_to_result(output_thumbnail_url, processed.get('output_image_url'))
         else:
-            for i in range(len(thumbnail_base64)):
-                await add_to_result(thumbnail_base64[i], processed.get('output_image_url')[i])
+            for i in range(len(output_thumbnail_url)):
+                await add_to_result(output_thumbnail_url[i], processed.get('output_image_url')[i])
 
     if not store_uploaded:
         for uploaded_image in uploaded_images:
@@ -224,16 +232,15 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     t2 = time.time()
     create_time_taken_instance(app_name, t2 - t1)
 
-    current, peak = tracemalloc.get_traced_memory()
-    current, peak = current / 10 ** 6, peak / 10 ** 6
-    print('Current and peak memory usage: {} {}'.format(current, peak))
+    print_memory_allocation('after processing')
 
     if not body.get('text_result'):
+        print(output_image_urls)
         return render(request, 'processed_image.html',
                       {
                           'result_images': [
                               {
-                                  'thumbnail_base64': thumbnail_base64s[i],
+                                  'output_thumbnail_url': output_thumbnail_urls[i],
                                   'output_image_url': output_image_urls[i],
                                   'id': f'processed-{str(uuid.uuid4())[0:8]}',
                               } for i in range(len(output_image_urls))
@@ -263,15 +270,9 @@ async def perform_upload_only_generic(request, app_name, type):
             images = await get_images_list_from_post_request(request)
             thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
 
-            for image in images:
-                if not await base64_image_verified(image):
-                    return render(request, 'processing_error.html',
-                                  {'processing_error': 'Selected file is broken or not an image'})
-
-            for thumbnail in thumbnails:
-                if not await base64_image_verified(thumbnail):
-                    return render(request, 'processing_error.html',
-                                  {'processing_error': 'Selected file is broken or not an image'})
+            res = await verify_images(images, thumbnails)
+            if res.get('processing_error'):
+                return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
 
             uploaded_urls = []
             uploaded_images = []
@@ -302,29 +303,35 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
     content_imgs = []
     try:
         for image in images:
-            if image.startswith('http'):
-                uploaded_urls.append(image)
-                continue
-            content_img = await decode_base64_file(image)
-            content_imgs.append(content_img)
+            try:
+                if image.startswith('http'):
+                    uploaded_urls.append(image)
+                    continue
+            except Exception as e:
+                if "object has no attribute 'startswith'" in str(e):
+                    content_imgs.append(image)
 
         for thumbnail in thumbnails:
-            if thumbnail.startswith('http'):
-                uploaded_urls_thumbnails.append(thumbnail)
-                continue
-            content_thumbnail = await decode_base64_file(thumbnail)
-            content_thumbnails.append({'content_thumbnail': content_thumbnail, 'base_thumbnail_short': thumbnail[:150]})
+            try:
+                if thumbnail.startswith('http'):
+                    uploaded_urls_thumbnails.append(thumbnail)
+                    continue
+            except Exception as e:
+                if "object has no attribute 'startswith'" in str(e):
+                    print('thumbnail.name: ', thumbnail.name)
+                    content_thumbnails.append({'content_thumbnail': thumbnail, 'base_thumbnail_short': thumbnail.name})
     except Exception as e:
         print(e)
         return {'processing_error': str(e)[:100]}
 
     uploaded_images_names = []
     uploaded_thumbnails_names = []
-    for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
-        uploaded_image = await UploadedImage.objects.acreate(user=request.user, image=content_img,
-                                                             thumbnail=content_thumbnail['content_thumbnail'],
-                                                             type=type,
-                                                             app_name=app_name)
+
+    def upload_image(content_img, content_thumbnail):
+        uploaded_image = UploadedImage.objects.create(user=request.user, image=content_img,
+                                                      thumbnail=content_thumbnail['content_thumbnail'],
+                                                      type=type,
+                                                      app_name=app_name)
         uploaded_image_name = uploaded_image.image.name
         print(f'uploaded_image_name: {uploaded_image_name}')
         uploaded_images.append(uploaded_image)
@@ -332,6 +339,15 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
         uploaded_thumbnail_name = uploaded_image.thumbnail.name
         uploaded_thumbnails_names.append(uploaded_thumbnail_name)
         content_thumbnail['uploaded_image'] = uploaded_image
+
+    threads = []
+    for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
+        t = threading.Thread(target=upload_image, args=(content_img, content_thumbnail))
+        t.start()
+        threads.append(t)
+
+    for t in threads:
+        t.join()
 
     for uploaded_image_name in uploaded_images_names:
         url = sync_to_async(generate_private_s3_url)(uploaded_image_name)

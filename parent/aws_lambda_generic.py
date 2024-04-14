@@ -14,7 +14,6 @@ def aws_invoke_lambda(function_name, payload, invocation_type="RequestResponse")
         InvocationType=invocation_type,
         Payload=json.dumps({'body': payload})
     )
-    print('response: ', response)
 
     try:
         return json.loads(json.load(response['Payload'])['body'])
@@ -53,5 +52,4 @@ async def upload_base64(base64_image):
                                 },
                                 json=params) as resp:
             server_response = await resp.json()
-            print(server_response)
             return server_response

@@ -207,7 +207,7 @@
         return [new_img_w, new_img_h, new_thumb_w, new_thumb_h]
     }
 
-    function get_base64_image(image, width, height, quality = 1) {
+    function get_base64_image(image, width, height, quality = 1, format_override = null) {
         const input_image_extension = image.src.split(';')[0].split('/')[1];
 
         let format = 'image/jpeg';
@@ -216,6 +216,10 @@
             format = 'image/png';
         } else if (input_image_extension === 'webp') {
             format = 'image/png';
+        }
+
+        if (format_override !== null) {
+            format = format_override;
         }
 
         if (!get_base64_image.canvas) {
@@ -235,24 +239,28 @@
     function add_selected_image_to_recent_uploaded(image_base, thumbnail_base, post_url, id_to_insert) {
         const chosenImageForm = document.createElement('form');
         chosenImageForm.classList.add('m-2', 'p-1', 'chosen-image-upload', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-        chosenImageForm.setAttribute('hx-trigger', 'load');
-        if (post_url !== undefined) {
-            chosenImageForm.setAttribute('hx-post', post_url);
-            chosenImageForm.setAttribute('hx-swap', 'outerHTML');
-            chosenImageForm.setAttribute('hx-encoding', 'multipart/form-data');
+
+        const csrftoken = getCookie('csrftoken');
+        let data = new FormData();
+
+        let image_base_or_url = image_base;
+        if (image_base_or_url.startsWith('data:image')) {
+            const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
+            const image_file = dataURLtoFile(image_base_or_url, 'image' + '.' + image_extension);
+            data.append('image', image_file)
+        } else {
+            data.append('image', image_base_or_url)
         }
 
-        const imageInput = document.createElement('input');
-        imageInput.setAttribute('type', 'hidden');
-        imageInput.setAttribute('name', 'image');
-        imageInput.setAttribute('value', image_base);
-        chosenImageForm.appendChild(imageInput);
-
-        const thumbnailInput = document.createElement('input');
-        thumbnailInput.setAttribute('type', 'hidden');
-        thumbnailInput.setAttribute('name', 'thumbnail');
-        thumbnailInput.setAttribute('value', thumbnail_base);
-        chosenImageForm.appendChild(thumbnailInput);
+        let thumbnail_base_or_url = thumbnail_base;
+        if (thumbnail_base_or_url.startsWith('data:image')) {
+            const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
+            const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
+            const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + uniq + '.' + thumbnail_extension);
+            data.append('thumbnail', thumbnail_file)
+        } else {
+            data.append('thumbnail', thumbnail_base_or_url)
+        }
 
         const imgElement = document.createElement('img');
         imgElement.src = thumbnail_base // You can choose the desired format and quality
@@ -272,6 +280,24 @@
 
             loadingOverlay.appendChild(loadingOverlayImg);
             chosenImageForm.appendChild(loadingOverlay);
+
+            fetch(post_url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                },
+                body: data
+            }).then(response => {
+                if (response.ok) {
+                    return response.text();
+                } else {
+                    throw new Error('Server response was not ok.');
+                }
+            }).then(data => {
+                chosenImageForm.outerHTML = data;
+            }).catch(error => {
+                console.error('There has been a problem with your fetch operation:', error);
+            });
         }
 
         document.getElementById(id_to_insert).prepend(chosenImageForm);
@@ -284,43 +310,59 @@
         }
 
         const chosenImageForm = document.createElement('form');
-        chosenImageForm.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-        chosenImageForm.setAttribute('hx-trigger', 'load');
-        if (post_url !== undefined) {
-            chosenImageForm.setAttribute('hx-post', post_url);
-            chosenImageForm.setAttribute('hx-swap', 'outerHTML');
-            chosenImageForm.setAttribute('hx-encoding', 'multipart/form-data');
-        }
+        chosenImageForm.classList.add('chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500', 'm-2', 'p-2');
 
-        // set hidden input to send image data
-        const imageInput = document.createElement('input');
-        imageInput.setAttribute('type', 'hidden');
-        imageInput.setAttribute('name', 'image');
-        imageInput.setAttribute('value', image_base);
-        chosenImageForm.appendChild(imageInput);
-
-        const thumbnailInput = document.createElement('input');
-        thumbnailInput.setAttribute('type', 'hidden');
-        thumbnailInput.setAttribute('name', 'thumbnail');
-        thumbnailInput.setAttribute('value', thumbnail_base);
-        chosenImageForm.appendChild(thumbnailInput);
-
-        const uuidInput = document.createElement('input');
-        uuidInput.setAttribute('type', 'hidden');
-        uuidInput.setAttribute('name', 'uuid');
-        uuidInput.setAttribute('value', hash);
-        chosenImageForm.appendChild(uuidInput);
-
-        // Create an img element and set its attributes
         const imgElement = document.createElement('img');
         imgElement.src = thumbnail_base
         imgElement.alt = 'image';
         imgElement.classList.add('static', 'max-h-48', 'z-0');
 
-        // Append the img element to the chosen image div
         chosenImageForm.appendChild(imgElement);
 
         if (post_url !== undefined) {
+            const csrftoken = getCookie('csrftoken');
+            let data = new FormData();
+            data.append('uuid', hash)
+
+
+            let image_base_or_url = image_base;
+            if (image_base_or_url.startsWith('data:image')) {
+                const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
+                const image_file = dataURLtoFile(image_base_or_url, 'image' + '.' + image_extension);
+                data.append('image', image_file)
+            } else {
+                data.append('image', image_base_or_url)
+            }
+
+            let thumbnail_base_or_url = thumbnail_base;
+            if (thumbnail_base_or_url.startsWith('data:image')) {
+                const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
+                const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
+                const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + uniq + '.' + thumbnail_extension);
+                data.append('thumbnail', thumbnail_file)
+            } else {
+                data.append('thumbnail', thumbnail_base_or_url)
+            }
+
+            fetch(post_url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                },
+                body: data
+            }).then(response => {
+                if (response.ok) {
+                    return response.text();
+                } else {
+                    throw new Error('Server response was not ok.');
+                }
+            }).then(data => {
+                chosenImageForm.outerHTML = data;
+            }).catch(error => {
+                console.error('There has been a problem with your fetch operation:', error);
+            });
+
+
             const loadingOverlay = document.createElement('div');
             loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2', 'w-full', 'h-full', 'flex', 'justify-center', 'items-center');
 
@@ -343,8 +385,6 @@
 
             chosenImageForm.appendChild(loadingOverlay);
         }
-
-        // Append the chosen image div to the #results section
         try {
             document.querySelector('#results').appendChild(chosenImageForm);
         } catch (e) {
@@ -462,14 +502,10 @@
         }
     }
 
-    function submit_new_form_htmx(post_url, additional_data = null) {
+    function submit_new_form(post_url, additional_data = null) {
         const chosenImages = document.getElementById('chosen-images');
         const chosenImagesForm = document.createElement('form');
         chosenImagesForm.classList.add('m-2', 'p-2', 'chosen-images-form', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-        chosenImagesForm.setAttribute('hx-trigger', 'load');
-        chosenImagesForm.setAttribute('hx-post', post_url);
-        chosenImagesForm.setAttribute('hx-swap', 'outerHTML');
-        chosenImagesForm.setAttribute('hx-encoding', 'multipart/form-data');
 
         const loadingOverlayImg = document.createElement('img');
         loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
@@ -482,40 +518,58 @@
         chosenImagesForm.appendChild(loadingOverlayImg);
         document.getElementById('results').appendChild(chosenImagesForm);
 
+        const csrftoken = getCookie('csrftoken');
+        let data = new FormData();
+        data.append('uuid', document.getElementById('uuid-input').value)
+
         try {
             for (let i = 0; i < chosenImages.childElementCount; i++) {
-                const imageInput = document.createElement('input');
-                imageInput.setAttribute('type', 'hidden');
-                imageInput.setAttribute('name', 'image' + (i + 1));
-                imageInput.setAttribute('value', chosenImages.children[i].dataset.image);
-                chosenImagesForm.appendChild(imageInput);
+                let image_base_or_url = chosenImages.children[i].dataset.image;
+                if (image_base_or_url.startsWith('data:image')) {
+                    const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
+                    const image_file = dataURLtoFile(image_base_or_url, 'image' + (i + 1) + '.' + image_extension);
+                    data.append('image' + (i + 1), image_file)
+                } else {
+                    data.append('image' + (i + 1), image_base_or_url)
+                }
 
-                const thumbnailInput = document.createElement('input');
-                thumbnailInput.setAttribute('type', 'hidden');
-                thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));
-                thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail);
-                chosenImagesForm.appendChild(thumbnailInput);
+                let thumbnail_base_or_url = chosenImages.children[i].dataset.thumbnail;
+                if (thumbnail_base_or_url.startsWith('data:image')) {
+                    const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
+                    const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
+                    const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + (i + 1) + uniq + '.' + thumbnail_extension);
+                    data.append('thumbnail' + (i + 1), thumbnail_file)
+                } else {
+                    data.append('thumbnail' + (i + 1), thumbnail_base_or_url)
+                }
             }
         } catch (e) {
 
         }
 
-        const uuidInput = document.createElement('input');
-        uuidInput.setAttribute('type', 'hidden');
-        uuidInput.setAttribute('name', 'uuid');
-        uuidInput.setAttribute('value', document.getElementById('uuid-input').value);
-
-        chosenImagesForm.appendChild(uuidInput);
-
         if (additional_data !== null) {
             for (const [key, value] of Object.entries(additional_data)) {
-                const additionalInput = document.createElement('input');
-                additionalInput.setAttribute('type', 'hidden');
-                additionalInput.setAttribute('name', key);
-                additionalInput.setAttribute('value', value);
-                chosenImagesForm.appendChild(additionalInput);
+                data.append(key, value);
             }
         }
+
+        fetch(post_url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+            },
+            body: data
+        }).then(response => {
+            if (response.ok) {
+                return response.text();
+            } else {
+                throw new Error('Server response was not ok.');
+            }
+        }).then(data => {
+            chosenImagesForm.outerHTML = data;
+        }).catch(error => {
+            console.error('There has been a problem with your fetch operation:', error);
+        });
     }
 
     async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name, max_images_count = 10) {
@@ -614,4 +668,34 @@
         window.location.href = url;
         console.log('reloaded');
     }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function dataURLtoFile(dataurl, filename) {
+        var arr = dataurl.split(','),
+            mime = arr[0].match(/:(.*?);/)[1],
+            bstr = atob(arr[arr.length - 1]),
+            n = bstr.length,
+            u8arr = new Uint8Array(n);
+        while (n--) {
+            u8arr[n] = bstr.charCodeAt(n);
+        }
+        return new File([u8arr], filename, {type: mime});
+    }
+
+
 </script>

@@ -23,5 +23,4 @@ async def remove_background_aws(body_content):
                                 },
                                 json=params) as resp:
             server_response = await resp.json()
-            # print(server_response)
             return server_response

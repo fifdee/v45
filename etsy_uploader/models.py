@@ -79,6 +79,9 @@ class EtsyPreviewImage(models.Model):
         "wallart_mockup": "Wall art mockup",
         "collage_ar": "Collage of images with aspect ratios",
         "tumbler_mockup": "Tumbler wrap mockup",
+        "collage_original": "Clipart collage",
+        "tshirt_mockup": "T-shirt mockup",
+        "mug_mockup": "Mug mockup",
     }
 
     Fonts = {

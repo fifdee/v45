@@ -14,7 +14,7 @@ from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken, Redirection
 from django.conf import settings
 
-from parent.utility_functions import is_verified
+from parent.utility_functions import is_verified, print_memory_allocation
 
 
 async def redirection(request, name):

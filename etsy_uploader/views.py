@@ -14,7 +14,7 @@ from django.utils.timezone import now
 
 from parent.models import UsageCost
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
-    get_model_instance_fields_with_values
+    get_model_instance_fields_with_values, print_memory_allocation
 from parent.views import get_user_profile, specific_page, is_authenticated
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check
@@ -222,11 +222,11 @@ async def htmx_remove_shop(request):
 
 async def prepare_tags(request):
     if request.method == "POST":
-        current, peak = tracemalloc.get_traced_memory()
-        current, peak = current / 10 ** 6, peak / 10 ** 6
-        print('Current and peak memory usage, start of prepare_tags: {} {}'.format(current, peak))
-
         print('prepare_tags view')
+        print('files: ', request.FILES)
+        print('post: ', request.POST)
+
+        print_memory_allocation('prepare_tags start')
         preset_name = request.POST.get('preset_name')
         title_part = str(request.POST.get('title_part', ''))
         title_part = ''.join(e for e in title_part if e.isalnum() or e == ' ')
@@ -238,12 +238,16 @@ async def prepare_tags(request):
         if res.get('processing_error'):
             return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
 
+        print_memory_allocation('prepare_tags after verify_images')
+
         uploaded_urls = []
         uploaded_images = []
         content_thumbnails = []
         uploaded_urls_thumbnails = []
         res = await perform_upload(request, 'etsy_uploader', 'user_uploaded', images, thumbnails, uploaded_urls,
                                    uploaded_images, content_thumbnails, uploaded_urls_thumbnails)
+
+        print_memory_allocation('prepare_tags after perform_upload')
 
         print(uploaded_urls_thumbnails)
         if res.get('processing_error'):
@@ -287,9 +291,7 @@ async def prepare_tags(request):
         except KeyError:
             return HttpResponse('Error getting tags')
 
-        current, peak = tracemalloc.get_traced_memory()
-        current, peak = current / 10 ** 6, peak / 10 ** 6
-        print('Current and peak memory usage, end of prepare_tags: {} {}'.format(current, peak))
+        print('prepare_tags end')
 
         preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user))
         return await sync_to_async(render)(request, "etsy_uploader/etsy_files_info_and_form.html",

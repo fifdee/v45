@@ -3,31 +3,35 @@ import threading
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from allauth.account.models import EmailAddress
+from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.http import HttpResponse
 
 
-async def verify_images(images, thumbnails):
-    images_to_verify = []
-    thumbnails_to_verify = []
+def print_memory_allocation(place):
+    import tracemalloc
+    current, peak = tracemalloc.get_traced_memory()
+    current, peak = current / 10 ** 6, peak / 10 ** 6
 
+    # print('Current and peak memory usage - {}: {} {}'.format(place, current, peak))
+    # snapshot = tracemalloc.take_snapshot()
+    # top_stats = snapshot.statistics('lineno')
+    # print("[ Top 10 ]")
+    # for stat in top_stats[:10]:
+    #     print(stat)
+
+
+async def verify_images(images, thumbnails):
     try:
         for image, thumbnail in zip(images, thumbnails):
-            from parent.forms import ImageAsUrlCheck
+            from parent.forms import ImageAsUrlCheck, ImageAsFileCheck
             form = ImageAsUrlCheck({'image': image, 'thumbnail': thumbnail})
             if not form.is_valid():
-                images_to_verify.append(image)
-                thumbnails_to_verify.append(thumbnail)
+                form_file = ImageAsFileCheck({'image': image, 'thumbnail': thumbnail})
+                if not form_file.is_valid():
+                    return {'processing_error': 'Selected file is broken or not an image'}
     except Exception as e:
         print(e)
         return {'processing_error': str(e)[:100]}
-
-    for image in images_to_verify:
-        if not await base64_image_verified(image):
-            return {'processing_error': 'Selected file is broken or not an image'}
-
-    for thumbnail in thumbnails_to_verify:
-        if not await base64_image_verified(thumbnail):
-            return {'processing_error': 'Selected file is broken or not an image'}
 
     return {}
 
@@ -36,12 +40,25 @@ async def get_images_list_from_post_request(request, name='image'):
     images_list = []
 
     try:
+        image = request.FILES[f'{name}']
+        images_list.append(image)
+    except Exception as e:
+        ...
+
+    try:
         image = request.POST[f'{name}']
         images_list.append(image)
     except Exception as e:
         ...
 
-    for i in range(1, 300):
+    for i in range(1, 30):
+        try:
+            image = request.FILES[f'{name}{i}']
+            images_list.append(image)
+        except Exception as e:
+            ...
+
+    for i in range(1, 30):
         try:
             image = request.POST[f'{name}{i}']
             images_list.append(image)
@@ -118,39 +135,44 @@ def is_verified(user, is_authenticated):
         return False
 
 
-def create_image_from_url_save_to_db(url, thumbnail, user, app_name):
+def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
     from PIL import Image
     import requests
     from io import BytesIO
 
-    response = requests.get(url)
+    files = []
 
-    try:
-        img = Image.open(BytesIO(response.content))
-        img.verify()
-        print('image verified')
-    except Exception as e:
-        print(e)
+    for url in [image_url, thumbnail_url]:
+        response = requests.get(url)
 
-    def get_file_extension(file_name, decoded_file):
-        import imghdr
+        try:
+            img = Image.open(BytesIO(response.content))
+            img.verify()
+            print('image verified')
+        except Exception as e:
+            print(e)
 
-        extension = imghdr.what(file_name, decoded_file)
-        extension = "jpg" if extension == "jpeg" else extension
+        def get_file_extension(file_name, decoded_file):
+            import imghdr
 
-        return extension
+            extension = imghdr.what(file_name, decoded_file)
+            extension = "jpg" if extension == "jpeg" else extension
 
-    import uuid
-    file_name = str(uuid.uuid4())[:12]
-    file_extension = get_file_extension(file_name, response.content)
+            return extension
 
-    complete_file_name = "%s.%s" % (file_name, file_extension,)
+        import uuid
+        file_name = str(uuid.uuid4())[:12]
+        file_extension = get_file_extension(file_name, response.content)
 
-    from django.core.files.base import ContentFile
-    file = ContentFile(response.content, name=complete_file_name)
+        complete_file_name = "%s.%s" % (file_name, file_extension,)
+
+        from django.core.files.base import ContentFile
+        file = ContentFile(response.content, name=complete_file_name)
+
+        files.append(file)
 
     from parent.models import UploadedImage
-    UploadedImage.objects.create(user=user, image=file, thumbnail=thumbnail, type='processed', app_name=app_name)
+    UploadedImage.objects.create(user=user, image=files[0], thumbnail=files[1], type='processed', app_name=app_name)
 
     print('created image instance for user')
 
@@ -166,6 +188,36 @@ def delete_from_aws(image_model):
             )
     except Exception as e:
         print(e)
+
+
+@sync_to_async
+def encode_to_base64(image):
+    import base64
+    import six
+
+    chunk_size = 8192  # You can adjust the chunk size as needed
+
+    if isinstance(image, InMemoryUploadedFile):
+        encoded_chunks = []
+        for chunk in image.chunks(chunk_size):
+            encoded_chunk = base64.b64encode(chunk)
+            encoded_chunks.append(encoded_chunk)
+
+    else:
+        with open(image.temporary_file_path(), "rb") as image_file:
+            encoded_chunks = []
+            while True:
+                chunk = image_file.read(chunk_size)
+                if not chunk:
+                    break
+                encoded_chunk = base64.b64encode(chunk)
+                encoded_chunks.append(encoded_chunk)
+
+    encoded_string = six.text_type(b''.join(encoded_chunks), encoding='utf-8')
+
+    print('encoded string: ', encoded_string[:50])
+
+    return encoded_string
 
 
 @sync_to_async
