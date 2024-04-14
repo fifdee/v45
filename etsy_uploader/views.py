@@ -1,4 +1,5 @@
 import datetime
+import gc
 import time
 
 import aiohttp
@@ -226,6 +227,8 @@ async def prepare_tags(request):
         print('files: ', request.FILES)
         print('post: ', request.POST)
 
+        gc.collect()
+
         print_memory_allocation('prepare_tags start')
         preset_name = request.POST.get('preset_name')
         title_part = str(request.POST.get('title_part', ''))
@@ -246,8 +249,6 @@ async def prepare_tags(request):
         uploaded_urls_thumbnails = []
         res = await perform_upload(request, 'etsy_uploader', 'user_uploaded', images, thumbnails, uploaded_urls,
                                    uploaded_images, content_thumbnails, uploaded_urls_thumbnails)
-
-        print_memory_allocation('prepare_tags after perform_upload')
 
         print(uploaded_urls_thumbnails)
         if res.get('processing_error'):
@@ -291,7 +292,8 @@ async def prepare_tags(request):
         except KeyError:
             return HttpResponse('Error getting tags')
 
-        print('prepare_tags end')
+        gc.collect()
+        print_memory_allocation('prepare_tags end')
 
         preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user))
         return await sync_to_async(render)(request, "etsy_uploader/etsy_files_info_and_form.html",

@@ -12,7 +12,7 @@ def print_memory_allocation(place):
     current, peak = tracemalloc.get_traced_memory()
     current, peak = current / 10 ** 6, peak / 10 ** 6
 
-    # print('Current and peak memory usage - {}: {} {}'.format(place, current, peak))
+    print('Current and peak memory usage - {}: {} {}'.format(place, current, peak))
     # snapshot = tracemalloc.take_snapshot()
     # top_stats = snapshot.statistics('lineno')
     # print("[ Top 10 ]")

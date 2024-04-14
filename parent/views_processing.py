@@ -1,3 +1,4 @@
+import gc
 import threading
 import time
 import uuid
@@ -22,6 +23,7 @@ async def perform_action_generic(request, app_name, aws_lambda_or_runpod_functio
                                  additional_fields=None):
     try:
         if request.method == 'POST':
+            gc.collect()
             print_memory_allocation('perform action beginning')
 
             usage_cost = await UsageCost.objects.aget(name=app_name)
@@ -123,6 +125,8 @@ async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_mo
     print('Done processing action')
     t2 = time.time()
     create_time_taken_instance(app_name, t2 - t1)
+
+    gc.collect()
 
     import uuid
     return render(request, 'processed_image.html',
@@ -232,6 +236,7 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     t2 = time.time()
     create_time_taken_instance(app_name, t2 - t1)
 
+    gc.collect()
     print_memory_allocation('after processing')
 
     if not body.get('text_result'):
