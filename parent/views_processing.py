@@ -306,6 +306,7 @@ async def perform_upload_only_generic(request, app_name, type):
 async def perform_upload(request, app_name, type, images, thumbnails, uploaded_urls, uploaded_images,
                          content_thumbnails, uploaded_urls_thumbnails=[]):
     content_imgs = []
+    print_memory_allocation('perform upload start')
     try:
         for image in images:
             try:
@@ -332,6 +333,8 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
     uploaded_images_names = []
     uploaded_thumbnails_names = []
 
+    print_memory_allocation('perform upload after urls from content imgs selection')
+
     def upload_image(content_img, content_thumbnail):
         uploaded_image = UploadedImage.objects.create(user=request.user, image=content_img,
                                                       thumbnail=content_thumbnail['content_thumbnail'],
@@ -354,6 +357,8 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
     for t in threads:
         t.join()
 
+    print_memory_allocation('perform upload after upload_image')
+
     for uploaded_image_name in uploaded_images_names:
         url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
         uploaded_urls.append(await url)
@@ -361,6 +366,8 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
     for uploaded_thumbnail_name in uploaded_thumbnails_names:
         url = sync_to_async(generate_private_s3_url)(uploaded_thumbnail_name)
         uploaded_urls_thumbnails.append(await url)
+
+    print_memory_allocation('perform upload end')
 
     return {}
 

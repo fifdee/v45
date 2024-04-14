@@ -265,6 +265,7 @@ SESSION = boto3.Session(
     aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
 )
 S3_CLIENT = SESSION.client('s3')
+
 LAMBDA_CLIENT = SESSION.client('lambda', region_name='us-east-1')
 AWS_DEFAULT_ACL = None
 AWS_STORAGE_BUCKET_NAME = 'v45'
