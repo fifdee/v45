@@ -1,4 +1,7 @@
+import asyncio
 import gc
+import os
+import tempfile
 import threading
 import time
 import uuid
@@ -14,7 +17,7 @@ from parent.forms import ImageAsUrlCheck
 from parent.models import UsageCost, UploadedImage, TimeTaken
 from parent.utility_functions import get_images_list_from_post_request, base64_image_verified, time_to_log_in, \
     get_model_class_fields_with_default_values, decode_base64_file, get_model_instance_fields_with_values, \
-    create_image_from_url_save_to_db, verify_images, print_memory_allocation, encode_to_base64
+    create_image_from_url_save_to_db, verify_images, print_memory_allocation, encode_to_base64, write_file
 from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user, \
     generate_private_s3_url
 
@@ -336,10 +339,18 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
     print_memory_allocation('perform upload after urls from content imgs selection')
 
     def upload_image(content_img, content_thumbnail):
-        uploaded_image = UploadedImage.objects.create(user=request.user, image=content_img,
-                                                      thumbnail=content_thumbnail['content_thumbnail'],
-                                                      type=type,
-                                                      app_name=app_name)
+        lf1 = tempfile.NamedTemporaryFile()
+        for chunk in content_img.chunks():
+            lf1.write(chunk)
+
+        lf2 = tempfile.NamedTemporaryFile()
+        for chunk in content_thumbnail['content_thumbnail'].chunks():
+            lf2.write(chunk)
+
+        uploaded_image = UploadedImage.objects.create(user=request.user, type=type, app_name=app_name)
+        uploaded_image.image.save(content_img.name, lf1)
+        uploaded_image.thumbnail.save(content_thumbnail['content_thumbnail'].name, lf2)
+
         uploaded_image_name = uploaded_image.image.name
         print(f'uploaded_image_name: {uploaded_image_name}')
         uploaded_images.append(uploaded_image)

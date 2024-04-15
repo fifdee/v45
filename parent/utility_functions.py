@@ -1,9 +1,11 @@
+import os
+import tempfile
 import threading
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from allauth.account.models import EmailAddress
-from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.core.files.uploadedfile import InMemoryUploadedFile, TemporaryUploadedFile
 from django.http import HttpResponse
 
 
@@ -135,44 +137,38 @@ def is_verified(user, is_authenticated):
         return False
 
 
-def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
-    from PIL import Image
-    import requests
-    from io import BytesIO
+@sync_to_async
+def write_file(file, destination) -> None:
+    with open(destination, "wb+") as out:
+        for chunk in file.chunks():
+            out.write(chunk)
 
-    files = []
+
+def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
+    import requests
+    from django.core import files
+
+    to_upload = []
 
     for url in [image_url, thumbnail_url]:
-        response = requests.get(url)
+        print('url: ', url)
+        response = requests.get(url, stream=True)
+        file_name = image_url.split('?')[0]
+        file_name = file_name.split('/')[-1]
+        print(file_name)
 
-        try:
-            img = Image.open(BytesIO(response.content))
-            img.verify()
-            print('image verified')
-        except Exception as e:
-            print(e)
+        lf = tempfile.NamedTemporaryFile()
+        for block in response.iter_content(1024 * 8):
+            if not block:
+                break
+            lf.write(block)
 
-        def get_file_extension(file_name, decoded_file):
-            import imghdr
-
-            extension = imghdr.what(file_name, decoded_file)
-            extension = "jpg" if extension == "jpeg" else extension
-
-            return extension
-
-        import uuid
-        file_name = str(uuid.uuid4())[:12]
-        file_extension = get_file_extension(file_name, response.content)
-
-        complete_file_name = "%s.%s" % (file_name, file_extension,)
-
-        from django.core.files.base import ContentFile
-        file = ContentFile(response.content, name=complete_file_name)
-
-        files.append(file)
+        to_upload.append((file_name, files.File(lf)))
 
     from parent.models import UploadedImage
-    UploadedImage.objects.create(user=user, image=files[0], thumbnail=files[1], type='processed', app_name=app_name)
+    img = UploadedImage.objects.create(user=user, type='processed', app_name=app_name)
+    img.image.save(to_upload[0][0], to_upload[0][1])
+    img.thumbnail.save(to_upload[1][0], to_upload[1][1])
 
     print('created image instance for user')
 
