@@ -93,7 +93,7 @@ if not DEBUG:
 # Application definition
 
 INSTALLED_APPS = [
-    'daphne',
+    # 'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -184,6 +184,7 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 ASGI_APPLICATION = 'v45.asgi.application'
+# WSGI_APPLICATION = 'v45.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
