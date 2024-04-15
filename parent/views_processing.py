@@ -208,22 +208,46 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
             return render(request, 'processing_error.html',
                           {'processing_error': 'Error occurred while processing image'})
 
+        # output_image_urls = []
+        # output_thumbnail_urls = []
+        #
+        # async def add_to_result(output_thumbnail_url, output_image_url):
+        #     thread = threading.Thread(target=create_image_from_url_save_to_db,
+        #                               args=(output_image_url, output_thumbnail_url, request.user,
+        #                                     app_name), daemon=True)
+        #     thread.start()
+        #     output_thumbnail_urls.append(output_thumbnail_url)
+        #     output_image_urls.append(output_image_url)
+        #
+        # if type(output_thumbnail_url) == str:
+        #     await add_to_result(output_thumbnail_url, processed.get('output_image_url'))
+        # else:
+        #     for i in range(len(output_thumbnail_url)):
+        #         await add_to_result(output_thumbnail_url[i], processed.get('output_image_url')[i])
+
         output_image_urls = []
         output_thumbnail_urls = []
 
-        async def add_to_result(output_thumbnail_url, output_image_url):
-            thread = threading.Thread(target=create_image_from_url_save_to_db,
-                                      args=(output_image_url, output_thumbnail_url, request.user,
-                                            app_name), daemon=True)
-            thread.start()
+        if isinstance(output_thumbnail_url, str):
             output_thumbnail_urls.append(output_thumbnail_url)
-            output_image_urls.append(output_image_url)
-
-        if type(output_thumbnail_url) == str:
-            await add_to_result(output_thumbnail_url, processed.get('output_image_url'))
+            output_image_urls.append(processed.get('output_image_url'))
         else:
             for i in range(len(output_thumbnail_url)):
-                await add_to_result(output_thumbnail_url[i], processed.get('output_image_url')[i])
+                output_thumbnail_urls.append(output_thumbnail_url[i])
+                output_image_urls.append(processed.get('output_image_url')[i])
+
+        async def add_to_result(output_thumbnail_url, output_image_url, request_user, app_name):
+            await sync_to_async(create_image_from_url_save_to_db)(output_image_url, output_thumbnail_url, request_user,
+                                                                  app_name)
+
+        async def process_urls(output_thumbnail_urls, output_image_urls, request_user, app_name):
+            tasks = [add_to_result(output_thumbnail_urls[i], output_image_urls[i], request_user, app_name)
+                     for i in range(len(output_thumbnail_urls))]
+            await asyncio.gather(*tasks)
+
+        thread = threading.Thread(target=asyncio.run, args=(
+        process_urls(output_thumbnail_urls, output_image_urls, request.user, app_name),), daemon=True)
+        thread.start()
 
     if not store_uploaded:
         for uploaded_image in uploaded_images:
