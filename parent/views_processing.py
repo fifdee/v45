@@ -9,7 +9,9 @@ import uuid
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.db import close_old_connections
 from django.shortcuts import render
+from concurrent.futures import ThreadPoolExecutor
 import tracemalloc
 
 from parent.aws_lambda_generic import upload_base64
@@ -208,27 +210,9 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
             return render(request, 'processing_error.html',
                           {'processing_error': 'Error occurred while processing image'})
 
-        # output_image_urls = []
-        # output_thumbnail_urls = []
-        #
-        # async def add_to_result(output_thumbnail_url, output_image_url):
-        #     thread = threading.Thread(target=create_image_from_url_save_to_db,
-        #                               args=(output_image_url, output_thumbnail_url, request.user,
-        #                                     app_name), daemon=True)
-        #     thread.start()
-        #     output_thumbnail_urls.append(output_thumbnail_url)
-        #     output_image_urls.append(output_image_url)
-        #
-        # if type(output_thumbnail_url) == str:
-        #     await add_to_result(output_thumbnail_url, processed.get('output_image_url'))
-        # else:
-        #     for i in range(len(output_thumbnail_url)):
-        #         await add_to_result(output_thumbnail_url[i], processed.get('output_image_url')[i])
-
         output_image_urls = []
         output_thumbnail_urls = []
-
-        if isinstance(output_thumbnail_url, str):
+        if type(output_thumbnail_url) == str:
             output_thumbnail_urls.append(output_thumbnail_url)
             output_image_urls.append(processed.get('output_image_url'))
         else:
@@ -236,18 +220,10 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                 output_thumbnail_urls.append(output_thumbnail_url[i])
                 output_image_urls.append(processed.get('output_image_url')[i])
 
-        async def add_to_result(output_thumbnail_url, output_image_url, request_user, app_name):
-            await sync_to_async(create_image_from_url_save_to_db)(output_image_url, output_thumbnail_url, request_user,
-                                                                  app_name)
-
-        async def process_urls(output_thumbnail_urls, output_image_urls, request_user, app_name):
-            tasks = [add_to_result(output_thumbnail_urls[i], output_image_urls[i], request_user, app_name)
-                     for i in range(len(output_thumbnail_urls))]
-            await asyncio.gather(*tasks)
-
-        thread = threading.Thread(target=asyncio.run, args=(
-        process_urls(output_thumbnail_urls, output_image_urls, request.user, app_name),), daemon=True)
-        thread.start()
+        for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
+            threading.Thread(target=create_image_from_url_save_to_db,
+                             args=(output_image_url, output_thumbnail_url, request.user, app_name),
+                             daemon=True).start()
 
     if not store_uploaded:
         for uploaded_image in uploaded_images:
@@ -383,14 +359,22 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
         uploaded_thumbnails_names.append(uploaded_thumbnail_name)
         content_thumbnail['uploaded_image'] = uploaded_image
 
-    threads = []
-    for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
-        t = threading.Thread(target=upload_image, args=(content_img, content_thumbnail))
-        t.start()
-        threads.append(t)
+        close_old_connections()
 
-    for t in threads:
-        t.join()
+    # threads = []
+    # for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
+    #     t = threading.Thread(target=upload_image, args=(content_img, content_thumbnail))
+    #     t.start()
+    #     threads.append(t)
+    #
+    # for t in threads:
+    #     t.join()
+
+    with ThreadPoolExecutor() as executor:
+        for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
+            executor.submit(upload_image, content_img, content_thumbnail)
+
+        executor.shutdown(wait=True)
 
     print_memory_allocation('perform upload after upload_image')
 

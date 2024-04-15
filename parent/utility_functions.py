@@ -147,6 +147,7 @@ def write_file(file, destination) -> None:
 def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
     import requests
     from django.core import files
+    from django.db import close_old_connections
 
     to_upload = []
 
@@ -169,6 +170,8 @@ def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
     img = UploadedImage.objects.create(user=user, type='processed', app_name=app_name)
     img.image.save(to_upload[0][0], to_upload[0][1])
     img.thumbnail.save(to_upload[1][0], to_upload[1][1])
+
+    close_old_connections()
 
     print('created image instance for user')
 
