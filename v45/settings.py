@@ -110,7 +110,6 @@ INSTALLED_APPS = [
     'etsy_uploader.apps.EtsyUploaderConfig',
     'image_crop.apps.ImageCropConfig',
 
-    's3file',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -128,7 +127,6 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
-    's3file.middleware.S3FileMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -210,7 +208,7 @@ DATABASES = {
     }
 }
 DATABASES['default'] = DATABASES['debug' if DEBUG else 'production']
-DATABASES['default'] = DATABASES['production']
+# DATABASES['default'] = DATABASES['production']
 
 
 # Password validation
@@ -321,8 +319,8 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
 
 # DATA_UPLOAD_MAX_MEMORY_SIZE = 10485760  # 10MB
-DATA_UPLOAD_MAX_MEMORY_SIZE = 20971520  # 20MB
-FILE_UPLOAD_MAX_MEMORY_SIZE = 20971520  # 20MB
+# DATA_UPLOAD_MAX_MEMORY_SIZE = 20971520  # 20MB
+# FILE_UPLOAD_MAX_MEMORY_SIZE = 20971520  # 20MB
 # DATA_UPLOAD_MAX_MEMORY_SIZE = 419430400  # 400MB
 
 SITE_ID = 1
