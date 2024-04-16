@@ -382,6 +382,9 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
         uploaded_thumbnails_names.append(uploaded_thumbnail_name)
         content_thumbnail['uploaded_image'] = uploaded_image
 
+        uploaded_urls.append(uploaded_image.image.url)
+        uploaded_urls_thumbnails.append(uploaded_image.thumbnail.url)
+
         close_old_connections()
 
 
@@ -394,13 +397,13 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
 
     print_memory_allocation('perform upload after upload_image')
 
-    for uploaded_image_name in uploaded_images_names:
-        url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
-        uploaded_urls.append(await url)
-
-    for uploaded_thumbnail_name in uploaded_thumbnails_names:
-        url = sync_to_async(generate_private_s3_url)(uploaded_thumbnail_name)
-        uploaded_urls_thumbnails.append(await url)
+    # for uploaded_image_name in uploaded_images_names:
+    #     url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
+    #     uploaded_urls.append(await url)
+    #
+    # for uploaded_thumbnail_name in uploaded_thumbnails_names:
+    #     url = sync_to_async(generate_private_s3_url)(uploaded_thumbnail_name)
+    #     uploaded_urls_thumbnails.append(await url)
 
     print_memory_allocation('perform upload end')
 
