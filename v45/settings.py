@@ -110,6 +110,7 @@ INSTALLED_APPS = [
     'etsy_uploader.apps.EtsyUploaderConfig',
     'image_crop.apps.ImageCropConfig',
 
+    's3file',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -127,6 +128,7 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
+    's3file.middleware.S3FileMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -208,7 +210,7 @@ DATABASES = {
     }
 }
 DATABASES['default'] = DATABASES['debug' if DEBUG else 'production']
-# DATABASES['default'] = DATABASES['production']
+DATABASES['default'] = DATABASES['production']
 
 
 # Password validation
@@ -270,6 +272,7 @@ S3_CLIENT = SESSION.client('s3')
 LAMBDA_CLIENT = SESSION.client('lambda', region_name='us-east-1')
 AWS_DEFAULT_ACL = None
 AWS_STORAGE_BUCKET_NAME = 'v45'
+AWS_STORAGE_TEMP_BUCKET_NAME = 'image-processing-stuff'
 AWS_S3_CUSTOM_DOMAIN = '%s.s3.amazonaws.com' % AWS_STORAGE_BUCKET_NAME
 AWS_S3_OBJECT_PARAMETERS = {
     'CacheControl': 'max-age=86400',
@@ -278,6 +281,7 @@ AWS_LOCATION = 'static'
 STORAGES = {
     "default": {
         "BACKEND": "storages.backends.s3.S3Storage",
+        # "BACKEND": "django.core.files.storage.FileSystemStorage",
         "OPTIONS": {
             'location': 'media',
             'file_overwrite': False,
@@ -317,11 +321,9 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
 
 # DATA_UPLOAD_MAX_MEMORY_SIZE = 10485760  # 10MB
-# DATA_UPLOAD_MAX_MEMORY_SIZE = 20971520  # 20MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = 20971520  # 20MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 20971520  # 20MB
 # DATA_UPLOAD_MAX_MEMORY_SIZE = 419430400  # 400MB
-FILE_UPLOAD_HANDLERS = [
-    "django.core.files.uploadhandler.TemporaryFileUploadHandler",
-]
 
 SITE_ID = 1
 MAX_IMAGES_PER_USER = 250

@@ -1,8 +1,8 @@
 import asyncio
 import gc
+import multiprocessing
 import os
 import tempfile
-import threading
 import time
 import uuid
 
@@ -11,8 +11,9 @@ from django.conf import settings
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.db import close_old_connections
 from django.shortcuts import render
-from concurrent.futures import ThreadPoolExecutor
 import tracemalloc
+
+from storages.backends.s3 import S3File
 
 from parent.aws_lambda_generic import upload_base64
 from parent.forms import ImageAsUrlCheck
@@ -129,7 +130,7 @@ async def process_unauthenticated(request, aws_lambda_or_runpod_function, app_mo
 
     print('Done processing action')
     t2 = time.time()
-    create_time_taken_instance(app_name, t2 - t1)
+    await create_time_taken_instance(app_name, t2 - t1)
 
     gc.collect()
 
@@ -203,9 +204,10 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         if not output_thumbnail_url:
             await lower_credits_of_user(request.user, -app_cost)
 
+            tasks = []
             for uploaded_image in uploaded_images:
-                thread = threading.Thread(target=uploaded_image.delete, args=(), daemon=True)
-                thread.start()
+                tasks.append(uploaded_image.adelete())
+            await asyncio.gather(*tasks)
 
             return render(request, 'processing_error.html',
                           {'processing_error': 'Error occurred while processing image'})
@@ -220,24 +222,26 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                 output_thumbnail_urls.append(output_thumbnail_url[i])
                 output_image_urls.append(processed.get('output_image_url')[i])
 
+        tasks = []
         for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
-            threading.Thread(target=create_image_from_url_save_to_db,
-                             args=(output_image_url, output_thumbnail_url, request.user, app_name),
-                             daemon=True).start()
+            tasks.append(create_image_from_url_save_to_db(output_image_url, output_thumbnail_url, request.user, app_name))
+
+        await asyncio.gather(*tasks)
 
     if not store_uploaded:
+        tasks = []
         for uploaded_image in uploaded_images:
-            thread = threading.Thread(target=uploaded_image.delete, args=(), daemon=True)
-            thread.start()
+            tasks.append(uploaded_image.adelete())
+        await asyncio.gather(*tasks)
     else:
-        thread = threading.Thread(target=remove_if_already_uploaded, args=(request, content_thumbnails), daemon=True)
-        thread.start()
+        await sync_to_async(remove_if_already_uploaded)(request, content_thumbnails)
+
         # prevents storing same image twice or more if using image selected from device another time
         # example: go to pattern maker, select image from device, click create pattern twice
 
     print('Done processing action')
     t2 = time.time()
-    create_time_taken_instance(app_name, t2 - t1)
+    await create_time_taken_instance(app_name, t2 - t1)
 
     gc.collect()
     print_memory_allocation('after processing')
@@ -338,7 +342,7 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
 
     print_memory_allocation('perform upload after urls from content imgs selection')
 
-    def upload_image(content_img, content_thumbnail):
+    async def upload_image(content_img, content_thumbnail):
         lf1 = tempfile.NamedTemporaryFile()
         for chunk in content_img.chunks():
             lf1.write(chunk)
@@ -347,9 +351,13 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
         for chunk in content_thumbnail['content_thumbnail'].chunks():
             lf2.write(chunk)
 
-        uploaded_image = UploadedImage.objects.create(user=request.user, type=type, app_name=app_name)
-        uploaded_image.image.save(content_img.name, lf1)
-        uploaded_image.thumbnail.save(content_thumbnail['content_thumbnail'].name, lf2)
+        uploaded_image = await UploadedImage.objects.acreate(user=request.user, type=type, app_name=app_name)
+
+        def upload_image_sync():
+            uploaded_image.image.save(content_img.name, lf1)
+            uploaded_image.thumbnail.save(content_thumbnail['content_thumbnail'].name, lf2)
+
+        await sync_to_async(upload_image_sync)()
 
         uploaded_image_name = uploaded_image.image.name
         print(f'uploaded_image_name: {uploaded_image_name}')
@@ -361,20 +369,12 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
 
         close_old_connections()
 
-    # threads = []
-    # for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
-    #     t = threading.Thread(target=upload_image, args=(content_img, content_thumbnail))
-    #     t.start()
-    #     threads.append(t)
-    #
-    # for t in threads:
-    #     t.join()
 
-    with ThreadPoolExecutor() as executor:
-        for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
-            executor.submit(upload_image, content_img, content_thumbnail)
+    tasks = []
+    for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
+        tasks.append(upload_image(content_img, content_thumbnail))
 
-        executor.shutdown(wait=True)
+    await asyncio.gather(*tasks)
 
     print_memory_allocation('perform upload after upload_image')
 
@@ -391,11 +391,6 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
     return {}
 
 
-def create_time_taken_instance(app_name, time_taken):
+async def create_time_taken_instance(app_name, time_taken):
     print(f'create_time_taken_instance: {app_name} - {time_taken}')
-
-    def create_time_taken_instance_sync():
-        TimeTaken.objects.create(app_name=app_name, time_taken=time_taken)
-
-    thread = threading.Thread(target=create_time_taken_instance_sync, daemon=True)
-    thread.start()
+    await TimeTaken.objects.acreate(app_name=app_name, time_taken=time_taken)

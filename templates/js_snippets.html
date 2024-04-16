@@ -329,6 +329,9 @@
             if (image_base_or_url.startsWith('data:image')) {
                 const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
                 const image_file = dataURLtoFile(image_base_or_url, 'image' + '.' + image_extension);
+
+                {#const image_url = upload_image(image_file);#}
+                {#data.append('image', image_url)#}
                 data.append('image', image_file)
             } else {
                 data.append('image', image_base_or_url)
@@ -339,6 +342,9 @@
                 const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
                 const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
                 const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + uniq + '.' + thumbnail_extension);
+
+                {#const thumbnail_url = upload_image(thumbnail_file);#}
+                {#data.append('thumbnail', thumbnail_url)#}
                 data.append('thumbnail', thumbnail_file)
             } else {
                 data.append('thumbnail', thumbnail_base_or_url)

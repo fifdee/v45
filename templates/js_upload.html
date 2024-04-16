@@ -1,0 +1,60 @@
+<script>
+    async function get_presigned_url_for_upload() {
+        const csrftoken = getCookie('csrftoken');
+        const response = await fetch('{% url "parent:get_presigned_url_for_upload" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify({})
+        });
+        const data = await response.json();
+        console.log(data);
+
+        return data;
+    }
+
+    function upload_image(file) {
+        const csrftoken = getCookie('csrftoken');
+        let formData = new FormData();
+
+        // Fetch the pre-signed post URL from your server
+        fetch('{% url "parent:get_presigned_url_for_upload" %}', {method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },})
+            .then(response => response.json())
+            .then(s3Result => {
+                const {url, fields} = s3Result;
+
+                // Append necessary fields to the form data
+                Object.keys(s3Result.fields).forEach(key => {
+                    formData.append(key, s3Result.fields[key]);
+                });
+
+                formData.append("file", file);
+
+                // Upload the file to S3 using the pre-signed URL
+                fetch(url, {
+                    method: "PUT",
+                    body: formData,
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                        {#"Access-Control-Allow-Origin": "*",#}
+                    }
+                }).then(response => {
+                    if (response.ok) {
+                        console.log("File uploaded successfully");
+                        return url;
+                    } else {
+                        console.error("File upload failed");
+                        return null;
+                    }
+                });
+
+            });
+    }
+
+</script>

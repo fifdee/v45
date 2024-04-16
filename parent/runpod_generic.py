@@ -2,6 +2,8 @@ import json
 
 import aiohttp
 
+from parent.utility_functions import print_memory_allocation
+
 
 async def send_request_to_runpod(api_url, api_key, body_content):
     print('options: ', body_content['options'])
@@ -19,5 +21,6 @@ async def send_request_to_runpod(api_url, api_key, body_content):
 
             server_response = await resp.json()
 
-            print(server_response)
+            print_memory_allocation('runpod response')
+
             return json.loads(server_response['output']['body'])

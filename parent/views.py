@@ -1,9 +1,12 @@
+import json
 import time
+import uuid
 
 import boto3
 from allauth.socialaccount.adapter import get_adapter
 from allauth.utils import get_request_param
 from asgiref.sync import sync_to_async
+from botocore.exceptions import ClientError
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
@@ -104,6 +107,38 @@ async def robots_txt_view(request):
 
 async def favicon_view(request):
     return render(request, 'favicon.html')
+
+
+async def get_presigned_url_for_upload(request):
+    if request.method == 'POST':
+        persistent = request.POST.get('persistent', False)
+
+        s3_bucket = settings.AWS_STORAGE_TEMP_BUCKET_NAME
+        object_name = f"uploaded_images/{uuid.uuid4()}"
+        if persistent:
+            s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
+            object_name = f"media/{uuid.uuid4()}"
+
+        fields = {"acl": "public-read"}
+        conditions = [
+            {"acl": "public-read"},
+            {"bucket": s3_bucket},
+            ]
+
+        try:
+            response = settings.S3_CLIENT.generate_presigned_post(s3_bucket,
+                                                                  object_name,
+                                                                  Fields=fields,
+                                                                  Conditions=conditions,
+                                                                  ExpiresIn=3600)
+        except ClientError as e:
+            print(e)
+            return HttpResponse(e)
+
+            # The response contains the presigned URL and required fields
+        print(response)
+        import json
+        return HttpResponse(json.dumps(response))
 
 
 @sync_to_async

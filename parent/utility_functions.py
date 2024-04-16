@@ -1,10 +1,16 @@
+import gc
 import os
 import tempfile
 import threading
+import urllib
+import uuid
+from urllib import request
+from urllib.request import urlopen
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from allauth.account.models import EmailAddress
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import InMemoryUploadedFile, TemporaryUploadedFile
 from django.http import HttpResponse
 
@@ -17,8 +23,8 @@ def print_memory_allocation(place):
     print('Current and peak memory usage - {}: {} {}'.format(place, current, peak))
     # snapshot = tracemalloc.take_snapshot()
     # top_stats = snapshot.statistics('lineno')
-    # print("[ Top 10 ]")
-    # for stat in top_stats[:10]:
+    # print("[ Top 5 ]")
+    # for stat in top_stats[:5]:
     #     print(stat)
 
 
@@ -144,36 +150,45 @@ def write_file(file, destination) -> None:
             out.write(chunk)
 
 
-def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
-    import requests
-    from django.core import files
+async def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
+    print_memory_allocation('create_image_from_url_save_to_db begin')
+    from django.core.files import File
     from django.db import close_old_connections
 
     to_upload = []
 
     for url in [image_url, thumbnail_url]:
-        print('url: ', url)
-        response = requests.get(url, stream=True)
-        file_name = image_url.split('?')[0]
+        file_name = url.split('?')[0]
         file_name = file_name.split('/')[-1]
         print(file_name)
 
-        lf = tempfile.NamedTemporaryFile()
-        for block in response.iter_content(1024 * 8):
-            if not block:
-                break
-            lf.write(block)
+        to_upload.append(file_name)
 
-        to_upload.append((file_name, files.File(lf)))
-
+    print_memory_allocation('create_image_from_url_save_to_db before creating image instance')
     from parent.models import UploadedImage
-    img = UploadedImage.objects.create(user=user, type='processed', app_name=app_name)
-    img.image.save(to_upload[0][0], to_upload[0][1])
-    img.thumbnail.save(to_upload[1][0], to_upload[1][1])
+    img = await UploadedImage.objects.acreate(user=user, type='processed', app_name=app_name)
+
+    print_memory_allocation('create_image_from_url_save_to_db after creating image instance')
+
+    def save_image():
+        img_temp = request.urlretrieve(image_url)[0]
+        img_temp2 = request.urlretrieve(thumbnail_url)[0]
+
+        with open(img_temp, 'rb') as f:
+            img.image.save(to_upload[0], File(f))
+
+        with open(img_temp2, 'rb') as f:
+            img.thumbnail.save(to_upload[1], File(f))
+
+    await sync_to_async(save_image)()
+
+    print_memory_allocation('create_image_from_url_save_to_db after saving image instance')
 
     close_old_connections()
+    gc.collect()
 
     print('created image instance for user')
+    print_memory_allocation('create_image_from_url_save_to_db end')
 
 
 def delete_from_aws(image_model):
