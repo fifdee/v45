@@ -1,4 +1,5 @@
 import asyncio
+import aiohttp
 import gc
 import multiprocessing
 import os
@@ -226,13 +227,16 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
             tasks.append(create_image_from_url_save_to_db(output_image_url, output_thumbnail_url, request.user, app_name))
 
-        await asyncio.gather(*tasks)
+        for task in tasks:
+            await task
 
     if not store_uploaded:
         tasks = []
         for uploaded_image in uploaded_images:
             tasks.append(uploaded_image.adelete())
-        await asyncio.gather(*tasks)
+
+        for task in tasks:
+            await task
     else:
         await sync_to_async(remove_if_already_uploaded)(request, content_thumbnails)
 
