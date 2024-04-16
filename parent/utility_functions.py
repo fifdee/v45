@@ -150,7 +150,7 @@ def write_file(file, destination) -> None:
             out.write(chunk)
 
 
-async def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
+def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
     print_memory_allocation('create_image_from_url_save_to_db begin')
     from django.core.files import File
     from django.db import close_old_connections
@@ -166,7 +166,7 @@ async def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_n
 
     print_memory_allocation('create_image_from_url_save_to_db before creating image instance')
     from parent.models import UploadedImage
-    img = await UploadedImage.objects.acreate(user=user, type='processed', app_name=app_name)
+    img = UploadedImage.objects.create(user=user, type='processed', app_name=app_name)
 
     print_memory_allocation('create_image_from_url_save_to_db after creating image instance')
 
@@ -180,7 +180,7 @@ async def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_n
         with open(img_temp2, 'rb') as f:
             img.thumbnail.save(to_upload[1], File(f))
 
-    await sync_to_async(save_image)()
+    save_image()
 
     print_memory_allocation('create_image_from_url_save_to_db after saving image instance')
 

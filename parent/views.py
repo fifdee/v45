@@ -222,8 +222,14 @@ def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
 
     output = []
     for image in images:
-        output.append({'image_url': generate_private_s3_url(image.image.name),
-                       'thumbnail_url': generate_private_s3_url(image.thumbnail.name),
+        # output.append({'image_url': generate_private_s3_url(image.image.name),
+        #                'thumbnail_url': generate_private_s3_url(image.thumbnail.name),
+        #                'thumbnail_name': image.thumbnail.name,
+        #                'id': image.id
+        #                })
+
+        output.append({'image_url': image.image.url,
+                       'thumbnail_url': image.thumbnail.url,
                        'thumbnail_name': image.thumbnail.name,
                        'id': image.id
                        })
