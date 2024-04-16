@@ -208,7 +208,9 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
             tasks = []
             for uploaded_image in uploaded_images:
                 tasks.append(uploaded_image.adelete())
-            await asyncio.gather(*tasks)
+
+            for task in tasks:
+                await task
 
             return render(request, 'processing_error.html',
                           {'processing_error': 'Error occurred while processing image'})
@@ -378,7 +380,8 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
     for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):
         tasks.append(upload_image(content_img, content_thumbnail))
 
-    await asyncio.gather(*tasks)
+    for task in tasks:
+        await task
 
     print_memory_allocation('perform upload after upload_image')
 
