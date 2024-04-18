@@ -3,6 +3,7 @@ import time
 import uuid
 
 import boto3
+import requests
 from allauth.socialaccount.adapter import get_adapter
 from allauth.utils import get_request_param
 from asgiref.sync import sync_to_async
@@ -112,9 +113,12 @@ async def favicon_view(request):
 async def get_presigned_url_for_upload(request):
     if request.method == 'POST':
         persistent = request.POST.get('persistent', False)
+        client = settings.S3_CLIENT
 
         s3_bucket = settings.AWS_STORAGE_TEMP_BUCKET_NAME
-        object_name = f"uploaded_images/{uuid.uuid4()}"
+
+        filename = uuid.uuid4()
+        object_name = f"uploaded_images/{filename}"
         if persistent:
             s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
             object_name = f"media/{uuid.uuid4()}"
@@ -126,19 +130,25 @@ async def get_presigned_url_for_upload(request):
             ]
 
         try:
-            response = settings.S3_CLIENT.generate_presigned_post(s3_bucket,
+            response = client.generate_presigned_post(s3_bucket,
                                                                   object_name,
                                                                   Fields=fields,
                                                                   Conditions=conditions,
                                                                   ExpiresIn=3600)
+
+            download_url = await sync_to_async(generate_private_s3_url)(filename, persistent=persistent)
+
+            import json
+            response['download_url'] = download_url
+
+            print(response)
+
+            return HttpResponse(json.dumps(response))
+
         except ClientError as e:
             print(e)
             return HttpResponse(e)
 
-            # The response contains the presigned URL and required fields
-        print(response)
-        import json
-        return HttpResponse(json.dumps(response))
 
 
 @sync_to_async
@@ -200,9 +210,13 @@ def get_user_profile(user):
         return ''
 
 
-def generate_private_s3_url(filename):
-    s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
-    key = f"media/{filename}"
+def generate_private_s3_url(filename, persistent=True):
+    if persistent:
+        s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
+        key = f"media/{filename}"
+    else:
+        s3_bucket = settings.AWS_STORAGE_TEMP_BUCKET_NAME
+        key = f"uploaded_images/{filename}"
 
     return settings.S3_CLIENT.generate_presigned_url(
         "get_object",
@@ -222,17 +236,18 @@ def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
 
     output = []
     for image in images:
-        # output.append({'image_url': generate_private_s3_url(image.image.name),
-        #                'thumbnail_url': generate_private_s3_url(image.thumbnail.name),
-        #                'thumbnail_name': image.thumbnail.name,
-        #                'id': image.id
-        #                })
-
-        output.append({'image_url': image.image.url,
-                       'thumbnail_url': image.thumbnail.url,
-                       'thumbnail_name': image.thumbnail.name,
-                       'id': image.id
-                       })
+        if image.image and image.thumbnail:
+            output.append({'image_url': generate_private_s3_url(image.image.name),
+                           'thumbnail_url': generate_private_s3_url(image.thumbnail.name),
+                           'thumbnail_name': image.thumbnail.name,
+                           'id': image.id
+                           })
+        else:
+            output.append({'image_url': generate_private_s3_url(image.image_filename),
+                           'thumbnail_url': generate_private_s3_url(image.thumbnail_filename),
+                           'thumbnail_name': image.thumbnail_filename,
+                           'id': image.id
+                           })
 
     return output
 

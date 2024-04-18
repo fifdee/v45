@@ -23,7 +23,8 @@ from parent.forms import ImageAsUrlCheck
 from parent.models import UsageCost, UploadedImage, TimeTaken
 from parent.utility_functions import get_images_list_from_post_request, base64_image_verified, time_to_log_in, \
     get_model_class_fields_with_default_values, decode_base64_file, get_model_instance_fields_with_values, \
-    create_image_from_url_save_to_db, verify_images, print_memory_allocation, encode_to_base64, write_file
+    create_image_from_url_save_to_db, verify_images, print_memory_allocation, encode_to_base64, write_file, \
+    create_image_from_url_save_to_db_filenames
 from parent.views import is_authenticated, change_credits_of_uuid, get_current_credits_of_user, lower_credits_of_user, \
     generate_private_s3_url
 
@@ -40,7 +41,12 @@ async def perform_action_generic(request, app_name, aws_lambda_or_runpod_functio
 
             images = await get_images_list_from_post_request(request)
             print(f'images len: {len(images)}')
+            print(images)
             thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
+            print(thumbnails)
+
+            if not thumbnails:
+                thumbnails = images
 
             res = await verify_images(images, thumbnails)
             if res.get('processing_error'):
@@ -192,6 +198,7 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     body = {
         "input_image_urls": uploaded_urls,
         "options": options,
+        "persistent": True,
     }
 
     if additional_fields:
@@ -207,12 +214,12 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         if not output_thumbnail_url:
             await lower_credits_of_user(request.user, -app_cost)
 
-            tasks = []
-            for uploaded_image in uploaded_images:
-                tasks.append(uploaded_image.adelete())
-
-            for task in tasks:
-                await task
+            # tasks = []
+            # for uploaded_image in uploaded_images:
+            #     tasks.append(uploaded_image.adelete())
+            #
+            # for task in tasks:
+            #     await task
 
             return render(request, 'processing_error.html',
                           {'processing_error': 'Error occurred while processing image'})
@@ -227,6 +234,11 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                 output_thumbnail_urls.append(output_thumbnail_url[i])
                 output_image_urls.append(processed.get('output_image_url')[i])
 
+        for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
+            t = threading.Thread(target=create_image_from_url_save_to_db_filenames,
+                                    args=(output_image_url, output_thumbnail_url, request.user, app_name), daemon=True)
+            t.start()
+
         # tasks = []
         # for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
         #     tasks.append(create_image_from_url_save_to_db(output_image_url, output_thumbnail_url, request.user, app_name))
@@ -234,22 +246,22 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         # for task in tasks:
         #     await task
 
-        for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
-            t = threading.Thread(target=create_image_from_url_save_to_db,
-                                    args=(output_image_url, output_thumbnail_url, request.user, app_name), daemon=True)
-            t.start()
+        # for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
+        #     t = threading.Thread(target=create_image_from_url_save_to_db,
+        #                             args=(output_image_url, output_thumbnail_url, request.user, app_name), daemon=True)
+        #     t.start()
 
 
 
-    if not store_uploaded:
-        tasks = []
-        for uploaded_image in uploaded_images:
-            tasks.append(uploaded_image.adelete())
-
-        for task in tasks:
-            await task
-    else:
-        await sync_to_async(remove_if_already_uploaded)(request, content_thumbnails)
+    # if not store_uploaded:
+    #     tasks = []
+    #     for uploaded_image in uploaded_images:
+    #         tasks.append(uploaded_image.adelete())
+    #
+    #     for task in tasks:
+    #         await task
+    # else:
+    #     await sync_to_async(remove_if_already_uploaded)(request, content_thumbnails)
 
         # prevents storing same image twice or more if using image selected from device another time
         # example: go to pattern maker, select image from device, click create pattern twice
@@ -382,9 +394,6 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
         uploaded_thumbnails_names.append(uploaded_thumbnail_name)
         content_thumbnail['uploaded_image'] = uploaded_image
 
-        uploaded_urls.append(uploaded_image.image.url)
-        uploaded_urls_thumbnails.append(uploaded_image.thumbnail.url)
-
         close_old_connections()
 
 
@@ -397,13 +406,13 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
 
     print_memory_allocation('perform upload after upload_image')
 
-    # for uploaded_image_name in uploaded_images_names:
-    #     url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
-    #     uploaded_urls.append(await url)
-    #
-    # for uploaded_thumbnail_name in uploaded_thumbnails_names:
-    #     url = sync_to_async(generate_private_s3_url)(uploaded_thumbnail_name)
-    #     uploaded_urls_thumbnails.append(await url)
+    for uploaded_image_name in uploaded_images_names:
+        url = sync_to_async(generate_private_s3_url)(uploaded_image_name)
+        uploaded_urls.append(await url)
+
+    for uploaded_thumbnail_name in uploaded_thumbnails_names:
+        url = sync_to_async(generate_private_s3_url)(uploaded_thumbnail_name)
+        uploaded_urls_thumbnails.append(await url)
 
     print_memory_allocation('perform upload end')
 

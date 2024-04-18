@@ -108,9 +108,7 @@
                      class="text-md lg:text-xl font-heading text-coolGray-500 hidden transition-max-h ease-in-out duration-500"
                      style="max-height: 512rem;"
                 >
-                    Analyzing your images to suggest keywords for title and tags, checking files size on disk. If you
-                    selected images from device, they are being uploaded to the server (this may take a while depending
-                    on your network upload speed).
+                    Analyzing your images to suggest keywords for title and tags, checking files size on disk.
                     <div class="flex justify-center">
                         <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
                     </div>
@@ -129,6 +127,12 @@
                             place-items-center">
                 </div>
 
+                <div id="base64-loading" class="hidden">
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                    </div>
+                </div>
+
                 <button id="new-listing-button"
                         hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
                         hx-target="#app_content"
@@ -141,110 +145,61 @@
     </div>
 </div>
 
-{#<script>#}
-{#    function submit_new_form_htmx_etsy_tags(post_url, preset_name) {#}
-{#        const chosenImages = document.getElementById('chosen-images');#}
-{#        const chosenImagesForm = document.createElement('form');#}
-{#        chosenImagesForm.classList.add('hidden', 'chosen-images-form');#}
-{#        chosenImagesForm.setAttribute('hx-trigger', 'load');#}
-{#        chosenImagesForm.setAttribute('hx-target', '#etsy-uploader-tags-part');#}
-{#        chosenImagesForm.setAttribute('hx-post', post_url);#}
-{#        chosenImagesForm.setAttribute('hx-encoding', 'multipart/form-data');#}
-{##}
-{#        document.getElementById('etsy-uploader-preset').appendChild(chosenImagesForm);#}
-{#        document.getElementById('results').appendChild(chosenImagesForm);#}
-{##}
-{#        try {#}
-{#            for (let i = 0; i < chosenImages.childElementCount; i++) {#}
-{#                const imageInput = document.createElement('input');#}
-{#                imageInput.setAttribute('type', 'hidden');#}
-{#                imageInput.setAttribute('name', 'image' + (i + 1));#}
-{#                imageInput.setAttribute('value', chosenImages.children[i].dataset.image);#}
-{#                chosenImagesForm.appendChild(imageInput);#}
-{##}
-{#                const thumbnailInput = document.createElement('input');#}
-{#                thumbnailInput.setAttribute('type', 'hidden');#}
-{#                thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));#}
-{#                thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail);#}
-{#                chosenImagesForm.appendChild(thumbnailInput);#}
-{#            }#}
-{#        } catch (e) {#}
-{##}
-{#        }#}
-{##}
-{#        const uuidInput = document.createElement('input');#}
-{#        uuidInput.setAttribute('type', 'hidden');#}
-{#        uuidInput.setAttribute('name', 'uuid');#}
-{#        uuidInput.setAttribute('value', document.getElementById('uuid-input').value);#}
-{##}
-{#        chosenImagesForm.appendChild(uuidInput);#}
-{##}
-{#        const titlePart = document.getElementById('user-title');#}
-{#        if (titlePart) {#}
-{#            const titlePartInput = document.createElement('input');#}
-{#            titlePartInput.setAttribute('type', 'hidden');#}
-{#            titlePartInput.setAttribute('name', 'title_part');#}
-{#            titlePartInput.setAttribute('value', titlePart.value);#}
-{#            chosenImagesForm.appendChild(titlePartInput);#}
-{#        }#}
-{##}
-{#        const presetNameInput = document.createElement('input');#}
-{#        presetNameInput.setAttribute('type', 'hidden');#}
-{#        presetNameInput.setAttribute('name', 'preset_name');#}
-{#        presetNameInput.setAttribute('value', preset_name);#}
-{#        chosenImagesForm.appendChild(presetNameInput);#}
-{##}
-{#        console.log('submitting form');#}
-{#        htmx.trigger(chosenImagesForm, 'submit');#}
-{#    }#}
-{#</script>#}
-
 <script>
     function submit_new_form_htmx_etsy_tags(post_url, preset_name) {
         const chosenImages = document.getElementById('chosen-images');
+        const chosenImagesForm = document.createElement('form');
+        chosenImagesForm.classList.add('hidden', 'chosen-images-form');
+        chosenImagesForm.setAttribute('hx-trigger', 'load');
+        chosenImagesForm.setAttribute('hx-target', '#etsy-uploader-tags-part');
+        chosenImagesForm.setAttribute('hx-post', post_url);
+        chosenImagesForm.setAttribute('hx-encoding', 'multipart/form-data');
 
-        const csrftoken = getCookie('csrftoken');
-        let data = new FormData();
-        data.append('preset_name', preset_name)
-        data.append('uuid', document.getElementById('uuid-input').value)
-        data.append('title_part', document.getElementById('user-title').value)
-        for (let i = 0; i < chosenImages.childElementCount; i++) {
-            let image_base_or_url = chosenImages.children[i].dataset.image;
-            if (image_base_or_url.startsWith('data:image')) {
-                const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
-                const image_file = dataURLtoFile(image_base_or_url, 'image' + (i + 1) + '.' + image_extension);
-                data.append('image' + (i + 1), image_file)
-            } else {
-                data.append('image' + (i + 1), image_base_or_url)
-            }
+        document.getElementById('etsy-uploader-preset').appendChild(chosenImagesForm);
+        document.getElementById('results').appendChild(chosenImagesForm);
 
-            let thumbnail_base_or_url = chosenImages.children[i].dataset.thumbnail;
-            if (thumbnail_base_or_url.startsWith('data:image')) {
-                const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
-                const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + (i + 1) + '.' + thumbnail_extension);
-                data.append('thumbnail' + (i + 1), thumbnail_file)
-            } else {
-                data.append('thumbnail' + (i + 1), thumbnail_base_or_url)
+        try {
+            for (let i = 0; i < chosenImages.childElementCount; i++) {
+                const imageInput = document.createElement('input');
+                imageInput.setAttribute('type', 'hidden');
+                imageInput.setAttribute('name', 'image' + (i + 1));
+                imageInput.setAttribute('value', chosenImages.children[i].dataset.image);
+                chosenImagesForm.appendChild(imageInput);
+
+                const thumbnailInput = document.createElement('input');
+                thumbnailInput.setAttribute('type', 'hidden');
+                thumbnailInput.setAttribute('name', 'thumbnail' + (i + 1));
+                thumbnailInput.setAttribute('value', chosenImages.children[i].dataset.thumbnail);
+                chosenImagesForm.appendChild(thumbnailInput);
             }
+        } catch (e) {
+
         }
 
-        fetch(post_url, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': csrftoken,
-            },
-            body: data
-        }).then(response => {
-            if (response.ok) {
-                return response.text();
-            } else {
-                throw new Error('Server response was not ok.');
-            }
-        }).then(data => {
-            document.getElementById('etsy-uploader-tags-part').innerHTML = data;
-        }).catch(error => {
-            console.error('There has been a problem with your fetch operation:', error);
-        });
+        const uuidInput = document.createElement('input');
+        uuidInput.setAttribute('type', 'hidden');
+        uuidInput.setAttribute('name', 'uuid');
+        uuidInput.setAttribute('value', document.getElementById('uuid-input').value);
+
+        chosenImagesForm.appendChild(uuidInput);
+
+        const titlePart = document.getElementById('user-title');
+        if (titlePart) {
+            const titlePartInput = document.createElement('input');
+            titlePartInput.setAttribute('type', 'hidden');
+            titlePartInput.setAttribute('name', 'title_part');
+            titlePartInput.setAttribute('value', titlePart.value);
+            chosenImagesForm.appendChild(titlePartInput);
+        }
+
+        const presetNameInput = document.createElement('input');
+        presetNameInput.setAttribute('type', 'hidden');
+        presetNameInput.setAttribute('name', 'preset_name');
+        presetNameInput.setAttribute('value', preset_name);
+        chosenImagesForm.appendChild(presetNameInput);
+
+        console.log('submitting form');
+        htmx.trigger(chosenImagesForm, 'submit');
     }
 </script>
 

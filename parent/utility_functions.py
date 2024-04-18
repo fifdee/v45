@@ -150,6 +150,17 @@ def write_file(file, destination) -> None:
             out.write(chunk)
 
 
+def create_image_from_url_save_to_db_filenames(image_url, thumbnail_url, user, app_name):
+    from parent.models import UploadedImage
+    UploadedImage.objects.create(user=user, type='processed', app_name=app_name,
+                                 image_filename=get_filename_from_url(image_url),
+                                 thumbnail_filename=get_filename_from_url(thumbnail_url))
+
+    from django.db import close_old_connections
+    close_old_connections()
+    gc.collect()
+
+
 def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
     print_memory_allocation('create_image_from_url_save_to_db begin')
     from django.core.files import File
@@ -194,14 +205,33 @@ def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
 def delete_from_aws(image_model):
     bucket = settings.AWS_STORAGE_BUCKET_NAME
 
-    try:
-        for image in [image_model.image, image_model.thumbnail]:
-            settings.S3_CLIENT.delete_object(
-                Bucket=bucket,
-                Key=f'media/{image.name}',
-            )
-    except Exception as e:
-        print(e)
+    if image_model.image and image_model.thumbnail:
+        try:
+            for image in [image_model.image, image_model.thumbnail]:
+                settings.S3_CLIENT.delete_object(
+                    Bucket=bucket,
+                    Key=f'media/{image.name}',
+                )
+        except Exception as e:
+            print(e)
+
+    else:
+        try:
+            for image_filename in [image_model.image_filename, image_model.thumbnail_filename]:
+                settings.S3_CLIENT.delete_object(
+                    Bucket=bucket,
+                    Key=f'media/{image_filename}',
+                )
+        except Exception as e:
+            print(e)
+
+
+def get_filename_from_url(url):
+    from urllib.parse import urlparse
+    import os
+
+    a = urlparse(url)
+    return os.path.basename(a.path)
 
 
 @sync_to_async
