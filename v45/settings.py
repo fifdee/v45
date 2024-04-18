@@ -17,8 +17,8 @@ import environ
 import os
 import tracemalloc
 
-# import sentry_sdk
-# from sentry_sdk.integrations.django import DjangoIntegration
+import sentry_sdk
+from sentry_sdk.integrations.django import DjangoIntegration
 
 tracemalloc.start()
 
@@ -51,22 +51,22 @@ ETSY_CLIENT_ID = env('ETSY_CLIENT_ID')
 ETSY_CLIENT_SECRET = env('ETSY_CLIENT_SECRET')
 ETSY_REDIRECT_URI = env('ETSY_REDIRECT_URI')
 
-# if not DEBUG:
-#     sentry_sdk.init(
-#         dsn="https://cdc6ae14cc0d76bc4246906bbc2eff00@o4504253466148864.ingest.sentry.io/4506145668071424",
-#         integrations=[
-#             DjangoIntegration(),
-#         ],
-#
-#         # Set traces_sample_rate to 1.0 to capture 100%
-#         # of transactions for performance monitoring.
-#         # We recommend adjusting this value in production.
-#         traces_sample_rate=0.05,
-#
-#         # If you wish to associate users to errors (assuming you are using
-#         # django.contrib.auth) you may enable sending PII data.
-#         send_default_pii=True
-#     )
+if not DEBUG:
+    sentry_sdk.init(
+        dsn="https://cdc6ae14cc0d76bc4246906bbc2eff00@o4504253466148864.ingest.sentry.io/4506145668071424",
+        integrations=[
+            DjangoIntegration(),
+        ],
+
+        # Set traces_sample_rate to 1.0 to capture 100%
+        # of transactions for performance monitoring.
+        # We recommend adjusting this value in production.
+        traces_sample_rate=0.05,
+
+        # If you wish to associate users to errors (assuming you are using
+        # django.contrib.auth) you may enable sending PII data.
+        send_default_pii=True
+    )
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env('SECRET_KEY')

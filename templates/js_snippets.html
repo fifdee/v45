@@ -489,6 +489,12 @@
     function remove_element_delayed(id, delay) {
         setTimeout(function () {
             remove_element(id);
+            if (check_if_all_images_are_uploaded()) {
+                setTimeout(() => {
+                    show('create-pattern-button');
+                    show('etsy-uploader-preset');
+                }, 350);
+            }
         }, delay);
     }
 
