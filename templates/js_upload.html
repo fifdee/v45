@@ -51,7 +51,10 @@
             }
 
             if (args['to_invoke']) {
-                args['to_invoke'](args['post_url'], args['data'], args['chosenImageForm'], args['imgElement']);
+                // invoke with delay
+                setTimeout(() => {
+                    args['to_invoke'](args['post_url'], args['data'], args['chosenImageForm'], args['imgElement']);
+                }, 350);
             }
 
             if (args['el']) {
@@ -72,8 +75,10 @@
             // check if base64-loading is hidden
             if (document.getElementById('base64-loading').classList.contains('hidden')) {
                 if (check_if_all_images_are_uploaded()) {
-                    show('create-pattern-button');
-                    show('etsy-uploader-preset');
+                    setTimeout(() => {
+                        show('create-pattern-button');
+                        show('etsy-uploader-preset');
+                    }, 350);
                 }
             }
         });
