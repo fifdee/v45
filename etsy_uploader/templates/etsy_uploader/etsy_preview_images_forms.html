@@ -25,3 +25,11 @@
         </div>
     </details>
 </div>
+
+
+<script>
+    function submitPreviewInnerForm(num) {
+        console.log("preview inner change");
+        htmx.trigger(`#preview-inner-form-${num}`, "submit");
+    }
+</script>

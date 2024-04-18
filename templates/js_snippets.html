@@ -699,33 +699,5 @@
         return new File([u8arr], filename, {type: mime});
     }
 
-    function submitPreviewInnerForm(num) {
-        console.log("preview inner change");
-        htmx.trigger(`#preview-inner-form-${num}`, "submit");
-    }
-
-    function submitPresetInnerForm() {
-        console.log("preset inner change");
-
-        {# add hidden value specifying if details is open or not #}
-        const details = document.getElementById("description_details");
-        const open = details.hasAttribute("open");
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = "details_open";
-        if (open) {
-            input.value = "open";
-        } else {
-            input.value = "closed";
-        }
-        document.getElementById("preset-inner-form").appendChild(input);
-
-        htmx.trigger("#preset-inner-form", "submit");
-    }
-
-    function get_preset_name() {
-        return document.getElementById("id_name").value;
-    }
-
 
 </script>
