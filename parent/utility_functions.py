@@ -150,15 +150,13 @@ def write_file(file, destination) -> None:
             out.write(chunk)
 
 
-def create_image_from_url_save_to_db_filenames(image_url, thumbnail_url, user, app_name):
+async def create_image_from_url_save_to_db_filenames(image_url, thumbnail_url, user, app_name):
     from parent.models import UploadedImage
-    UploadedImage.objects.create(user=user, type='processed', app_name=app_name,
+    await UploadedImage.objects.acreate(user=user, type='processed', app_name=app_name,
                                  image_filename=get_filename_from_url(image_url),
                                  thumbnail_filename=get_filename_from_url(thumbnail_url))
 
-    from django.db import close_old_connections
-    close_old_connections()
-    gc.collect()
+    print('created image instance with filenames for user')
 
 
 def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):

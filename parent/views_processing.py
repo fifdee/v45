@@ -234,22 +234,17 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                 output_thumbnail_urls.append(output_thumbnail_url[i])
                 output_image_urls.append(processed.get('output_image_url')[i])
 
-        for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
-            t = threading.Thread(target=create_image_from_url_save_to_db_filenames,
-                                    args=(output_image_url, output_thumbnail_url, request.user, app_name), daemon=True)
-            t.start()
-
-        # tasks = []
         # for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
-        #     tasks.append(create_image_from_url_save_to_db(output_image_url, output_thumbnail_url, request.user, app_name))
-        #
-        # for task in tasks:
-        #     await task
-
-        # for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
-        #     t = threading.Thread(target=create_image_from_url_save_to_db,
+        #     t = threading.Thread(target=create_image_from_url_save_to_db_filenames,
         #                             args=(output_image_url, output_thumbnail_url, request.user, app_name), daemon=True)
         #     t.start()
+
+        tasks = []
+        for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
+            tasks.append(create_image_from_url_save_to_db_filenames(output_image_url, output_thumbnail_url, request.user, app_name))
+
+        for task in tasks:
+            await task
 
 
 
