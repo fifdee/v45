@@ -312,30 +312,26 @@
         const chosenImageForm = document.createElement('form');
         chosenImageForm.classList.add('chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500', 'm-2', 'p-2');
 
+        const uploadProgress = document.createElement('div');
+
         const imgElement = document.createElement('img');
         imgElement.src = thumbnail_base
         imgElement.alt = 'image';
         imgElement.classList.add('static', 'max-h-48', 'z-0');
 
         chosenImageForm.appendChild(imgElement);
+        chosenImageForm.appendChild(uploadProgress);
+
+        try {
+            document.querySelector('#results').appendChild(chosenImageForm);
+        } catch (e) {
+            {#  In case someone tries to load many images and goes to another site during loading  #}
+        }
 
         if (post_url !== undefined) {
-            const csrftoken = getCookie('csrftoken');
             let data = new FormData();
             data.append('uuid', hash)
-
-
-            let image_base_or_url = image_base;
-            if (image_base_or_url.startsWith('data:image')) {
-                const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
-                const image_file = dataURLtoFile(image_base_or_url, 'image' + '.' + image_extension);
-
-                {#const image_url = upload_image(image_file);#}
-                {#data.append('image', image_url)#}
-                data.append('image', image_file)
-            } else {
-                data.append('image', image_base_or_url)
-            }
+            let upload_needed = false;
 
             let thumbnail_base_or_url = thumbnail_base;
             if (thumbnail_base_or_url.startsWith('data:image')) {
@@ -343,58 +339,39 @@
                 const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
                 const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + uniq + '.' + thumbnail_extension);
 
-                {#const thumbnail_url = upload_image(thumbnail_file);#}
-                {#data.append('thumbnail', thumbnail_url)#}
-                data.append('thumbnail', thumbnail_file)
+                await upload_image(thumbnail_file, {'data': data, 'key': 'thumbnail'})
             } else {
                 data.append('thumbnail', thumbnail_base_or_url)
             }
 
-            fetch(post_url, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': csrftoken,
-                },
-                body: data
-            }).then(response => {
-                if (response.ok) {
-                    return response.text();
-                } else {
-                    throw new Error('Server response was not ok.');
-                }
-            }).then(data => {
-                chosenImageForm.outerHTML = data;
-            }).catch(error => {
-                console.error('There has been a problem with your fetch operation:', error);
-            });
+            let image_base_or_url = image_base;
+            if (image_base_or_url.startsWith('data:image')) {
+                uploadProgress.innerHTML = 'Uploading';
+                const id = Math.random().toString(36).substring(7);
+                uploadProgress.id = 'upload-progress-' + id
+                uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+                uploadProgress.style.textAlign = 'center';
 
+                const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
+                const image_file = dataURLtoFile(image_base_or_url, 'image' + '.' + image_extension);
 
-            const loadingOverlay = document.createElement('div');
-            loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2', 'w-full', 'h-full', 'flex', 'justify-center', 'items-center');
-
-            const loadingOverlayImg = document.createElement('img');
-            loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
-            loadingOverlayImg.alt = 'loading';
-            loadingOverlayImg.classList.add('animate-spin');
-
-            loadingOverlayImg.onload = function () {
-                if (imgElement.width < imgElement.height) {
-                    loadingOverlayImg.style.width = imgElement.width + 'px';
-                } else {
-                    loadingOverlayImg.style.height = imgElement.height + 'px';
-                }
+                await upload_image(image_file, {
+                    'data': data,
+                    'key': 'image',
+                    'el_id_progress': 'upload-progress-' + id,
+                    'to_invoke': fetch_and_return,
+                    'post_url': post_url,
+                    'chosenImageForm': chosenImageForm,
+                    'imgElement': imgElement
+                })
+                upload_needed = true;
+            } else {
+                data.append('image', image_base_or_url)
             }
 
-            loadingOverlay.appendChild(loadingOverlayImg);
-            const counter = create_counter();
-            loadingOverlay.appendChild(counter);
-
-            chosenImageForm.appendChild(loadingOverlay);
-        }
-        try {
-            document.querySelector('#results').appendChild(chosenImageForm);
-        } catch (e) {
-            {#  In case someone tries to load many images and goes to another site during loading  #}
+            if (!upload_needed) {
+                fetch_and_return(post_url, data, chosenImageForm, imgElement)
+            }
         }
     }
 
@@ -434,14 +411,16 @@
         const divElement = document.createElement('div');
         divElement.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
         divElement.id = 'chosen-image-' + next_image_id;
-        divElement.dataset.thumbnail = thumbnail
-        divElement.dataset.image = image
+        divElement.dataset.thumbnail = ''
+        divElement.dataset.image = ''
         divElement.dataset.thumbnail_name = thumbnail_name
 
         const imgElement = document.createElement('img');
         imgElement.src = thumbnail
         imgElement.alt = 'image';
         imgElement.classList.add('static', 'max-h-24', 'z-0');
+
+        const uploadProgress = document.createElement('div');
 
         const overlay = document.createElement('div');
         overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0');
@@ -451,24 +430,43 @@
         removeOverlayImg.alt = 'remove';
         removeOverlayImg.classList.add('max-h-8', 'zoom-in-animation', 'cursor-pointer');
         removeOverlayImg.setAttribute('onclick', 'remove_input_image("chosen-image-' + next_image_id + '")');
+
+        if (image.startsWith('data:image')) {
+            uploadProgress.innerHTML = 'Uploading';
+            const id = Math.random().toString(36).substring(7);
+            uploadProgress.id = 'upload-progress-' + id
+            uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+            uploadProgress.style.textAlign = 'center';
+
+            const thumbnail_extension = thumbnail.substring("data:image/".length, thumbnail.indexOf(";base64"));
+            const thumbnail_file = dataURLtoFile(thumbnail, 'thumbnail' + '.' + thumbnail_extension);
+            upload_image(thumbnail_file, {'key': 'thumbnail', 'el': divElement})
+
+            const image_extension = image.substring("data:image/".length, image.indexOf(";base64"));
+            const image_file = dataURLtoFile(image, 'image' + '.' + image_extension);
+            upload_image(image_file, {
+                'key': 'image',
+                'el': divElement,
+                'el_id_progress': 'upload-progress-' + id,
+                'remove-button': removeOverlayImg
+            })
+        } else {
+            divElement.dataset.thumbnail = thumbnail
+            divElement.dataset.image = image
+
+            if (document.getElementById('base64-loading').classList.contains('hidden')) {
+                if (check_if_all_images_are_uploaded()) {
+                    show('create-pattern-button');
+                    show('etsy-uploader-preset');
+                }
+            }
+        }
+
         overlay.appendChild(removeOverlayImg);
 
-        const overlay_2 = document.createElement('div');
-        overlay_2.classList.add('z-10', 'absolute', 'bottom-0', 'left-0');
-
-        const infoOverlayImg = document.createElement('img');
-        if (device_icon) {
-            infoOverlayImg.src = '{% static 'images/device.svg' %}';
-        } else {
-            infoOverlayImg.src = '{% static 'images/cloud.svg' %}';
-        }
-        infoOverlayImg.alt = 'remove';
-        infoOverlayImg.classList.add('max-h-8', 'zoom-in-animation');
-        overlay_2.appendChild(infoOverlayImg);
-
         divElement.appendChild(imgElement);
+        divElement.appendChild(uploadProgress);
         divElement.appendChild(overlay);
-        divElement.appendChild(overlay_2);
 
         try {
             document.querySelector('#chosen-images').appendChild(divElement);
@@ -476,8 +474,6 @@
             {#  In case someone tries to load many images and goes to another site during loading  #}
         }
 
-        show('create-pattern-button');
-        show('etsy-uploader-preset');
         if (document.getElementById('chosen-images').childElementCount > 5) {
             show('warning-part');
         }

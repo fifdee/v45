@@ -72,6 +72,8 @@ class UploadedImage(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     image = models.ImageField(upload_to=user_directory_path, null=True, blank=True)
     thumbnail = models.ImageField(upload_to=user_directory_path, null=True, blank=True)
+    image_filename = models.CharField(max_length=255, null=True, blank=True)
+    thumbnail_filename = models.CharField(max_length=255, null=True, blank=True)
     app_name = models.CharField(max_length=255, default='background_remover')
     type = models.CharField(max_length=255, default='user_uploaded')  # user_uploaded, processed, free
     created_at = models.DateTimeField(auto_now_add=True)
@@ -82,21 +84,6 @@ class UploadedImage(models.Model):
     def delete(self, using=None, keep_parents=False):
         delete_from_aws(self)
         super().delete(using=using, keep_parents=keep_parents)
-
-    def get_remote_image(self):
-        if self.image_url and not self.image:
-            file_name = self.image_url.split('?')[0]
-            file_name = file_name.split('/')[-1]
-            result = request.urlretrieve(self.image_url)
-
-            self.image = File(open(result[0], 'rb'))
-            self.save()
-
-            # self.image.save(
-            #     file_name,
-            #     File(open(result[0], 'rb'))
-            # )
-            # self.save()
 
     def save(
             self, force_insert=False, force_update=False, using=None, update_fields=None

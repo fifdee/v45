@@ -278,11 +278,10 @@ AWS_S3_OBJECT_PARAMETERS = {
 AWS_LOCATION = 'static'
 STORAGES = {
     "default": {
-        # "BACKEND": "storages.backends.s3.S3Storage",
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
             'location': 'media',
-            # 'file_overwrite': False,
+            'file_overwrite': False,
         },
     },
     "staticfiles": {
@@ -298,9 +297,7 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'v45/static'),
 ]
 STATIC_URL = 'https://%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, AWS_LOCATION)
-# MEDIA_URL = 'https://%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, 'media')
-
-MEDIA_URL = '/media/'
+MEDIA_URL = 'https://%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, 'media')
 # END OF AWS S3 and STATICFILES, MEDIA settings
 
 LOGIN_REDIRECT_URL = 'reload_profile'

@@ -120,6 +120,8 @@
 <script>
     function resizeAndCompressImagesEtsyUploader(files, hash) {
         function displaySelectedImages(files, index) {
+            hide('etsy-uploader-preset');
+
             if (index < files.length) {
                 const file = files[index];
                 const reader = new FileReader();
@@ -141,6 +143,10 @@
 
                         // Process the next image in the queue
                         displaySelectedImages(files, index + 1);
+                        if (index === files.length - 1) {
+                            console.log('All images loaded')
+                            hide('base64-loading');
+                        }
                     };
                 };
 
@@ -151,6 +157,7 @@
 
         // Start the process with the first image
         displaySelectedImages(files, 0);
+        show('base64-loading');
     }
 
     function collapseInfoAndCompressEtsyUploader(selectedFiles, hash) {

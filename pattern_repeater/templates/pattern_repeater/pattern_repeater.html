@@ -68,6 +68,12 @@
                      class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
                             place-items-center">
                 </div>
+
+                <div id="base64-loading" class="hidden">
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                    </div>
+                </div>
             </div>
         </section>
     </div>
@@ -97,6 +103,10 @@
 
                         // Process the next image in the queue
                         displaySelectedImages(files, index + 1);
+                        if (index === files.length - 1) {
+                            console.log('All images loaded')
+                            hide('base64-loading');
+                        }
                     };
                 };
 
@@ -107,6 +117,7 @@
 
         // Start the process with the first image
         displaySelectedImages(files, 0);
+        show('base64-loading');
     }
 
     function collapseInfoPatternRepeater(selectedFiles, hash) {

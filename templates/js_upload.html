@@ -1,6 +1,10 @@
+{% load static %}
+
 <script>
-    async function get_presigned_url_for_upload() {
+    async function upload_image(file, args) {
         const csrftoken = getCookie('csrftoken');
+
+        // Fetch the pre-signed post URL from your server
         const response = await fetch('{% url "parent:get_presigned_url_for_upload" %}', {
             method: 'POST',
             headers: {
@@ -9,52 +13,154 @@
             },
             body: JSON.stringify({})
         });
-        const data = await response.json();
-        console.log(data);
 
-        return data;
-    }
+        const s3Result = await response.json();
+        const {url, fields, download_url} = s3Result;
 
-    function upload_image(file) {
-        const csrftoken = getCookie('csrftoken');
         let formData = new FormData();
 
-        // Fetch the pre-signed post URL from your server
-        fetch('{% url "parent:get_presigned_url_for_upload" %}', {method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrftoken
-            },})
-            .then(response => response.json())
-            .then(s3Result => {
-                const {url, fields} = s3Result;
+        // Append necessary fields to the form data
+        Object.keys(fields).forEach(key => {
+            formData.append(key, fields[key]);
+        });
 
-                // Append necessary fields to the form data
-                Object.keys(s3Result.fields).forEach(key => {
-                    formData.append(key, s3Result.fields[key]);
+        formData.append("file", file);
+
+        // Create an XMLHttpRequest object
+        const xhr = new XMLHttpRequest();
+
+        if (args['data']) {
+            args['data'].append(args['key'], download_url);
+        }
+
+        // Listen to the upload progress
+        xhr.upload.addEventListener('progress', (event) => {
+            if (event.lengthComputable) {
+                const percentComplete = (event.loaded / event.total) * 100;
+
+                if (args['el_id_progress']) {
+                    document.getElementById(args['el_id_progress']).innerHTML = 'Uploading: ' + Math.round(percentComplete) + "%";
+                }
+            }
+        });
+
+        // Listen to the upload completion
+        xhr.upload.addEventListener('load', () => {
+            if (args['el_id_progress']) {
+                document.getElementById(args['el_id_progress']).classList.add('hidden');
+            }
+
+            if (args['to_invoke']) {
+                args['to_invoke'](args['post_url'], args['data'], args['chosenImageForm'], args['imgElement']);
+            }
+
+            if (args['el']) {
+                if (args['key'] === 'thumbnail') {
+                    args['el'].dataset.thumbnail = download_url;
+                } else if (args['key'] === 'image') {
+                    args['el'].dataset.image = download_url;
+                }
+            }
+
+            if (args['remove-button']) {
+                // remove event listener - when clicked abot xhr
+                args['remove-button'].removeEventListener('click', function () {
+                    xhr.abort();
                 });
+            }
 
-                formData.append("file", file);
+            // check if base64-loading is hidden
+            if (document.getElementById('base64-loading').classList.contains('hidden')) {
+                if (check_if_all_images_are_uploaded()) {
+                    show('create-pattern-button');
+                    show('etsy-uploader-preset');
+                }
+            }
+        });
 
-                // Upload the file to S3 using the pre-signed URL
-                fetch(url, {
-                    method: "PUT",
-                    body: formData,
-                    headers: {
-                        "Content-Type": "multipart/form-data",
-                        {#"Access-Control-Allow-Origin": "*",#}
-                    }
-                }).then(response => {
-                    if (response.ok) {
-                        console.log("File uploaded successfully");
-                        return url;
-                    } else {
-                        console.error("File upload failed");
-                        return null;
-                    }
-                });
+        // Listen to any errors that occur during upload
+        xhr.upload.addEventListener('error', (error) => {
+            console.error('Upload error:', error);
 
+            if (args['el_id_progress']) {
+                document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+            }
+        });
+
+        // Open the request with the presigned URL
+        xhr.open('POST', url, true);
+
+        // Send the FormData
+        xhr.send(formData);
+
+        if (args['remove-button']) {
+            // add event listener - when clicked abot xhr
+            args['remove-button'].addEventListener('click', function () {
+                xhr.abort();
             });
+        }
+    }
+
+
+    function fetch_and_return(post_url, data, chosenImageForm, imgElement) {
+        const csrftoken = getCookie('csrftoken');
+
+        fetch(post_url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+            },
+            body: data
+        }).then(response => {
+            if (response.ok) {
+                return response.text();
+            } else {
+                throw new Error('Server response was not ok.');
+            }
+        }).then(data => {
+            chosenImageForm.outerHTML = data;
+        }).catch(error => {
+            console.error('There has been a problem with your fetch operation:', error);
+        });
+
+        const loadingOverlay = document.createElement('div');
+        loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2', 'w-full', 'h-full', 'flex', 'justify-center', 'items-center');
+
+        const loadingOverlayImg = document.createElement('img');
+        loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+        loadingOverlayImg.alt = 'loading';
+        loadingOverlayImg.classList.add('animate-spin');
+
+        loadingOverlayImg.onload = function () {
+            if (imgElement.width < imgElement.height) {
+                loadingOverlayImg.style.width = imgElement.width + 'px';
+            } else {
+                loadingOverlayImg.style.height = imgElement.height + 'px';
+            }
+        }
+
+        loadingOverlay.appendChild(loadingOverlayImg);
+        const counter = create_counter();
+        loadingOverlay.appendChild(counter);
+
+        chosenImageForm.appendChild(loadingOverlay);
+    }
+
+    function check_if_all_images_are_uploaded() {
+        // all child elements of #chosen-images
+        try {
+            const chosenImages = document.getElementById('chosen-images').children;
+
+            for (let i = 0; i < chosenImages.length; i++) {
+                if (!chosenImages[i].dataset.image.startsWith('https://')) {
+                    return false;
+                }
+            }
+
+            return true;
+        } catch (e) {
+            return false;
+        }
     }
 
 </script>
