@@ -39,7 +39,10 @@
                 const percentComplete = (event.loaded / event.total) * 100;
 
                 if (args['el_id_progress']) {
-                    document.getElementById(args['el_id_progress']).innerHTML = 'Uploading: ' + Math.round(percentComplete) + "%";
+                    const el = document.getElementById(args['el_id_progress']);
+                    if (el){
+                        el.innerHTML = 'Uploading: ' + Math.round(percentComplete) + "%";
+                    }
                 }
             }
         });
@@ -47,14 +50,18 @@
         // Listen to the upload completion
         xhr.upload.addEventListener('load', () => {
             if (args['el_id_progress']) {
-                document.getElementById(args['el_id_progress']).classList.add('hidden');
+                const el = document.getElementById(args['el_id_progress'])
+                if (el){
+                    el.classList.add('hidden');
+                }
+
             }
 
             if (args['to_invoke']) {
                 // invoke with delay
                 setTimeout(() => {
                     args['to_invoke'](args['post_url'], args['data'], args['chosenImageForm'], args['imgElement']);
-                }, 350);
+                }, 50);
             }
 
             if (args['el']) {
@@ -78,7 +85,7 @@
                     setTimeout(() => {
                         show('create-pattern-button');
                         show('etsy-uploader-preset');
-                    }, 350);
+                    }, 50);
                 }
             }
         });

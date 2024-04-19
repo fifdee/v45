@@ -145,7 +145,6 @@
                 throw new Error('Server response was not ok.');
             }
         }).then(data => {
-            console.log(data)
             let saved_option = data['option'];
             set_form_data(form, saved_option);
             select.value = saved_option;
@@ -270,6 +269,13 @@
             } catch (e) {
                 document.title = 'v45.org'
             }
+        }
+
+        // get #select-images
+        const select_images = document.getElementById('select-images');
+        if (select_images) {
+            // set chosen files as null
+            select_images.value = '';
         }
     }
 
@@ -701,6 +707,10 @@
 
     function toggle_if_chosen() {
         let chosen_images = document.getElementById('chosen-images');
+
+        if (!chosen_images){
+            return;
+        }
 
         let chosen_images_thumbnail_names = Array.from(chosen_images.children).map(function (element) {
             return element.dataset.thumbnail_name;

@@ -7,7 +7,7 @@ from pattern_repeater.models import PatternRepeaterOptions
 class PatternRepeaterOptionsForm(forms.ModelForm):
     class Meta:
         model = PatternRepeaterOptions
-        exclude = ['user']
+        exclude = ['user', 'images_from_server_chosen_option']
 
         labels = {
             'number_of_repeats_width': 'Number of tiles repeated (horizontally)',

@@ -7,7 +7,7 @@ from pattern_maker.models import PatternMakerOptions
 class PatternMakerOptionsForm(forms.ModelForm):
     class Meta:
         model = PatternMakerOptions
-        exclude = ['user']
+        exclude = ['user', 'images_from_server_chosen_option']
 
         widgets = {
             'chosen_background_color': TextInput(attrs={'type': 'color'}),

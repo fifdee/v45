@@ -6,7 +6,7 @@ from image_crop.models import ImageCropOptions
 class ImageCropOptionsForm(forms.ModelForm):
     class Meta:
         model = ImageCropOptions
-        exclude = ['user']
+        exclude = ['user', 'images_from_server_chosen_option']
 
         labels = {
             'x_align': 'Horizontal alignment',
