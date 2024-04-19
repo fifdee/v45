@@ -16,12 +16,13 @@ from django.utils.timezone import now
 from parent.models import UsageCost
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
     get_model_instance_fields_with_values, print_memory_allocation
-from parent.views import get_user_profile, specific_page, is_authenticated
+from parent.views import get_user_profile, specific_page, is_authenticated, \
+    set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm
-from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop
+from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions
 from .utils import send_request, get_preset_form
 
 
@@ -495,3 +496,11 @@ async def request_token_with_code(request):
                         return HttpResponse('Error connecting to Etsy. Please try again.')
 
         return render(request, "etsy_uploader/etsy_successful_connection.html")
+
+
+async def set_images_from_server_chosen_option(request):
+    return await set_images_from_server_chosen_option_generic(request, EtsyUploaderOptions)
+
+
+async def get_images_from_server_chosen_option(request):
+    return await get_images_from_server_chosen_option_generic(request, EtsyUploaderOptions, 'Image Upscale')

@@ -46,5 +46,7 @@ class PatternMakerOptions(models.Model):
     selected_option_background_color = models.CharField(max_length=100, choices=OPTIONS_BACKGROUND_COLOR, default='similar')
     chosen_background_color = models.CharField(max_length=7, default='#00ff00')
 
+    images_from_server_chosen_option = models.CharField(max_length=100, default='Free to use')
+
     def __str__(self):
         return self.user.email + ' - ' + str(self.canvas_interior_width) + 'x' + str(self.canvas_interior_height)

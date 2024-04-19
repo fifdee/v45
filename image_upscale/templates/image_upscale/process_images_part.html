@@ -14,15 +14,10 @@
             </div>
 
             <div class="flex flex-wrap w-full">
-                <div onclick="show_images_on_server_modal('Select images to upscale', 'from Image Generator app', 'from Background Remover app');"
+                {% if is_authenticated %}<div onclick="show_images_on_server_modal_list('Select images to upscale', ['Image Generator', 'Background Remover'], 'yes',
+                        '{% url 'image_upscale:perform_action' %}', '{% url 'image_upscale:get_images_from_server_chosen_option' %}', '{% url 'image_upscale:set_images_from_server_chosen_option' %}');"
                      id="show-images-on-server-element"
                      class="w-full md:w-1/2"
-                        {% if is_authenticated %}
-                     hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_generator' 'processed' '0' %}"
-                     hx-target="#modal-recent-uploaded"
-                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "click_to_process": "yes", "perform_action_url": "{% url 'image_upscale:perform_action' %}"}'
-                     hx-trigger="click" hx-swap="beforeend"
-                        {% endif %}
                 >
                     <div class="">
                         <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
@@ -39,24 +34,13 @@
                                     </span>
                                 </p>
                                 <p class="hidden md:block text-coolGray-500 font-medium">previously generated & processed</p>
-
-                                <div id=""
-                                     class="hidden"
-                                        {% if is_authenticated %}
-                                     hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'background_remover' 'processed' '0' %}"
-                                     hx-target="#modal-recent-free"
-                                     hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images", "click_to_process": "yes", "perform_action_url": "{% url 'image_upscale:perform_action' %}", "column": "right" }'
-                                     hx-trigger="click from:#show-images-on-server-element" hx-swap="beforeend"
-                                        {% endif %}
-                                >
-                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>{% endif %}
 
                 <div onclick="set_value('select-images', '')"
-                     class="w-full md:w-1/2">
+                     class="w-full {% if is_authenticated %}md:w-1/2{% endif %}">
                     <div class="">
                         <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
                             <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">

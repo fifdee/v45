@@ -2,7 +2,7 @@ from django.urls import path
 
 from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request_token_with_code, etsy_uploader, \
     etsy_uploader_content, prepare_tags, htmx_preset_form, perform_action, htmx_preview_form, htmx_select_shop, \
-    htmx_add_shop, htmx_remove_shop
+    htmx_add_shop, htmx_remove_shop, set_images_from_server_chosen_option, get_images_from_server_chosen_option
 
 app_name = 'etsy_uploader'
 
@@ -18,4 +18,8 @@ urlpatterns = [
     path('update-preset-form/', htmx_preset_form, name='htmx_preset_form'),
     path('update-preview-form/', htmx_preview_form, name='htmx_preview_form'),
     path('perform-action/', perform_action, name='perform_action'),
+    path('set-images-from-server-chosen-option', set_images_from_server_chosen_option,
+         name='set_images_from_server_chosen_option'),
+    path('get-images-from-server-chosen-option', get_images_from_server_chosen_option,
+         name='get_images_from_server_chosen_option')
 ]

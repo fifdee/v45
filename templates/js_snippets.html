@@ -104,8 +104,109 @@
         dialog.showModal();
     }
 
+    function show_images_on_server_modal_list(main_text, included_in_selection, click_to_process, action_url, get_option_url, set_option_url, max_images_count = 10) {
+        remove_content('modal-recent');
+        remove_content('modal-text');
+        document.getElementById('modal-main-text-list').innerHTML = main_text;
+
+        // create form with selection options (included_in_selection) inside #modal-text
+        const form = document.createElement('form');
+        form.id = 'modal-selection-form';
+        form.classList.add('place-items-center');
+        form.setAttribute('hx-target', '#modal-recent');
+        form.setAttribute('hx-swap', 'beforeend');
+        form.setAttribute('hx-vals', `{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process":  "${click_to_process}", "perform_action_url": "${action_url}", "max_images_count": "${max_images_count}"}`);
+
+        // create dropdown with options
+        const select = document.createElement('select');
+        select.id = 'modal-selection';
+        select.classList.add('border-2', 'border-yellow-500', 'rounded-lg', 'p-1', 'm-2', 'hidden');
+        select.setAttribute('name', 'selection');
+
+        for (let i = 0; i < included_in_selection.length; i++) {
+            const option = document.createElement('option');
+            option.value = included_in_selection[i];
+            option.text = included_in_selection[i];
+            select.appendChild(option);
+        }
+
+        form.appendChild(select);
+
+        const csrftoken = getCookie('csrftoken');
+        fetch(get_option_url, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': csrftoken,
+            },
+        }).then(response => {
+            if (response.ok) {
+                return response.json();
+            } else {
+                throw new Error('Server response was not ok.');
+            }
+        }).then(data => {
+            console.log(data)
+            let saved_option = data['option'];
+            set_form_data(form, saved_option);
+            select.value = saved_option;
+            select.classList.remove('hidden');
+
+            htmx.process(form);
+            htmx.trigger(form, 'submit');
+        }).catch(error => {
+            console.error('There has been a problem with your fetch operation:', error);
+        });
+
+        select.addEventListener('change', function () {
+            const form = document.getElementById('modal-selection-form');
+            set_form_data(form, select.value);
+
+            let formData = new FormData();
+            formData.append('option', `${select.value}`);
+            fetch(set_option_url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken
+                },
+                body: formData
+            });
+
+            htmx.process(form);
+            htmx.trigger(form, 'submit');
+            remove_content('modal-recent');
+        });
+
+        document.getElementById('modal-text').appendChild(form);
+
+        let dialog = document.getElementById('images-on-server-modal-list');
+        dialog.showModal();
+    }
+
+    function set_form_data(form, value) {
+        if (value === 'Free to use') {
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'free' '0' %}`);
+        } else if (value === 'Image Upscale') {
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_upscale' 'processed' '0' %}`);
+        } else if (value === 'Background Remover') {
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'background_remover' 'processed' '0' %}`);
+        } else if (value === 'Seamless Pattern Maker'){
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'processed' '0' %}`);
+        } else if (value === 'Pattern Repeater'){
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_repeater' 'processed' '0' %}`);
+        } else if (value === 'Image Generator'){
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_generator' 'processed' '0' %}`);
+        } else if (value === 'Crop to common frame size'){
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_crop' 'processed' '0' %}`);
+        }
+    }
+
     function close_images_on_server_modal() {
         let dialog = document.getElementById('images-on-server-modal');
+        dialog.close();
+    }
+
+    function close_images_on_server_modal_list() {
+        let dialog = document.getElementById('images-on-server-modal-list');
         dialog.close();
     }
 
@@ -384,8 +485,12 @@
             alert.classList.add('m-2', 'p-2', 'zoom-in-animation', 'relative');
             alert.classList.add('static', 'max-h-24', 'z-0');
             alert.innerHTML = 'No more images allowed.';
+            hide('create-pattern-button');
+            hide('etsy-uploader-preset');
             document.querySelector('#chosen-images').appendChild(alert);
             remove_element_delayed('max-images-alert', 2000)
+
+            toggle_if_chosen();
 
             return;
         }
@@ -611,6 +716,11 @@
             return element.dataset.thumbnail_name;
         });
 
+        let modal_recent = document.getElementById('modal-recent');
+        let modal_recent_thumbnail_names = Array.from(modal_recent.children).map(function (element) {
+            return element.dataset.thumbnail_name;
+        });
+
         if (modal_recent_uploaded_thumbnail_names.length > 0) {
             for (let i = 0; i < modal_recent_uploaded_thumbnail_names.length; i++) {
                 if (chosen_images_thumbnail_names.includes(modal_recent_uploaded_thumbnail_names[i])) {
@@ -627,6 +737,16 @@
                     show('check-' + modal_recent_server_thumbnail_names[i]);
                 } else {
                     hide('check-' + modal_recent_server_thumbnail_names[i]);
+                }
+            }
+        }
+
+        if (modal_recent_thumbnail_names.length > 0) {
+            for (let i = 0; i < modal_recent_thumbnail_names.length; i++) {
+                if (chosen_images_thumbnail_names.includes(modal_recent_thumbnail_names[i])) {
+                    show('check-' + modal_recent_thumbnail_names[i]);
+                } else {
+                    hide('check-' + modal_recent_thumbnail_names[i]);
                 }
             }
         }

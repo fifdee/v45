@@ -32,5 +32,7 @@ class ImageCropOptions(models.Model):
     ar117_83 = models.BooleanField(default=False)
     ar14_11 = models.BooleanField(default=False)
 
+    images_from_server_chosen_option = models.CharField(max_length=100, default='Image Upscale')
+
     def __str__(self):
         return self.user.email + ' - '

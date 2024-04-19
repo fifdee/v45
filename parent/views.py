@@ -127,14 +127,14 @@ async def get_presigned_url_for_upload(request):
         conditions = [
             {"acl": "public-read"},
             {"bucket": s3_bucket},
-            ]
+        ]
 
         try:
             response = client.generate_presigned_post(s3_bucket,
-                                                                  object_name,
-                                                                  Fields=fields,
-                                                                  Conditions=conditions,
-                                                                  ExpiresIn=3600)
+                                                      object_name,
+                                                      Fields=fields,
+                                                      Conditions=conditions,
+                                                      ExpiresIn=3600)
 
             download_url = await sync_to_async(generate_private_s3_url)(filename, persistent=persistent)
 
@@ -148,7 +148,6 @@ async def get_presigned_url_for_upload(request):
         except ClientError as e:
             print(e)
             return HttpResponse(e)
-
 
 
 @sync_to_async
@@ -468,3 +467,29 @@ def provider_login_url(request, provider, **params):
             del query["next"]
     # get the login url and append query as url parameters
     return provider.get_login_url(request, **query)
+
+
+async def set_images_from_server_chosen_option_generic(request, ModelOptions):
+    try:
+        options = await ModelOptions.objects.aget(user=request.user)
+        option_from_post = request.POST.get('option', 'Free to use')
+        if type(option_from_post) == list:
+            option_from_post = option_from_post[0]
+
+        options.images_from_server_chosen_option = option_from_post
+        await options.asave()
+
+        return HttpResponse('saved')
+    except Exception as e:
+        return HttpResponse(str(e))
+
+
+async def get_images_from_server_chosen_option_generic(request, ModelOptions, default):
+    try:
+        options = (await ModelOptions.objects.aget_or_create(user=request.user,
+                                                            defaults={'images_from_server_chosen_option': default,
+                                                                      'user': request.user}))[0]
+
+        return HttpResponse(json.dumps({'option': options.images_from_server_chosen_option}))
+    except Exception as e:
+        return HttpResponse(json.dumps({'option': default}))

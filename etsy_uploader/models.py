@@ -5,13 +5,18 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, MinLengthValidator, MaxLengthValidator
 from django.db import models
 
-from parent.models import UserProfile
+from parent.models import UserProfile, User
 
 
 def validate_not_empty(value):
     print('value', value)
     if value == '':
         raise ValidationError('This field cannot be empty')
+
+
+class EtsyUploaderOptions(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    images_from_server_chosen_option = models.CharField(max_length=100, default='Image Upscale')
 
 
 class EtsyConnectedShop(models.Model):

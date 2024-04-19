@@ -12,5 +12,7 @@ class BackgroundRemoverOptions(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     method = models.CharField(max_length=255, choices=Method, default='u2net')
 
+    images_from_server_chosen_option = models.CharField(max_length=100, default='Image Generator')
+
     def __str__(self):
         return self.user.email + ' - ' + self.method
