@@ -68,6 +68,32 @@
         <div class="text-red-600">{{ options_form.selected_option_horizontal_flip.errors }}</div>
     </div>
 
+
+    <div class="flex flex-wrap place-items-center mt-2">
+        <div>
+            {{ options_form.selected_option_svg_color.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ options_form.selected_option_svg_color|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ options_form.selected_option_svg_color.errors }}</div>
+    </div>
+
+    <div class="flex flex-wrap place-items-center mt-2 {% if options_form.selected_option_svg_color.value != 'chosen' %}hidden{% endif %}">
+        <div>
+            {{ options_form.chosen_svg_color.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ options_form.chosen_svg_color|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ options_form.chosen_svg_color.errors }}</div>
+    </div>
+
+
     <div class="flex flex-wrap place-items-center mt-2">
         <div>
             {{ options_form.selected_option_background_color.label_tag }}

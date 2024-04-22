@@ -1,0 +1,49 @@
+{% load static %}
+
+{% for recently_processed_image in recently_processed_images %}
+    <div class="m-2 p-1 relative rounded-lg border-2 border-yellow-500 zoom-in-animation"
+         id="image-uploaded-{{ recently_processed_image.id }}"
+         data-thumbnail_name="{{ recently_processed_image.thumbnail_name }}"
+    >
+        <div id="" class="flex justify-center items-center">
+            <div onclick="{% if click_to_process == 'yes' %}
+                collapseInfo();
+                remove_element('image-uploaded-{{ recently_processed_image.id }}');
+                add_selected_image_to_results('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', undefined,
+                '{{ perform_action_url }}');
+            {% else %}
+                check_or_uncheck('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.thumbnail_name }}', '{{ max_images_count|default:10 }}');
+                toggle('check-{{ recently_processed_image.thumbnail_name }}');{% endif %}"
+                 class="text-center cursor-pointer zoom-in-animation">
+                <img class="max-h-24 h-24" src="{{ recently_processed_image.thumbnail_url }}" alt="">
+                <img id="check-{{ recently_processed_image.thumbnail_name }}"
+                     class="max-h-24 absolute top-1/2 left-1/2 z-10 transform -translate-x-1/2 -translate-y-1/2 hidden"
+                     src="{% static 'images/check.png' %}"
+                     alt="check" onload="toggle_if_chosen()">
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <div class="text-yellow-600 m-2 p-1" style="height: 6rem; align-content: center;">No more images to show</div>
+{% endfor %}
+
+{% if next %}
+    <div class="text-yellow-600 m-2 p-1" style="height: 6rem; align-content: center; justify-content: center;">
+        <button class="svg-load-more-buttons bg-yellow-500 hover:bg-yellow-700 text-white py-2 px-4 rounded rounded-lg"
+                hx-post="{% url 'parent:get_results_from_svgrepo' %}"
+                hx-target="#modal-recent"
+                hx-swap="beforeend"
+                hx-vals='{"next": "{{ next }}"}'
+                onclick="hide_class('svg-load-more-buttons')"
+                hx-indicator=".htmx-indicator"
+        >
+            Load more
+        </button>
+
+        <div class="flex flex-container justify-center w-full">
+            <div class="htmx-indicator">
+                <img class="animate-spin max-h-12" src="{% static 'images/loading.svg' %}" alt="Searching...">
+            </div>
+        </div>
+    </div>
+{% endif %}

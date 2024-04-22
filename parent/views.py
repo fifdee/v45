@@ -228,10 +228,10 @@ def generate_private_s3_url(filename, persistent=True):
 def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
     if type == 'free':
         images = UploadedImage.objects.filter(app_name=app_name,
-                                              type=type).order_by('-created_at')[int(index):int(index) + 5]
+                                              type=type).order_by('-created_at')[int(index):int(index) + 10]
     else:
         images = UploadedImage.objects.filter(user=request.user, app_name=app_name,
-                                              type=type).order_by('-created_at')[int(index):int(index) + 5]
+                                              type=type).order_by('-created_at')[int(index):int(index) + 10]
 
     output = []
     for image in images:
@@ -487,9 +487,60 @@ async def set_images_from_server_chosen_option_generic(request, ModelOptions):
 async def get_images_from_server_chosen_option_generic(request, ModelOptions, default):
     try:
         options = (await ModelOptions.objects.aget_or_create(user=request.user,
-                                                            defaults={'images_from_server_chosen_option': default,
-                                                                      'user': request.user}))[0]
+                                                             defaults={'images_from_server_chosen_option': default,
+                                                                       'user': request.user}))[0]
 
         return HttpResponse(json.dumps({'option': options.images_from_server_chosen_option}))
     except Exception as e:
         return HttpResponse(json.dumps({'option': default}))
+
+
+async def show_svg_search_form(request):
+    return render(request, 'show_svg_search_form.html')
+
+
+async def get_results_from_svgrepo(request):
+    try:
+        if request.method == 'POST':
+            search_term = request.POST.get('search_term', 'magic')
+            print('request.POST:', request.POST)
+
+            url = f'https://api.svgrepo.com/search/?term={search_term}&limit=50'
+            if request.POST.get('next'):
+                url = request.POST.get('next')
+            else:
+                def clear_svgrepo_ids():
+                    request.session['svgrepo_ids'] = []
+                await sync_to_async(clear_svgrepo_ids)()
+
+            response = requests.get(url)
+
+            def get_svgrepo_ids():
+                return request.session['svgrepo_ids']
+            icons = [icon for icon in response.json()['icons'] if icon["id"] not in await sync_to_async(get_svgrepo_ids)()]
+
+            icon_urls = [f'https://www.svgrepo.com/show/{icon["id"]}/{icon["slug"]}.svg' for icon in icons]
+
+            def set_svgrepo_ids():
+                request.session['svgrepo_ids'] += [icon["id"] for icon in icons]
+            await sync_to_async(set_svgrepo_ids)()
+
+            output = []
+            for i, image in enumerate(icon_urls):
+                output.append({'image_url': image,
+                               'thumbnail_url': image,
+                               'thumbnail_name': f'svgrepo_{icons[i]["id"]}',
+                               'id': f'svgrepo_{icons[i]["id"]}',
+                               })
+
+            context = {'recently_processed_images': output,
+                       f'recently_processed_image_index': int(0) + len(output),
+                       'type': 'free',
+                       'app_name': 'pattern_maker',
+                       'next': response.json()['next']}
+
+            return render(request, f'svgrepo_results.html',
+                          context=context)
+    except Exception as e:
+        print(e)
+        return HttpResponse('Error getting results from svgrepo')

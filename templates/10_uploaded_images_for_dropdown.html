@@ -24,12 +24,30 @@
         </div>
 
         {% if forloop.first and not recently_processed_image.fresh_upload %}
-            <div hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' app_name type recently_processed_image_index %}"
-                 hx-target="#modal-recent"
-                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process": "{{ click_to_process|default:'no' }}", "perform_action_url": "{{ perform_action_url }}", "max_images_count": "{{ max_images_count|default:10 }}" }'
-                 hx-trigger="revealed" hx-swap="beforeend"></div>
+            {#            <div hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' app_name type recently_processed_image_index %}"#}
+            {#                 hx-target="#modal-recent"#}
+            {#                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process": "{{ click_to_process|default:'no' }}", "perform_action_url": "{{ perform_action_url }}", "max_images_count": "{{ max_images_count|default:10 }}" }'#}
+            {#                 hx-trigger="revealed" hx-swap="beforeend"></div>#}
         {% endif %}
     </div>
 {% empty %}
     <div class="text-yellow-600 m-2 p-1" style="height: 6rem; align-content: center;">No more images to show</div>
 {% endfor %}
+
+
+{% if recently_processed_images|length > 9 and not recently_processed_image.fresh_upload %}
+    <div class="text-yellow-600 m-2 p-1" style="height: 6rem; align-content: center; justify-content: center;">
+        <button class="svg-load-more-buttons bg-yellow-500 hover:bg-yellow-700 text-white py-2 px-4 rounded rounded-lg"
+                hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' app_name type recently_processed_image_index %}"
+                hx-target="#modal-recent"
+                hx-swap="beforeend"
+                hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process": "{{ click_to_process|default:'no' }}", "perform_action_url": "{{ perform_action_url }}", "max_images_count": "{{ max_images_count|default:10 }}" }'
+                onclick="hide_class('svg-load-more-buttons')"
+        >
+            Load more
+        </button>
+
+    </div>
+{% else %}
+    <div class="text-yellow-600 m-2 p-1" style="height: 6rem; align-content: center;">No more images to show</div>
+{% endif %}

@@ -20,7 +20,10 @@
 
         <div class="overflow-y-auto" style="height: 30vh;">
             <div id="modal-images-container"
-                 class="grid gap-2 grid-cols-1" style="place-items: start;">
+                 class="grid gap-2 grid-cols-1" style="place-items: center;">
+                <div id="svg-search-form-container" class="hidden">
+                    {% include 'svg_search_form.html' %}
+                </div>
                 <div id="modal-recent"
                      class="flex flex-wrap mb-2 align-center">
 

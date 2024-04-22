@@ -780,6 +780,10 @@ video {
   height: 5.5rem;
 }
 
+.h-24 {
+  height: 6rem;
+}
+
 .h-44 {
   height: 11rem;
 }

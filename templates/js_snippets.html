@@ -15,6 +15,26 @@
         }
     }
 
+    function show_class(class_name) {
+        try {
+            const elements = document.getElementsByClassName(class_name);
+            for (let i = 0; i < elements.length; i++) {
+                elements[i].classList.remove('hidden');
+            }
+        } catch (e) {
+        }
+    }
+
+    function hide_class(class_name) {
+        try {
+            const elements = document.getElementsByClassName(class_name);
+            for (let i = 0; i < elements.length; i++) {
+                elements[i].classList.add('hidden');
+            }
+        } catch (e) {
+        }
+    }
+
     function toggle(id) {
         try {
             document.getElementById(id).classList.toggle('hidden');
@@ -105,6 +125,8 @@
     }
 
     function show_images_on_server_modal_list(main_text, included_in_selection, click_to_process, action_url, get_option_url, set_option_url, max_images_count = 10) {
+        {#get_results_from_svgrepo('apple');#}
+
         remove_content('modal-recent');
         remove_content('modal-text');
         document.getElementById('modal-main-text-list').innerHTML = main_text;
@@ -112,7 +134,7 @@
         // create form with selection options (included_in_selection) inside #modal-text
         const form = document.createElement('form');
         form.id = 'modal-selection-form';
-        form.classList.add('place-items-center');
+        form.classList.add('place-items-center', 'load-images-form');
         form.setAttribute('hx-target', '#modal-recent');
         form.setAttribute('hx-swap', 'beforeend');
         form.setAttribute('hx-vals', `{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process":  "${click_to_process}", "perform_action_url": "${action_url}", "max_images_count": "${max_images_count}"}`);
@@ -120,7 +142,7 @@
         // create dropdown with options
         const select = document.createElement('select');
         select.id = 'modal-selection';
-        select.classList.add('border-2', 'border-yellow-500', 'rounded-lg', 'p-1', 'm-2', 'hidden');
+        select.classList.add('bg-white', 'border-2', 'border-yellow-500', 'rounded-lg', 'p-1', 'm-2', 'hidden');
         select.setAttribute('name', 'selection');
 
         for (let i = 0; i < included_in_selection.length; i++) {
@@ -157,6 +179,11 @@
         });
 
         select.addEventListener('change', function () {
+            hide('svg-search-form-container');
+            const search_input = document.getElementById('svg-search-form-input');
+            if (search_input) {
+                search_input.value = '';
+            }
             const form = document.getElementById('modal-selection-form');
             set_form_data(form, select.value);
 
@@ -169,6 +196,9 @@
                 },
                 body: formData
             });
+
+            // cancel all htmx requests
+            htmx.trigger(form, 'htmx:abort')
 
             htmx.process(form);
             htmx.trigger(form, 'submit');
@@ -183,7 +213,8 @@
 
     function set_form_data(form, value) {
         if (value === 'Free to use') {
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'free' '0' %}`);
+            {#form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'free' '0' %}`);#}
+            form.setAttribute('hx-post', `{% url 'parent:show_svg_search_form' %}`);
         } else if (value === 'Image Upscale') {
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_upscale' 'processed' '0' %}`);
         } else if (value === 'Background Remover') {
@@ -206,6 +237,10 @@
 
     function close_images_on_server_modal_list() {
         let dialog = document.getElementById('images-on-server-modal-list');
+        const search_input = document.getElementById('svg-search-form-input');
+        if (search_input) {
+            search_input.value = '';
+        }
         dialog.close();
     }
 
@@ -529,7 +564,7 @@
         const imgElement = document.createElement('img');
         imgElement.src = thumbnail
         imgElement.alt = 'image';
-        imgElement.classList.add('static', 'max-h-24', 'z-0');
+        imgElement.classList.add('static', 'max-h-24', 'h-24', 'z-0');
 
         const uploadProgress = document.createElement('div');
 
