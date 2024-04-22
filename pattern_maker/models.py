@@ -55,7 +55,7 @@ class PatternMakerOptions(models.Model):
                                                         default='pastel')
     chosen_svg_color = models.CharField(max_length=7, default='#000000')
 
-    selected_option_background_color = models.CharField(max_length=100, choices=OPTIONS_BACKGROUND_COLOR, default='similar')
+    selected_option_background_color = models.CharField(max_length=100, choices=OPTIONS_BACKGROUND_COLOR, default='white')
     chosen_background_color = models.CharField(max_length=7, default='#00ff00')
 
     images_from_server_chosen_option = models.CharField(max_length=100, default='Free to use')
