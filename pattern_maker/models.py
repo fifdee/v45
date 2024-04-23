@@ -5,44 +5,44 @@ from parent.models import User
 
 
 class PatternMakerOptions(models.Model):
-    OPTIONS_ROTATION = {
-        'rot_minus_30_plus_30': '-30 to +30 degrees',
-        'rot_minus_45_plus_45': '-45 to +45 degrees',
-        'rot_minus_60_plus_60': '-60 to +60 degrees',
-        'rot_0_to_360': 'any rotation',
-        'rot_0': 'do not rotate',
-    }
+    OPTIONS_ROTATION = [
+        ('rot_minus_30_plus_30', '-30 to +30 degrees'),
+        ('rot_minus_45_plus_45', '-45 to +45 degrees'),
+        ('rot_minus_60_plus_60', '-60 to +60 degrees'),
+        ('rot_0_to_360', 'any rotation'),
+        ('rot_0', 'do not rotate'),
+    ]
 
-    OPTIONS_MAX_IMAGE_SIZE = {
-        '10': '10%',
-        '15': '15%',
-        '20': '20%',
-        '30': '30%',
-        '40': '40%',
-        '50': '50%',
-        '60': '60%',
-    }
+    OPTIONS_MAX_IMAGE_SIZE = [
+        ('10', '10%'),
+        ('15', '15%'),
+        ('20', '20%'),
+        ('30', '30%'),
+        ('40', '40%'),
+        ('50', '50%'),
+        ('60', '60%'),
+    ]
 
-    OPTIONS_HORIZONTAL_FLIP = {
-        'allow': 'allow',
-        'not_allow': 'do not allow',
-    }
+    OPTIONS_HORIZONTAL_FLIP = [
+        ('allow', 'allow'),
+        ('not_allow', 'do not allow'),
+    ]
 
-    OPTIONS_BACKGROUND_COLOR = {
-        'contrast': 'contrasting to images',
-        'similar': 'similar to images',
-        'white': 'white',
-        'black': 'black',
-        'pastel': 'random pastel',
-        'chosen': 'chosen color',
-    }
+    OPTIONS_BACKGROUND_COLOR = [
+        ('contrast', 'contrasting to images'),
+        ('similar', 'similar to images'),
+        ('white', 'white'),
+        ('black', 'black'),
+        ('pastel', 'random pastel'),
+        ('chosen', 'chosen color'),
+    ]
 
-    OPTIONS_SVG_COLOR = {
-        'black': 'no change - black',
-        'white': 'white',
-        'pastel': 'random pastel',
-        'chosen': 'chosen color',
-    }
+    OPTIONS_SVG_COLOR = [
+        ('black', 'no change - black'),
+        ('white', 'white'),
+        ('pastel', 'random pastel'),
+        ('chosen', 'chosen color'),
+    ]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     canvas_interior_width = models.IntegerField(default=1500, validators=[MinValueValidator(500), MaxValueValidator(4000)])
