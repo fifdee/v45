@@ -7,3 +7,5 @@ uvicorn --port $PORT --host 0.0.0.0 --reload v45.asgi:application --limit-max-re
 granian --interface asginl --port $PORT --host 0.0.0.0 v45.asgi:application
 
 hypercorn --bind 0.0.0.0:$PORT --workers 5 --max-requests 50 --max-requests-jitter 25 --reload v45.asgi:application
+
+hypercorn --bind 0.0.0.0:$PORT --workers 1 --reload --worker-class uvloop v45.asgi:application
