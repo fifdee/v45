@@ -19,7 +19,7 @@ import os
 import django
 from django.core.handlers.asgi import ASGIHandler
 
-MEMORY_THRESHOLD = 1024 * 1024 * 1024  # 1GB
+MEMORY_THRESHOLD = 1024 * 1024 * 256  # 256MB
 
 
 def trim_memory() -> int:
