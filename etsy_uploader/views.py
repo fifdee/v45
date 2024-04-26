@@ -464,9 +464,10 @@ async def etsy_sends_code(request):
         await sync_to_async(set_upr)()
 
         print(f'user_profile_id in etsy response: {user_profile_id}')
-        user_profile = await UserProfile.objects.aget(id=user_profile_id)
 
-        # user_profile = await get_user_profile(request.user)
+        user_profile = await get_user_profile(request.user)
+        if type(user_profile) == str and user_profile == '':
+            user_profile = await UserProfile.objects.aget(id=user_profile_id)
 
         try:
             etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile, state=state)
