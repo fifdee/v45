@@ -13,7 +13,7 @@ from django.shortcuts import render
 from django.conf import settings
 from django.utils.timezone import now
 
-from parent.models import UsageCost
+from parent.models import UsageCost, UserProfile
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
     get_model_instance_fields_with_values, print_memory_allocation
 from parent.views import get_user_profile, specific_page, is_authenticated, \
@@ -423,10 +423,13 @@ async def refresh_token_if_old(etsy_token):
 
 async def etsy_authenticate_link(request):
     if request.method == "POST":
-        state = uuid.uuid4()
         code_verifier, code_challenge = pkce.generate_pkce_pair()
         scope = 'listings_w%20shops_r'
         user_profile = await get_user_profile(request.user)
+        state = f'{user_profile.id}_upr_{uuid.uuid4()}'
+
+        print(f'state: {state}')
+        print(f'user profile id: {user_profile.id}')
 
         etsy_token, created = await EtsyToken.objects.aget_or_create(user_profile=user_profile,
                                                                      chosen_in_user_profile=user_profile, defaults={
@@ -451,7 +454,14 @@ async def etsy_sends_code(request):
     if request.method == "GET":
         code = request.GET.get('code')
         state = request.GET.get('state')
-        user_profile = await get_user_profile(request.user)
+
+        # get user profile id from state
+        user_profile_id = state.split('_upr_')[0]
+        print(f'user_profile_id in etsy response: {user_profile_id}')
+        user_profile = await UserProfile.objects.aget(id=user_profile_id)
+
+        # user_profile = await get_user_profile(request.user)
+
         try:
             etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile, state=state)
             etsy_token.code = code
