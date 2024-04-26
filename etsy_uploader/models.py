@@ -77,35 +77,35 @@ class EtsyPreset(models.Model):
 
 
 class EtsyPreviewImage(models.Model):
-    Types = {
-        "image": "Single image",
-        "collage_squares": "Collage of square images",
-        "collage_rectangles": "Digital paper collage (seamless patterns only)",
-        "wallart_mockup": "Wall art mockup",
-        "collage_ar": "Collage of images with aspect ratios",
-        "tumbler_mockup": "Tumbler wrap mockup",
-        "collage_original": "Clipart collage",
-        "tshirt_mockup": "T-shirt mockup",
-        "mug_mockup": "Mug mockup",
-    }
+    Types = [
+        ("image", "Single image"),
+        ("collage_squares", "Collage of square images"),
+        ("collage_rectangles", "Digital paper collage (seamless patterns only)"),
+        ("wallart_mockup", "Wall art mockup"),
+        ("collage_ar", "Collage of images with aspect ratios"),
+        ("tumbler_mockup", "Tumbler wrap mockup"),
+        ("collage_original", "Clipart collage"),
+        ("tshirt_mockup", "T-shirt mockup"),
+        ("mug_mockup", "Mug mockup"),
+    ]
 
     Fonts = {
-        "default": "default",
-        "YatraOne": "YatraOne",
-        "Yomogi": "Yomogi",
-        "ProtestRiot": "ProtestRiot",
-        "RubikBeastly": "RubikBeastly",
-        "SonsieOne": "SonsieOne",
-        "MouseMemoirs": "MouseMemoirs",
-        "NewRocker": "NewRocker",
-        "KaushanScript": "KaushanScript",
-        "Mansalva": "Mansalva",
-        "ClickerScript": "ClickerScript",
-        "BlackOpsOne": "BlackOpsOne",
-        "CaveatBrush": "CaveatBrush",
-        "BaiJamjuree": "BaiJamjuree",
-        "Armata": "Armata",
-        "XanhMono": "XanhMono",
+        ("default", "default"),
+        ("YatraOne", "YatraOne"),
+        ("Yomogi", "Yomogi"),
+        ("ProtestRiot", "ProtestRiot"),
+        ("RubikBeastly", "RubikBeastly"),
+        ("SonsieOne", "SonsieOne"),
+        ("MouseMemoirs", "MouseMemoirs"),
+        ("NewRocker", "NewRocker"),
+        ("KaushanScript", "KaushanScript"),
+        ("Mansalva", "Mansalva"),
+        ("ClickerScript", "ClickerScript"),
+        ("BlackOpsOne", "BlackOpsOne"),
+        ("CaveatBrush", "CaveatBrush"),
+        ("BaiJamjuree", "BaiJamjuree"),
+        ("Armata", "Armata"),
+        ("XanhMono", "XanhMono"),
     }
 
     etsy_preset = models.ForeignKey(EtsyPreset, on_delete=models.CASCADE, related_name='preview_image')
