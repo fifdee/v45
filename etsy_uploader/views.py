@@ -457,6 +457,7 @@ async def etsy_sends_code(request):
 
         # get user profile id from state
         user_profile_id = state.split('_upr_')[0]
+        request.session['upr'] = user_profile_id
         print(f'user_profile_id in etsy response: {user_profile_id}')
         user_profile = await UserProfile.objects.aget(id=user_profile_id)
 
@@ -475,6 +476,9 @@ async def etsy_sends_code(request):
 async def request_token_with_code(request):
     if request.method == 'POST':
         user_profile = await get_user_profile(request.user)
+        if type(user_profile) == str and user_profile == '':
+            user_profile = await UserProfile.objects.aget(id=request.session['upr'])
+
         etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
         data = {
             'grant_type': 'authorization_code',
