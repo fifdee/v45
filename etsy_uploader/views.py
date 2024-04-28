@@ -79,12 +79,36 @@ async def htmx_preset_form(request):
             invalid = False
             if preset_form.is_valid():
                 fields_to_check = ['title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9',
-                                   'tag10',
-                                   'tag11', 'tag12', 'tag13', 'description', 'price']
+                                   'tag10', 'tag11', 'tag12', 'tag13', 'description', 'price']
                 for field in fields_to_check:
                     if not preset_form.cleaned_data[field] or preset_form.cleaned_data[field] == '':
                         invalid = True
                         preset_form.add_error(field, 'This field cannot be empty')
+
+                if not invalid:
+                    for tag in ['tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
+                                'tag11', 'tag12', 'tag13']:
+                        if preset_form.cleaned_data[tag]:
+                            for char in preset_form.cleaned_data[tag]:
+                                if not char.isalnum() and char not in ['-', "'", '™', '©', '®'] and char != ' ':
+                                    invalid = True
+                                    preset_form.add_error(tag,
+                                                          "Only alphanumeric characters, spaces, and - ' ™ © ® are allowed")
+
+                if not invalid:
+                    for char in preset_form.cleaned_data['title']:
+                        if not char.isalnum() and char not in ['.', '?', ',', ';', '!', ':', '-', "'", '™', '©', '%',
+                                                               '&',
+                                                               '+', '®'] and char != ' ':
+                            invalid = True
+                            preset_form.add_error('title', f"Invalid character in title ({char})")
+
+                if not invalid:
+                    if preset_form.cleaned_data['title'].count('%') > 1 or preset_form.cleaned_data['title'].count(
+                            '&') > 1 or preset_form.cleaned_data['title'].count('+') > 1 or preset_form.cleaned_data[
+                        'title'].count(':') > 1:
+                        invalid = True
+                        preset_form.add_error('title', "Title can contain only one % & + : character")
 
                 if not invalid:
                     print('valid')
@@ -456,18 +480,24 @@ async def etsy_sends_code(request):
         state = request.GET.get('state')
 
         # get user profile id from state
-        user_profile_id = state.split('_upr_')[0]
+        try:
+            user_profile_id = state.split('_upr_')[0]
+            print(f'user_profile_id in etsy response: {user_profile_id}')
+        except Exception as e:
+            print(f'no user profile id in state: {e}')
 
         def set_upr():
             request.session['upr'] = user_profile_id
 
         await sync_to_async(set_upr)()
 
-        print(f'user_profile_id in etsy response: {user_profile_id}')
-
         user_profile = await get_user_profile(request.user)
         if type(user_profile) == str and user_profile == '':
-            user_profile = await UserProfile.objects.aget(id=user_profile_id)
+            try:
+                user_profile = await UserProfile.objects.aget(id=user_profile_id)
+            except Exception as e:
+                print(f'error getting user profile: {e}')
+                return render(request, "etsy_uploader/etsy_code.html", context={"error": "Error getting user profile"})
 
         try:
             etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile, state=state)
@@ -485,6 +515,7 @@ async def request_token_with_code(request):
         if type(user_profile) == str and user_profile == '':
             def get_upr():
                 return request.session['upr']
+
             user_profile = await UserProfile.objects.aget(id=await sync_to_async(get_upr)())
 
         etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
