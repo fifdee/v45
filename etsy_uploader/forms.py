@@ -1,6 +1,6 @@
 from django import forms
 
-from etsy_uploader.models import EtsyPreset, EtsyPreviewImage
+from etsy_uploader.models import EtsyPreset, EtsyPreviewImage, EtsyUploaderOptions
 from django.templatetags.static import static
 from django.forms.widgets import Select
 
@@ -17,6 +17,18 @@ class ConnectedShopsForm(forms.Form):
         choices = [(token.shop_id, token.shop_name) for token in kwargs['initial']['shops']]
         self.fields['shop_name'] = forms.ChoiceField(choices=sorted(choices))
         self.initial['shop_name'] = kwargs['initial']['chosen']
+
+
+class EtsyPaidStorageForm(forms.ModelForm):
+    class Meta:
+        model = EtsyUploaderOptions
+        fields = ['paid_storage']
+        labels = {
+            'paid_storage': 'Enable paid storage for this listing - images will be stored on our servers in original size and quality. Your listing will include PDF file with links to selected images. Cost: 2 credits per day per 1000 MB of storage, scaled accordingly to your usage.'
+        }
+        widgets = {
+            'paid_storage': forms.CheckboxInput()
+        }
 
 
 class EtsyPresetForm(forms.ModelForm):

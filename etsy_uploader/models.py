@@ -17,6 +17,24 @@ def validate_not_empty(value):
 class EtsyUploaderOptions(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     images_from_server_chosen_option = models.CharField(max_length=100, default='Image Upscale')
+    paid_storage = models.BooleanField(default=False)
+
+
+class PaidStorageFile(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    filename = models.CharField(max_length=255, null=True, blank=True)
+    size_in_mega_bytes = models.IntegerField(default=0)
+    archive_password = models.CharField(max_length=255, null=True, blank=True)
+    listing_url = models.URLField(max_length=255, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.user.email} - {self.listing_url}'
+
+    def delete(self, using=None, keep_parents=False):
+        from parent.utility_functions import delete_from_aws_paid_storage
+        delete_from_aws_paid_storage(self)
+        super().delete(using=using, keep_parents=keep_parents)
 
 
 class EtsyConnectedShop(models.Model):

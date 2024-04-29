@@ -21,7 +21,8 @@ from parent.views import get_user_profile, specific_page, is_authenticated, \
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
-from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm
+from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
+    EtsyPaidStorageForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions
 from .utils import send_request, get_preset_form
 
@@ -49,11 +50,15 @@ async def perform_action(request):
 
     user_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
 
+    paid_storage = (await EtsyUploaderOptions.objects.aget(user=request.user)).paid_storage
+
     additional_fields = {
         "access_token": user_token.access_token,
         "shop_id": user_token.shop_id,
         "preview_images_options": preview_images_options,
         "text_result": True,
+        "paid_storage": paid_storage,
+        "user_id": request.user.id,
     }
 
     print('additional_fields', additional_fields)
@@ -62,6 +67,30 @@ async def perform_action(request):
                                        preset_options_instance,
                                        images, [], app_cost, 'etsy_uploader', store_uploaded=False,
                                        additional_fields=additional_fields)
+
+
+async def htmx_storage_form(request):
+    print('htmx_storage_form')
+    if request.method == "POST":
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        try:
+            storage_options = await EtsyUploaderOptions.objects.aget(user=request.user)
+            storage_form = EtsyPaidStorageForm(request.POST, instance=storage_options)
+
+            invalid = False
+            if storage_form.is_valid():
+                await sync_to_async(storage_form.save)()
+            else:
+                invalid = True
+                print('invalid', storage_form.errors)
+
+            return render(request, f'etsy_uploader/etsy_form_paid_storage.html',
+                          {'paid_storage_form': storage_form, 'is_authenticated': True, 'storage_error': invalid})
+
+        except EtsyUploaderOptions.DoesNotExist:
+            return HttpResponse('Storage options do not exist')
 
 
 async def htmx_preset_form(request):
@@ -320,10 +349,14 @@ async def prepare_tags(request):
         gc.collect()
         print_memory_allocation('prepare_tags end')
 
+        paid_storage_options, created = await EtsyUploaderOptions.objects.aget_or_create(user=request.user)
+        paid_storage_form = await sync_to_async(EtsyPaidStorageForm)(instance=paid_storage_options)
+
         preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user))
         return await sync_to_async(render)(request, "etsy_uploader/etsy_files_info_and_form.html",
                                            {'form': preset_form, 'preview_images_forms': preview_images_forms,
-                                            'file_size_info': file_size_info_message, 'resize_value': resize_value})
+                                            'file_size_info': file_size_info_message, 'resize_value': resize_value,
+                                            'paid_storage_form': paid_storage_form})
 
 
 async def etsy_uploader(request):

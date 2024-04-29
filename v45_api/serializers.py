@@ -1,7 +1,8 @@
 from django.core.exceptions import ValidationError
 from rest_framework import serializers
 
-from parent.models import CreditsPack
+from etsy_uploader.models import PaidStorageFile
+from parent.models import CreditsPack, User
 
 
 class CreditsPackSerializer(serializers.ModelSerializer):
@@ -26,3 +27,28 @@ class CreditsPackSerializer(serializers.ModelSerializer):
         else:
             credits_amount = int(credits_amount * gratis_multiplication)
             return CreditsPack.objects.create(credits_amount=credits_amount)
+
+
+class PaidStorageFileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PaidStorageFile
+        fields = ['user_id', 'filename', 'size_in_mega_bytes', 'archive_password', 'listing_url']
+
+    def create(self, validated_data):
+        user_id = validated_data.get("user_id", None)
+        filename = validated_data.get("file", None)
+        size_in_mega_bytes = validated_data.get("size_in_mega_bytes", None)
+        archive_password = validated_data.get("archive_password", None)
+        listing_url = validated_data.get("listing_url", None)
+
+        if filename is None:
+            raise ValidationError("File is required.")
+        if user_id is None:
+            raise ValidationError("User id is required.")
+        if size_in_mega_bytes is None:
+            raise ValidationError("Size in mega bytes is required.")
+        if listing_url is None:
+            raise ValidationError("Listing URL is required.")
+        return PaidStorageFile.objects.create(user=User.objects.get(id=user_id), filename=filename,
+                                              size_in_mega_bytes=size_in_mega_bytes, archive_password=archive_password,
+                                              listing_url=listing_url)

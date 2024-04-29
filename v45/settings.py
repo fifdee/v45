@@ -271,6 +271,7 @@ LAMBDA_CLIENT = SESSION.client('lambda', region_name='us-east-1')
 AWS_DEFAULT_ACL = None
 AWS_STORAGE_BUCKET_NAME = 'v45'
 AWS_STORAGE_TEMP_BUCKET_NAME = 'image-processing-stuff'
+AWS_STORAGE_PAID_BUCKET_NAME = 'zmcni21hb87al9239jan'
 AWS_S3_CUSTOM_DOMAIN = '%s.s3.amazonaws.com' % AWS_STORAGE_BUCKET_NAME
 AWS_S3_OBJECT_PARAMETERS = {
     'CacheControl': 'max-age=86400',

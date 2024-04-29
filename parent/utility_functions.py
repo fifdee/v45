@@ -124,6 +124,9 @@ async def time_to_log_in(uuid, app_cost):
 
 @sync_to_async
 def send_email_confirmation(request):
+    if not request.user.is_authenticated:
+        return HttpResponse('You need to be logged in')
+
     from allauth.account.utils import send_email_confirmation
     send_email_confirmation(request, request.user)
 
@@ -153,8 +156,8 @@ def write_file(file, destination) -> None:
 async def create_image_from_url_save_to_db_filenames(image_url, thumbnail_url, user, app_name):
     from parent.models import UploadedImage
     await UploadedImage.objects.acreate(user=user, type='processed', app_name=app_name,
-                                 image_filename=get_filename_from_url(image_url),
-                                 thumbnail_filename=get_filename_from_url(thumbnail_url))
+                                        image_filename=get_filename_from_url(image_url),
+                                        thumbnail_filename=get_filename_from_url(thumbnail_url))
 
     print('created image instance with filenames for user')
 
@@ -198,6 +201,17 @@ def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
 
     print('created image instance for user')
     print_memory_allocation('create_image_from_url_save_to_db end')
+
+
+def delete_from_aws_paid_storage(file_model):
+    bucket = settings.AWS_STORAGE_PAID_BUCKET_NAME
+    try:
+        settings.S3_CLIENT.delete_object(
+            Bucket=bucket,
+            Key=f'{file_model.user.id}/{file_model.filename}',
+        )
+    except Exception as e:
+        print(e)
 
 
 def delete_from_aws(image_model):

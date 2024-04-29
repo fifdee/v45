@@ -1,0 +1,30 @@
+{% load extras %}
+<div id="storage-outer-form">
+    <form data-error="{{ storage_error }}"
+          class="storage-inner text-coolGray-500 font-medium text-base mb-4" onchange="submitStorageInnerForm();"
+          id="storage-inner-form" hx-post="{% url 'etsy_uploader:htmx_storage_form' %}"
+          hx-sync="this:replace"
+          hx-target="#storage-outer-form">
+
+        {{ paid_storage_form.non_field_errors }}
+
+        <div class="flex flex-wrap place-items-center">
+            <div class="">
+                {{ paid_storage_form.paid_storage.label_tag }}
+            </div>
+            <div class="px-3">
+                {{ paid_storage_form.paid_storage|add_class:"text-yellow-600" }}
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ paid_storage_form.name.errors }}</div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function submitStorageInnerForm() {
+        console.log("storage inner change");
+        htmx.trigger("#storage-inner-form", "submit");
+    }
+</script>
