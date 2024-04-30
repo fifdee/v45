@@ -32,7 +32,7 @@ class CreditsPackSerializer(serializers.ModelSerializer):
 class PaidStorageFileSerializer(serializers.ModelSerializer):
     class Meta:
         model = PaidStorageFile
-        fields = ['user_id', 'filename', 'size_in_mega_bytes', 'archive_password', 'listing_url']
+        fields = ['user', 'filename', 'size_in_mega_bytes', 'archive_password', 'listing_url']
 
     def create(self, validated_data):
         user_id = validated_data.get("user_id", None)
@@ -49,6 +49,6 @@ class PaidStorageFileSerializer(serializers.ModelSerializer):
             raise ValidationError("Size in mega bytes is required.")
         if listing_url is None:
             raise ValidationError("Listing URL is required.")
-        return PaidStorageFile.objects.create(user=User.objects.get(id=user_id), filename=filename,
+        return PaidStorageFile.objects.create(user=User.objects.get(id=int(user_id)), filename=filename,
                                               size_in_mega_bytes=size_in_mega_bytes, archive_password=archive_password,
                                               listing_url=listing_url)
