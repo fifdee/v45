@@ -36,7 +36,7 @@ class PaidStorageFileSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         user_id = validated_data.get("user_id", None)
-        filename = validated_data.get("file", None)
+        filename = validated_data.get("filename", None)
         size_in_mega_bytes = validated_data.get("size_in_mega_bytes", None)
         archive_password = validated_data.get("archive_password", None)
         listing_url = validated_data.get("listing_url", None)
