@@ -29,10 +29,12 @@ class CreditsPackSerializer(serializers.ModelSerializer):
             return CreditsPack.objects.create(credits_amount=credits_amount)
 
 
-class PaidStorageFileSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = PaidStorageFile
-        fields = ['user', 'filename', 'size_in_mega_bytes', 'archive_password', 'listing_url']
+class PaidStorageFileSerializer(serializers.Serializer):
+    user_id = serializers.IntegerField()
+    filename = serializers.CharField(max_length=255)
+    size_in_mega_bytes = serializers.IntegerField()
+    archive_password = serializers.CharField(max_length=255, required=False)
+    listing_url = serializers.URLField(max_length=255)
 
     def create(self, validated_data):
         user_id = validated_data.get("user_id", None)
@@ -40,15 +42,19 @@ class PaidStorageFileSerializer(serializers.ModelSerializer):
         size_in_mega_bytes = validated_data.get("size_in_mega_bytes", None)
         archive_password = validated_data.get("archive_password", None)
         listing_url = validated_data.get("listing_url", None)
-
-        if filename is None:
-            raise ValidationError("File is required.")
-        if user_id is None:
-            raise ValidationError("User id is required.")
-        if size_in_mega_bytes is None:
-            raise ValidationError("Size in mega bytes is required.")
-        if listing_url is None:
-            raise ValidationError("Listing URL is required.")
         return PaidStorageFile.objects.create(user=User.objects.get(id=int(user_id)), filename=filename,
                                               size_in_mega_bytes=size_in_mega_bytes, archive_password=archive_password,
                                               listing_url=listing_url)
+
+    def update(self, instance, validated_data):
+        user_id = validated_data.get("user_id", None)
+        user = User.objects.get(id=int(user_id))
+
+        instance.user = user if user else instance.user
+        instance.filename = validated_data.get('filename', instance.filename)
+        instance.size_in_mega_bytes = validated_data.get('size_in_mega_bytes', instance.size_in_mega_bytes)
+        instance.archive_password = validated_data.get('archive_password', instance.archive_password)
+        instance.listing_url = validated_data.get('listing_url', instance.listing_url)
+        instance.save()
+
+        return instance
