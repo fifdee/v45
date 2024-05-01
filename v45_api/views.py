@@ -8,7 +8,7 @@ from rest_framework_api_key.permissions import HasAPIKey
 from rest_framework import authentication, status
 from rest_framework.views import APIView
 
-from parent.models import CreditsPack
+from parent.models import CreditsPack, UserProfile
 from etsy_uploader.models import PaidStorageFile
 from .serializers import CreditsPackSerializer, PaidStorageFileSerializer
 
@@ -69,8 +69,9 @@ class ChargeForPaidStorage(APIView):
 
             # charge user for paid storage
             if cost_per_day > 0:
-                user['user'].credits -= cost_per_day
-                user['user'].save()
+                user_profile = UserProfile.objects.get(user=user['user'])
+                user_profile.credits -= cost_per_day
+                user_profile.save()
 
         print('total time - charge for paid storage: ', time.time() - t1)
 
