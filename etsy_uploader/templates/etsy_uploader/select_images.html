@@ -3,7 +3,7 @@
 <div class="flex flex-wrap w-full">
     <div onclick="show_images_on_server_modal_list('Select images for sale', ['Image Upscale', 'Seamless Pattern Maker', 'Pattern Repeater', 'Crop to common frame size', 'Background Remover'], 'no',
             '{% url 'etsy_uploader:perform_action' %}', '{% url 'etsy_uploader:get_images_from_server_chosen_option' %}', '{% url 'etsy_uploader:set_images_from_server_chosen_option' %}',
-            16);"
+            36);"
          id="show-images-on-server-element-2"
          class="w-full md:w-1/2"
     >
@@ -72,7 +72,7 @@
                     const image = new Image();
                     image.src = reader.result;
                     image.onload = function () {
-                        let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(4096, image);
+                        let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(5000, image);
 
                         const timestamp = new Date().getTime();
                         const image_base = get_base64_image(image, new_img_w, new_img_h, 0.9)
@@ -82,7 +82,7 @@
                         console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
                         console.log('Image size: ' + image_base.length / 1000 + 'KB');
 
-                        add_selected_image_to_input(image_base, thumbnail_base, thumbnail_base, hash, true, 16);
+                        add_selected_image_to_input(image_base, thumbnail_base, thumbnail_base, hash, true, 36);
 
                         // Process the next image in the queue
                         displaySelectedImages(files, index + 1);
