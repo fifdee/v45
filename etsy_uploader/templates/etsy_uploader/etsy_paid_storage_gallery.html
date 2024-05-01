@@ -1,0 +1,59 @@
+{% load static %}
+
+{% include 'hidden_loading.html' %}
+<div id="app_content_inner">
+    <div class="py-0 lg:py-5">
+        <section class="bg-white overflow-hidden"
+                 style="">
+            <div class="container px-4 mx-auto">
+                <div class="mx-1 mt-3">
+                    <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
+                        Digital art listing creator & uploader for Etsy - paid storage</h1>
+                    {#                    <span class="mb-0 font-heading text-coolGray-500 md:leading-15 text-md">(Your files in paid storage)</span>#}
+                    {% if is_authenticated %}
+                        <div id="process-switch">
+                            <div id="rpi"
+                                 onclick="abort_htmx('recently-processed-images-request');hide('app_content_inner');show('loading');"
+                                 class="text-md mt-2 p-1 text-coolGray-500 hover:text-yellow-500 cursor-pointer"
+                                 hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
+                                 hx-vals='{"is_authenticated": "true" }'
+                                 hx-target="#app_content">
+                                >> Go back to Digital art listing creator & uploader for Etsy
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-6">
+                        <h1 id="storage-info" class="mb-2 text-xl md:text-2xl font-bold mt-3"><span
+                                hx-post="{% url 'etsy_uploader:get_paid_storage_info' %}" hx-trigger="load"></span></h1>
+                        <p class="text-lg text-coolGray-500 font-bold mb-4 mt-5">Paid storage allows you to omit Etsy
+                            file size upload limits by keeping files on our servers. This way you may upload bundles of
+                            images without worrying about their quality after resizing. You may decide if you want to
+                            use paid storage every time you prepare new listing. If you select the option to use paid
+                            storage, Etsy digital product listing will include PDF file containing the link + password
+                            to a password-protected ZIP archive with your images selected for sale. Using paid storage
+                            will consume credits every day, based on the total size of your files. For example, if your
+                            files total size is 500 MB, you will be charged 1 credit per day. If your files total size
+                            is 20 GB (20000 MB), it will cost 40 credits per day. You may remove files from paid storage
+                            anytime, just make sure to remove Etsy listing bound to the file you wish to remove.</p>
+                    </div>
+
+                    <section class="bg-white py-4 justify-center align-center">
+                        <div id="recent"
+                             class="flex flex-wrap">
+
+
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="paid-storage-files-request"
+     hx-trigger="load"
+     hx-post="{% url 'etsy_uploader:htmx_show_paid_storage_files' 0 %}"
+     hx-vals='{"is_authenticated": {{ is_authenticated|lower }} }'
+     hx-target="#recent">
+</div>

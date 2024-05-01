@@ -8,6 +8,7 @@ import uuid
 import tracemalloc
 
 from asgiref.sync import sync_to_async
+from django.db.models import Sum
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.conf import settings
@@ -23,7 +24,7 @@ from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, e
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm
-from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions
+from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile
 from .utils import send_request, get_preset_form
 
 

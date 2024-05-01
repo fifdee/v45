@@ -1,8 +1,12 @@
+import time
+
+from django.db.models import Sum
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 from rest_framework_api_key.permissions import HasAPIKey
 from rest_framework import authentication, status
+from rest_framework.views import APIView
 
 from parent.models import CreditsPack
 from etsy_uploader.models import PaidStorageFile
@@ -43,3 +47,31 @@ class PaidStorageFileViewSet(ModelViewSet):
 
         return Response(serializer.data, status=status.HTTP_201_CREATED,
                         headers=headers)
+
+
+class ChargeForPaidStorage(APIView):
+    permission_classes = [HasAPIKey | IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        t1 = time.time()
+
+        my_result = 'ok'
+
+        # filter all users who have at least one paid storage file associated with them
+        users_with_paid_storage = PaidStorageFile.objects.values('user').distinct()
+        for user in users_with_paid_storage:
+            # get all paid storage files for this user
+            paid_storage_files = PaidStorageFile.objects.filter(user=user['user'])
+            # calculate total size of all paid storage files
+            total_size = paid_storage_files.aggregate(size_in_mega_bytes=Sum('size_in_mega_bytes'))
+            # calculate total cost for this user
+            cost_per_day = int(total_size['size_in_mega_bytes'] * 2 / 1000)
+
+            # charge user for paid storage
+            if cost_per_day > 0:
+                user['user'].credits -= cost_per_day
+                user['user'].save()
+
+        print('total time - charge for paid storage: ', time.time() - t1)
+
+        return Response(data={"result": my_result}, status=status.HTTP_200_OK)

@@ -1,6 +1,6 @@
 <div id="etsy-uploader-forms">
-    <h2 class="text-md md:text-lg font-medium text-coolGray-500 mb-2">{{ file_size_info }}</h2>
-{#    {% include 'etsy_uploader/etsy_form_paid_storage.html' %}#}
+    <h2 class="text-md md:text-lg font-medium {% if resize_value %}text-red-600{% else %}text-coolGray-500{% endif %} mb-2">{{ file_size_info }}</h2>
+    {% include 'etsy_uploader/etsy_form_paid_storage.html' %}
     {% include 'etsy_uploader/etsy_form_with_tags.html' %}
     {% include 'etsy_uploader/etsy_preview_images_forms.html' %}
 </div>

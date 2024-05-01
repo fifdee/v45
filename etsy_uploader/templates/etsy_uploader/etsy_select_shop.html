@@ -15,7 +15,6 @@
         </div>
 
         <div id="outer-remove-shop" class="inline-block">
-            {#            <div hx-post="{% url 'etsy_uploader:htmx_remove_shop' %}" hx-target="#outer-add-shop"#}
             <form id="inner-remove-shop" onclick="removeShop();"
                   hx-post="{% url 'etsy_uploader:htmx_remove_shop' %}" hx-target="#outer-add-shop"
                   class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer text-xs">
@@ -70,5 +69,7 @@
 
         htmx.trigger("#inner-remove-shop", "submit")
     }
+
+
 
 </script>

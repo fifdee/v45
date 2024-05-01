@@ -14,6 +14,7 @@ from django.shortcuts import render, redirect
 from django.template import TemplateDoesNotExist
 from django.forms import ModelForm
 
+from etsy_uploader.models import PaidStorageFile
 from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken, Redirection
 from django.conf import settings

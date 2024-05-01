@@ -1,0 +1,82 @@
+{% load static %}
+
+{% for paid_storage_file in paid_storage_files %}
+    <div class="paid-storage-files-request m-2 p-2 relative rounded-lg border-2 border-yellow-500 zoom-in-animation"
+         id="file-{{ paid_storage_file.id }}"
+    >
+        <div class="flex justify-center">
+            <table>
+                <tr>
+                    <td>File size: {{ paid_storage_file.size_in_mega_bytes }} MB</td>
+                </tr>
+                <tr>
+                    <td>Created: {{ paid_storage_file.created_at }}</td>
+                </tr>
+                <tr>
+                    <td>Password to archive: {{ paid_storage_file.archive_password }}</td>
+                </tr>
+                <tr>
+                    <td>Listing URL: <a href="{{ paid_storage_file.listing_url }}" target="_blank"><span
+                            class="text-yellow-600">listing bound to this file</span></a></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="flex justify-between mt-2 mx-4 relative zoom-in-animation">
+            <img onclick="removeFileFromPaidStorage({{ paid_storage_file.id }})"
+                 class="flex justify-start max-h-8 cursor-pointer mt-1 p-1" src="{% static 'images/trash.svg' %}"
+                 alt="delete"
+            >
+
+            <a class="flex justify-end mx-4" href="{{ paid_storage_file.archive_url }}"><img
+                    class="max-h-8 mt-1 p-1"
+                    src="{% static 'images/download.svg' %}"
+                    alt="download"></a>
+        </div>
+
+        {% if forloop.first %}
+            <div hx-post="{% url 'etsy_uploader:htmx_show_paid_storage_files' paid_storage_files_index %}"
+                 hx-target="#recent"
+                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }} }'
+                 hx-trigger="revealed" hx-swap="beforeend"></div>
+        {% endif %}
+    </div>
+{% empty %}
+    No more files in paid storage
+{% endfor %}
+
+<script>
+    function removeFileFromPaidStorage(file_id) {
+        if (!confirm("Are you sure you want to remove this file from paid storage? Make sure listing bound to this file is no longer available on Etsy or manually update files associated with the listing via Etsy dashboard.")) {
+            return;
+        }
+
+        const file = document.getElementById(`file-${file_id}`);
+        file.style.display = "none";
+
+        fetch("{% url 'etsy_uploader:delete_file' 0 %}".replace("0", file_id), {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": getCookie("csrftoken"),
+            },
+        }).then(response => {
+            if (response.ok) {
+                file.remove();
+
+                const storageInfo = document.getElementById("storage-info");
+                storageInfo.innerHTML = "";
+                const form = document.createElement("form");
+                form.setAttribute("hx-post", "{% url 'etsy_uploader:get_paid_storage_info' %}");
+                form.setAttribute("hx-target", "#storage-info");
+                form.setAttribute("hx-swap", "innerHTML");
+                storageInfo.appendChild(form);
+                htmx.process(form);
+                htmx.trigger(form, 'submit');
+
+            } else {
+                file.style.display = "block";
+                alert("Failed to remove file from paid storage");
+            }
+        });
+    }
+</script>

@@ -24,7 +24,7 @@ class EtsyPaidStorageForm(forms.ModelForm):
         model = EtsyUploaderOptions
         fields = ['paid_storage']
         labels = {
-            'paid_storage': 'Enable paid storage for this listing - images will be stored on our servers in original size and quality. Your listing will include PDF file with links to selected images. Cost: 2 credits per day per 1000 MB of storage, scaled accordingly to your usage.'
+            'paid_storage': 'Enable paid storage for this listing - images will be stored on our servers in original size and quality. Your listing will include PDF file with link and password to protected ZIP archive with selected images. Cost: 2 credits per day per 1000 MB (1 GB) of storage, scaled accordingly to your usage.'
         }
         widgets = {
             'paid_storage': forms.CheckboxInput()
