@@ -208,7 +208,7 @@ DATABASES = {
     }
 }
 DATABASES['default'] = DATABASES['debug' if DEBUG else 'production']
-DATABASES['default'] = DATABASES['production']
+# DATABASES['default'] = DATABASES['production']
 
 
 # Password validation
@@ -266,6 +266,7 @@ SESSION = boto3.Session(
     aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
 )
 S3_CLIENT = SESSION.client('s3')
+S3_CLIENT_ACCELERATED = SESSION.client('s3', config=boto3.session.Config(s3={'use_accelerate_endpoint': True}))
 
 LAMBDA_CLIENT = SESSION.client('lambda', region_name='us-east-1')
 AWS_DEFAULT_ACL = None
