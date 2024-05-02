@@ -1,6 +1,6 @@
 {% include 'etsy_uploader/etsy_paid_storage_info.html' %}
 
-<p class="text-md md:text-lg font-medium p-2">Your currently chosen Etsy shop: {{ shop_name }}. Select images you would like to sell for your new listing (maximum 36 images, 5000x5000 px).</p>
+<p class="text-md md:text-lg font-medium p-2">Your currently chosen Etsy shop: {{ shop_name }}. Select images you would like to sell for your new listing (maximum 25 images, 5000x5000 px).</p>
 {% if bonus_credits == 'yes' %}
     <p class="text-md md:text-lg font-medium p-2 text-yellow-600">You have just got bonus 250 credits for connecting new shop!</p>
     <div class="hidden" hx-target="#credits" hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load"></div>
