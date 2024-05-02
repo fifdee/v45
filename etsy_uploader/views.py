@@ -325,10 +325,13 @@ async def prepare_tags(request):
         file_size_info = await file_size_info
         try:
             file_size_info_message = file_size_info['result']
-            resize_value = file_size_info['resize_value']
+
         except KeyError:
             file_size_info_message = None
-            resize_value = None
+            print('file_size_info error:', file_size_info)
+            return HttpResponse('Oh no! One of your selected images did not upload successfully and could not be used. Please try again.')
+
+        resize_value = file_size_info.get('resize_value', None)
 
         print('result', result)
         print('file_size_info', file_size_info)

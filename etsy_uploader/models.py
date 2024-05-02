@@ -60,6 +60,9 @@ class EtsyToken(models.Model):
     shop_id = models.CharField(max_length=255, blank=True, null=True, default=uuid.uuid4)
     shop_name = models.CharField(max_length=255, blank=True, null=True, default='waiting for connection')
 
+    def __str__(self):
+        return f'{self.user_profile.user.email} - {self.shop_name} - {self.shop_id}'
+
 
 class EtsyPreset(models.Model):
     user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='etsy_preset')
