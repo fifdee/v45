@@ -231,17 +231,25 @@
     }
 
     function close_images_on_server_modal() {
-        let dialog = document.getElementById('images-on-server-modal');
-        dialog.close();
+        try {
+            let dialog = document.getElementById('images-on-server-modal');
+            dialog.close();
+        } catch (e) {
+
+        }
     }
 
     function close_images_on_server_modal_list() {
-        let dialog = document.getElementById('images-on-server-modal-list');
-        const search_input = document.getElementById('svg-search-form-input');
-        if (search_input) {
-            search_input.value = '';
+        try {
+            let dialog = document.getElementById('images-on-server-modal-list');
+            const search_input = document.getElementById('svg-search-form-input');
+            if (search_input) {
+                search_input.value = '';
+            }
+            dialog.close();
+        } catch (e) {
+
         }
-        dialog.close();
     }
 
     function show_base_modal(thumbnail_url, image_url, image_id) {
@@ -257,23 +265,25 @@
     }
 
     function close_base_modal() {
-        const modal_image = document.getElementById('modal-image');
-        modal_image.src = '';
+        try {
+            const modal_image = document.getElementById('modal-image');
+            modal_image.src = '';
 
-        const modal_download = document.getElementById('modal-download');
-        modal_download.href = '#';
+            const modal_download = document.getElementById('modal-download');
+            modal_download.href = '#';
 
-        const modal_trash_image = document.getElementById('modal-trash-image');
-        modal_trash_image.innerHTML = '';
+            const modal_trash_image = document.getElementById('modal-trash-image');
+            modal_trash_image.innerHTML = '';
 
-        const element = document.getElementById('htmx-trash-request');
-        if (element) {
-            htmx.trigger(element, 'htmx:abort')
-        }
+            const element = document.getElementById('htmx-trash-request');
+            if (element) {
+                htmx.trigger(element, 'htmx:abort')
+            }
 
-        let dialog = document.getElementById('base-modal');
-        if (dialog) {
+            let dialog = document.getElementById('base-modal');
             dialog.close();
+        } catch (e) {
+
         }
     }
 
@@ -306,11 +316,17 @@
             }
         }
 
-        // get #select-images
-        const select_images = document.getElementById('select-images');
-        if (select_images) {
-            // set chosen files as null
-            select_images.value = '';
+        clear_select_images();
+    }
+
+    function clear_select_images() {
+        try {
+            const select_images = document.getElementById('select-images');
+            if (select_images) {
+                select_images.value = '';
+            }
+        } catch (e) {
+
         }
     }
 

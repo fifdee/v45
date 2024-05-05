@@ -1,7 +1,8 @@
 <div id="process-switch">
     <div id="rpi" hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_paid_storage_gallery' %}"
          hx-target="#app_content"
-         onclick="show('loading');hide('app_content_inner');"
+         hx-vals='{"is_authenticated": "True"}'
+         onclick="show('loading');hide('app_content_inner');clear_select_images();"
          class="mt-2">Omit Etsy file size upload limits with paid storage. <span id="paid-storage-details"></span>
         <span
                 class="text-yellow-600 font-bold cursor-pointer">Check details</span>.

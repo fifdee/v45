@@ -1,115 +1,149 @@
 {% load static %}
 
 <script>
-    async function upload_image(file, args) {
+    async function fetchDataWithRetry() {
+        let retryCount = 0;
+        let error = null;
         const csrftoken = getCookie('csrftoken');
 
-        // Fetch the pre-signed post URL from your server
-        const response = await fetch('{% url "parent:get_presigned_url_for_upload" %}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrftoken
-            },
-            body: JSON.stringify({})
-        });
+        while (retryCount < 5) {
+            try {
+                const response = await fetch('{% url "parent:get_presigned_url_for_upload" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify({})
+                });
 
-        const s3Result = await response.json();
-        const {url, fields, download_url} = s3Result;
+                const s3Result = await response.json();
+                const {url, fields, download_url} = s3Result;
 
-        let formData = new FormData();
-
-        // Append necessary fields to the form data
-        Object.keys(fields).forEach(key => {
-            formData.append(key, fields[key]);
-        });
-
-        formData.append("file", file);
-
-        // Create an XMLHttpRequest object
-        const xhr = new XMLHttpRequest();
-
-        if (args['data']) {
-            args['data'].append(args['key'], download_url);
+                // Process s3Result or return it as needed
+                return {url, fields, download_url};
+            } catch (err) {
+                error = err;
+                retryCount++;
+                // wait 250 ms
+                await new Promise(resolve => setTimeout(resolve, 250));
+            }
         }
 
-        // Listen to the upload progress
-        xhr.upload.addEventListener('progress', (event) => {
-            if (event.lengthComputable) {
-                const percentComplete = (event.loaded / event.total) * 100;
+        // If all retries fail, throw an error with the last error information
+        throw new Error(`Failed after ${retryCount} retries. Last error: ${error}`);
+    }
 
-                if (args['el_id_progress']) {
-                    const el = document.getElementById(args['el_id_progress']);
-                    if (el){
-                        el.innerHTML = 'Uploading: ' + Math.round(percentComplete) + "%";
+
+    async function upload_image(file, args) {
+        try {
+            const {url, fields, download_url} = await fetchDataWithRetry();
+
+            let formData = new FormData();
+
+            // Append necessary fields to the form data
+            Object.keys(fields).forEach(key => {
+                formData.append(key, fields[key]);
+            });
+
+            formData.append("file", file);
+
+            // Create an XMLHttpRequest object
+            const xhr = new XMLHttpRequest();
+
+            if (args['data']) {
+                args['data'].append(args['key'], download_url);
+            }
+
+            // Listen to the upload progress
+            xhr.upload.addEventListener('progress', (event) => {
+                if (event.lengthComputable) {
+                    const percentComplete = (event.loaded / event.total) * 100;
+
+                    if (args['el_id_progress']) {
+                        const el = document.getElementById(args['el_id_progress']);
+                        if (el) {
+                            el.innerHTML = 'Uploading: ' + Math.round(percentComplete) + "%";
+                        }
                     }
                 }
-            }
-        });
+            });
 
-        // Listen to the upload completion
-        xhr.upload.addEventListener('load', () => {
-            if (args['el_id_progress']) {
-                const el = document.getElementById(args['el_id_progress'])
-                if (el){
-                    el.classList.add('hidden');
+            // Listen to the upload completion
+            xhr.upload.addEventListener('load', () => {
+                if (args['el_id_progress']) {
+                    const el = document.getElementById(args['el_id_progress'])
+                    if (el) {
+                        el.classList.add('hidden');
+                    }
+
                 }
 
-            }
-
-            if (args['to_invoke']) {
-                // invoke with delay
-                setTimeout(() => {
-                    args['to_invoke'](args['post_url'], args['data'], args['chosenImageForm'], args['imgElement']);
-                }, 50);
-            }
-
-            if (args['el']) {
-                if (args['key'] === 'thumbnail') {
-                    args['el'].dataset.thumbnail = download_url;
-                } else if (args['key'] === 'image') {
-                    args['el'].dataset.image = download_url;
+                if (args['to_invoke']) {
+                    // invoke with delay
+                    setTimeout(() => {
+                        args['to_invoke'](args['post_url'], args['data'], args['chosenImageForm'], args['imgElement']);
+                    }, 50);
                 }
-            }
+
+                if (args['el']) {
+                    if (args['key'] === 'thumbnail') {
+                        args['el'].dataset.thumbnail = download_url;
+                    } else if (args['key'] === 'image') {
+                        args['el'].dataset.image = download_url;
+                    }
+                }
+
+                if (args['remove-button']) {
+                    // remove event listener - when clicked abot xhr
+                    args['remove-button'].removeEventListener('click', function () {
+                        xhr.abort();
+                    });
+                }
+
+                // check if base64-loading is hidden
+                try {
+                    if (document.getElementById('base64-loading').classList.contains('hidden')) {
+                        if (check_if_all_images_are_uploaded()) {
+                            setTimeout(() => {
+                                show('create-pattern-button');
+                                show('etsy-uploader-preset');
+                            }, 50);
+                        }
+                    }
+                } catch (e) {
+
+                }
+            });
+
+            // Listen to any errors that occur during upload
+            xhr.upload.addEventListener('error', (error) => {
+                console.error('Upload error:', error);
+
+                if (args['el_id_progress']) {
+                    document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+                }
+            });
+
+            // Open the request with the presigned URL
+            xhr.open('POST', url, true);
+
+            // Send the FormData
+            xhr.send(formData);
 
             if (args['remove-button']) {
-                // remove event listener - when clicked abot xhr
-                args['remove-button'].removeEventListener('click', function () {
+                // add event listener - when clicked abot xhr
+                args['remove-button'].addEventListener('click', function () {
                     xhr.abort();
                 });
             }
 
-            // check if base64-loading is hidden
-            if (document.getElementById('base64-loading').classList.contains('hidden')) {
-                if (check_if_all_images_are_uploaded()) {
-                    setTimeout(() => {
-                        show('create-pattern-button');
-                        show('etsy-uploader-preset');
-                    }, 50);
-                }
-            }
-        });
-
-        // Listen to any errors that occur during upload
-        xhr.upload.addEventListener('error', (error) => {
-            console.error('Upload error:', error);
+        } catch (error) {
+            console.log(error);
 
             if (args['el_id_progress']) {
                 document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
             }
-        });
-
-        // Open the request with the presigned URL
-        xhr.open('POST', url, true);
-
-        // Send the FormData
-        xhr.send(formData);
-
-        if (args['remove-button']) {
-            // add event listener - when clicked abot xhr
-            args['remove-button'].addEventListener('click', function () {
-                xhr.abort();
-            });
         }
     }
 

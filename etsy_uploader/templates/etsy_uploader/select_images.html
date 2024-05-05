@@ -82,13 +82,17 @@
                         console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
                         console.log('Image size: ' + image_base.length / 1000 + 'KB');
 
-                        add_selected_image_to_input(image_base, thumbnail_base, thumbnail_base, hash, true, 25);
+                        try {
+                            add_selected_image_to_input(image_base, thumbnail_base, thumbnail_base, hash, true, 25);
 
-                        // Process the next image in the queue
-                        displaySelectedImages(files, index + 1);
-                        if (index === files.length - 1) {
-                            console.log('All images loaded')
-                            hide('base64-loading');
+                            // Process the next image in the queue
+                            displaySelectedImages(files, index + 1);
+                            if (index === files.length - 1) {
+                                console.log('All images loaded')
+                                hide('base64-loading');
+                            }
+                        } catch (e) {
+
                         }
                     };
                 };
