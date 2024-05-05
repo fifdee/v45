@@ -6,8 +6,6 @@
           hx-sync="this:replace"
           hx-target="#preset-outer-form">
 
-        {{ form.non_field_errors }}
-
         <div class="flex flex-wrap place-items-center">
             <div class="">
                 {{ form.name.label_tag }}
@@ -155,6 +153,8 @@
                 <div class="text-red-600">{{ form.tag13.errors }}</div>
             </div>
         </div>
+
+        <div class="text-red-600">{{ form.non_field_errors }}</div>
 
         <div class="flex flex-wrap place-items-center mt-2">
             <div>

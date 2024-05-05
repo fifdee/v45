@@ -125,6 +125,17 @@ async def htmx_preset_form(request):
                                     preset_form.add_error(tag,
                                                           "Only alphanumeric characters, spaces, and - ' ™ © ® are allowed")
 
+                    tags = [preset_form.cleaned_data[tag] for tag in
+                            ['tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
+                             'tag11', 'tag12', 'tag13']]
+                    tags = [tag.lower() for tag in tags if tag]
+                    for i in range(len(tags)):
+                        for j in range(len(tags)):
+                            if i != j and tags[i] == tags[j]:
+                                if not invalid:
+                                    invalid = True
+                                    preset_form.add_error(f'tag{j}', 'Tags must be unique')
+
                 if not invalid:
                     for char in preset_form.cleaned_data['title']:
                         if not char.isalnum() and char not in ['.', '?', ',', ';', '!', ':', '-', "'", '™', '©', '%',
@@ -329,7 +340,8 @@ async def prepare_tags(request):
         except KeyError:
             file_size_info_message = None
             print('file_size_info error:', file_size_info)
-            return HttpResponse('Oh no! One of your selected images did not upload successfully and could not be used. Please try again.')
+            return HttpResponse(
+                'Oh no! One of your selected images did not upload successfully and could not be used. Please try again.')
 
         resize_value = file_size_info.get('resize_value', None)
 
