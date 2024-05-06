@@ -1,0 +1,31 @@
+{% load static %}
+
+{% include 'hidden_loading.html' %}
+
+<div id="app_content_inner">
+    <div class="py-0 lg:py-5">
+        <section class="bg-white overflow-hidden"
+                 style="">
+            <div class="container px-4 mx-auto">
+                <div class="mx-1 mt-3">
+                    <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
+                        Mailing admin</h1>
+                    <div class="text-md px-1 text-coolGray-500"></div>
+                </div>
+            </div>
+        </section>
+        <section class="bg-white py-4">
+            <div id="" class="container px-4 mx-auto">
+                <div id="mail-form-content" hx-get="{% url 'mailing_admin:show' %}" hx-trigger="load">
+
+                </div>
+
+                <div id="base64-loading" class="hidden">
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

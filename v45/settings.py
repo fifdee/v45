@@ -110,6 +110,7 @@ INSTALLED_APPS = [
     'image_generator.apps.ImageGeneratorConfig',
     'etsy_uploader.apps.EtsyUploaderConfig',
     'image_crop.apps.ImageCropConfig',
+    'mailing_admin.apps.MailingAdminConfig',
 
     'allauth',
     'allauth.account',

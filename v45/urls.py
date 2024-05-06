@@ -50,4 +50,5 @@ urlpatterns = [
     path('listing-creator-for-etsy/', include('etsy_uploader.urls')),
     path('<template_folder>/<template_name>', specific_page, name='specific_page'),
     path('<app_name>/', specific_app, name='specific_app'),
+    path('mailing-admin/', include('mailing_admin.urls')),
 ]

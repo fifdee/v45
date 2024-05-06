@@ -1,0 +1,54 @@
+{% load extras %}
+
+<form class=""
+      id="send-mail-form" hx-post="{% url 'mailing_admin:send' %}" hx-target="#mail-form-content">
+
+    <div class="">
+        <span class="">
+            {{ form.email_from|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </span>
+    </div>
+    <div>
+        <div class="text-red-600">{{ form.email_from.errors }}</div>
+    </div>
+
+    <div class="mt-2">
+        <span class="">
+            {{ form.email_to|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </span>
+    </div>
+    <div>
+        <div class="text-red-600">{{ form.email_to.errors }}</div>
+    </div>
+
+    <div class="mt-2">
+        <span class="">
+            {{ form.subject|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </span>
+    </div>
+    <div>
+        <div class="text-red-600">{{ form.subject.errors }}</div>
+    </div>
+
+    <div class="mt-2">
+        <span class="">
+            {{ form.message|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" }}
+        </span>
+    </div>
+    <div>
+        <div class="text-red-600">{{ form.message.errors }}</div>
+    </div>
+
+
+    <button onclick="send_mail()" id="send-mail-button" class="mt-2 p-3 border border-2 border-yellow-500 rounded-lg">Submit</button>
+
+    {{ form.non_field_errors }}
+</form>
+
+<script>
+    function send_mail() {
+        const form = document.getElementById('send-mail-form');
+        htmx.process(form);
+        htmx.trigger(form, 'submit');
+    }
+</script>
