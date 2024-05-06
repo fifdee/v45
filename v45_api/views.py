@@ -16,7 +16,7 @@ from .serializers import CreditsPackSerializer, PaidStorageFileSerializer
 class CreditsPackViewSet(ModelViewSet):
     queryset = CreditsPack.objects.all()
     serializer_class = CreditsPackSerializer
-    permission_classes = [HasAPIKey | IsAuthenticated]
+    permission_classes = [HasAPIKey]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -50,7 +50,7 @@ class PaidStorageFileViewSet(ModelViewSet):
 
 
 class ChargeForPaidStorage(APIView):
-    permission_classes = [HasAPIKey | IsAuthenticated]
+    permission_classes = [HasAPIKey]
 
     def post(self, request, *args, **kwargs):
         t1 = time.time()
