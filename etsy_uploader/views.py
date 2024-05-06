@@ -124,7 +124,7 @@ async def htmx_preset_form(request):
                                     invalid = True
                                     preset_form.add_error(tag,
                                                           "Only alphanumeric characters, spaces, and - ' ™ © ® are allowed")
-
+                if not invalid:
                     tags = [preset_form.cleaned_data[tag] for tag in
                             ['tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
                              'tag11', 'tag12', 'tag13']]
