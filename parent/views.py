@@ -136,7 +136,7 @@ async def get_presigned_url_for_upload(request):
                                                       object_name,
                                                       Fields=fields,
                                                       Conditions=conditions,
-                                                      ExpiresIn=3600)
+                                                      ExpiresIn=14400)
 
             download_url = await sync_to_async(generate_private_s3_url)(filename, persistent=persistent)
 
@@ -222,7 +222,7 @@ def generate_private_s3_url(filename, persistent=True):
     return settings.S3_CLIENT.generate_presigned_url(
         "get_object",
         Params={"Bucket": s3_bucket, "Key": key, "ResponseContentDisposition": f"attachment; filename={filename}"},
-        ExpiresIn=7200  # URL expiration time in seconds
+        ExpiresIn=14400  # URL expiration time in seconds
     )
 
 
@@ -285,6 +285,8 @@ async def htmx_get_credits_cost(request, app_name):
             return HttpResponse(f'{usage_cost.cost} credits')
         except UsageCost.DoesNotExist:
             return HttpResponse('')
+
+    return HttpResponse('')
 
 
 async def htmx_get_user_email(request):
@@ -441,8 +443,8 @@ async def htmx_get_time_taken(request, app_name):
             return render(request, 'time_taken.html', {'average_time': average_time,
                                                        'minimum_time': minimum_time,
                                                        'maximum_time': maximum_time})
-        else:
-            return HttpResponse('')
+
+    return HttpResponse('')
 
 
 @sync_to_async
