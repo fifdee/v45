@@ -136,7 +136,7 @@ async def get_presigned_url_for_upload(request):
                                                       object_name,
                                                       Fields=fields,
                                                       Conditions=conditions,
-                                                      ExpiresIn=14400)
+                                                      ExpiresIn=172800)  # URL expiration time in seconds # 2 days
 
             download_url = await sync_to_async(generate_private_s3_url)(filename, persistent=persistent)
 
@@ -222,7 +222,7 @@ def generate_private_s3_url(filename, persistent=True):
     return settings.S3_CLIENT.generate_presigned_url(
         "get_object",
         Params={"Bucket": s3_bucket, "Key": key, "ResponseContentDisposition": f"attachment; filename={filename}"},
-        ExpiresIn=14400  # URL expiration time in seconds
+        ExpiresIn=172800  # URL expiration time in seconds # 2 days
     )
 
 
@@ -515,18 +515,22 @@ async def get_results_from_svgrepo(request):
             else:
                 def clear_svgrepo_ids():
                     request.session['svgrepo_ids'] = []
+
                 await sync_to_async(clear_svgrepo_ids)()
 
             response = requests.get(url)
 
             def get_svgrepo_ids():
                 return request.session['svgrepo_ids']
-            icons = [icon for icon in response.json()['icons'] if icon["id"] not in await sync_to_async(get_svgrepo_ids)()]
+
+            icons = [icon for icon in response.json()['icons'] if
+                     icon["id"] not in await sync_to_async(get_svgrepo_ids)()]
 
             icon_urls = [f'https://www.svgrepo.com/show/{icon["id"]}/{icon["slug"]}.svg' for icon in icons]
 
             def set_svgrepo_ids():
                 request.session['svgrepo_ids'] += [icon["id"] for icon in icons]
+
             await sync_to_async(set_svgrepo_ids)()
 
             output = []
