@@ -26,16 +26,7 @@
     {% if credits_added %}
         <div class="text-green-600">Added {{ credits_added }} credits!</div>
         <!-- Event snippet for zakup (dodany credits pack) conversion page -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id=AW-10892273199">
-            window.dataLayer = window.dataLayer || [];
-
-            function gtag() {
-                dataLayer.push(arguments);
-            }
-
-            gtag('js', new Date());
-            gtag('config', 'AW-10892273199');
-
+        <script>
             set_url('user-profile/successfully-added-credits')
             gtag('event', 'conversion', {
                 'send_to': 'AW-10892273199/HGMwCNL1sZAZEK_M68ko',
