@@ -5,16 +5,6 @@
 {% include 'base_head.html' %}
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="antialiased bg-body text-body font-body">
 
-<!-- Google tag (gtag.js) -->
-{#<script async src="https://www.googletagmanager.com/gtag/js?id=AW-10892273199"></script>#}
-{#<script>#}
-{#  window.dataLayer = window.dataLayer || [];#}
-{#  function gtag(){dataLayer.push(arguments);}#}
-{#  gtag('js', new Date());#}
-{##}
-{#  gtag('config', 'AW-10892273199');#}
-{#</script>#}
-
 {% include 'uuid.html' %}
 {% include 'js_snippets.html' %}
 {% include 'js_upload.html' %}
