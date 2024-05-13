@@ -9,7 +9,7 @@ from rest_framework import authentication, status
 from rest_framework.views import APIView
 
 from parent.models import CreditsPack, UserProfile
-from etsy_uploader.models import PaidStorageFile
+from etsy_uploader.models import PaidStorageFile, EtsyToken
 from .serializers import CreditsPackSerializer, PaidStorageFileSerializer
 
 
@@ -77,3 +77,12 @@ class ChargeForPaidStorage(APIView):
         print('total time - charge for paid storage: ', time.time() - t1)
 
         return Response(data={"result": my_result}, status=status.HTTP_200_OK)
+
+
+class GetShopIds(APIView):
+    permission_classes = [HasAPIKey]
+
+    def get(self, request, *args, **kwargs):
+        # get all shop ids from EtsyToken model
+        shop_ids = EtsyToken.objects.all().values_list('shop_id', flat=True)
+        return Response(data={"shop_ids": shop_ids}, status=status.HTTP_200_OK)

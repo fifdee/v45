@@ -14,7 +14,7 @@ from django.shortcuts import render, redirect
 from django.template import TemplateDoesNotExist
 from django.forms import ModelForm
 
-from etsy_uploader.models import PaidStorageFile
+from etsy_uploader.models import PaidStorageFile, EtsyToken
 from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken, Redirection
 from django.conf import settings
@@ -358,6 +358,17 @@ async def htmx_load_template(request, app_name, template_name):
         if context.get('is_authenticated'):
             if not await is_verified(request.user, True):
                 return render(request, 'account/verification_sent.html', context)
+
+        if template_name == 'user_profile':
+            profile = await get_user_profile(request.user)
+            tokens_count = await EtsyToken.objects.filter(user_profile=profile).acount()
+            tokens_waiting = await EtsyToken.objects.filter(user_profile=profile, shop_name__exact='waiting for connection').acount()
+
+            if tokens_count > 0 and (tokens_waiting != tokens_count):
+                connected_to_etsy = True
+            else:
+                connected_to_etsy = False
+            context['connected_to_etsy'] = connected_to_etsy
 
         template_name = template_name.replace('>', '/')
 

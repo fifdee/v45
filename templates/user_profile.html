@@ -11,6 +11,16 @@
                         <div>
                             <h3 class="mb-4 text-2xl md:text-3xl font-bold text-center">Logged in
                                 as: {{ request.user.email }}</h3>
+
+                            {% if not connected_to_etsy %}
+                                <h3 class="mb-4 text-lg md:text-xl font-bold text-center text-yellow-500 cursor-pointer"
+                                    hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
+                                    hx-target="#app_content"
+                                    hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
+                                    onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');
+                                    set_url('user-profile')">Connect your Etsy shop and get 250 free credits</h3>
+                            {% endif %}
+
                             <div class="flex flex-wrap justify-center">
                                 <div class="max-w-md text-center">
                                     <p hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load"
@@ -34,15 +44,21 @@
                             </div>
                         </div>
 
-                        <div class="mt-5 text-xl text-coolGray-500 text-center font-medium">Pay as you go. Credits do not expire.</div>
+                        <div class="mt-5 text-xl text-coolGray-500 text-center font-medium">Pay as you go. Credits do
+                            not expire.
+                        </div>
 
                         <div class="md:text-lg text-coolGray-500 font-medium grid gap-2 grid-cols-2 md:grid-cols-4 mt-2 mb-2">
                             <div class="m-1 p-1 rounded-lg border-2 border-yellow-500 text-center">
                                 <ul class="">
                                     <li>1000 credits pack</li>
                                     <li class="m-3">$ 1.99</li>
-                                    <li><a href="https://knv.gumroad.com/l/vxklk?wanted=true&email={{ request.user.email }}" target="_blank">&#10132; Get on Gumroad</a></li>
-                                    <li class="mt-2"><a href="https://toolsforsellers.etsy.com/listing/1663119845/v45org-1000-credits-pack-for-background" target="_blank">&#10132; Get on Etsy</a></li>
+                                    <li>
+                                        <a href="https://knv.gumroad.com/l/vxklk?wanted=true&email={{ request.user.email }}"
+                                           target="_blank">&#10132; Get on Gumroad</a></li>
+                                    <li class="mt-2"><a
+                                            href="https://toolsforsellers.etsy.com/listing/1663119845/v45org-1000-credits-pack-for-background"
+                                            target="_blank">&#10132; Get on Etsy</a></li>
                                     <li class="mt-2" hx-post=""></li>
                                 </ul>
                             </div>
@@ -53,8 +69,12 @@
                                     <li class="text-green-600">10% gratis</li>
                                     <li>total: <span class="text-yellow-500">2200 credits</span></li>
                                     <li class="m-3">$ 3.99</li>
-                                    <li><a href="https://knv.gumroad.com/l/ntlwge?wanted=true&email={{ request.user.email }}" target="_blank">&#10132; Get on Gumroad</a></li>
-                                    <li class="mt-2"><a href="https://toolsforsellers.etsy.com/listing/1663126841/v45org-2000-credits-pack-200-gratis-for" target="_blank">&#10132; Get on Etsy</a></li>
+                                    <li>
+                                        <a href="https://knv.gumroad.com/l/ntlwge?wanted=true&email={{ request.user.email }}"
+                                           target="_blank">&#10132; Get on Gumroad</a></li>
+                                    <li class="mt-2"><a
+                                            href="https://toolsforsellers.etsy.com/listing/1663126841/v45org-2000-credits-pack-200-gratis-for"
+                                            target="_blank">&#10132; Get on Etsy</a></li>
                                 </ul>
                             </div>
 
@@ -64,8 +84,12 @@
                                     <li class="text-green-600">20% gratis</li>
                                     <li>total: <span class="text-yellow-500">6000 credits</span></li>
                                     <li class="m-3">$ 9.99</li>
-                                    <li><a href="https://knv.gumroad.com/l/irxfda?wanted=true&email={{ request.user.email }}" target="_blank">&#10132; Get on Gumroad</a></li>
-                                    <li class="mt-2"><a href="https://toolsforsellers.etsy.com/listing/1648950472/v45org-5000-credits-pack-1000-gratis-for" target="_blank">&#10132; Get on Etsy</a></li>
+                                    <li>
+                                        <a href="https://knv.gumroad.com/l/irxfda?wanted=true&email={{ request.user.email }}"
+                                           target="_blank">&#10132; Get on Gumroad</a></li>
+                                    <li class="mt-2"><a
+                                            href="https://toolsforsellers.etsy.com/listing/1648950472/v45org-5000-credits-pack-1000-gratis-for"
+                                            target="_blank">&#10132; Get on Etsy</a></li>
                                 </ul>
                             </div>
 
@@ -75,13 +99,21 @@
                                     <li class="text-green-600">30% gratis</li>
                                     <li>total: <span class="text-yellow-500">13000 credits</span></li>
                                     <li class="m-3">$ 19.99</li>
-                                    <li><a href="https://knv.gumroad.com/l/khozq?wanted=true&email={{ request.user.email }}" target="_blank">&#10132; Get on Gumroad</a></li>
-                                    <li class="mt-2"><a href="https://toolsforsellers.etsy.com/listing/1648951308/v45org-10000-credits-pack-3000-gratis" target="_blank">&#10132; Get on Etsy</a></li>
+                                    <li>
+                                        <a href="https://knv.gumroad.com/l/khozq?wanted=true&email={{ request.user.email }}"
+                                           target="_blank">&#10132; Get on Gumroad</a></li>
+                                    <li class="mt-2"><a
+                                            href="https://toolsforsellers.etsy.com/listing/1648951308/v45org-10000-credits-pack-3000-gratis"
+                                            target="_blank">&#10132; Get on Etsy</a></li>
                                 </ul>
                             </div>
                         </div>
-                        <div class="text-md text-coolGray-500 text-center">Once you buy credits via Gumroad or Etsy, you will receive an e-mail with credits pack code.</div>
-                        <div class="text-md text-coolGray-500 text-center">Paste the code in the form above and click "Redeem".</div>
+                        <div class="text-md text-coolGray-500 text-center">Once you buy credits via Gumroad or Etsy, you
+                            will receive an e-mail with credits pack code.
+                        </div>
+                        <div class="text-md text-coolGray-500 text-center">Paste the code in the form above and click
+                            "Redeem".
+                        </div>
 
                         <div class="flex justify-center mt-4">
                             <a href="{% url 'account_logout' %}"
@@ -101,8 +133,12 @@
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-10892273199"></script>
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'AW-10892273199');
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+        dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+    gtag('config', 'AW-10892273199');
 </script>
