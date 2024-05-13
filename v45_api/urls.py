@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework import routers
 
-from v45_api.views import CreditsPackViewSet, PaidStorageFileViewSet, ChargeForPaidStorage, GetShopIds
+from v45_api.views import CreditsPackViewSet, PaidStorageFileViewSet, ChargeForPaidStorage, GetShopIds, VerifyEmails
 
 router = routers.DefaultRouter()
 router.register('credits-pack', CreditsPackViewSet)
@@ -11,4 +11,5 @@ urlpatterns = [
     path('', include(router.urls)),
     path('charge-for-paid-storage/', ChargeForPaidStorage.as_view()),
     path('get-shop-ids/', GetShopIds.as_view()),
+    path('verify-emails/', VerifyEmails.as_view()),
 ]

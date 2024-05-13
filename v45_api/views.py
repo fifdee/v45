@@ -1,5 +1,10 @@
+import asyncio
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 
+from asgiref.sync import async_to_sync
 from django.db.models import Sum
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -11,6 +16,7 @@ from rest_framework.views import APIView
 from parent.models import CreditsPack, UserProfile
 from etsy_uploader.models import PaidStorageFile, EtsyToken
 from .serializers import CreditsPackSerializer, PaidStorageFileSerializer
+from .verify_email import _verify_email
 
 
 class CreditsPackViewSet(ModelViewSet):
@@ -86,3 +92,26 @@ class GetShopIds(APIView):
         # get all shop ids from EtsyToken model
         shop_ids = EtsyToken.objects.all().values_list('shop_id', flat=True)
         return Response(data={"shop_ids": shop_ids}, status=status.HTTP_200_OK)
+
+
+class VerifyEmails(APIView):
+    permission_classes = [HasAPIKey]
+
+    def post(self, request, *args, **kwargs):
+        # get emails from request
+        emails = request.data.get('emails', [])
+        print(request.data)
+        print('emails to verify:', emails)
+
+        verified_emails = []
+        for email in emails:
+            if email:
+                verified_emails.append(async_to_sync(_verify_email)(email))
+            else:
+                verified_emails.append(None)
+
+        for i in range(len(emails)):
+            if not verified_emails[i]:
+                emails[i] = None
+
+        return Response(data={"emails": emails}, status=status.HTTP_200_OK)
