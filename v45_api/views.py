@@ -100,7 +100,6 @@ class VerifyEmails(APIView):
     def post(self, request, *args, **kwargs):
         # get emails from request
         emails = request.data.get('emails', [])
-        print(request.data)
         print('emails to verify:', emails)
 
         verified_emails = []
@@ -113,5 +112,7 @@ class VerifyEmails(APIView):
         for i in range(len(emails)):
             if not verified_emails[i]:
                 emails[i] = None
+
+        print('emails verified')
 
         return Response(data={"emails": emails}, status=status.HTTP_200_OK)
