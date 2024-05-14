@@ -20,7 +20,7 @@ class PatternMakerOptionsForm(forms.ModelForm):
             'selected_option_max_image_size': 'Max image size (% of pattern size)',
             'selected_option_rotation': 'Pasted image rotation',
             'selected_option_horizontal_flip': 'Horizontal flip',
-            'selected_option_svg_color': 'SVG color (applicable to black SVGs only)',
+            'selected_option_svg_color': 'SVG color (applicable to monocolor SVGs only)',
             'selected_option_background_color': 'Background color',
             'chosen_background_color': 'Pick your color',
         }

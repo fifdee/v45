@@ -34,6 +34,7 @@ class PatternMakerOptions(models.Model):
         ('white', 'white'),
         ('black', 'black'),
         ('pastel', 'random pastel'),
+        ('random', 'random (curated color palletes)'),
         ('chosen', 'chosen color'),
     ]
 
@@ -41,6 +42,7 @@ class PatternMakerOptions(models.Model):
         ('black', 'no change - black'),
         ('white', 'white'),
         ('pastel', 'random pastel'),
+        ('random', 'random (curated color palletes)'),
         ('chosen', 'chosen color'),
     ]
 
@@ -52,7 +54,7 @@ class PatternMakerOptions(models.Model):
     selected_option_horizontal_flip = models.CharField(max_length=100, choices=OPTIONS_HORIZONTAL_FLIP, default='allow')
 
     selected_option_svg_color = models.CharField(max_length=100, choices=OPTIONS_SVG_COLOR,
-                                                        default='pastel')
+                                                        default='random')
     chosen_svg_color = models.CharField(max_length=7, default='#000000')
 
     selected_option_background_color = models.CharField(max_length=100, choices=OPTIONS_BACKGROUND_COLOR, default='white')
