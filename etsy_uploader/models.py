@@ -129,12 +129,21 @@ class EtsyPreviewImage(models.Model):
         ("XanhMono", "XanhMono"),
     }
 
+    ShopIconOptions = {
+        ("none", "Do not include"),
+        ("top_left", "Top left"),
+        ("top_right", "Top right"),
+        ("bottom_left", "Bottom left"),
+        ("bottom_right", "Bottom right"),
+    }
+
     etsy_preset = models.ForeignKey(EtsyPreset, on_delete=models.CASCADE, related_name='preview_image')
     preview_number = models.IntegerField(default=1)
     type = models.CharField(max_length=30, choices=Types,
                             default='collage_squares')  # collage_squares, collage_rectangles, image, wall art mockup, tumbler mockup,
     watermark = models.BooleanField(default=True)
     watermark_text = models.CharField(max_length=30, default='preview')
+    shop_icon = models.CharField(max_length=30, choices=ShopIconOptions, default='none')
     line_1_text = models.CharField(max_length=80, blank=True, null=True)
     line_1_font_name = models.CharField(max_length=30, choices=Fonts, default='default')
     line_2_text = models.CharField(max_length=80, blank=True, null=True)
