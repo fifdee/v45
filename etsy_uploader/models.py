@@ -99,6 +99,7 @@ class EtsyPreset(models.Model):
 
 class EtsyPreviewImage(models.Model):
     Types = [
+        # ("custom_image", "Custom image"),
         ("image", "Single image"),
         ("collage_squares", "Collage of square images"),
         ("collage_rectangles", "Digital paper collage (seamless patterns only)"),
@@ -140,7 +141,7 @@ class EtsyPreviewImage(models.Model):
     etsy_preset = models.ForeignKey(EtsyPreset, on_delete=models.CASCADE, related_name='preview_image')
     preview_number = models.IntegerField(default=1)
     type = models.CharField(max_length=30, choices=Types,
-                            default='collage_squares')  # collage_squares, collage_rectangles, image, wall art mockup, tumbler mockup,
+                            default='collage_squares')
     watermark = models.BooleanField(default=True)
     watermark_text = models.CharField(max_length=30, default='preview')
     shop_icon = models.CharField(max_length=30, choices=ShopIconOptions, default='none')
@@ -154,6 +155,9 @@ class EtsyPreviewImage(models.Model):
     background_color = models.CharField(max_length=7, default='#000000')
     background_transparency = models.FloatField(default=0.5,
                                                 validators=[MinValueValidator(0.0), MaxValueValidator(0.9)])
+
+    bucket_name = models.CharField(max_length=40, blank=True, null=True)  # for custom images or PSD files
+    file_name = models.CharField(max_length=100, blank=True, null=True)  # for custom images or PSD files
 
     def __str__(self):
         return f'{self.etsy_preset.name} preview image, type: {self.type}, number: {self.preview_number}'
