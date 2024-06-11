@@ -20,29 +20,4 @@ class Migration(migrations.Migration):
             name='file_name',
             field=models.CharField(blank=True, max_length=100, null=True),
         ),
-        migrations.AlterField(
-            model_name='etsypreviewimage',
-            name='line_1_font_name',
-            field=models.CharField(choices=[('NewRocker', 'NewRocker'), ('BaiJamjuree', 'BaiJamjuree'), ('MouseMemoirs', 'MouseMemoirs'), ('BlackOpsOne', 'BlackOpsOne'), ('CaveatBrush', 'CaveatBrush'), ('default', 'default'), ('KaushanScript', 'KaushanScript'), ('SonsieOne', 'SonsieOne'), ('ClickerScript', 'ClickerScript'), ('ProtestRiot', 'ProtestRiot'), ('Yomogi', 'Yomogi'), ('Armata', 'Armata'), ('YatraOne', 'YatraOne'), ('RubikBeastly', 'RubikBeastly'), ('Mansalva', 'Mansalva'), ('XanhMono', 'XanhMono')], default='default', max_length=30),
-        ),
-        migrations.AlterField(
-            model_name='etsypreviewimage',
-            name='line_2_font_name',
-            field=models.CharField(choices=[('NewRocker', 'NewRocker'), ('BaiJamjuree', 'BaiJamjuree'), ('MouseMemoirs', 'MouseMemoirs'), ('BlackOpsOne', 'BlackOpsOne'), ('CaveatBrush', 'CaveatBrush'), ('default', 'default'), ('KaushanScript', 'KaushanScript'), ('SonsieOne', 'SonsieOne'), ('ClickerScript', 'ClickerScript'), ('ProtestRiot', 'ProtestRiot'), ('Yomogi', 'Yomogi'), ('Armata', 'Armata'), ('YatraOne', 'YatraOne'), ('RubikBeastly', 'RubikBeastly'), ('Mansalva', 'Mansalva'), ('XanhMono', 'XanhMono')], default='default', max_length=30),
-        ),
-        migrations.AlterField(
-            model_name='etsypreviewimage',
-            name='line_3_font_name',
-            field=models.CharField(choices=[('NewRocker', 'NewRocker'), ('BaiJamjuree', 'BaiJamjuree'), ('MouseMemoirs', 'MouseMemoirs'), ('BlackOpsOne', 'BlackOpsOne'), ('CaveatBrush', 'CaveatBrush'), ('default', 'default'), ('KaushanScript', 'KaushanScript'), ('SonsieOne', 'SonsieOne'), ('ClickerScript', 'ClickerScript'), ('ProtestRiot', 'ProtestRiot'), ('Yomogi', 'Yomogi'), ('Armata', 'Armata'), ('YatraOne', 'YatraOne'), ('RubikBeastly', 'RubikBeastly'), ('Mansalva', 'Mansalva'), ('XanhMono', 'XanhMono')], default='default', max_length=30),
-        ),
-        migrations.AlterField(
-            model_name='etsypreviewimage',
-            name='shop_icon',
-            field=models.CharField(choices=[('bottom_right', 'Bottom right'), ('none', 'Do not include'), ('top_right', 'Top right'), ('top_left', 'Top left'), ('bottom_left', 'Bottom left')], default='none', max_length=30),
-        ),
-        migrations.AlterField(
-            model_name='etsypreviewimage',
-            name='type',
-            field=models.CharField(choices=[('custom_image', 'Custom image'), ('image', 'Single image (selected for sale)'), ('collage_squares', 'Collage of square images'), ('collage_rectangles', 'Digital paper collage (seamless patterns only)'), ('wallart_mockup', 'Wall art mockup'), ('collage_ar', 'Collage of images with aspect ratios'), ('tumbler_mockup', 'Tumbler wrap mockup'), ('collage_original', 'Clipart collage'), ('tshirt_mockup', 'T-shirt mockup'), ('mug_mockup', 'Mug mockup')], default='collage_squares', max_length=30),
-        ),
     ]

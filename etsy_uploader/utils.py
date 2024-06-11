@@ -43,7 +43,15 @@ async def get_preset_form(preset_name, user_profile):
 
     preset_form = EtsyPresetForm(instance=preset)
     preview_image_instances = EtsyPreviewImage.objects.filter(etsy_preset=preset)
+
     preview_image_forms = await get_preview_forms(preview_image_instances)
+
+    if len(preview_image_forms) == 0:
+        print('No preview images found for preset, recreating defaults')
+        await create_preview_image_defaults(preset)
+        preview_image_instances = EtsyPreviewImage.objects.filter(etsy_preset=preset)
+        preview_image_forms = await get_preview_forms(preview_image_instances)
+
     await refresh_custom_json_links(preview_image_forms)
 
     return preset_form, preview_image_forms
