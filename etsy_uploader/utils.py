@@ -10,6 +10,23 @@ from django.templatetags.static import static
 from etsy_uploader.etsy_preset_defaults import get_preset_defaults, create_preview_image_defaults
 from etsy_uploader.forms import EtsyPresetForm, EtsyPreviewImageForm
 from etsy_uploader.models import EtsyPreset, EtsyPreviewImage
+from parent.utility_functions import get_filename_from_url
+from parent.views import generate_private_s3_url
+
+
+@sync_to_async
+def refresh_custom_json_links(preview_image_forms):
+    for form in preview_image_forms:
+        if form.instance.type == 'custom_image' or form.instance.type == 'custom_psd':
+            custom_json = form.instance.custom_json
+            if custom_json:
+                for el in custom_json:
+                    for key in el.keys():
+                        url = el[key]
+                        if url.startswith('http'):
+                            filename = get_filename_from_url(url)
+                            el[key] = generate_private_s3_url(filename, True)
+                            print('el[key]', el[key])
 
 
 @sync_to_async
@@ -27,6 +44,7 @@ async def get_preset_form(preset_name, user_profile):
     preset_form = EtsyPresetForm(instance=preset)
     preview_image_instances = EtsyPreviewImage.objects.filter(etsy_preset=preset)
     preview_image_forms = await get_preview_forms(preview_image_instances)
+    await refresh_custom_json_links(preview_image_forms)
 
     return preset_form, preview_image_forms
 

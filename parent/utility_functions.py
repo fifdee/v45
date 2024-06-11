@@ -153,9 +153,9 @@ def write_file(file, destination) -> None:
             out.write(chunk)
 
 
-async def create_image_from_url_save_to_db_filenames(image_url, thumbnail_url, user, app_name):
+async def create_image_from_url_save_to_db_filenames(image_url, thumbnail_url, user, app_name, type='processed'):
     from parent.models import UploadedImage
-    await UploadedImage.objects.acreate(user=user, type='processed', app_name=app_name,
+    await UploadedImage.objects.acreate(user=user, type=type, app_name=app_name,
                                         image_filename=get_filename_from_url(image_url),
                                         thumbnail_filename=get_filename_from_url(thumbnail_url))
 

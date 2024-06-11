@@ -4,7 +4,7 @@ from parent.views import htmx_show_recently_uploaded_or_processed_images, htmx_g
     htmx_load_template, \
     delete_image, htmx_credits_pack_code, htmx_get_credits_cost, htmx_get_time_taken, get_presigned_url_for_upload, \
     get_results_from_svgrepo, show_svg_search_form
-from parent.views_processing import perform_upload_only_generic
+from parent.views_processing import perform_save_to_db_only
 
 app_name = 'parent'
 
@@ -19,7 +19,7 @@ urlpatterns = [
     path('htmx-clear', htmx_clear, name='clear'),
     path('htmx-load-template/<app_name>/<template_name>', htmx_load_template, name='load_template'),
     path('htmx-get-time-taken/<app_name>', htmx_get_time_taken, name='get_time_taken'),
-    path('upload-only/<app_name>/<type>/', perform_upload_only_generic, name='perform_upload_only'),
+    path('save-only/<app_name>/<type>/', perform_save_to_db_only, name='perform_save_to_db_only'),
     path('get-presigned-url-for-upload/', get_presigned_url_for_upload, name='get_presigned_url_for_upload'),
     path('show-svg-search-form/', show_svg_search_form, name='show_svg_search_form'),
     path('get-results-from-svgrepo/', get_results_from_svgrepo, name='get_results_from_svgrepo'),

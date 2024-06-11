@@ -1,7 +1,7 @@
 {% load static %}
 
 <script>
-    async function fetchDataWithRetry() {
+    async function fetchDataWithRetry(persistent = false) {
         let retryCount = 0;
         let error = null;
         const csrftoken = getCookie('csrftoken');
@@ -14,7 +14,9 @@
                         'Content-Type': 'application/json',
                         'X-CSRFToken': csrftoken
                     },
-                    body: JSON.stringify({})
+                    body: JSON.stringify({
+                        'persistent': persistent,
+                    })
                 });
 
                 const s3Result = await response.json();
@@ -37,7 +39,7 @@
 
     async function upload_image(file, args) {
         try {
-            const {url, fields, download_url} = await fetchDataWithRetry();
+            const {url, fields, download_url} = await fetchDataWithRetry(args['persistent']);
 
             let formData = new FormData();
 
@@ -122,6 +124,17 @@
 
                 if (args['el_id_progress']) {
                     document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+                }
+            });
+
+            xhr.addEventListener('loadend', () => {
+                if (xhr.status !== 200 && xhr.status !== 204) {
+                    const errorText = xhr.responseText;
+                    console.error('Upload failed', xhr.status, xhr.statusText, errorText);
+
+                    if (args['el_id_progress']) {
+                        document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+                    }
                 }
             });
 

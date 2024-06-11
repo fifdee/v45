@@ -113,7 +113,10 @@ async def favicon_view(request):
 
 async def get_presigned_url_for_upload(request):
     if request.method == 'POST':
-        persistent = request.POST.get('persistent', False)
+        import json
+        post_data = json.loads(request.body.decode("utf-8"))
+        persistent = post_data.get('persistent', False)
+
         client = settings.S3_CLIENT_ACCELERATED
 
         s3_bucket = settings.AWS_STORAGE_TEMP_BUCKET_NAME
@@ -122,7 +125,7 @@ async def get_presigned_url_for_upload(request):
         object_name = f"uploaded_images/{filename}"
         if persistent:
             s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
-            object_name = f"media/{uuid.uuid4()}"
+            object_name = f"media/{filename}"
             client = settings.S3_CLIENT
 
         fields = {"acl": "public-read"}

@@ -214,13 +214,6 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         if not output_thumbnail_url:
             await lower_credits_of_user(request.user, -app_cost)
 
-            # tasks = []
-            # for uploaded_image in uploaded_images:
-            #     tasks.append(uploaded_image.adelete())
-            #
-            # for task in tasks:
-            #     await task
-
             return render(request, 'processing_error.html',
                           {'processing_error': 'Error occurred while processing image'})
 
@@ -234,32 +227,14 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                 output_thumbnail_urls.append(output_thumbnail_url[i])
                 output_image_urls.append(processed.get('output_image_url')[i])
 
-        # for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
-        #     t = threading.Thread(target=create_image_from_url_save_to_db_filenames,
-        #                             args=(output_image_url, output_thumbnail_url, request.user, app_name), daemon=True)
-        #     t.start()
-
         tasks = []
         for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
-            tasks.append(create_image_from_url_save_to_db_filenames(output_image_url, output_thumbnail_url, request.user, app_name))
+            tasks.append(
+                create_image_from_url_save_to_db_filenames(output_image_url, output_thumbnail_url, request.user,
+                                                           app_name))
 
         for task in tasks:
             await task
-
-
-
-    # if not store_uploaded:
-    #     tasks = []
-    #     for uploaded_image in uploaded_images:
-    #         tasks.append(uploaded_image.adelete())
-    #
-    #     for task in tasks:
-    #         await task
-    # else:
-    #     await sync_to_async(remove_if_already_uploaded)(request, content_thumbnails)
-
-        # prevents storing same image twice or more if using image selected from device another time
-        # example: go to pattern maker, select image from device, click create pattern twice
 
     print('Done processing action')
     t2 = time.time()
@@ -297,35 +272,51 @@ def remove_if_already_uploaded(request, content_thumbnails):
                 thumbnail['base_thumbnail_short']]
 
 
-async def perform_upload_only_generic(request, app_name, type):
-    print('perform_upload_only_generic')
+async def perform_save_to_db_only(request, app_name, type):
+    print('perform_save_only_generic')
     try:
         if request.method == 'POST':
             images = await get_images_list_from_post_request(request)
             thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
 
+            print('images: ', images)
+            print('thumbnails: ', thumbnails)
+
             res = await verify_images(images, thumbnails)
             if res.get('processing_error'):
+                print('processing_error: ', res.get('processing_error'))
                 return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
 
             uploaded_urls = []
             uploaded_images = []
+            content_thumbnails = []
+            uploaded_urls_thumbnails = []
 
-            await perform_upload(request, app_name, type, images, thumbnails, uploaded_urls, uploaded_images, [])
+            print('thumbnails: ', thumbnails)
+            await perform_upload(request, app_name, type, images, thumbnails, uploaded_urls, uploaded_images,
+                                 content_thumbnails, uploaded_urls_thumbnails)
 
-            context = {}
-            recently_processed_images = []
-            for uploaded_image in uploaded_images:
-                recently_processed_images.append({
-                    'id': uploaded_image.id,
-                    'thumbnail_name': uploaded_image.thumbnail.name,
-                    'image_url': await sync_to_async(generate_private_s3_url)(uploaded_image.image.name),
-                    'thumbnail_url': await sync_to_async(generate_private_s3_url)(uploaded_image.thumbnail.name),
-                    'fresh_upload': True,
-                })
-            context['recently_processed_images'] = recently_processed_images
+            tasks = []
+            for output_image_url, output_thumbnail_url in zip(uploaded_urls, uploaded_urls_thumbnails):
+                tasks.append(
+                    create_image_from_url_save_to_db_filenames(output_image_url, output_thumbnail_url, request.user,
+                                                               app_name, type))
 
-            return render(request, '10_uploaded_images.html', context)
+            for task in tasks:
+                await task
+
+            return render(request, 'processed_image.html',
+                          {
+                              'result_images': [
+                                  {
+                                      'output_thumbnail_url': uploaded_urls_thumbnails[i],
+                                      'output_image_url': uploaded_urls[i],
+                                      'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                                  } for i in range(len(uploaded_urls))
+                              ],
+                              'is_authenticated': True,
+                              'app_name': app_name,
+                          })
 
     except Exception as e:
         print(e)
@@ -390,7 +381,6 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
         content_thumbnail['uploaded_image'] = uploaded_image
 
         close_old_connections()
-
 
     tasks = []
     for content_img, content_thumbnail in zip(content_imgs, content_thumbnails):

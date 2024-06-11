@@ -77,7 +77,7 @@ class EtsyPreviewImageForm(forms.ModelForm):
         fields = ['etsy_preset', 'preview_number', 'type', 'watermark', 'watermark_text', 'shop_icon', 'line_1_text',
                   'line_1_font_name', 'line_2_text',
                   'line_2_font_name', 'line_3_text', 'line_3_font_name', 'font_color', 'background_color',
-                  'background_transparency']
+                  'background_transparency', 'custom_json']
         labels = {
             'type': 'Type of preview image',
             'watermark': 'Add watermark',

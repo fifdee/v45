@@ -25,7 +25,7 @@ from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defa
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile
-from .utils import send_request, get_preset_form
+from .utils import send_request, get_preset_form, refresh_custom_json_links
 
 
 async def perform_action(request):
@@ -169,12 +169,14 @@ async def htmx_preset_form(request):
 
 async def htmx_preview_form(request):
     print('htmx_preview_form')
+    print(request.POST)
     if request.method == "POST":
         if not await is_authenticated(request):
             return HttpResponse("You must be logged in.")
 
         try:
             preset_id = request.POST.get('etsy_preset')
+            text_open = request.POST.get('text_open', False)
             preset = await EtsyPreset.objects.aget(id=preset_id, user_profile=await get_user_profile(request.user))
             preview_number = request.POST.get('preview_number')
             preview_image = await EtsyPreviewImage.objects.aget(etsy_preset=preset, preview_number=preview_number)
@@ -193,6 +195,12 @@ async def htmx_preview_form(request):
                         invalid = True
                         preview_form.add_error('background_transparency', 'This value must be between 0 and 0.9')
 
+                    if preview_form.cleaned_data['type'] == 'custom_image' or preview_form.cleaned_data['type'] == 'custom_psd':
+                        print('custom_json:', preview_form.cleaned_data['custom_json'])
+                        if not preview_form.cleaned_data['custom_json'] or preview_form.cleaned_data['custom_json'] == '[]':
+                            invalid = True
+                            preview_form.add_error(None, 'You must choose at least one image (maximum 20).')
+
                     if not invalid:
                         print('valid')
                         preview_form.save()
@@ -203,8 +211,9 @@ async def htmx_preview_form(request):
 
                 return render(request, f'etsy_uploader/etsy_preview_images_form.html',
                               {'preview_form': preview_form, 'is_authenticated': True, 'preview_error': invalid,
-                               'open': True})
+                               'open': True, 'text_open': True if text_open.lower() == 'true' else False})
 
+            await refresh_custom_json_links([preview_form])
             return await sync_to_async(process_form)()
 
         except EtsyPreset.DoesNotExist:

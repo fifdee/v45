@@ -124,9 +124,7 @@
         dialog.showModal();
     }
 
-    function show_images_on_server_modal_list(main_text, included_in_selection, click_to_process, action_url, get_option_url, set_option_url, max_images_count = 10) {
-        {#get_results_from_svgrepo('apple');#}
-
+    function show_images_on_server_modal_list(main_text, included_in_selection, click_to_process, action_url, get_option_url, set_option_url, max_images_count = 10, persistent = false, section_id = 'chosen-images') {
         remove_content('modal-recent');
         remove_content('modal-text');
         document.getElementById('modal-main-text-list').innerHTML = main_text;
@@ -137,7 +135,7 @@
         form.classList.add('place-items-center', 'load-images-form');
         form.setAttribute('hx-target', '#modal-recent');
         form.setAttribute('hx-swap', 'beforeend');
-        form.setAttribute('hx-vals', `{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process":  "${click_to_process}", "perform_action_url": "${action_url}", "max_images_count": "${max_images_count}"}`);
+        form.setAttribute('hx-vals', `{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process":  "${click_to_process}", "perform_action_url": "${action_url}", "max_images_count": "${max_images_count}", "persistent": "${persistent}", "section_id": "${section_id}"}`);
 
         // create dropdown with options
         const select = document.createElement('select');
@@ -155,28 +153,41 @@
         form.appendChild(select);
 
         const csrftoken = getCookie('csrftoken');
-        fetch(get_option_url, {
-            method: 'GET',
-            headers: {
-                'X-CSRFToken': csrftoken,
-            },
-        }).then(response => {
-            if (response.ok) {
-                return response.json();
-            } else {
-                throw new Error('Server response was not ok.');
-            }
-        }).then(data => {
-            let saved_option = data['option'];
-            set_form_data(form, saved_option);
-            select.value = saved_option;
+
+        if (get_option_url !== '') {
+            fetch(get_option_url, {
+                method: 'GET',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                },
+            }).then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error('Server response was not ok.');
+                }
+            }).then(data => {
+                let saved_option = data['option'];
+                set_form_data(form, saved_option);
+                select.value = saved_option;
+                select.classList.remove('hidden');
+
+                htmx.process(form);
+                htmx.trigger(form, 'submit');
+            }).catch(error => {
+                console.error('There has been a problem with your fetch operation:', error);
+            });
+        } else {
+            set_form_data(form, included_in_selection[0])
+            select.value = included_in_selection[0];
             select.classList.remove('hidden');
 
-            htmx.process(form);
-            htmx.trigger(form, 'submit');
-        }).catch(error => {
-            console.error('There has been a problem with your fetch operation:', error);
-        });
+            function invoke_htmx() {
+                htmx.process(form);
+                htmx.trigger(form, 'submit');
+            }
+            setTimeout(invoke_htmx, 100);
+        }
 
         select.addEventListener('change', function () {
             hide('svg-search-form-container');
@@ -189,13 +200,16 @@
 
             let formData = new FormData();
             formData.append('option', `${select.value}`);
-            fetch(set_option_url, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': csrftoken
-                },
-                body: formData
-            });
+
+            if (set_option_url !== '') {
+                fetch(set_option_url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData
+                });
+            }
 
             // cancel all htmx requests
             htmx.trigger(form, 'htmx:abort')
@@ -227,6 +241,8 @@
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_generator' 'processed' '0' %}`);
         } else if (value === 'Crop to common frame size'){
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_crop' 'processed' '0' %}`);
+        } else if (value === 'Custom static image'){
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'custom_static_image' '0' %}`);
         }
     }
 
@@ -461,7 +477,7 @@
         document.getElementById(id_to_insert).prepend(chosenImageForm);
     }
 
-    async function add_selected_image_to_results(image_base, thumbnail_base, hash, post_url) {
+    async function add_selected_image_to_results(image_base, thumbnail_base, hash, post_url, results_id= '#results', persistent = false) {
 
         if (hash === undefined) {
             hash = await generateUniqueIdentifier();
@@ -481,7 +497,7 @@
         chosenImageForm.appendChild(uploadProgress);
 
         try {
-            document.querySelector('#results').appendChild(chosenImageForm);
+            document.querySelector(results_id).appendChild(chosenImageForm);
         } catch (e) {
             {#  In case someone tries to load many images and goes to another site during loading  #}
         }
@@ -497,7 +513,7 @@
                 const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
                 const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + uniq + '.' + thumbnail_extension);
 
-                await upload_image(thumbnail_file, {'data': data, 'key': 'thumbnail'})
+                await upload_image(thumbnail_file, {'data': data, 'key': 'thumbnail', 'persistent': persistent})
             } else {
                 data.append('thumbnail', thumbnail_base_or_url)
             }
@@ -516,6 +532,7 @@
                 await upload_image(image_file, {
                     'data': data,
                     'key': 'image',
+                    'persistent': persistent,
                     'el_id_progress': 'upload-progress-' + id,
                     'to_invoke': fetch_and_return,
                     'post_url': post_url,
@@ -533,8 +550,8 @@
         }
     }
 
-    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon = true, max_images_count = 10) {
-        const chosenImages = document.getElementById('chosen-images');
+    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon = true, max_images_count = 10, persistent = false, section_id = 'chosen-images') {
+        const chosenImages = document.getElementById(section_id);
         if (chosenImages.childElementCount >= max_images_count) {
             console.log('max images alert')
             const alert = document.createElement('div');
@@ -544,7 +561,7 @@
             alert.innerHTML = 'No more images allowed.';
             hide('create-pattern-button');
             hide('etsy-uploader-preset');
-            document.querySelector('#chosen-images').appendChild(alert);
+            document.getElementById(section_id).appendChild(alert);
             remove_element_delayed('max-images-alert', 2000)
 
             toggle_if_chosen();
@@ -565,14 +582,17 @@
         }
 
         // count number of child elements inside chosen-images
-        let next_image_id = document.getElementById('chosen-images').childElementCount + 1;
-        while (document.getElementById('chosen-image-' + next_image_id)) {
+        let next_image_id = document.getElementById(section_id).childElementCount + 1;
+        while (document.getElementById(section_id + '-' + next_image_id)) {
             next_image_id++;
         }
 
         const divElement = document.createElement('div');
-        divElement.classList.add('m-2', 'p-2', 'chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-        divElement.id = 'chosen-image-' + next_image_id;
+        divElement.classList.add('m-2', 'p-2', 'chosen-image', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+        if (section_id === 'chosen-images') {
+            divElement.classList.add('zoom-in-animation');
+        }
+        divElement.id = section_id + '-' + next_image_id;
         divElement.dataset.thumbnail = ''
         divElement.dataset.image = ''
         divElement.dataset.thumbnail_name = thumbnail_name
@@ -590,8 +610,11 @@
         const removeOverlayImg = document.createElement('img');
         removeOverlayImg.src = '{% static 'images/remove.svg' %}';
         removeOverlayImg.alt = 'remove';
-        removeOverlayImg.classList.add('max-h-8', 'zoom-in-animation', 'cursor-pointer');
-        removeOverlayImg.setAttribute('onclick', 'remove_input_image("chosen-image-' + next_image_id + '")');
+        removeOverlayImg.classList.add('max-h-8', 'cursor-pointer');
+        if (section_id === 'chosen-images') {
+            removeOverlayImg.classList.add('zoom-in-animation');
+        }
+        removeOverlayImg.setAttribute('onclick', 'remove_input_image("' + section_id + '-' + next_image_id + '")');
 
         if (image.startsWith('data:image')) {
             uploadProgress.innerHTML = 'Uploading';
@@ -602,13 +625,14 @@
 
             const thumbnail_extension = thumbnail.substring("data:image/".length, thumbnail.indexOf(";base64"));
             const thumbnail_file = dataURLtoFile(thumbnail, 'thumbnail' + '.' + thumbnail_extension);
-            upload_image(thumbnail_file, {'key': 'thumbnail', 'el': divElement})
+            upload_image(thumbnail_file, {'key': 'thumbnail', 'el': divElement, 'persistent': persistent})
 
             const image_extension = image.substring("data:image/".length, image.indexOf(";base64"));
             const image_file = dataURLtoFile(image, 'image' + '.' + image_extension);
             upload_image(image_file, {
                 'key': 'image',
                 'el': divElement,
+                'persistent': persistent,
                 'el_id_progress': 'upload-progress-' + id,
                 'remove-button': removeOverlayImg
             })
@@ -617,9 +641,11 @@
             divElement.dataset.image = image
 
             if (document.getElementById('base64-loading').classList.contains('hidden')) {
-                if (check_if_all_images_are_uploaded()) {
-                    show('create-pattern-button');
-                    show('etsy-uploader-preset');
+                if (section_id === 'chosen-images') {
+                    if (check_if_all_images_are_uploaded()) {
+                        show('create-pattern-button');
+                        show('etsy-uploader-preset');
+                    }
                 }
             }
         }
@@ -631,12 +657,12 @@
         divElement.appendChild(overlay);
 
         try {
-            document.querySelector('#chosen-images').appendChild(divElement);
+            document.getElementById(section_id).appendChild(divElement);
         } catch (e) {
             {#  In case someone tries to load many images and goes to another site during loading  #}
         }
 
-        if (document.getElementById('chosen-images').childElementCount > 5) {
+        if (document.getElementById(section_id).childElementCount > 5) {
             show('warning-part');
         }
     }
@@ -742,10 +768,10 @@
         });
     }
 
-    async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name, max_images_count = 10) {
+    async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name, max_images_count = 10, persistent = false, section_id = 'chosen-images') {
         const uniqueIdentifier = await generateUniqueIdentifier();
 
-        const chosenImages = document.getElementById('chosen-images');
+        const chosenImages = document.getElementById(section_id);
         for (let i = 0; i < chosenImages.childElementCount; i++) {
             if (chosenImages.children[i].dataset.thumbnail_name === thumbnail_name) {
                 remove_input_image(chosenImages.children[i].id);
@@ -753,11 +779,11 @@
             }
         }
 
-        add_selected_image_to_input(image_url, thumbnail_url, thumbnail_name, uniqueIdentifier, false, max_images_count);
+        add_selected_image_to_input(image_url, thumbnail_url, thumbnail_name, uniqueIdentifier, false, max_images_count, persistent, section_id);
     }
 
-    function toggle_if_chosen() {
-        let chosen_images = document.getElementById('chosen-images');
+    function toggle_if_chosen(section_id = 'chosen-images') {
+        let chosen_images = document.getElementById(section_id);
 
         if (!chosen_images){
             return;
@@ -806,8 +832,10 @@
             for (let i = 0; i < modal_recent_thumbnail_names.length; i++) {
                 if (chosen_images_thumbnail_names.includes(modal_recent_thumbnail_names[i])) {
                     show('check-' + modal_recent_thumbnail_names[i]);
+                    hide('delete-' + modal_recent_thumbnail_names[i]);
                 } else {
                     hide('check-' + modal_recent_thumbnail_names[i]);
+                    show('delete-' + modal_recent_thumbnail_names[i]);
                 }
             }
         }
@@ -885,6 +913,59 @@
         }
         return new File([u8arr], filename, {type: mime});
     }
+
+    function addCustomJsonToPreviewImageForm(previewNumber) {
+        const previewForm = document.querySelector('#preview-inner-form-' + previewNumber);
+
+        // add hidden input "custom_json" to form
+        const customJson = document.createElement('input');
+        customJson.type = 'hidden';
+        // value should consist of list of {'image': data-image, 'thumbnail': data-thumbnail} of div elements inside results-preview-x div
+        const customJsonArray = [];
+        const chosen_divs = document.querySelectorAll('#results-preview-' + previewNumber + ' div');
+
+        for (let i = 0; i < chosen_divs.length; i++) {
+            const chosen_div = chosen_divs[i];
+            // if chosen_div has "chosen-image" class
+            if (chosen_div.classList.contains('chosen-image')) {
+                const val = chosen_div.getAttribute('data-thumbnail');
+                if (val === null || val === undefined || val === '') {
+                    return false;
+                }
+                customJsonArray.push({
+                    'image': chosen_div.getAttribute('data-image'),
+                    'thumbnail': chosen_div.getAttribute('data-thumbnail')
+                });
+            }
+        }
+
+        customJson.value = JSON.stringify(customJsonArray);
+
+        // remove hidden input "custom_json" from form
+        const prevCustomJson = document.querySelector('input[name="custom_json"]');
+        if (prevCustomJson) {
+            prevCustomJson.remove();
+        }
+
+        customJson.name = 'custom_json';
+        previewForm.appendChild(customJson);
+
+        console.log(customJson.value);
+
+        return true;
+    }
+
+    function getFilenameFromUrl(url) {
+        // Create a URL object
+        const urlObject = new URL(url);
+
+        // Get the pathname from the URL object
+        const pathname = urlObject.pathname;
+
+        // Extract and return the basename from the pathname
+        return pathname.substring(pathname.lastIndexOf('/') + 1);
+    }
+
 
 
 </script>

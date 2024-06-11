@@ -99,7 +99,7 @@ class EtsyPreset(models.Model):
 
 class EtsyPreviewImage(models.Model):
     Types = [
-        # ("custom_image", "Custom image"),
+        ("custom_image", "Custom static image"),
         ("image", "Single image"),
         ("collage_squares", "Collage of square images"),
         ("collage_rectangles", "Digital paper collage (seamless patterns only)"),
@@ -156,8 +156,7 @@ class EtsyPreviewImage(models.Model):
     background_transparency = models.FloatField(default=0.5,
                                                 validators=[MinValueValidator(0.0), MaxValueValidator(0.9)])
 
-    bucket_name = models.CharField(max_length=40, blank=True, null=True)  # for custom images or PSD files
-    file_name = models.CharField(max_length=100, blank=True, null=True)  # for custom images or PSD files
+    custom_json = models.JSONField(blank=True, null=True)  # for custom images or PSD files (json string with list of image, thumnbail, psd filenames)
 
     def __str__(self):
         return f'{self.etsy_preset.name} preview image, type: {self.type}, number: {self.preview_number}'

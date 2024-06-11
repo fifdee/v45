@@ -12,22 +12,27 @@
                 add_selected_image_to_results('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', undefined,
                 '{{ perform_action_url }}');
             {% else %}
-                check_or_uncheck('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.thumbnail_name }}', '{{ max_images_count|default:10 }}');
-                toggle('check-{{ recently_processed_image.thumbnail_name }}');{% endif %}"
+                check_or_uncheck('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.thumbnail_name }}', '{{ max_images_count|default:10 }}', '{{ persistent|default:False }}', '{{ section_id|default:"chosen-images" }}');
+                toggle('check-{{ recently_processed_image.thumbnail_name }}');toggle('delete-{{ recently_processed_image.thumbnail_name }}');{% endif %}"
                  class="text-center cursor-pointer zoom-in-animation">
-                <img class="max-h-24" src="{{ recently_processed_image.thumbnail_url }}" alt="">
+                <img class="max-h-24 align-center" src="{{ recently_processed_image.thumbnail_url }}" alt="">
                 <img id="check-{{ recently_processed_image.thumbnail_name }}"
                      class="max-h-24 absolute top-1/2 left-1/2 z-10 transform -translate-x-1/2 -translate-y-1/2 hidden"
                      src="{% static 'images/check.png' %}"
-                     alt="check" onload="toggle_if_chosen()">
+                     alt="check" onload="toggle_if_chosen('{{ section_id|default:"chosen-images" }}')">
+
             </div>
         </div>
-
-        {% if forloop.first and not recently_processed_image.fresh_upload %}
-            {#            <div hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' app_name type recently_processed_image_index %}"#}
-            {#                 hx-target="#modal-recent"#}
-            {#                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process": "{{ click_to_process|default:'no' }}", "perform_action_url": "{{ perform_action_url }}", "max_images_count": "{{ max_images_count|default:10 }}" }'#}
-            {#                 hx-trigger="revealed" hx-swap="beforeend"></div>#}
+        {% if section_id != 'chosen-images' %}
+            <div id="delete-{{ recently_processed_image.thumbnail_name }}" class="flex justify-center mt-2 mx-4 relative zoom-in-animation">
+                <img hx-post="{% url 'parent:delete_image' recently_processed_image.id %}"
+                     hx-sync="#image-uploaded-{{ recently_processed_image.id }}:queue"
+                     hx-swap="None"
+                     class="flex justify-start max-h-8 cursor-pointer p-2" src="{% static 'images/trash.svg' %}"
+                     alt="delete"
+                     hx-on="htmx:beforeRequest:delete_thumbnail('image-uploaded-{{ recently_processed_image.id }}')"
+                >
+            </div>
         {% endif %}
     </div>
 {% empty %}
@@ -41,7 +46,7 @@
                 hx-post="{% url 'parent:htmx_show_recently_uploaded_or_processed_images' app_name type recently_processed_image_index %}"
                 hx-target="#modal-recent"
                 hx-swap="beforeend"
-                hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process": "{{ click_to_process|default:'no' }}", "perform_action_url": "{{ perform_action_url }}", "max_images_count": "{{ max_images_count|default:10 }}" }'
+                hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process": "{{ click_to_process|default:'no' }}", "perform_action_url": "{{ perform_action_url }}", "max_images_count": "{{ max_images_count|default:10 }}", "persistent": "{{ persistent|default:False }}", "section_id": "{{ section_id|default:'chosen-images' }}" }'
                 onclick="hide_class('svg-load-more-buttons')"
         >
             Load more

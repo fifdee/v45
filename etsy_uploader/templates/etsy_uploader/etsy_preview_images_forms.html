@@ -11,8 +11,10 @@
             <div class="flex flex-wrap place-items-center mt-2">
                 <div class="text-base text-coolGray-500">Info: maximum number of preview images for Etsy
                     listing
-                    is 10. Duplicated preview images will not be created. Font size for text on preview images is adaptive - it will be adjusted to fit the line.
-                    Keep in mind that preview images with collage type will be created only if there are at least 2 images selected for sale.
+                    is 10. Duplicated preview images will not be created. Font size for text on preview images is
+                    adaptive - it will be adjusted to fit the line.
+                    Keep in mind that preview images with collage type will be created only if there are at least 2
+                    images selected for sale.
                 </div>
             </div>
             {% for preview_form in preview_images_forms %}
@@ -31,5 +33,48 @@
     function submitPreviewInnerForm(num) {
         console.log("preview inner change");
         htmx.trigger(`#preview-inner-form-${num}`, "submit");
+    }
+</script>
+
+<script>
+    function resizeAndCompressPreviewImages(files, hash, preview_image_number) {
+        function displaySelectedImages(files, index) {
+            if (index < files.length) {
+                const file = files[index];
+                const reader = new FileReader();
+                reader.onload = function () {
+                    const image = new Image();
+                    image.src = reader.result;
+                    image.onload = function () {
+                        let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(2500, image);
+
+                        const timestamp = new Date().getTime();
+                        const image_base = get_base64_image(image, new_img_w, new_img_h, 0.8)
+                        const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 0.7)
+
+                        const time_taken = new Date().getTime() - timestamp;
+                        console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
+
+                        add_selected_image_to_input(image_base, thumbnail_base, thumbnail_base, hash, false, 20, true, `results-preview-${preview_image_number}`)
+
+
+                        // Process the next image in the queue
+                        displaySelectedImages(files, index + 1);
+                        if (index === files.length - 1) {
+                            console.log('All images loaded')
+                            hide('base64-loading');
+                        }
+                    };
+                };
+
+                reader.readAsDataURL(file);
+                console.log('Processing image ' + (index + 1) + ' of ' + files.length);
+            }
+        }
+
+        // Start the process with the first image
+        displaySelectedImages(files, 0);
+        console.log('Loading images...')
+        show('base64-loading');
     }
 </script>
