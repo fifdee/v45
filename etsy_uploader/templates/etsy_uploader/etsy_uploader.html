@@ -199,35 +199,12 @@
         chosenImagesForm.appendChild(presetNameInput);
 
         console.log('submitting form');
-        htmx.trigger(chosenImagesForm, 'submit');
+        htmx.process(chosenImagesForm);
     }
 </script>
 
 
 <script>
-    try {
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                mutation.addedNodes.forEach((node) => {
-                    if (node.classList && node.classList.contains('chosen-images-form')) {
-                        htmx.process(node);
-                    }
-                });
-            });
-        });
-
-        observer.observe(document.querySelector('#etsy-uploader-preset'), {
-            childList: true,
-        });
-
-        observer.observe(document.querySelector('#results'), {
-            childList: true,
-        });
-
-    } catch (e) {
-        console.log(e);
-    }
-
     try {
         const observer2 = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
