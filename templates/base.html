@@ -3,21 +3,9 @@
 <!DOCTYPE html>
 <html lang="en">
 {% include 'base_head.html' %}
-<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="antialiased bg-body text-body font-body">
 
-<script>
-    function checkBrowserCompatibility() {
-        console.log('Checking browser compatibility');
 
-        var browserName = bowser.getParser(window.navigator.userAgent).getBrowserName();
-        console.log('The current browser name is "' + browserName + '"');
-
-        if (browserName === 'Internet Explorer') {
-            window.location.href = '/incompatible-browser/';
-        }
-    }
-    checkBrowserCompatibility();
-</script>
+<body onload="checkBrowserCompatibility()" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="antialiased bg-body text-body font-body">
 
 {% include 'uuid.html' %}
 {% include 'js_snippets.html' %}

@@ -15,5 +15,21 @@
     <script src="https://unpkg.com/htmx.org@1.9.6"></script>
     <script src="{% static 'js/image-blob-reduce.min.js' %}"></script>
     <script src="https://js.sentry-cdn.com/cdc6ae14cc0d76bc4246906bbc2eff00.min.js" crossorigin="anonymous"></script>
-    <script src="https://unpkg.com/bowser@2.11.0"></script>
+    <script src="https://unpkg.com/bowser@2.11.0" defer></script>
+    <script defer>
+        function checkBrowserCompatibility() {
+            try {
+                console.log('Checking browser compatibility');
+
+                var browserName = bowser.getParser(window.navigator.userAgent).getBrowserName();
+                console.log('The current browser name is "' + browserName + '"');
+
+                if (browserName === 'Internet Explorer') {
+                    window.location.href = '/incompatible-browser/';
+                }
+            } catch (e) {
+                window.location.href = '/incompatible-browser/';
+            }
+        }
+    </script>
 </head>
