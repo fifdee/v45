@@ -7,11 +7,13 @@
 
 <script>
     function checkBrowserCompatibility() {
-        console.log('Checking browser compatibility')
-        console.log(`The current browser name is "${bowser.getParser(window.navigator.userAgent).getBrowserName()}"`);
+        console.log('Checking browser compatibility');
 
-        if (bowser.getParser(window.navigator.userAgent).getBrowserName() === 'Internet Explorer') {
-            window.href = '/incompatible-browser/';
+        var browserName = bowser.getParser(window.navigator.userAgent).getBrowserName();
+        console.log('The current browser name is "' + browserName + '"');
+
+        if (browserName === 'Internet Explorer') {
+            window.location.href = '/incompatible-browser/';
         }
     }
     checkBrowserCompatibility();
