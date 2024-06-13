@@ -12,19 +12,6 @@
 </button>
 
 <script>
-    function hideOrShowCreateListingButton() {
-        show('create-listing-button');
-        const presetInnerForm = document.getElementById('preset-inner-form');
-
-        for (let i = 1; i <= 10; i++) {
-            const previewInnerForm = document.getElementById('preview-inner-form-' + i);
-            if (presetInnerForm.dataset.error === 'True' || previewInnerForm.dataset.error === 'True') {
-                hide('create-listing-button');
-                return;
-            }
-        }
-    }
-
     try {
         const observer_forms = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {

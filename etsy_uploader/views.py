@@ -545,7 +545,10 @@ async def etsy_sends_code(request):
             print(f'no user profile id in state: {e}')
 
         def set_upr():
-            request.session['upr'] = user_profile_id
+            try:
+                request.session['upr'] = user_profile_id
+            except Exception as e:
+                print(f'error setting user profile id: {e}')
 
         await sync_to_async(set_upr)()
 
@@ -555,7 +558,7 @@ async def etsy_sends_code(request):
                 user_profile = await UserProfile.objects.aget(id=user_profile_id)
             except Exception as e:
                 print(f'error getting user profile: {e}')
-                return render(request, "etsy_uploader/etsy_code.html", context={"error": "Error getting user profile"})
+                return render(request, "etsy_uploader/etsy_code.html", context={"error": "Error getting user profile. Please try using newer web browser."})
 
         try:
             etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile, state=state)

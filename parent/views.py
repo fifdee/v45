@@ -569,3 +569,7 @@ async def get_results_from_svgrepo(request):
     except Exception as e:
         print(e)
         return HttpResponse('Error getting results from svgrepo')
+
+
+def incompatible_browser(request):
+    return render(request, 'browser_not_compatible.html')

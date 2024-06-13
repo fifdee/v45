@@ -966,6 +966,34 @@
         return pathname.substring(pathname.lastIndexOf('/') + 1);
     }
 
+    function hideOrShowCreateListingButton() {
+        show('create-listing-button');
+        const presetInnerForm = document.getElementById('preset-inner-form');
+
+        for (let i = 1; i <= 10; i++) {
+            const previewInnerForm = document.getElementById('preview-inner-form-' + i);
+            if (presetInnerForm.dataset.error === 'True' || previewInnerForm.dataset.error === 'True') {
+                hide('create-listing-button');
+                return;
+            }
+        }
+    }
+
+    function checkBrowserCompatibility() {
+        let compatible = true;
+        let ua = window.navigator.userAgent;
+        let msie = ua.indexOf('MSIE '); // Detect older versions of IE (<=10)
+        let trident = ua.indexOf('Trident/'); // Detect IE 11
+
+        if (msie > 0 || trident > 0) {
+            compatible = false;
+        }
+
+        if (!compatible){
+            // redirect to /incompatible-browser/
+            window.location.href = '/incompatible-browser/';
+        }
+    }
 
 
 </script>

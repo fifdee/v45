@@ -17,11 +17,12 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from parent.views import home, reload, robots_txt_view, favicon_view, specific_page, specific_app, privacy_policy, \
-    terms_of_use, user_profile, login, signup, reset_password, reload_profile, how_to_make_money, redirection
+    terms_of_use, user_profile, login, signup, reset_password, reload_profile, how_to_make_money, redirection, incompatible_browser
 from parent.utility_functions import send_email_confirmation
 
 urlpatterns = [
     path('', home, name='home'),
+    path('incompatible-browser/', incompatible_browser, name='incompatible_browser'),
     path('api/', include('v45_api.urls')),
     path('rdr/<name>', redirection, name='redirection'),
     path('rdr/<name>/', redirection, name='redirection'),
