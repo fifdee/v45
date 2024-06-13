@@ -11,10 +11,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="{% static 'css/custom.css' %}">
-    <script src="{% static 'js/main.js' %}"></script>
-    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
-    <script src="{% static 'js/image-blob-reduce.min.js' %}"></script>
-    <script src="https://js.sentry-cdn.com/cdc6ae14cc0d76bc4246906bbc2eff00.min.js" crossorigin="anonymous"></script>
     <script src="https://unpkg.com/bowser@2.11.0" defer></script>
     <script defer>
         function checkBrowserCompatibility() {
@@ -32,7 +28,7 @@
                 }
 
                 var minimumVersions = {
-                    'chrome': 64,                      // Chrome 64 was released in January 2018
+                    'chrome': 80,                      // Chrome 80 was released in February 2020
                     'firefox': 58,                     // Firefox 58 was released in January 2018
                     'safari': 11.1,                    // Safari 11.1 was released in March 2018
                     'edge': 16,                        // Edge 16 was released in October 2017
@@ -62,4 +58,8 @@
             }
         }
     </script>
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+    <script src="{% static 'js/image-blob-reduce.min.js' %}"></script>
+    <script src="https://js.sentry-cdn.com/cdc6ae14cc0d76bc4246906bbc2eff00.min.js" crossorigin="anonymous"></script>
 </head>
