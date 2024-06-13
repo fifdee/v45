@@ -5,6 +5,18 @@
 {% include 'base_head.html' %}
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="antialiased bg-body text-body font-body">
 
+<script>
+    function checkBrowserCompatibility() {
+        console.log('Checking browser compatibility')
+        console.log(`The current browser name is "${bowser.getParser(window.navigator.userAgent).getBrowserName()}"`);
+
+        if (bowser.getParser(window.navigator.userAgent).getBrowserName() === 'Internet Explorer') {
+            window.href = '/incompatible-browser/';
+        }
+    }
+    checkBrowserCompatibility();
+</script>
+
 {% include 'uuid.html' %}
 {% include 'js_snippets.html' %}
 {% include 'js_upload.html' %}
@@ -17,17 +29,4 @@
 
 </body>
 </html>
-
-<script>
-    function checkBrowserCompatibility() {
-        console.log('Checking browser compatibility')
-        const browser = bowser.getParser(window.navigator.userAgent);
-        console.log(`The current browser name is "${browser.getBrowserName()}"`);
-
-        if (browser.getBrowserName() === 'Internet Explorer') {
-            window.href = '/incompatible-browser/';
-        }
-    }
-    checkBrowserCompatibility();
-</script>
 
