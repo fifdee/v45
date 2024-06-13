@@ -20,6 +20,7 @@
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="library" name="htmx.org" level="application" />
     <orderEntry type="library" name="cdc6ae14cc0d76bc4246906bbc2eff00" level="application" />
+    <orderEntry type="library" name="bowser" level="application" />
   </component>
   <component name="TemplatesService">
     <option name="TEMPLATE_CONFIGURATION" value="Django" />

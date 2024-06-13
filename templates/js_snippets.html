@@ -979,21 +979,5 @@
         }
     }
 
-    function checkBrowserCompatibility() {
-        let compatible = true;
-        let ua = window.navigator.userAgent;
-        let msie = ua.indexOf('MSIE '); // Detect older versions of IE (<=10)
-        let trident = ua.indexOf('Trident/'); // Detect IE 11
-
-        if (msie > 0 || trident > 0) {
-            compatible = false;
-        }
-
-        if (!compatible){
-            // redirect to /incompatible-browser/
-            window.location.href = '/incompatible-browser/';
-        }
-    }
-
 
 </script>

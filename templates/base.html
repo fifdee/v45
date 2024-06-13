@@ -19,6 +19,15 @@
 </html>
 
 <script>
+    function checkBrowserCompatibility() {
+        console.log('Checking browser compatibility')
+        const browser = bowser.getParser(window.navigator.userAgent);
+        console.log(`The current browser name is "${browser.getBrowserName()}"`);
+
+        if (browser.getBrowserName() === 'Internet Explorer') {
+            window.href = '/incompatible-browser/';
+        }
+    }
     checkBrowserCompatibility();
 </script>
 
