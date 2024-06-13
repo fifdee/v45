@@ -19,15 +19,45 @@
     <script defer>
         function checkBrowserCompatibility() {
             try {
-                console.log('Checking browser compatibility');
+                var browser = bowser.getParser(window.navigator.userAgent);
+                var browserName = browser.getBrowserName();
+                var browserVersion = browser.getBrowserVersion();
 
-                var browserName = bowser.getParser(window.navigator.userAgent).getBrowserName();
                 console.log('The current browser name is "' + browserName + '"');
+                console.log('The current browser version is "' + browserVersion + '"');
 
                 if (browserName === 'Internet Explorer') {
                     window.location.href = '/incompatible-browser/';
+                    return;
+                }
+
+                var minimumVersions = {
+                    'chrome': 64,                      // Chrome 64 was released in January 2018
+                    'firefox': 58,                     // Firefox 58 was released in January 2018
+                    'safari': 11.1,                    // Safari 11.1 was released in March 2018
+                    'edge': 16,                        // Edge 16 was released in October 2017
+                    'opera': 50,                       // Opera 50 was released in January 2018
+                    'samsung_internet': 6.4,           // Samsung Internet 6.4 was released in April 2018
+                    'uc': 12.13,                       // UC Browser 12.13 was released in December 2018
+                    'firefox_mobile': 58,              // Firefox Mobile 58 was released in January 2018
+                    'chrome_mobile': 64,               // Chrome Mobile 64 was released in January 2018
+                    'safari_mobile': 11.3,             // Safari Mobile 11.3 was released in March 2018
+                    'brave': 1,                         // Brave 1.0 was released in November 2019
+                    'vivaldi': 1.14                     // Vivaldi 1.14 was released in January 2018
+                };
+
+                var alias = browser.getBrowserName().toLowerCase();
+                var version = parseFloat(browserVersion);
+                var minimumVersion = minimumVersions[alias];
+
+                if (minimumVersion && version < minimumVersion) {
+                    console.warn('Browser version is below minimum required:', browserName + ' ' + browserVersion);
+                    window.location.href = '/incompatible-browser/';
+                } else {
+                    console.log('Browser is compatible:', browserName + ' ' + browserVersion);
                 }
             } catch (e) {
+                console.error('Error checking browser compatibility:', e);
                 window.location.href = '/incompatible-browser/';
             }
         }
