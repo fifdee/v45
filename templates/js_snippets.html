@@ -1086,5 +1086,13 @@
         }
     }
 
+    function deactivateElement(elemend_id) {
+        const element = document.getElementById(elemend_id);
+        if (element) {
+            element.style.opacity = '0.5';
+            element.style.pointerEvents = 'none';
+        }
+    }
+
 
 </script>

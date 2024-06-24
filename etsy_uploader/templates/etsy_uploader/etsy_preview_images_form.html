@@ -15,7 +15,7 @@
             <div class="mt-2 flex flex-wrap w-full">
                 <div onclick="show_images_on_server_modal_list('Select static image for preview image', ['Custom static image'], 'no',
                         '', '', '', 20, true, 'results-preview-{{ preview_form.preview_number.value }}');"
-                     id="show-images-on-server-element"
+                     id="show-images-on-server-element-{{ preview_form.preview_number.value }}"
                      class="w-full md:w-1/2"
                 >
                     <div class="">
@@ -36,7 +36,7 @@
                 </div>
 
                 <div onclick="set_value('select-image-preview-{{ preview_form.preview_number.value }}', '')"
-                     class="w-full md:w-1/2">
+                     class="w-full md:w-1/2" id="select-image-preview-container-{{ preview_form.preview_number.value }}">
                     <div class="">
                         <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
                             <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
@@ -93,6 +93,10 @@
                     fileInput.addEventListener('change', async (event) => {
                         const selectedFiles = event.target.files;
                         const uniqueIdentifier = await generateUniqueIdentifier();
+
+                        deactivateElement('show-images-on-server-element-{{ preview_form.preview_number.value }}');
+                        deactivateElement('select-image-preview-container-{{ preview_form.preview_number.value }}');
+
                         resizeAndCompressPreviewImages(selectedFiles, uniqueIdentifier, '{{ preview_form.preview_number.value }}');
                     });
                 } catch (e) {
@@ -207,7 +211,7 @@
             <div class="mt-2 flex flex-wrap w-full">
                 <div onclick="show_images_on_server_modal_list('Select PSD file to generate preview image', ['Custom PSD file'], 'no',
                         '', '', '', 20, true, 'results-preview-{{ preview_form.preview_number.value }}');"
-                     id="show-images-on-server-element"
+                     id="show-psd-on-server-element-{{ preview_form.preview_number.value }}"
                      class="w-full md:w-1/2"
                 >
                     <div class="">
@@ -228,7 +232,7 @@
                 </div>
 
                 <div onclick="set_value('select-psd-preview-{{ preview_form.preview_number.value }}', '')"
-                     class="w-full md:w-1/2">
+                     class="w-full md:w-1/2" id="select-psd-preview-container-{{ preview_form.preview_number.value }}">
                     <div class="">
                         <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
                             <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
@@ -294,6 +298,9 @@
                     fileInput.addEventListener('change', async (event) => {
                         const selectedFiles = event.target.files;
                         const uniqueIdentifier = await generateUniqueIdentifier();
+
+                        deactivateElement('show-psd-on-server-element-{{ preview_form.preview_number.value }}');
+                        deactivateElement('select-psd-preview-container-{{ preview_form.preview_number.value }}');
 
                         add_selected_image_to_input(null, null, null, uniqueIdentifier, false, 20, false, 'results-preview-{{ preview_form.preview_number.value }}', selectedFiles[0], null);
                     });
