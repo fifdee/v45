@@ -54,7 +54,7 @@ class EtsyPresetForm(forms.ModelForm):
             'tag12': 'Tag 12',
             'tag13': 'Tag 13',
             'description': 'Description',
-            'price': 'Price',
+            'price': 'Price (your shop currency)',
             # 'taxonomy_id': 'Taxonomy ID (numeric ID of the category)',
             'should_auto_renew': 'Auto renew listing',
             # 'when_made': 'When made',

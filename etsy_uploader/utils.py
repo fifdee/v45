@@ -17,7 +17,7 @@ from parent.views import generate_private_s3_url
 @sync_to_async
 def refresh_custom_json_links(preview_image_forms):
     for form in preview_image_forms:
-        if form.instance.type == 'custom_image' or form.instance.type == 'custom_psd':
+        if form.instance.type == 'custom_image' or form.instance.type == 'psd':
             custom_json = form.instance.custom_json
             if custom_json:
                 for el in custom_json:
@@ -27,6 +27,21 @@ def refresh_custom_json_links(preview_image_forms):
                             filename = get_filename_from_url(url)
                             el[key] = generate_private_s3_url(filename, True)
                             print('el[key]', el[key])
+
+@sync_to_async
+def refresh_custom_json_links_models(preview_image_models):
+    for model in preview_image_models:
+        if model.type == 'custom_image' or model.type == 'psd':
+            custom_json = model.custom_json
+            if custom_json:
+                for el in custom_json:
+                    for key in el.keys():
+                        url = el[key]
+                        if url.startswith('http'):
+                            filename = get_filename_from_url(url)
+                            el[key] = generate_private_s3_url(filename, True)
+                            print('el[key]', el[key])
+            model.save()
 
 
 @sync_to_async
@@ -43,6 +58,7 @@ async def get_preset_form(preset_name, user_profile):
 
     preset_form = EtsyPresetForm(instance=preset)
     preview_image_instances = EtsyPreviewImage.objects.filter(etsy_preset=preset)
+    await refresh_custom_json_links_models(preview_image_instances)
 
     preview_image_forms = await get_preview_forms(preview_image_instances)
 
@@ -51,8 +67,6 @@ async def get_preset_form(preset_name, user_profile):
         await create_preview_image_defaults(preset)
         preview_image_instances = EtsyPreviewImage.objects.filter(etsy_preset=preset)
         preview_image_forms = await get_preview_forms(preview_image_instances)
-
-    await refresh_custom_json_links(preview_image_forms)
 
     return preset_form, preview_image_forms
 

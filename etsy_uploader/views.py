@@ -14,9 +14,10 @@ from django.shortcuts import render
 from django.conf import settings
 from django.utils.timezone import now
 
-from parent.models import UsageCost, UserProfile
+from parent.aws_lambda_generic import send_request_to_aws
+from parent.models import UsageCost, UserProfile, UploadedImage
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
-    get_model_instance_fields_with_values, print_memory_allocation
+    get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
 from parent.views import get_user_profile, specific_page, is_authenticated, \
     set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
@@ -25,7 +26,70 @@ from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defa
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile
-from .utils import send_request, get_preset_form, refresh_custom_json_links
+from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models
+
+
+async def check_psd(request):
+    print('check_psd')
+    print(request.POST)
+
+    psd_url = request.POST.get('psd')
+    if not psd_url:
+        return HttpResponse('No PSD URL provided')
+
+    res = await send_request_to_aws('https://pfhete3nhe.execute-api.us-east-1.amazonaws.com/default/photopea-result',
+                                    settings.API_KEY_MOCKUP, {
+                                        "psd_url": psd_url,
+                                        "image_urls": [
+                                            "https://fifdee-static.s3.amazonaws.com/sample.png",
+                                        ],
+                                        "initial": True,
+                                    })
+
+    print('res', res)
+
+    try:
+        thumbnail_filename = get_filename_from_url(res['thumbnail_url'])
+        image_filename = get_filename_from_url(res['mockup_url'])
+        psd_filename = image_filename.replace('.jpg', '')
+        layers = res['layers']
+
+        additional_json = {
+            'psd': psd_filename,
+            'layers': layers,
+        }
+
+        await UploadedImage.objects.acreate(user=request.user, image_filename=image_filename,
+                                            thumbnail_filename=thumbnail_filename, app_name='etsy_uploader', type='psd',
+                                            additional_json=additional_json)
+
+        return render(request, 'processed_psd.html',
+                      {
+                          'result_images': [
+                              {
+                                  'output_thumbnail_url': res['thumbnail_url'],
+                                  'output_image_url': res['mockup_url'],
+                                  'psd': psd_filename,
+                                  'layers': layers,
+                                  'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                              }
+                          ],
+                          'is_authenticated': True,
+                          'app_name': 'etsy_uploader',
+                      })
+    except Exception as e:
+        print(e)
+        return render(request, 'processed_psd.html',
+               {
+                   'result_images': [
+                       {
+                           'message': 'Uploaded file is not supported.',
+                           'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                       }
+                   ],
+                   'is_authenticated': True,
+                   'app_name': 'etsy_uploader',
+               })
 
 
 async def perform_action(request):
@@ -42,8 +106,6 @@ async def perform_action(request):
         return HttpResponse(res['error'])
 
     images = preset_options_instance.images_urls.split(',')
-    usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
-    app_cost = usage_cost.cost
 
     preview_images_options = []
     async for e in EtsyPreviewImage.objects.filter(etsy_preset=preset_options_instance):
@@ -62,7 +124,15 @@ async def perform_action(request):
         "user_id": request.user.id,
     }
 
+    psd_mockups = []
+    for preview_image_option in preview_images_options:
+        if preview_image_option['type'] == 'psd':
+            psd_mockups.append(True)
+
     print('additional_fields', additional_fields)
+
+    usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
+    app_cost = usage_cost.cost + 10 * len(psd_mockups)
 
     return await process_authenticated(request, etsy_uploader_process_aws,
                                        preset_options_instance,
@@ -180,6 +250,8 @@ async def htmx_preview_form(request):
             preset = await EtsyPreset.objects.aget(id=preset_id, user_profile=await get_user_profile(request.user))
             preview_number = request.POST.get('preview_number')
             preview_image = await EtsyPreviewImage.objects.aget(etsy_preset=preset, preview_number=preview_number)
+            refresh_custom_json_links_models([preview_image])
+
             preview_form = EtsyPreviewImageForm(request.POST, instance=preview_image)
 
             def process_form():
@@ -195,11 +267,16 @@ async def htmx_preview_form(request):
                         invalid = True
                         preview_form.add_error('background_transparency', 'This value must be between 0 and 0.9')
 
-                    if preview_form.cleaned_data['type'] == 'custom_image' or preview_form.cleaned_data['type'] == 'custom_psd':
+                    if preview_form.cleaned_data['type'] == 'custom_image' or preview_form.cleaned_data[
+                        'type'] == 'psd':
                         print('custom_json:', preview_form.cleaned_data['custom_json'])
-                        if not preview_form.cleaned_data['custom_json'] or preview_form.cleaned_data['custom_json'] == '[]':
+                        if not preview_form.cleaned_data['custom_json'] or preview_form.cleaned_data[
+                            'custom_json'] == '[]':
                             invalid = True
-                            preview_form.add_error(None, 'You must choose at least one image (maximum 20).')
+                            error_message = 'You must choose at least one image (maximum 20).'
+                            if preview_form.cleaned_data['type'] == 'psd':
+                                error_message = 'You must choose at least one PSD file (maximum 20).'
+                            preview_form.add_error(None, error_message)
 
                     if not invalid:
                         print('valid')
@@ -213,7 +290,6 @@ async def htmx_preview_form(request):
                               {'preview_form': preview_form, 'is_authenticated': True, 'preview_error': invalid,
                                'open': True, 'text_open': True if text_open.lower() == 'true' else False})
 
-            await refresh_custom_json_links([preview_form])
             return await sync_to_async(process_form)()
 
         except EtsyPreset.DoesNotExist:
@@ -558,7 +634,8 @@ async def etsy_sends_code(request):
                 user_profile = await UserProfile.objects.aget(id=user_profile_id)
             except Exception as e:
                 print(f'error getting user profile: {e}')
-                return render(request, "etsy_uploader/etsy_code.html", context={"error": "Error getting user profile. Please try using newer web browser."})
+                return render(request, "etsy_uploader/etsy_code.html",
+                              context={"error": "Error getting user profile. Please try using newer web browser."})
 
         try:
             etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile, state=state)

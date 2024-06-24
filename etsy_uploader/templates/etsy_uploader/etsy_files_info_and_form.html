@@ -11,6 +11,9 @@
         type="button">Create listing
 </button>
 
+<div hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="click from:#create-listing-button delay:1000" hx-target="#credits">
+</div>
+
 <script>
     try {
         const observer_forms = new MutationObserver((mutations) => {

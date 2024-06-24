@@ -46,6 +46,7 @@ API_KEY_ETSY_UPLOADER = env('API_KEY_ETSY_UPLOADER')
 API_KEY_GET_TAGS = env('API_KEY_GET_TAGS')
 API_KEY_SIZE_CHECK = env('API_KEY_SIZE_CHECK')
 API_KEY_IMAGE_CROP = env('API_KEY_IMAGE_CROP')
+API_KEY_MOCKUP = env('API_KEY_MOCKUP')
 RUNPOD_API_SECRET = env('RUNPOD_API_SECRET')
 ETSY_CLIENT_ID = env('ETSY_CLIENT_ID')
 ETSY_CLIENT_SECRET = env('ETSY_CLIENT_SECRET')
@@ -291,7 +292,7 @@ STORAGES = {
         "BACKEND": "storages.backends.s3.S3StaticStorage",
         "OPTIONS": {
             'location': 'static',
-            'file_overwrite': True,
+            'file_overwrite': False,
         },
     },
 }

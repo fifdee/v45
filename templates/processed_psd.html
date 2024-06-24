@@ -1,0 +1,21 @@
+{% load static %}
+
+{% for result_image in result_images %}
+    <div id="image-{{ result_image.id }}"
+         class="m-2 p-2 chosen-image relative rounded-lg border-2 border-yellow-500 zoom-in-animation"
+         data-thumbnail="{{ result_image.output_thumbnail_url }}"
+         data-image="{{ result_image.output_image_url }}"
+         data-psd="{{ result_image.psd }}"
+         data-layers="{{ result_image.layers }}"
+         {% if not result_image.output_thumbnail_url %}
+             data-toremove="true"
+         {% endif %}
+
+    >
+        {% if result_image.output_thumbnail_url %}
+            <img class="max-h-48 cursor-pointer" src="{{ result_image.output_thumbnail_url }}" alt="image preview">
+        {% endif %}
+        <div>{{ result_image.message }}</div>
+
+    </div>
+{% endfor %}

@@ -190,6 +190,7 @@
         }
 
         select.addEventListener('change', function () {
+
             hide('svg-search-form-container');
             const search_input = document.getElementById('svg-search-form-input');
             if (search_input) {
@@ -243,6 +244,8 @@
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_crop' 'processed' '0' %}`);
         } else if (value === 'Custom static image'){
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'custom_static_image' '0' %}`);
+        } else if (value === 'Custom PSD file'){
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'psd' '0' %}`);
         }
     }
 
@@ -280,6 +283,15 @@
         dialog.showModal();
     }
 
+    function show_full_modal(image_url) {
+        const modal_image = document.getElementById('modal-full-image');
+        modal_image.src = '';
+        modal_image.src = image_url;
+
+        let dialog = document.getElementById('full-modal');
+        dialog.showModal();
+    }
+
     function close_base_modal() {
         try {
             const modal_image = document.getElementById('modal-image');
@@ -297,6 +309,18 @@
             }
 
             let dialog = document.getElementById('base-modal');
+            dialog.close();
+        } catch (e) {
+
+        }
+    }
+
+    function close_full_modal() {
+        try {
+            const modal_image = document.getElementById('modal-full-image');
+            modal_image.src = '';
+
+            let dialog = document.getElementById('full-modal');
             dialog.close();
         } catch (e) {
 
@@ -550,7 +574,7 @@
         }
     }
 
-    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon = true, max_images_count = 10, persistent = false, section_id = 'chosen-images') {
+    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon = true, max_images_count = 10, persistent = false, section_id = 'chosen-images', psd = null, layers = null) {
         const chosenImages = document.getElementById(section_id);
         if (chosenImages.childElementCount >= max_images_count) {
             console.log('max images alert')
@@ -595,6 +619,8 @@
         divElement.id = section_id + '-' + next_image_id;
         divElement.dataset.thumbnail = ''
         divElement.dataset.image = ''
+        divElement.dataset.psd = ''
+        divElement.dataset.layers = ''
         divElement.dataset.thumbnail_name = thumbnail_name
 
         const imgElement = document.createElement('img');
@@ -605,7 +631,21 @@
         const uploadProgress = document.createElement('div');
 
         const overlay = document.createElement('div');
-        overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0');
+        {#overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0');#}
+        overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0', 'w-full', 'flex', 'justify-between', 'p-1');
+
+        const zoominOverlayImg = document.createElement('img');
+        zoominOverlayImg.src = '{% static 'images/zoomin.svg' %}';
+        zoominOverlayImg.alt = 'zoom in';
+        zoominOverlayImg.classList.add('max-h-8', 'cursor-pointer');
+        if (section_id === 'chosen-images') {
+            zoominOverlayImg.classList.add('zoom-in-animation');
+        }
+        if (image && image.startsWith('http')) {
+            zoominOverlayImg.setAttribute('onclick', 'show_full_modal("' + image + '")');
+        } else {
+            zoominOverlayImg.classList.add('hidden');
+        }
 
         const removeOverlayImg = document.createElement('img');
         removeOverlayImg.src = '{% static 'images/remove.svg' %}';
@@ -616,40 +656,76 @@
         }
         removeOverlayImg.setAttribute('onclick', 'remove_input_image("' + section_id + '-' + next_image_id + '")');
 
-        if (image.startsWith('data:image')) {
-            uploadProgress.innerHTML = 'Uploading';
-            const id = Math.random().toString(36).substring(7);
-            uploadProgress.id = 'upload-progress-' + id
-            uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
-            uploadProgress.style.textAlign = 'center';
+        if (!image && !thumbnail) {
+            // upload psd
+            if (psd) {
+                divElement.dataset.uploading = 'true';
+                // make imgElement.src white rectangle
+                imgElement.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0MCIgaGVpZ2h0PSIyNDAiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+Cg==';
+                uploadProgress.innerHTML = 'Uploading';
+                const id = Math.random().toString(36).substring(7);
+                uploadProgress.id = 'upload-progress-' + id
+                uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+                uploadProgress.style.textAlign = 'center';
 
-            const thumbnail_extension = thumbnail.substring("data:image/".length, thumbnail.indexOf(";base64"));
-            const thumbnail_file = dataURLtoFile(thumbnail, 'thumbnail' + '.' + thumbnail_extension);
-            upload_image(thumbnail_file, {'key': 'thumbnail', 'el': divElement, 'persistent': persistent})
+                console.log('uploading psd')
 
-            const image_extension = image.substring("data:image/".length, image.indexOf(";base64"));
-            const image_file = dataURLtoFile(image, 'image' + '.' + image_extension);
-            upload_image(image_file, {
-                'key': 'image',
-                'el': divElement,
-                'persistent': persistent,
-                'el_id_progress': 'upload-progress-' + id,
-                'remove-button': removeOverlayImg
-            })
+                let data = new FormData();
+                data.append('uuid', hash)
+                upload_image(psd, {
+                    'data': data,
+                    'key': 'psd',
+                    'persistent': persistent,
+                    'el_id_progress': 'upload-progress-' + id,
+                    'to_invoke': fetch_and_return,
+                    'remove-button': removeOverlayImg,
+                    'zoomin-button': zoominOverlayImg,
+                    'post_url': "{% url 'etsy_uploader:check_psd' %}",
+                    'chosenImageForm': divElement,
+                    'imgElement': imgElement
+                })
+            }
         } else {
-            divElement.dataset.thumbnail = thumbnail
-            divElement.dataset.image = image
+            if (image.startsWith('data:image')) {
+                divElement.dataset.uploading = 'true';
+                uploadProgress.innerHTML = 'Uploading';
+                const id = Math.random().toString(36).substring(7);
+                uploadProgress.id = 'upload-progress-' + id
+                uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+                uploadProgress.style.textAlign = 'center';
 
-            if (document.getElementById('base64-loading').classList.contains('hidden')) {
-                if (section_id === 'chosen-images') {
-                    if (check_if_all_images_are_uploaded()) {
-                        show('create-pattern-button');
-                        show('etsy-uploader-preset');
+                const thumbnail_extension = thumbnail.substring("data:image/".length, thumbnail.indexOf(";base64"));
+                const thumbnail_file = dataURLtoFile(thumbnail, 'thumbnail' + '.' + thumbnail_extension);
+                upload_image(thumbnail_file, {'key': 'thumbnail', 'el': divElement, 'persistent': persistent})
+
+                const image_extension = image.substring("data:image/".length, image.indexOf(";base64"));
+                const image_file = dataURLtoFile(image, 'image' + '.' + image_extension);
+                upload_image(image_file, {
+                    'key': 'image',
+                    'el': divElement,
+                    'persistent': persistent,
+                    'el_id_progress': 'upload-progress-' + id,
+                    'remove-button': removeOverlayImg,
+                    'zoomin-button': zoominOverlayImg
+                })
+            } else {
+                divElement.dataset.thumbnail = thumbnail
+                divElement.dataset.image = image
+                divElement.dataset.psd = psd
+                divElement.dataset.layers = layers
+
+                if (document.getElementById('base64-loading').classList.contains('hidden')) {
+                    if (section_id === 'chosen-images') {
+                        if (check_if_all_images_are_uploaded()) {
+                            show('create-pattern-button');
+                            show('etsy-uploader-preset');
+                        }
                     }
                 }
             }
         }
 
+        overlay.appendChild(zoominOverlayImg);
         overlay.appendChild(removeOverlayImg);
 
         divElement.appendChild(imgElement);
@@ -768,7 +844,7 @@
         });
     }
 
-    async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name, max_images_count = 10, persistent = false, section_id = 'chosen-images') {
+    async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name, max_images_count = 10, persistent = false, section_id = 'chosen-images', psd = null, layers = null) {
         const uniqueIdentifier = await generateUniqueIdentifier();
 
         const chosenImages = document.getElementById(section_id);
@@ -779,7 +855,7 @@
             }
         }
 
-        add_selected_image_to_input(image_url, thumbnail_url, thumbnail_name, uniqueIdentifier, false, max_images_count, persistent, section_id);
+        add_selected_image_to_input(image_url, thumbnail_url, thumbnail_name, uniqueIdentifier, false, max_images_count, persistent, section_id, psd, layers);
     }
 
     function toggle_if_chosen(section_id = 'chosen-images') {
@@ -833,9 +909,11 @@
                 if (chosen_images_thumbnail_names.includes(modal_recent_thumbnail_names[i])) {
                     show('check-' + modal_recent_thumbnail_names[i]);
                     hide('delete-' + modal_recent_thumbnail_names[i]);
+                    hide('zoomin-' + modal_recent_thumbnail_names[i]);
                 } else {
                     hide('check-' + modal_recent_thumbnail_names[i]);
                     show('delete-' + modal_recent_thumbnail_names[i]);
+                    show('zoomin-' + modal_recent_thumbnail_names[i]);
                 }
             }
         }
@@ -932,10 +1010,31 @@
                 if (val === null || val === undefined || val === '') {
                     return false;
                 }
-                customJsonArray.push({
-                    'image': chosen_div.getAttribute('data-image'),
-                    'thumbnail': chosen_div.getAttribute('data-thumbnail')
-                });
+
+                // for PSD files: data-psd, data-layers
+                let psd = null;
+                let layers = null;
+                try {
+                    psd = chosen_div.getAttribute('data-psd');
+                    layers = chosen_div.getAttribute('data-layers');
+                } catch (e) {
+
+                }
+                // @@@
+
+                if (psd !== null && layers !== null) {
+                    customJsonArray.push({
+                        'image': chosen_div.getAttribute('data-image'),
+                        'thumbnail': chosen_div.getAttribute('data-thumbnail'),
+                        'psd': psd,
+                        'layers': layers,
+                    });
+                } else {
+                    customJsonArray.push({
+                        'image': chosen_div.getAttribute('data-image'),
+                        'thumbnail': chosen_div.getAttribute('data-thumbnail'),
+                    });
+                }
             }
         }
 
@@ -949,8 +1048,6 @@
 
         customJson.name = 'custom_json';
         previewForm.appendChild(customJson);
-
-        console.log(customJson.value);
 
         return true;
     }
@@ -976,6 +1073,16 @@
                 hide('create-listing-button');
                 return;
             }
+        }
+
+        for (let i = 1; i <= 10; i++) {
+            let results = document.querySelectorAll(`#results-preview-${i} div`);
+            results.forEach((div) => {
+                const uploading = div.dataset.uploading;
+                if (uploading === 'true') {
+                    hide('create-listing-button');
+                }
+            });
         }
     }
 

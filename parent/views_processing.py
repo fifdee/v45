@@ -279,6 +279,14 @@ async def perform_save_to_db_only(request, app_name, type):
             images = await get_images_list_from_post_request(request)
             thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
 
+            additional_json = None
+            if request.POST.get('psd') and request.POST.get('layers'):
+                additional_json = {
+                    'psd': request.POST.get('psd'),
+                    'layers': request.POST.get('layers'),
+                }
+                print('additional_json: ', additional_json)
+
             print('images: ', images)
             print('thumbnails: ', thumbnails)
 
@@ -300,7 +308,7 @@ async def perform_save_to_db_only(request, app_name, type):
             for output_image_url, output_thumbnail_url in zip(uploaded_urls, uploaded_urls_thumbnails):
                 tasks.append(
                     create_image_from_url_save_to_db_filenames(output_image_url, output_thumbnail_url, request.user,
-                                                               app_name, type))
+                                                               app_name, type, additional_json))
 
             for task in tasks:
                 await task

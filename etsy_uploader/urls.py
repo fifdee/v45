@@ -3,7 +3,7 @@ from django.urls import path
 from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request_token_with_code, etsy_uploader, \
     etsy_uploader_content, prepare_tags, htmx_preset_form, perform_action, htmx_preview_form, htmx_select_shop, \
     htmx_add_shop, htmx_remove_shop, set_images_from_server_chosen_option, get_images_from_server_chosen_option, \
-    htmx_storage_form
+    htmx_storage_form, check_psd
 from etsy_uploader.views_paid_storage import delete_file, htmx_show_paid_storage_files, get_paid_storage_info
 
 app_name = 'etsy_uploader'
@@ -23,6 +23,7 @@ urlpatterns = [
     path('update-preview-form/', htmx_preview_form, name='htmx_preview_form'),
     path('update-storage-form/', htmx_storage_form, name='htmx_storage_form'),
     path('perform-action/', perform_action, name='perform_action'),
+    path('check-psd', check_psd, name='check_psd'),
     path('get-paid-storage-info/', get_paid_storage_info, name='get_paid_storage_info'),
     path('set-images-from-server-chosen-option', set_images_from_server_chosen_option,
          name='set_images_from_server_chosen_option'),

@@ -12,8 +12,8 @@
                 add_selected_image_to_results('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', undefined,
                 '{{ perform_action_url }}');
             {% else %}
-                check_or_uncheck('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.thumbnail_name }}', '{{ max_images_count|default:10 }}', '{{ persistent|default:False }}', '{{ section_id|default:"chosen-images" }}');
-                toggle('check-{{ recently_processed_image.thumbnail_name }}');toggle('delete-{{ recently_processed_image.thumbnail_name }}');{% endif %}"
+                check_or_uncheck('{{ recently_processed_image.image_url }}', '{{ recently_processed_image.thumbnail_url }}', '{{ recently_processed_image.thumbnail_name }}', '{{ max_images_count|default:10 }}', '{{ persistent|default:False }}', '{{ section_id|default:"chosen-images" }}', '{{ recently_processed_image.psd }}', '{{ recently_processed_image.layers }}');
+                toggle('check-{{ recently_processed_image.thumbnail_name }}');toggle('delete-{{ recently_processed_image.thumbnail_name }}');toggle('zoomin-{{ recently_processed_image.thumbnail_name }}');{% endif %}"
                  class="text-center cursor-pointer zoom-in-animation">
                 <img class="max-h-24 align-center" src="{{ recently_processed_image.thumbnail_url }}" alt="">
                 <img id="check-{{ recently_processed_image.thumbnail_name }}"
@@ -24,15 +24,45 @@
             </div>
         </div>
         {% if section_id != 'chosen-images' %}
-            <div id="delete-{{ recently_processed_image.thumbnail_name }}" class="flex justify-center mt-2 mx-4 relative zoom-in-animation">
-                <img hx-post="{% url 'parent:delete_image' recently_processed_image.id %}"
-                     hx-sync="#image-uploaded-{{ recently_processed_image.id }}:queue"
-                     hx-swap="None"
-                     class="flex justify-start max-h-8 cursor-pointer p-2" src="{% static 'images/trash.svg' %}"
-                     alt="delete"
-                     hx-on="htmx:beforeRequest:delete_thumbnail('image-uploaded-{{ recently_processed_image.id }}')"
-                >
+            <div class="flex flex-container">
+                <div onclick="show_full_modal('{{ recently_processed_image.image_url }}')" id="zoomin-{{ recently_processed_image.thumbnail_name }}" class="flex justify-start mt-2 mx-4 relative zoom-in-animation">
+                    <img class="flex justify-start max-h-8 cursor-pointer p-2" src="{% static 'images/zoomin.svg' %}"
+                         alt="full resolution"
+                    >
+                </div>
+                <div id="delete-{{ recently_processed_image.thumbnail_name }}" class="flex justify-end mt-2 mx-4 relative zoom-in-animation">
+                    <img hx-post="{% url 'parent:delete_image' recently_processed_image.id %}"
+                         hx-sync="#image-uploaded-{{ recently_processed_image.id }}:queue"
+                         hx-swap="None"
+                         class="flex justify-start max-h-8 cursor-pointer p-2" src="{% static 'images/trash.svg' %}"
+                         alt="delete"
+                         hx-on="htmx:beforeRequest:delete_thumbnail('image-uploaded-{{ recently_processed_image.id }}')"
+                    >
+                </div>
             </div>
+
+            <script>
+                function check_if_chosen() {
+                    let thumbnail_name = '{{ recently_processed_image.thumbnail_name }}';
+                    let delete_button = document.getElementById('delete-' + thumbnail_name);
+
+                    for (let i = 1; i <= 10; i++) {
+                        let results = document.querySelectorAll(`#results-preview-${i} div`);
+                        results.forEach((div) => {
+                            const tn = div.getAttribute('data-thumbnail_name');
+                            const id = div.getAttribute('id');
+
+                            if (tn === thumbnail_name) {
+                                console.log('found', tn, thumbnail_name, id);
+                                // remove the delete button completely
+                                delete_button.innerHTML = '';
+
+                            }
+                        });
+                    }
+                }
+                check_if_chosen();
+            </script>
         {% endif %}
     </div>
 {% empty %}

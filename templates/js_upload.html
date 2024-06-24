@@ -81,8 +81,28 @@
 
                 }
 
+                if (args['remove-button']) {
+                    // remove event listener - when clicked abot xhr
+                    args['remove-button'].removeEventListener('click', function () {
+                        xhr.abort();
+                    });
+                }
+
+                if (args['zoomin-button']) {
+                    args['zoomin-button'].classList.remove('hidden');
+                    args['zoomin-button'].setAttribute('onclick', 'show_full_modal("' + download_url + '")');
+                }
+
                 if (args['to_invoke']) {
                     // invoke with delay
+                    if (args['remove-button']) {
+                        args['remove-button'].classList.add('hidden');
+                    }
+
+                    if (args['zoomin-button']) {
+                        args['zoomin-button'].classList.add('hidden');
+                    }
+
                     setTimeout(() => {
                         args['to_invoke'](args['post_url'], args['data'], args['chosenImageForm'], args['imgElement']);
                     }, 50);
@@ -93,14 +113,9 @@
                         args['el'].dataset.thumbnail = download_url;
                     } else if (args['key'] === 'image') {
                         args['el'].dataset.image = download_url;
+                    } else if (args['key'] === 'psd') {
+                        args['el'].dataset.psd = download_url;
                     }
-                }
-
-                if (args['remove-button']) {
-                    // remove event listener - when clicked abot xhr
-                    args['remove-button'].removeEventListener('click', function () {
-                        xhr.abort();
-                    });
                 }
 
                 // check if base64-loading is hidden
@@ -123,7 +138,11 @@
                 console.error('Upload error:', error);
 
                 if (args['el_id_progress']) {
-                    document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+                    try {
+                        document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+                    } catch (e) {
+
+                    }
                 }
             });
 
@@ -133,7 +152,11 @@
                     console.error('Upload failed', xhr.status, xhr.statusText, errorText);
 
                     if (args['el_id_progress']) {
-                        document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+                        try {
+                            document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+                        } catch (e) {
+
+                        }
                     }
                 }
             });
@@ -155,7 +178,11 @@
             console.log(error);
 
             if (args['el_id_progress']) {
-                document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+                try {
+                    document.getElementById(args['el_id_progress']).innerHTML = 'Uploading error';
+                } catch (e) {
+
+                }
             }
         }
     }

@@ -99,6 +99,7 @@ class EtsyPreset(models.Model):
 
 class EtsyPreviewImage(models.Model):
     Types = [
+        ("psd", "Premium: PSD file mockup"),
         ("custom_image", "Custom static image"),
         ("image", "Single image"),
         ("collage_squares", "Collage of square images"),

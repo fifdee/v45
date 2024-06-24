@@ -224,10 +224,9 @@ def generate_private_s3_url(filename, persistent=True):
 
     return settings.S3_CLIENT.generate_presigned_url(
         "get_object",
-        Params={"Bucket": s3_bucket, "Key": key, "ResponseContentDisposition": f"attachment; filename={filename}"},
+        Params={"Bucket": s3_bucket, "Key": key, "ResponseContentDisposition": f'attachment; filename={filename}'},
         ExpiresIn=172800  # URL expiration time in seconds # 2 days
     )
-
 
 @sync_to_async
 def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
@@ -250,6 +249,8 @@ def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
             output.append({'image_url': generate_private_s3_url(image.image_filename),
                            'thumbnail_url': generate_private_s3_url(image.thumbnail_filename),
                            'thumbnail_name': image.thumbnail_filename,
+                           'psd': image.additional_json['psd'] if image.additional_json else None,
+                           'layers': image.additional_json['layers'] if image.additional_json else None,
                            'id': image.id
                            })
 

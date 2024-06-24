@@ -76,6 +76,7 @@ class UploadedImage(models.Model):
     thumbnail_filename = models.CharField(max_length=255, null=True, blank=True)
     app_name = models.CharField(max_length=255, default='background_remover')
     type = models.CharField(max_length=255, default='user_uploaded')  # user_uploaded, processed, free
+    additional_json = models.JSONField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
