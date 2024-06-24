@@ -158,6 +158,7 @@ class EtsyPreviewImage(models.Model):
                                                 validators=[MinValueValidator(0.0), MaxValueValidator(0.9)])
 
     custom_json = models.JSONField(blank=True, null=True)  # for custom images or PSD files (json string with list of image, thumnbail, psd filenames)
+    repeat_same_image = models.BooleanField(default=False)  # for PSD smart layers if more than one
 
     def __str__(self):
         return f'{self.etsy_preset.name} preview image, type: {self.type}, number: {self.preview_number}'

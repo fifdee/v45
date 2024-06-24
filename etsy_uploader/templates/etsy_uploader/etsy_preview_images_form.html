@@ -96,6 +96,7 @@
 
                         deactivateElement('show-images-on-server-element-{{ preview_form.preview_number.value }}');
                         deactivateElement('select-image-preview-container-{{ preview_form.preview_number.value }}');
+                        deactivateElement('preview-inner-form-{{ preview_form.preview_number.value }}');
 
                         resizeAndCompressPreviewImages(selectedFiles, uniqueIdentifier, '{{ preview_form.preview_number.value }}');
                     });
@@ -301,6 +302,7 @@
 
                         deactivateElement('show-psd-on-server-element-{{ preview_form.preview_number.value }}');
                         deactivateElement('select-psd-preview-container-{{ preview_form.preview_number.value }}');
+                        deactivateElement('preview-inner-form-{{ preview_form.preview_number.value }}');
 
                         add_selected_image_to_input(null, null, null, uniqueIdentifier, false, 20, false, 'results-preview-{{ preview_form.preview_number.value }}', selectedFiles[0], null);
                     });
@@ -462,6 +464,15 @@
             <div>
                 <div class="text-red-600">{{ preview_form.type.errors }}</div>
             </div>
+
+            {% if preview_form.type.value == 'psd' %}
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.repeat_same_image.label_tag }}
+                    <span>
+                            {{ preview_form.repeat_same_image|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+            {% endif %}
 
             <div class="mt-1">
                 <div class="flex flex-wrap place-items-center w-full">
