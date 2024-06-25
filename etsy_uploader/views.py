@@ -252,7 +252,7 @@ async def htmx_preview_form(request):
             preview_image = await EtsyPreviewImage.objects.aget(etsy_preset=preset, preview_number=preview_number)
             refresh_custom_json_links_models([preview_image])
 
-            preview_form = EtsyPreviewImageForm(request.POST, instance=preview_image)
+            preview_form = EtsyPreviewImageForm(request.POST, instance=preview_image, auto_id=f'id_{preview_number}_%s')
 
             def process_form():
                 invalid = False

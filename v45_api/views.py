@@ -74,7 +74,7 @@ class ChargeForPaidStorage(APIView):
                 user_profile = UserProfile.objects.get(user=user['user'])
                 user_profile.credits -= cost_per_day
                 user_profile.save()
-                user_email = user['user'].email
+                user_email = user_profile.user.email
                 print(f'charged user {user_email} for paid storage: {cost_per_day} credits; total credits: {user_profile.credits}')
 
         print('total time - charge for paid storage: ', time.time() - t1)

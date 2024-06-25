@@ -28,6 +28,7 @@ def refresh_custom_json_links(preview_image_forms):
                             el[key] = generate_private_s3_url(filename, True)
                             print('el[key]', el[key])
 
+
 @sync_to_async
 def refresh_custom_json_links_models(preview_image_models):
     for model in preview_image_models:
@@ -46,7 +47,8 @@ def refresh_custom_json_links_models(preview_image_models):
 
 @sync_to_async
 def get_preview_forms(preview_image_instances):
-    return [EtsyPreviewImageForm(instance=instance) for instance in preview_image_instances.order_by('preview_number')]
+    return [EtsyPreviewImageForm(instance=instance, auto_id=f'id_{instance.preview_number}_%s') for instance in
+            preview_image_instances.order_by('preview_number')]
 
 
 async def get_preset_form(preset_name, user_profile):
