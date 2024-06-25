@@ -228,6 +228,7 @@ def generate_private_s3_url(filename, persistent=True):
         ExpiresIn=172800  # URL expiration time in seconds # 2 days
     )
 
+
 @sync_to_async
 def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
     if type == 'free':
@@ -367,7 +368,8 @@ async def htmx_load_template(request, app_name, template_name):
             profile = await get_user_profile(request.user)
             if profile:
                 tokens_count = await EtsyToken.objects.filter(user_profile=profile).acount()
-                tokens_waiting = await EtsyToken.objects.filter(user_profile=profile, shop_name__exact='waiting for connection').acount()
+                tokens_waiting = await EtsyToken.objects.filter(user_profile=profile,
+                                                                shop_name__exact='waiting for connection').acount()
 
                 if tokens_count > 0 and (tokens_waiting != tokens_count):
                     connected_to_etsy = True
@@ -527,7 +529,8 @@ async def get_results_from_svgrepo(request):
             search_term = request.POST.get('search_term', 'magic')
             print('request.POST:', request.POST)
 
-            url = f'https://api.svgrepo.com/search/?term={search_term}&limit=50'
+            # url = f'https://api.svgrepo.com/search/?term={search_term}&limit=50'
+            url = f'https://api.iconify.design/search?query={search_term}&limit=400'
             if request.POST.get('next'):
                 url = request.POST.get('next')
             else:
@@ -541,13 +544,18 @@ async def get_results_from_svgrepo(request):
             def get_svgrepo_ids():
                 return request.session['svgrepo_ids']
 
-            icons = [icon for icon in response.json()['icons'] if
-                     icon["id"] not in await sync_to_async(get_svgrepo_ids)()]
+            # icons = [icon for icon in response.json()['icons'] if
+            #          icon["id"] not in await sync_to_async(get_svgrepo_ids)()]
 
-            icon_urls = [f'https://www.svgrepo.com/show/{icon["id"]}/{icon["slug"]}.svg' for icon in icons]
+            icons = [icon for icon in response.json()['icons'] if
+                     icon not in await sync_to_async(get_svgrepo_ids)()]
+
+            # icon_urls = [f'https://www.svgrepo.com/show/{icon["id"]}/{icon["slug"]}.svg' for icon in icons]
+            icon_urls = [f'https://api.iconify.design/{icon.split(":")[0]}/{icon.split(":")[1]}.svg' for icon in icons]
 
             def set_svgrepo_ids():
-                request.session['svgrepo_ids'] += [icon["id"] for icon in icons]
+                # request.session['svgrepo_ids'] += [icon["id"] for icon in icons]
+                request.session['svgrepo_ids'] += [icon for icon in icons]
 
             await sync_to_async(set_svgrepo_ids)()
 
@@ -555,21 +563,26 @@ async def get_results_from_svgrepo(request):
             for i, image in enumerate(icon_urls):
                 output.append({'image_url': image,
                                'thumbnail_url': image,
-                               'thumbnail_name': f'svgrepo_{icons[i]["id"]}',
-                               'id': f'svgrepo_{icons[i]["id"]}',
+                               # 'thumbnail_name': f'svgrepo_{icons[i]["id"]}',
+                               'thumbnail_name': f'svgrepo_{icons[i]}',
+                               # 'id': f'svgrepo_{icons[i]["id"]}',
+                               'id': f'svgrepo_{icons[i]}',
                                })
 
             context = {'recently_processed_images': output,
                        f'recently_processed_image_index': int(0) + len(output),
                        'type': 'free',
                        'app_name': 'pattern_maker',
-                       'next': response.json()['next']}
+                       # 'next': response.json()['next']
+                       'next': None
+                       }
 
             return render(request, f'svgrepo_results.html',
                           context=context)
     except Exception as e:
         print(e)
-        return HttpResponse('Error getting results from svgrepo')
+        # return HttpResponse('Error getting results from svgrepo')
+        return HttpResponse('Error getting results from iconify.design')
 
 
 def incompatible_browser(request):
