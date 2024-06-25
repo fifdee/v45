@@ -250,7 +250,7 @@ async def htmx_preview_form(request):
             preset = await EtsyPreset.objects.aget(id=preset_id, user_profile=await get_user_profile(request.user))
             preview_number = request.POST.get('preview_number')
             preview_image = await EtsyPreviewImage.objects.aget(etsy_preset=preset, preview_number=preview_number)
-            refresh_custom_json_links_models([preview_image])
+            await refresh_custom_json_links_models([preview_image])
 
             preview_form = EtsyPreviewImageForm(request.POST, instance=preview_image, auto_id=f'id_{preview_number}_%s')
 
