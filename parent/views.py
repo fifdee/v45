@@ -9,12 +9,13 @@ from allauth.utils import get_request_param
 from asgiref.sync import sync_to_async
 from botocore.exceptions import ClientError
 from django.db import transaction
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseNotFound
 from django.shortcuts import render, redirect
 from django.template import TemplateDoesNotExist
 from django.forms import ModelForm
 
 from etsy_uploader.models import PaidStorageFile, EtsyToken
+from parent.aws_lambda_generic import send_request_to_aws
 from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken, Redirection
 from django.conf import settings
@@ -587,3 +588,23 @@ async def get_results_from_svgrepo(request):
 
 def incompatible_browser(request):
     return render(request, 'browser_not_compatible.html')
+
+
+async def verify_url_response(request):
+    if request.method == 'POST':
+        api_url = 'https://ek1uh52gn1.execute-api.us-east-1.amazonaws.com/default/verify-url'
+        api_key = settings.API_KEY_VERIFY_URL
+
+        body_content = json.loads(request.body.decode("utf-8"))
+
+        input_image_urls = {"input_image_urls": [body_content["download_url"]]}
+
+        print('input_image_urls', input_image_urls)
+
+        resp = await send_request_to_aws(api_url, api_key, input_image_urls)
+        print('verify_url_response', resp)
+
+        if resp.get('error'):
+            return HttpResponseNotFound(resp['error'])
+
+        return HttpResponse(json.dumps(resp))

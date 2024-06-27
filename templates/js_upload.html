@@ -73,64 +73,100 @@
 
             // Listen to the upload completion
             xhr.upload.addEventListener('load', () => {
+                // verify if uploaded image can be downloaded - fetch to verify_url_response, download_url as body
                 if (args['el_id_progress']) {
                     const el = document.getElementById(args['el_id_progress'])
                     if (el) {
-                        el.classList.add('hidden');
-                    }
-
-                }
-
-                if (args['remove-button']) {
-                    // remove event listener - when clicked abot xhr
-                    args['remove-button'].removeEventListener('click', function () {
-                        xhr.abort();
-                    });
-                }
-
-                if (args['zoomin-button']) {
-                    args['zoomin-button'].classList.remove('hidden');
-                    args['zoomin-button'].setAttribute('onclick', 'show_full_modal("' + download_url + '")');
-                }
-
-                if (args['to_invoke']) {
-                    // invoke with delay
-                    if (args['remove-button']) {
-                        args['remove-button'].classList.add('hidden');
-                    }
-
-                    if (args['zoomin-button']) {
-                        args['zoomin-button'].classList.add('hidden');
-                    }
-
-                    setTimeout(() => {
-                        args['to_invoke'](args['post_url'], args['data'], args['chosenImageForm'], args['imgElement']);
-                    }, 50);
-                }
-
-                if (args['el']) {
-                    if (args['key'] === 'thumbnail') {
-                        args['el'].dataset.thumbnail = download_url;
-                    } else if (args['key'] === 'image') {
-                        args['el'].dataset.image = download_url;
-                    } else if (args['key'] === 'psd') {
-                        args['el'].dataset.psd = download_url;
+                        el.innerHTML = 'Verifying upload...';
                     }
                 }
 
-                // check if base64-loading is hidden
-                try {
-                    if (document.getElementById('base64-loading').classList.contains('hidden')) {
-                        if (check_if_all_images_are_uploaded()) {
+                fetch('{% url "parent:verify_url_response" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                    body: JSON.stringify({
+                        'download_url': download_url,
+                    })
+                }).then(response => {
+                    if (response.ok) {
+                        if (args['el_id_progress']) {
+                            const el = document.getElementById(args['el_id_progress'])
+                            if (el) {
+                                el.classList.add('hidden');
+                            }
+                        }
+
+                        if (args['remove-button']) {
+                            // remove event listener - when clicked abot xhr
+                            args['remove-button'].removeEventListener('click', function () {
+                                xhr.abort();
+                            });
+                        }
+
+                        if (args['zoomin-button']) {
+                            args['zoomin-button'].classList.remove('hidden');
+                            args['zoomin-button'].setAttribute('onclick', 'show_full_modal("' + download_url + '")');
+                        }
+
+                        if (args['to_invoke']) {
+                            // invoke with delay
+                            if (args['remove-button']) {
+                                args['remove-button'].classList.add('hidden');
+                            }
+
+                            if (args['zoomin-button']) {
+                                args['zoomin-button'].classList.add('hidden');
+                            }
+
                             setTimeout(() => {
-                                show('create-pattern-button');
-                                show('etsy-uploader-preset');
+                                args['to_invoke'](args['post_url'], args['data'], args['chosenImageForm'], args['imgElement']);
                             }, 50);
                         }
-                    }
-                } catch (e) {
 
-                }
+                        if (args['el']) {
+                            if (args['key'] === 'thumbnail') {
+                                args['el'].dataset.thumbnail = download_url;
+                            } else if (args['key'] === 'image') {
+                                args['el'].dataset.image = download_url;
+                            } else if (args['key'] === 'psd') {
+                                args['el'].dataset.psd = download_url;
+                            }
+                        }
+
+                        // check if base64-loading is hidden
+                        try {
+                            if (document.getElementById('base64-loading').classList.contains('hidden')) {
+                                if (check_if_all_images_are_uploaded()) {
+                                    setTimeout(() => {
+                                        show('create-pattern-button');
+                                        show('etsy-uploader-preset');
+                                    }, 50);
+                                }
+                            }
+                        } catch (e) {
+
+                        }
+
+
+                        return response.json();
+                    } else {
+                        throw new Error('Server response was not ok.');
+                    }
+                }).then(data => {
+                    if (data['status'] === 'error') {
+                        throw new Error('Server response was not ok.');
+                    }
+                }).catch(error => {
+                    if (args['el_id_progress']) {
+                        const el = document.getElementById(args['el_id_progress'])
+                        if (el) {
+                            el.innerHTML = 'Uploading error';
+                        }
+                    }
+                });
             });
 
             // Listen to any errors that occur during upload
@@ -171,6 +207,19 @@
                 // add event listener - when clicked abot xhr
                 args['remove-button'].addEventListener('click', function () {
                     xhr.abort();
+
+                    try {
+                        if (document.getElementById('base64-loading').classList.contains('hidden')) {
+                            if (check_if_all_images_are_uploaded()) {
+                                setTimeout(() => {
+                                    show('create-pattern-button');
+                                    show('etsy-uploader-preset');
+                                }, 50);
+                            }
+                        }
+                    } catch (e) {
+
+                    }
                 });
             }
 
