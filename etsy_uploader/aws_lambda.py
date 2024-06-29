@@ -27,6 +27,13 @@ async def etsy_uploader_get_tags_aws(body_content):
     return await send_request_to_aws(api_url, api_key, body_content)
 
 
+async def etsy_uploader_get_tags_v2_aws(body_content):
+    api_url = 'https://asy6lqssk0.execute-api.us-east-1.amazonaws.com/default/tags-v2'
+    api_key = settings.API_KEY_GET_TAGS_V2
+
+    return await send_request_to_aws(api_url, api_key, body_content)
+
+
 async def etsy_uploader_size_check(body_content):
     api_url = 'https://anse70ar41.execute-api.us-east-1.amazonaws.com/default/size-check'
     api_key = settings.API_KEY_SIZE_CHECK

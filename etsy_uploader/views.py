@@ -21,7 +21,8 @@ from parent.utility_functions import base64_image_verified, get_images_list_from
 from parent.views import get_user_profile, specific_page, is_authenticated, \
     set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
-from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check
+from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check, \
+    etsy_uploader_get_tags_v2_aws
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm
@@ -411,7 +412,7 @@ async def prepare_tags(request):
         if just_created:
             await create_preview_image_defaults(preset_options)
 
-        result = etsy_uploader_get_tags_aws(
+        result = etsy_uploader_get_tags_v2_aws(
             {"input_image_urls": uploaded_urls_thumbnails, "title_part": title_part,
              "keywords": preset_options.keywords})
 
@@ -434,7 +435,13 @@ async def prepare_tags(request):
         print('file_size_info', file_size_info)
 
         if 'error' in result:
-            return HttpResponse(result['error'])
+            # try with legacy version of getting tags
+            result = await etsy_uploader_get_tags_aws(
+                {"input_image_urls": uploaded_urls_thumbnails, "title_part": title_part,
+                 "keywords": preset_options.keywords})
+
+            if 'error' in result:
+                return HttpResponse('Error getting tags')
 
         try:
             preset_options.title = result['title']
