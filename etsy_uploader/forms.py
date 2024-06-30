@@ -77,7 +77,7 @@ class EtsyPreviewImageForm(forms.ModelForm):
         fields = ['etsy_preset', 'preview_number', 'type', 'watermark', 'watermark_text', 'shop_icon', 'line_1_text',
                   'line_1_font_name', 'line_2_text',
                   'line_2_font_name', 'line_3_text', 'line_3_font_name', 'font_color', 'background_color',
-                  'background_transparency', 'custom_json', 'repeat_same_image']
+                  'background_transparency', 'custom_json', 'repeat_same_image', 'bg_col_tumbler_wallart']
         labels = {
             'type': 'Type of preview image',
             'watermark': 'Add watermark',
@@ -92,6 +92,7 @@ class EtsyPreviewImageForm(forms.ModelForm):
             'font_color': 'Font color for text lines',
             'background_color': 'Background color behind text lines',
             'background_transparency': 'Background transparency (0.0 covers the image, 0.9 is barely visible)',
+            'bg_col_tumbler_wallart': 'Background color behind transparent image',
             'repeat_same_image': 'Repeat same image: select if you want to use only one image for all smart layers found in the PSD file (if there is only one smart layer, this option does not change anything).',
         }
 
@@ -101,5 +102,6 @@ class EtsyPreviewImageForm(forms.ModelForm):
             'line_3_text': forms.TextInput(attrs={'placeholder': 'Optional'}),
             'font_color': forms.TextInput(attrs={'type': 'color'}),
             'background_color': forms.TextInput(attrs={'type': 'color'}),
+            'bg_col_tumbler_wallart': forms.TextInput(attrs={'type': 'color'}),
             'background_transparency': forms.NumberInput(attrs={'step': '0.1'}),
         }
