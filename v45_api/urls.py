@@ -1,11 +1,13 @@
 from django.urls import include, path
 from rest_framework import routers
 
-from v45_api.views import CreditsPackViewSet, PaidStorageFileViewSet, ChargeForPaidStorage, GetShopIds, VerifyEmails
+from v45_api.views import CreditsPackViewSet, PaidStorageFileViewSet, ChargeForPaidStorage, GetShopIds, VerifyEmails, \
+    UploadedImageViewSet
 
 router = routers.DefaultRouter()
 router.register('credits-pack', CreditsPackViewSet)
 router.register('paid-storage-file', PaidStorageFileViewSet)
+router.register('uploaded-image', UploadedImageViewSet)
 
 urlpatterns = [
     path('', include(router.urls)),

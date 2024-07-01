@@ -1,16 +1,33 @@
 <div id="process-switch">
+    <div id="rpi"
+         onclick="show('loading');hide('app_content_inner');"
+         class="mt-2"
+         hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
+         hx-vals='{
+                                            "is_authenticated": {{ is_authenticated|lower }},
+                                            "app_title": "Digital art listing creator & uploader for Etsy",
+                                            "subtitle": "(Recently generated preview images)",
+                                            "type": "mockup",
+                                            "template_name": "etsy_uploader"
+                                         }'
+         hx-target="#app_content">
+        View & download your recently generated preview images from created listings. <span
+            class="text-yellow-600 font-bold cursor-pointer">Click here</span>.
+    </div>
+
     <div id="rpi" hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_paid_storage_gallery' %}"
          hx-target="#app_content"
          hx-vals='{"is_authenticated": "True"}'
          onclick="show('loading');hide('app_content_inner');clear_select_images();"
-         class="mt-2">Omit Etsy file size upload limits with paid storage. <span id="paid-storage-details"></span>
+         class="">Omit Etsy file size upload limits with paid storage. <span id="paid-storage-details"></span>
         <span
                 class="text-yellow-600 font-bold cursor-pointer">Check details</span>.
     </div>
 
     <div>
         You can now fully customize your listing appearance with custom PSD mockups.
-        <a href="https://www.reddit.com/r/v45/comments/1dnauxb/tutorial_preparing_and_using_custom_psd_files_to/" target="_blank"><span class="text-yellow-600 font-bold cursor-pointer">Learn how</span></a>.
+        <a href="https://www.reddit.com/r/v45/comments/1dnauxb/tutorial_preparing_and_using_custom_psd_files_to/"
+           target="_blank"><span class="text-yellow-600 font-bold cursor-pointer">Learn how</span></a>.
     </div>
 </div>
 

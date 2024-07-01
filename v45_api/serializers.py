@@ -2,7 +2,22 @@ from django.core.exceptions import ValidationError
 from rest_framework import serializers
 
 from etsy_uploader.models import PaidStorageFile
-from parent.models import CreditsPack, User
+from parent.models import CreditsPack, User, UploadedImage
+
+
+class UploadedImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UploadedImage
+        fields = ['user', 'image_filename', 'thumbnail_filename', 'app_name', 'type']
+
+    def create(self, validated_data):
+        user = validated_data.get("user", None)
+        image_filename = validated_data.get("image_filename", None)
+        thumbnail_filename = validated_data.get("thumbnail_filename", None)
+        app_name = validated_data.get("app_name", None)
+        type = validated_data.get("type", None)
+        return UploadedImage.objects.create(user=User.objects.get(id=int(user)), image_filename=image_filename,
+                                            thumbnail_filename=thumbnail_filename, app_name=app_name, type=type)
 
 
 class CreditsPackSerializer(serializers.ModelSerializer):

@@ -9,10 +9,28 @@ from rest_framework_api_key.permissions import HasAPIKey
 from rest_framework import authentication, status
 from rest_framework.views import APIView
 
-from parent.models import CreditsPack, UserProfile
+from parent.models import CreditsPack, UserProfile, UploadedImage
 from etsy_uploader.models import PaidStorageFile, EtsyToken
-from .serializers import CreditsPackSerializer, PaidStorageFileSerializer
+from .serializers import CreditsPackSerializer, PaidStorageFileSerializer, UploadedImageSerializer
 from .verify_email import _verify_email
+
+
+class UploadedImageViewSet(ModelViewSet):
+    queryset = UploadedImage.objects.all()
+    serializer_class = UploadedImageSerializer
+    permission_classes = [HasAPIKey]
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            self.perform_create(serializer)
+        except Exception as e:
+            return Response({'error': e}, status=status.HTTP_200_OK)
+        headers = self.get_success_headers(serializer.data)
+
+        return Response(serializer.data, status=status.HTTP_201_CREATED,
+                        headers=headers)
 
 
 class CreditsPackViewSet(ModelViewSet):
@@ -75,7 +93,8 @@ class ChargeForPaidStorage(APIView):
                 user_profile.credits -= cost_per_day
                 user_profile.save()
                 user_email = user_profile.user.email
-                print(f'charged user {user_email} for paid storage: {cost_per_day} credits; total credits: {user_profile.credits}')
+                print(
+                    f'charged user {user_email} for paid storage: {cost_per_day} credits; total credits: {user_profile.credits}')
 
         print('total time - charge for paid storage: ', time.time() - t1)
 
