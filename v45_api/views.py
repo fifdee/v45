@@ -18,7 +18,7 @@ from .verify_email import _verify_email
 class UploadedImageViewSet(ModelViewSet):
     queryset = UploadedImage.objects.all()
     serializer_class = UploadedImageSerializer
-    permission_classes = [HasAPIKey]
+    permission_classes = [HasAPIKey | IsAuthenticated]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

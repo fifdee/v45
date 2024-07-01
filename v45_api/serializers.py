@@ -13,11 +13,13 @@ class UploadedImageSerializer(serializers.Serializer):
     type = serializers.CharField(max_length=255)
 
     def create(self, validated_data):
-        user_id = validated_data.get("user", None)
+        user_id = validated_data.get("user_id", None)
         image_filename = validated_data.get("image_filename", None)
         thumbnail_filename = validated_data.get("thumbnail_filename", None)
         app_name = validated_data.get("app_name", None)
         type = validated_data.get("type", None)
+
+        print("user_id", user_id, "image_filename", image_filename, "thumbnail_filename", thumbnail_filename, "app_name", app_name, "type", type)
         return UploadedImage.objects.create(user=User.objects.get(id=int(user_id)), image_filename=image_filename,
                                             thumbnail_filename=thumbnail_filename, app_name=app_name, type=type)
 
