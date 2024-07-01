@@ -156,7 +156,7 @@ class EtsyPreviewImage(models.Model):
     background_color = models.CharField(max_length=7, default='#000000')
     background_transparency = models.FloatField(default=0.5,
                                                 validators=[MinValueValidator(0.0), MaxValueValidator(0.9)])
-    bg_col_tumbler_wallart = models.CharField(max_length=7, default='#000000')
+    bg_col_tumbler_wallart = models.CharField(max_length=7, default='#000000', blank=True, null=True)
 
     custom_json = models.JSONField(blank=True, null=True)  # for custom images or PSD files (json string with list of image, thumnbail, psd filenames)
     repeat_same_image = models.BooleanField(default=False)  # for PSD smart layers if more than one
