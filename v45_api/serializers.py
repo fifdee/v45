@@ -5,19 +5,24 @@ from etsy_uploader.models import PaidStorageFile
 from parent.models import CreditsPack, User, UploadedImage
 
 
-class UploadedImageSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = UploadedImage
-        fields = ['user', 'image_filename', 'thumbnail_filename', 'app_name', 'type']
+class UploadedImageSerializer(serializers.Serializer):
+    user_id = serializers.IntegerField()
+    image_filename = serializers.CharField(max_length=255)
+    thumbnail_filename = serializers.CharField(max_length=255)
+    app_name = serializers.CharField(max_length=255)
+    type = serializers.CharField(max_length=255)
 
     def create(self, validated_data):
-        user = validated_data.get("user", None)
+        user_id = validated_data.get("user", None)
         image_filename = validated_data.get("image_filename", None)
         thumbnail_filename = validated_data.get("thumbnail_filename", None)
         app_name = validated_data.get("app_name", None)
         type = validated_data.get("type", None)
-        return UploadedImage.objects.create(user=User.objects.get(id=int(user)), image_filename=image_filename,
+        return UploadedImage.objects.create(user=User.objects.get(id=int(user_id)), image_filename=image_filename,
                                             thumbnail_filename=thumbnail_filename, app_name=app_name, type=type)
+
+    def update(self, instance, validated_data):
+        pass
 
 
 class CreditsPackSerializer(serializers.ModelSerializer):
