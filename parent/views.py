@@ -608,3 +608,23 @@ async def verify_url_response(request):
             return HttpResponseNotFound(resp['error'])
 
         return HttpResponse(json.dumps(resp))
+
+
+async def get_available_credits_pack(request):
+    if request.method == 'POST':
+        import asyncio
+        await asyncio.sleep(0.5)
+
+        email = await get_user_email(request.user)
+        credits_pack = await CreditsPack.objects.filter(bound_to_user=None, buyer_email=email).order_by(
+            'credits_amount').afirst()
+
+        if not credits_pack:
+            return HttpResponse('')
+
+        context = {
+            'credits_amount': credits_pack.credits_amount,
+            'credits_id': credits_pack.unique_id
+        }
+
+        return render(request, 'available_credits_pack.html', context)

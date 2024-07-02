@@ -21,6 +21,10 @@
                                     set_url('user-profile')">Connect your Etsy shop and get 250 free credits</h3>
                             {% endif %}
 
+                            <div id="available-credits-pack-container">
+                                <div hx-post="{% url 'parent:get_available_credits_pack' %}" hx-trigger="load" hx-target="#available-credits-pack-container"></div>
+                            </div>
+
                             <div class="flex flex-wrap justify-center">
                                 <div class="max-w-md text-center">
                                     <p hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load"

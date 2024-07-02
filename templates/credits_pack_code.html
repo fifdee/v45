@@ -10,16 +10,19 @@
       hx-post="{% url 'parent:htmx_credits_pack_code' %}" hx-target="#credits-pack-form">
     <div class="flex flex-wrap">
         <div class="">
-            <input class="appearance-none block w-full p-3 leading-5 text-coolGray-900 border border-coolGray-200 rounded-lg shadow-md placeholder-coolGray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50"
+            <input id="credits-pack-code-input"
+                    class="appearance-none block w-full p-3 leading-5 text-coolGray-900 border border-coolGray-200 rounded-lg shadow-md placeholder-coolGray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50"
                    name="unique_id" type="text" placeholder="credits pack code">
         </div>
 
         <button id="submit-button"
-                onclick=""
+                onclick="remove_content('available-credits-pack')"
                 class="p-1 px-7 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
                 type="submit">Redeem
         </button>
     </div>
+
+    <div hx-post="{% url 'parent:get_available_credits_pack' %}" hx-trigger="click from:#submit-button" hx-target="#available-credits-pack-container"></div>
 
     <div class="text-red-600">{{ form.unique_id.errors }}</div>
     <div class="text-red-600">{{ form.non_field_errors }}</div>

@@ -1,0 +1,23 @@
+<div id="available-credits-pack">
+    <div class="flex justify-center text-coolGray-500">
+        This credits pack code can be added to your account (the same was e-mailed to you):
+    </div>
+    <div class="flex justify-center text-yellow-500">
+        <span id="available-credits-pack-code">{{ credits_id }}</span>
+    </div>
+    <div class="flex justify-center text-coolGray-500">
+        <div class="border border-2 border-yellow-500 rounded-lg p-1 cursor-pointer" onclick="copy_paste_code()">
+            Click to copy & paste the code for {{ credits_amount }} credits
+        </div>
+    </div>
+</div>
+
+<script>
+    function copy_paste_code(){
+        // copy to #credits-pack-code-input
+        const code = document.getElementById('available-credits-pack-code').innerText;
+        let input = document.getElementById('credits-pack-code-input');
+        input.value = code;
+        input.select();
+    }
+</script>
