@@ -53,13 +53,14 @@ class UserProfile(models.Model):
         return f'{self.user.username} - {self.credits} credits'
 
 
-class CreditsPack(models.Model):  # create automatically via API call (Etsy sale)
+class CreditsPack(models.Model):  # create automatically via API call (Etsy / Gumroad sale)
     credits_amount = models.IntegerField()
+    buyer_email = models.EmailField(null=True, blank=True)
     unique_id = models.CharField(max_length=255, default=uuid.uuid4)
     bound_to_user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
 
     def __str__(self):
-        return f'{self.credits_amount} credits - {self.unique_id} - {self.bound_to_user}'
+        return f'{self.credits_amount} credits - {self.unique_id} - {self.bound_to_user} - {self.buyer_email}'
 
 
 def user_directory_path(instance, filename):

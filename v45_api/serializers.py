@@ -30,10 +30,11 @@ class UploadedImageSerializer(serializers.Serializer):
 class CreditsPackSerializer(serializers.ModelSerializer):
     class Meta:
         model = CreditsPack
-        fields = ['credits_amount', 'unique_id']
+        fields = ['credits_amount', 'unique_id', 'buyer_email']
 
     def create(self, validated_data):
         credits_amount = validated_data.get("credits_amount", None)
+        buyer_email = validated_data.get("buyer_email", None)
 
         # include gratis credits
         gratis_multiplication = 1
@@ -48,7 +49,7 @@ class CreditsPackSerializer(serializers.ModelSerializer):
             raise ValidationError("Credits amount is required.")
         else:
             credits_amount = int(credits_amount * gratis_multiplication)
-            return CreditsPack.objects.create(credits_amount=credits_amount)
+            return CreditsPack.objects.create(credits_amount=credits_amount, buyer_email=buyer_email)
 
 
 class PaidStorageFileSerializer(serializers.Serializer):
