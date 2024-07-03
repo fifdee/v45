@@ -724,10 +724,12 @@
 
                 if (document.getElementById('base64-loading').classList.contains('hidden')) {
                     if (section_id === 'chosen-images') {
-                        if (check_if_all_images_are_uploaded()) {
-                            show('create-pattern-button');
-                            show('etsy-uploader-preset');
-                        }
+                        setTimeout(function () {
+                            if (check_if_all_images_are_uploaded()) {
+                                show('create-pattern-button');
+                                show('etsy-uploader-preset');
+                            }
+                        }, 250);
                     }
                 }
             }
