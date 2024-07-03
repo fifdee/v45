@@ -127,6 +127,7 @@
     function show_images_on_server_modal_list(main_text, included_in_selection, click_to_process, action_url, get_option_url, set_option_url, max_images_count = 10, persistent = false, section_id = 'chosen-images') {
         remove_content('modal-recent');
         remove_content('modal-text');
+        show('loading-spinner-dropdown');
         document.getElementById('modal-main-text-list').innerHTML = main_text;
 
         // create form with selection options (included_in_selection) inside #modal-text
@@ -218,6 +219,10 @@
             htmx.process(form);
             htmx.trigger(form, 'submit');
             remove_content('modal-recent');
+
+            if (select.value !== 'Free to use') {
+                show('loading-spinner-dropdown');
+            }
         });
 
         document.getElementById('modal-text').appendChild(form);
@@ -228,6 +233,7 @@
 
     function set_form_data(form, value) {
         if (value === 'Free to use') {
+            hide('loading-spinner-dropdown');
             {#form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'free' '0' %}`);#}
             form.setAttribute('hx-post', `{% url 'parent:show_svg_search_form' %}`);
         } else if (value === 'Image Upscale') {
@@ -246,6 +252,8 @@
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'custom_static_image' '0' %}`);
         } else if (value === 'Custom PSD file'){
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'psd' '0' %}`);
+        } else if (value === 'Recently uploaded'){
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'for_sale' '0' %}`);
         }
     }
 

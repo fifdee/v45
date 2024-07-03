@@ -131,9 +131,26 @@
                                 args['el'].dataset.thumbnail = download_url;
                             } else if (args['key'] === 'image') {
                                 args['el'].dataset.image = download_url;
+
+                                // save in db (UploadedImage instance)
+                                fetch('{% url "parent:create_uploaded_image_instance" %}', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRFToken': getCookie('csrftoken'),
+                                    },
+                                    body: JSON.stringify({
+                                        'app_name': 'etsy_uploader',
+                                        'type': 'for_sale',
+                                        'image_filename': args['el'].dataset.image,
+                                        'thumbnail_filename': args['el'].dataset.thumbnail,
+                                    })
+                                })
+
                             } else if (args['key'] === 'psd') {
                                 args['el'].dataset.psd = download_url;
                             }
+
                         }
 
                         // check if base64-loading is hidden
@@ -285,6 +302,9 @@
         // all child elements of #chosen-images
         try {
             const chosenImages = document.getElementById('chosen-images').children;
+            if (chosenImages.length < 1) {
+                return false;
+            }
 
             for (let i = 0; i < chosenImages.length; i++) {
                 if (!chosenImages[i].dataset.image.startsWith('https://')) {

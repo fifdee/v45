@@ -69,6 +69,10 @@
     <div class="text-yellow-600 m-2 p-1" style="height: 6rem; align-content: center;">No more images to show</div>
 {% endfor %}
 
+<script>
+    hide('loading-spinner-dropdown');
+</script>
+
 
 {% if recently_processed_images|length > 9 and not recently_processed_image.fresh_upload %}
     <div class="text-yellow-600 m-2 p-1" style="height: 6rem; align-content: center; justify-content: center;">
@@ -77,7 +81,7 @@
                 hx-target="#modal-recent"
                 hx-swap="beforeend"
                 hx-vals='{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process": "{{ click_to_process|default:'no' }}", "perform_action_url": "{{ perform_action_url }}", "max_images_count": "{{ max_images_count|default:10 }}", "persistent": "{{ persistent|default:False }}", "section_id": "{{ section_id|default:'chosen-images' }}" }'
-                onclick="hide_class('svg-load-more-buttons')"
+                onclick="hide_class('svg-load-more-buttons'); show('loading-spinner-dropdown')"
         >
             Load more
         </button>

@@ -1,4 +1,5 @@
 import json
+import threading
 import time
 import uuid
 
@@ -6,7 +7,7 @@ import boto3
 import requests
 from allauth.socialaccount.adapter import get_adapter
 from allauth.utils import get_request_param
-from asgiref.sync import sync_to_async
+from asgiref.sync import sync_to_async, async_to_sync
 from botocore.exceptions import ClientError
 from django.db import transaction
 from django.http import HttpResponse, HttpResponseNotFound
@@ -20,7 +21,7 @@ from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken, Redirection
 from django.conf import settings
 
-from parent.utility_functions import is_verified, print_memory_allocation
+from parent.utility_functions import is_verified, print_memory_allocation, get_filename_from_url
 
 
 async def redirection(request, name):
@@ -240,7 +241,8 @@ def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
                                               type=type).order_by('-created_at')[int(index):int(index) + 10]
 
     output = []
-    for image in images:
+
+    def f(image):
         if image.image and image.thumbnail:
             output.append({'image_url': generate_private_s3_url(image.image.name),
                            'thumbnail_url': generate_private_s3_url(image.thumbnail.name),
@@ -248,13 +250,35 @@ def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
                            'id': image.id
                            })
         else:
-            output.append({'image_url': generate_private_s3_url(image.image_filename),
-                           'thumbnail_url': generate_private_s3_url(image.thumbnail_filename),
+            if type != 'for_sale':
+                image_url = generate_private_s3_url(image.image_filename)
+                thumbnail_url = generate_private_s3_url(image.thumbnail_filename)
+            else:
+                image_url = generate_private_s3_url(image.image_filename, persistent=False)
+                thumbnail_url = generate_private_s3_url(image.thumbnail_filename, persistent=False)
+
+                input_image_urls = {"input_image_urls": [image_url, thumbnail_url], "retries": 1}
+                resp = async_to_sync(verify_urls)(input_image_urls)
+                if 'error' in resp:
+                    image.delete()
+                    return
+
+            output.append({'image_url': image_url,
+                           'thumbnail_url': thumbnail_url,
                            'thumbnail_name': image.thumbnail_filename,
                            'psd': image.additional_json['psd'] if image.additional_json else None,
                            'layers': image.additional_json['layers'] if image.additional_json else None,
                            'id': image.id
                            })
+
+    threads = []
+    for image in images:
+        t = threading.Thread(target=f, args=(image,))
+        threads.append(t)
+        t.start()
+
+    for t in threads:
+        t.join()
 
     return output
 
@@ -590,20 +614,22 @@ def incompatible_browser(request):
     return render(request, 'browser_not_compatible.html')
 
 
+async def verify_urls(input_image_urls):
+    api_url = 'https://ek1uh52gn1.execute-api.us-east-1.amazonaws.com/default/verify-url'
+    api_key = settings.API_KEY_VERIFY_URL
+
+    print('input_image_urls', input_image_urls)
+
+    resp = await send_request_to_aws(api_url, api_key, input_image_urls)
+    print('verify_url_response', resp)
+    return resp
+
+
 async def verify_url_response(request):
     if request.method == 'POST':
-        api_url = 'https://ek1uh52gn1.execute-api.us-east-1.amazonaws.com/default/verify-url'
-        api_key = settings.API_KEY_VERIFY_URL
-
         body_content = json.loads(request.body.decode("utf-8"))
-
         input_image_urls = {"input_image_urls": [body_content["download_url"]]}
-
-        print('input_image_urls', input_image_urls)
-
-        resp = await send_request_to_aws(api_url, api_key, input_image_urls)
-        print('verify_url_response', resp)
-
+        resp = await verify_urls(input_image_urls)
         if resp.get('error'):
             return HttpResponseNotFound(resp['error'])
 
@@ -628,3 +654,23 @@ async def get_available_credits_pack(request):
         }
 
         return render(request, 'available_credits_pack.html', context)
+
+
+async def create_uploaded_image_instance(request):
+    if request.method == 'POST':
+        try:
+            body_content = json.loads(request.body.decode("utf-8"))
+
+            await UploadedImage.objects.acreate(user=request.user,
+                                                app_name=body_content['app_name'],
+                                                type=body_content['type'],
+                                                image_filename=get_filename_from_url(body_content['image_filename']),
+                                                thumbnail_filename=get_filename_from_url(
+                                                    body_content['thumbnail_filename']),
+                                                additional_json=body_content.get('additional_json', {})
+                                                )
+
+            return HttpResponse('')
+        except Exception as e:
+            print(e)
+            return HttpResponse('')
