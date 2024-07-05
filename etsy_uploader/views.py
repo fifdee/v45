@@ -580,9 +580,13 @@ async def refresh_token_if_old(etsy_token):
                 except KeyError:
                     try:
                         error_description = server_response['error_description']
-                        return {'error': f'Error refreshing token ({error_description}).'}
                     except KeyError:
-                        return {'error': 'Error refreshing token.'}
+                        error_description = ''
+                    return {'error': f'The app cannot get access to your Etsy account. '
+                                     f'This happens if you manually revoked access to the app via Etsy dashboard or you changed your Etsy password recently. '
+                                     f'Click the button above to Remove selected shop and connect it once again. '
+                                     f'Your presets settings and paid storage are bound to v45 account and will not be affected.\n '
+                                     f'{error_description}'}
     return {}
 
 
