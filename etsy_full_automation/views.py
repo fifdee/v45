@@ -126,24 +126,26 @@ async def etsy_full_automation_content(request):
         etsy_tokens = EtsyToken.objects.filter(user_profile=user_profile)
         chosen_shop_name = (await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)).shop_name
 
+        def f(user_profile, idea):
+            for i in range(10):
+                Idea.objects.create(user_profile=user_profile, target_app=idea.target_app,
+                                    target_shop=idea.target_shop, target_preset=idea.target_preset)
+
         try:
             idea = await Idea.objects.filter(user_profile=user_profile, used=False).alast()
             shop_name = idea.target_shop
 
-            if await Idea.objects.filter(user_profile=user_profile, used=False).count() < 10:
-                threads = []
-                for i in range(10):
-                    thread = threading.Thread(target=Idea.objects.create, daemon=True,
-                                              kwargs={'user_profile': user_profile, 'target_app': idea.target_app,
-                                                      'target_shop': idea.target_shop,
-                                                      'target_preset': idea.target_preset})
-                    threads.append(thread)
-                    thread.start()
+            if await Idea.objects.filter(user_profile=user_profile, used=False, target_app=idea.target_app,
+                                         target_shop=idea.target_shop, target_preset=idea.target_preset).acount() < 10:
+                print('creating ideas')
+                threading.Thread(target=f, args=(user_profile, idea), daemon=True).start()
 
         except Exception as e:
             idea = await Idea.objects.acreate(user_profile=user_profile, target_app='svg_pattern',
                                               target_shop=chosen_shop_name, target_preset='digital_paper')
             shop_name = idea.target_shop
+            print('creating ideas')
+            threading.Thread(target=f, args=(user_profile, idea), daemon=True).start()
 
         target_app = idea.target_app
         target_preset = idea.target_preset
