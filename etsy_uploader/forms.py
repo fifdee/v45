@@ -36,7 +36,7 @@ class EtsyPresetForm(forms.ModelForm):
         model = EtsyPreset
         fields = ['name', 'title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
                   'tag11', 'tag12', 'tag13', 'keywords', 'description', 'price', 'should_auto_renew',
-                  'publish_immediately', 'one_image_for_video']
+                  'publish_immediately', 'one_image_for_video', 'short_description']
         labels = {
             'name': 'Chosen preset:',
             'title': 'Title',
@@ -53,6 +53,7 @@ class EtsyPresetForm(forms.ModelForm):
             'tag11': 'Tag 11',
             'tag12': 'Tag 12',
             'tag13': 'Tag 13',
+            'short_description': 'Description beginning - related to design',
             'description': 'Description',
             'price': 'Price (your shop currency)',
             # 'taxonomy_id': 'Taxonomy ID (numeric ID of the category)',

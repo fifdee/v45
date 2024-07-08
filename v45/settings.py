@@ -45,6 +45,7 @@ API_KEY_PATTERN_REPEATER = env('API_KEY_PATTERN_REPEATER')
 API_KEY_ETSY_UPLOADER = env('API_KEY_ETSY_UPLOADER')
 API_KEY_GET_TAGS = env('API_KEY_GET_TAGS')
 API_KEY_GET_TAGS_V2 = env('API_KEY_GET_TAGS_V2')
+API_KEY_GET_DESCRIPTION = env('API_KEY_GET_DESCRIPTION')
 API_KEY_SIZE_CHECK = env('API_KEY_SIZE_CHECK')
 API_KEY_IMAGE_CROP = env('API_KEY_IMAGE_CROP')
 API_KEY_MOCKUP = env('API_KEY_MOCKUP')
@@ -53,6 +54,7 @@ RUNPOD_API_SECRET = env('RUNPOD_API_SECRET')
 ETSY_CLIENT_ID = env('ETSY_CLIENT_ID')
 ETSY_CLIENT_SECRET = env('ETSY_CLIENT_SECRET')
 ETSY_REDIRECT_URI = env('ETSY_REDIRECT_URI')
+OPENAI_API_KEY = env('OPENAI_API_KEY')
 
 if not DEBUG:
     sentry_sdk.init(
@@ -114,6 +116,7 @@ INSTALLED_APPS = [
     'etsy_uploader.apps.EtsyUploaderConfig',
     'image_crop.apps.ImageCropConfig',
     'mailing_admin.apps.MailingAdminConfig',
+    'etsy_full_automation.apps.EtsyFullAutomationConfig',
 
     'allauth',
     'allauth.account',

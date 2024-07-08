@@ -154,6 +154,19 @@
             </div>
         </div>
 
+        <div class="flex flex-wrap place-items-center mt-2">
+            <div>Description beginning - related to design:</div>
+        </div>
+
+        <div class="flex flex-wrap place-items-center mt-2 w-full">
+            <div class="px-3 w-full">
+                {{ form.short_description|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full h-16" }}
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ form.short_description.errors }}</div>
+        </div>
+
         <div class="text-red-600">{{ form.non_field_errors }}</div>
 
         <div class="flex flex-wrap place-items-center mt-2">

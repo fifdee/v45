@@ -1,0 +1,36 @@
+{% load static %}
+
+{% include 'hidden_loading.html' %}
+
+<div id="app_content_inner">
+    <div class="py-0 lg:py-5">
+        <section class="bg-white overflow-hidden"
+                 style="">
+            <div class="container px-4 mx-auto">
+                <div class="mx-1 mt-3">
+                    <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
+                        Full automation: generate design & sell</h1>
+                </div>
+                <div id="info-part"
+                     class="mt-5 flex flex-wrap -mx-4 overflow-hidden max-h-96 transition-max-h ease-in-out duration-500">
+                    {#                    {% include 'etsy_uploader/info_part.html' %}#}
+                </div>
+            </div>
+        </section>
+        <section class="bg-white py-4">
+            <div id="" class="container px-4 mx-auto">
+                {% if is_admin %}
+                    <div id="automation-content" hx-post="{% url 'etsy_full_automation:etsy_full_automation_content' %}"
+                         hx-trigger="load" class="">
+                        <div class="flex justify-center">
+                            <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                        </div>
+                    </div>
+
+                {% else %}
+                    Admin only
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>

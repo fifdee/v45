@@ -245,18 +245,22 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
 
     if not body.get('text_result'):
         print(output_image_urls)
-        return render(request, 'processed_image.html',
-                      {
-                          'result_images': [
-                              {
-                                  'output_thumbnail_url': output_thumbnail_urls[i],
-                                  'output_image_url': output_image_urls[i],
-                                  'id': f'processed-{str(uuid.uuid4())[0:8]}',
-                              } for i in range(len(output_image_urls))
-                          ],
-                          'is_authenticated': True,
-                          'app_name': app_name,
-                      })
+
+        if not body.get('output_image_urls_only'):
+            return render(request, 'processed_image.html',
+                          {
+                              'result_images': [
+                                  {
+                                      'output_thumbnail_url': output_thumbnail_urls[i],
+                                      'output_image_url': output_image_urls[i],
+                                      'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                                  } for i in range(len(output_image_urls))
+                              ],
+                              'is_authenticated': True,
+                              'app_name': app_name,
+                          })
+        else:
+            return output_image_urls
 
     else:
         return render(request, 'processed_text.html',

@@ -22,7 +22,7 @@ from parent.views import get_user_profile, specific_page, is_authenticated, \
     set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check, \
-    etsy_uploader_get_tags_v2_aws
+    etsy_uploader_get_tags_v2_aws, etsy_uploader_get_description_aws
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm
@@ -419,6 +419,27 @@ async def prepare_tags(request):
         file_size_info = etsy_uploader_size_check({"input_image_urls": uploaded_urls})
 
         result = await result
+
+        print('result', result)
+
+        if 'error' in result:
+            # try with legacy version of getting tags
+            result = await etsy_uploader_get_tags_aws(
+                {"input_image_urls": uploaded_urls_thumbnails, "title_part": title_part,
+                 "keywords": preset_options.keywords})
+
+            if 'error' in result:
+                await file_size_info
+                return HttpResponse('Error getting tags')
+
+        try:
+            description = await etsy_uploader_get_description_aws({'title': result['title'], 'tags': ', '.join(result['tags'])})
+            print('description', description)
+            preset_options.short_description = description['description']
+        except KeyError:
+            await file_size_info
+            return HttpResponse('Error getting tags / description beginning')
+
         file_size_info = await file_size_info
         try:
             file_size_info_message = file_size_info['result']
@@ -430,18 +451,7 @@ async def prepare_tags(request):
                 'Oh no! One of your selected images did not upload successfully and could not be used. Please try again.')
 
         resize_value = file_size_info.get('resize_value', None)
-
-        print('result', result)
         print('file_size_info', file_size_info)
-
-        if 'error' in result:
-            # try with legacy version of getting tags
-            result = await etsy_uploader_get_tags_aws(
-                {"input_image_urls": uploaded_urls_thumbnails, "title_part": title_part,
-                 "keywords": preset_options.keywords})
-
-            if 'error' in result:
-                return HttpResponse('Error getting tags')
 
         try:
             preset_options.title = result['title']

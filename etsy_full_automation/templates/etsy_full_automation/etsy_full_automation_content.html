@@ -1,0 +1,121 @@
+{% load extras %}
+{% load static %}
+
+<div class="flex justify-center">
+    <img id="automation-loading" class="hidden animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+</div>
+<div id="automation-container">
+    <div class="flex flex-wrap">
+        <form id="select-shop-form" class="mb-1 m-2">
+            Selected
+            shop: {{ connected_shops_form.shop_name|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </form>
+
+        <form id="select-preset-form" class="mb-1 m-2">
+            Selected
+            preset: {{ presets_form.name|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </form>
+
+        <form id="target-app-form" class="mb-1 m-2">
+            Target
+            design: {{ target_app_form.name|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </form>
+    </div>
+
+    <div class="mt-3 m-2">
+        Idea: {{ idea.idea }}
+
+        <button class="mt-2 border border-2 border-yellow-500 rounded-lg p-1" onclick="randomizeIcons();">Randomize icons</button>
+
+        <div class="mt-2 flex">
+            {% for icon_list in idea.icons_json %}
+                <div>
+                    <img id="chosen-image-{{ forloop.counter }}" src="{{ icon_list.0 }}" alt=""
+                         class="chosen-image h-44">
+                </div>
+            {% endfor %}
+        </div>
+
+        <div>
+            {% for icon_list in idea.icons_json %}
+                <div class="flex flex-wrap m-3">
+                    {% with forloop.counter as list_id %}
+                        {% for icon in icon_list %}
+                            <div class="">
+                                <img src="{{ icon }}" alt="" style="height: 2rem;"
+                                     onclick="set_image('{{ icon }}', 'chosen-image-{{ list_id }}');">
+                            </div>
+                        {% endfor %}
+                    {% endwith %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="flex mt-5">
+        <button id="discard-button" class="p-2 border border-2 border-coolGray-200 rounded-lg"
+                onclick="show('automation-loading'); hide('automation-container');"
+        >Discard
+        </button>
+        <div hx-post="{% url 'etsy_full_automation:discard' %}" hx-target="#automation-content"
+             hx-vals='{"idea_id": {{ idea.id }} }' hx-trigger="click from:#discard-button"></div>
+
+        <form id="hx-form" hx-post="{% url 'etsy_full_automation:proceed' %}"
+              hx-include="this" hx-swap="none">
+            <input type="hidden" name="idea_id" id="idea-id">
+            <input type="hidden" name="shop" id="shop-id">
+            <input type="hidden" name="preset" id="preset-id">
+            <input type="hidden" name="target_app" id="target-app-id">
+            {% for icon_list in idea.icons_json %}
+                <input type="hidden" name="chosen_image_{{ forloop.counter }}"
+                       id="input-chosen-image-{{ forloop.counter }}">
+            {% endfor %}
+            <button id="proceed-button" class="mx-4 p-2 border border-2 border-yellow-500 rounded-lg"
+                    onclick="show('automation-loading'); hide('automation-container');"
+            >Create listing
+            </button>
+        </form>
+
+        <div hx-post="{% url 'etsy_full_automation:etsy_full_automation_content' %}" hx-trigger="click from:#proceed-button delay:500" hx-target="#automation-content"></div>
+    </div>
+</div>
+
+<script>
+    function set_image(icon_url, target_id) {
+        document.getElementById(target_id).src = icon_url;
+    }
+</script>
+
+<script>
+    document.getElementById('proceed-button').addEventListener('click', function () {
+        document.getElementById('idea-id').value = {{ idea.id }};
+
+        // Get the selected option's text for the 'select-shop-form'
+        var shopSelect = document.getElementById('select-shop-form').querySelector('select');
+        document.getElementById('shop-id').value = shopSelect.options[shopSelect.selectedIndex].text;
+
+        // Get the selected option's text for the 'select-preset-form'
+        var presetSelect = document.getElementById('select-preset-form').querySelector('select');
+        document.getElementById('preset-id').value = presetSelect.options[presetSelect.selectedIndex].text;
+
+        // Get the selected option's text for the 'target-app-form'
+        var targetAppSelect = document.getElementById('target-app-form').querySelector('select');
+        document.getElementById('target-app-id').value = targetAppSelect.options[targetAppSelect.selectedIndex].text;
+
+        {% for icon_list in idea.icons_json %}
+            document.getElementById('input-chosen-image-{{ forloop.counter }}').value = document.getElementById('chosen-image-{{ forloop.counter }}').src;
+        {% endfor %}
+
+        htmx.trigger('#hx-form', 'submit');
+    });
+</script>
+
+<script>
+    function randomizeIcons() {
+        {% for icon_list in idea.icons_json %}
+            var iconList = {{ icon_list|safe }};
+            var randomIndex = Math.floor(Math.random() * iconList.length);
+            document.getElementById('chosen-image-{{ forloop.counter }}').src = iconList[randomIndex];
+        {% endfor %}
+    }
+</script>

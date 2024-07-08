@@ -16,10 +16,10 @@ async def htmx_options_form(request):
                                            PatternMakerOptions)
 
 
-async def perform_action(request):
+async def perform_action(request, additional_fields=None):
     print('perform_action')
     return await perform_action_generic(request, 'pattern_maker', pattern_maker_aws, PatternMakerOptions,
-                                        store_uploaded=True)
+                                        store_uploaded=True, additional_fields=additional_fields)
 
 
 async def set_images_from_server_chosen_option(request):

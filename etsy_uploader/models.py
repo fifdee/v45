@@ -82,6 +82,7 @@ class EtsyPreset(models.Model):
     tag12 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
     tag13 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
     keywords = models.CharField(max_length=100, default='', blank=True)
+    short_description = models.TextField(blank=True, null=True)
     description = models.TextField(blank=True, validators=[MinLengthValidator(30)])
     price = models.DecimalField(max_digits=10, decimal_places=2, default=1.0,
                                 validators=[MinValueValidator(0.7), MaxValueValidator(5000)], blank=True)
