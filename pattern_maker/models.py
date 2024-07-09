@@ -5,6 +5,11 @@ from parent.models import User
 
 
 class PatternMakerOptions(models.Model):
+    OPTIONS_PLACEMENT = [
+        ('fixed', 'fixed placement'),
+        ('random', 'random placement'),
+    ]
+
     OPTIONS_ROTATION = [
         ('rot_minus_30_plus_30', '-30 to +30 degrees'),
         ('rot_minus_45_plus_45', '-45 to +45 degrees'),
@@ -61,6 +66,7 @@ class PatternMakerOptions(models.Model):
     chosen_background_color = models.CharField(max_length=7, default='#00ff00')
 
     images_from_server_chosen_option = models.CharField(max_length=100, default='Free to use')
+    selected_option_placement = models.CharField(max_length=100, choices=OPTIONS_PLACEMENT, default='fixed')
 
     def __str__(self):
         return self.user.email + ' - ' + str(self.canvas_interior_width) + 'x' + str(self.canvas_interior_height)

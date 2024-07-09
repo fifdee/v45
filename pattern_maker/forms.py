@@ -22,5 +22,6 @@ class PatternMakerOptionsForm(forms.ModelForm):
             'selected_option_horizontal_flip': 'Horizontal flip',
             'selected_option_svg_color': 'SVG color (applicable to monocolor SVGs only)',
             'selected_option_background_color': 'Background color',
+            'selected_option_placement': 'Images placement',
             'chosen_background_color': 'Pick your color',
         }
