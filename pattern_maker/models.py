@@ -8,6 +8,7 @@ class PatternMakerOptions(models.Model):
     OPTIONS_PLACEMENT = [
         ('fixed', 'fixed placement'),
         ('random', 'random placement'),
+        ('random_fixed', 'once random, another time fixed placement'),
     ]
 
     OPTIONS_ROTATION = [
@@ -16,6 +17,7 @@ class PatternMakerOptions(models.Model):
         ('rot_minus_60_plus_60', '-60 to +60 degrees'),
         ('rot_0_to_360', 'any rotation'),
         ('rot_0', 'do not rotate'),
+        ('rot_random', 'random option'),
     ]
 
     OPTIONS_MAX_IMAGE_SIZE = [
@@ -62,7 +64,7 @@ class PatternMakerOptions(models.Model):
                                                         default='random')
     chosen_svg_color = models.CharField(max_length=7, default='#000000')
 
-    selected_option_background_color = models.CharField(max_length=100, choices=OPTIONS_BACKGROUND_COLOR, default='white')
+    selected_option_background_color = models.CharField(max_length=100, choices=OPTIONS_BACKGROUND_COLOR, default='random')
     chosen_background_color = models.CharField(max_length=7, default='#00ff00')
 
     images_from_server_chosen_option = models.CharField(max_length=100, default='Free to use')
