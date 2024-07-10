@@ -19,7 +19,7 @@ from parent.models import UsageCost, UserProfile, UploadedImage
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
     get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
 from parent.views import get_user_profile, specific_page, is_authenticated, \
-    set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic
+    set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic, is_admin
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check, \
     etsy_uploader_get_tags_v2_aws, etsy_uploader_get_description_aws
@@ -123,6 +123,7 @@ async def perform_action(request):
         "text_result": True,
         "paid_storage": paid_storage,
         "user_id": request.user.id,
+        "is_admin": await is_admin(request),
     }
 
     psd_mockups = []
