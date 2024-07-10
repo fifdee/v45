@@ -205,7 +205,7 @@
                     Sometimes PSD mockups contain optimization layer which should be simply removed before uploading.
                     PSD file must contain at least one smart layer object which will be automatically replaced with your image selected for sale.
                     If PSD file contains more than one smart layer, your other images selected for sale will be used to replace those smart layers.
-                    There is no guarantee that all PSD files with smart layers will work.
+                    There is no guarantee that all PSD files with smart layers will work. Make sure to remove or rasterize text layers (in Photopea right click on layer -> rasterize) before uploading.
                     After uploading PSD file, you must wait up to 30 seconds to see if the file is supported. Verifying PSD file does not consume additional credits.
                 </div>
 
@@ -326,7 +326,7 @@
                                     }, 500);
 
                                     setTimeout(function () {
-                                        alert('Selected file is not supported. Please select another PSD file.');
+                                        alert('Selected file is not supported. Fix or select another PSD file. If your PSD file contains text layers, rasterize them before uploading (in Photopea right click on text layer -> rasterize).');
                                     }, 150);
                                 }
                             });
