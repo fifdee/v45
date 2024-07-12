@@ -6,7 +6,7 @@ from django.conf import settings
 from openai import OpenAI
 
 tasks = {
-            "svg_pattern": "You are responsible for brainstorming ideas for digital seamless patterns. Suggest two, comma-separated nouns in singular form that together create a common theme. Design should be suitable for tumbler wraps, phone cases, digital paper, pillows, etc."
+            "svg_pattern": "You are responsible for brainstorming ideas for digital seamless patterns. Suggest two, comma-separated nouns in singular form that together create a common theme (for example: 'flower,butterfly' or 'plane,cloud'. Design should be suitable for tumbler wraps, phone cases, digital paper, pillows, etc."
         }
 
 
@@ -35,6 +35,7 @@ class GPTIdea:
                 split_content = [x.strip().lower() for x in split_content]
                 split_content.sort()
                 content = ', '.join(split_content)
+                print('idea:', content)
                 break
             else:
                 print('repeating, wrong tags count')
