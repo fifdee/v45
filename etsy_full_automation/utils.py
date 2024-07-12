@@ -6,7 +6,7 @@ from django.conf import settings
 from openai import OpenAI
 
 tasks = {
-            "svg_pattern": "You are responsible for brainstorming ideas for digital seamless patterns. Suggest two, comma-separated nouns in singular form that together create a common theme. Each of this word will be searched in SVG icons database to find matching icons."
+            "svg_pattern": "You are responsible for brainstorming ideas for digital seamless patterns. Suggest two, comma-separated nouns in singular form that together create a common theme. Design should be suitable for tumbler wraps, phone cases, digital paper, pillows, etc."
         }
 
 
