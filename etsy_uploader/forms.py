@@ -66,7 +66,7 @@ class EtsyPresetForm(forms.ModelForm):
         widgets = {
             # 'title': forms.Textarea(attrs={'rows': 2}),
             # 'description': forms.Textarea(attrs={'rows': 2}),
-            'price': forms.NumberInput(attrs={'step': '0.1'}),
+            # 'price': forms.NumberInput(attrs={'step': '0.1'}),
             'name': forms.TextInput(attrs={'readonly': 'readonly'}),
             # 'taxonomy_id': forms.TextInput(attrs={'placeholder': 'Optional'})
         }
@@ -104,5 +104,5 @@ class EtsyPreviewImageForm(forms.ModelForm):
             'font_color': forms.TextInput(attrs={'type': 'color'}),
             'background_color': forms.TextInput(attrs={'type': 'color'}),
             'bg_col_tumbler_wallart': forms.TextInput(attrs={'type': 'color'}),
-            'background_transparency': forms.NumberInput(attrs={'step': '0.1'}),
+            # 'background_transparency': forms.NumberInput(attrs={'step': '0.1'}),
         }

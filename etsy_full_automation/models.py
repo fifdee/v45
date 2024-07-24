@@ -14,7 +14,7 @@ class Idea(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.idea
+        return self.idea or 'No idea'
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

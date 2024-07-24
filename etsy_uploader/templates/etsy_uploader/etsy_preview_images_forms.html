@@ -32,6 +32,14 @@
 <script>
     function submitPreviewInnerForm(num) {
         console.log("preview inner change");
+        // round background transparency to 1 decimal place for every preview image form
+        for (let i = 1; i <= 10; i++) {
+            const transparency = document.getElementById(`id_${i}_background_transparency`);
+            if (transparency) {
+                transparency.value = Math.round(transparency.value * 10) / 10;
+            }
+        }
+
         htmx.trigger(`#preview-inner-form-${num}`, "submit");
     }
 </script>

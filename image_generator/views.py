@@ -1,6 +1,6 @@
 from asgiref.sync import sync_to_async
 
-from image_generator.runpod import image_generator_runpod
+from image_generator.aws_lambda import freepik_gen_aws
 from image_generator.models import ImageGeneratorOptions
 from image_generator.forms import ImageGeneratorOptionsForm
 from parent.utility_functions import get_model_instance_fields_with_values
@@ -20,8 +20,11 @@ async def perform_action(request):
         if await is_authenticated(request):
             options = (await ImageGeneratorOptions.objects.aget_or_create(user=request.user))[0]
             options.prompt = form.cleaned_data['prompt']
+            options.style = form.cleaned_data['style']
+            options.color = form.cleaned_data['color']
+            options.lightning = form.cleaned_data['lightning']
             await options.asave()
 
-    return await perform_action_generic(request, 'image_generator', image_generator_runpod, ImageGeneratorOptions,
+    return await perform_action_generic(request, 'image_generator', freepik_gen_aws, ImageGeneratorOptions,
                                         store_uploaded=False,
-                                        additional_fields={'prompt': form.cleaned_data.get('prompt')})
+                                        additional_fields={})

@@ -236,7 +236,12 @@ async def htmx_preset_form(request):
                            'open': details_open})
 
         except EtsyPreset.DoesNotExist:
+            print('Preset does not exist')
             return HttpResponse('Preset does not exist')
+
+        except Exception as e:
+            print(e)
+            return HttpResponse('Error saving preset')
 
 
 async def htmx_preview_form(request):

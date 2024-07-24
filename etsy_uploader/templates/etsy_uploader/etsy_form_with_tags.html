@@ -187,7 +187,7 @@
             </summary>
             <div class="mx-4">
                 <div class="flex flex-wrap place-items-center mt-2">
-                    <div>Description:</div>
+                    <div>Rest of description - this part should be applicable to all your listings across chosen preset:</div>
                 </div>
 
                 <div class="flex flex-wrap place-items-center mt-2 w-full">
@@ -224,9 +224,7 @@
                 </div>
 
                 <div class="flex flex-wrap place-items-center mt-2">
-                    <div>Comma separated keywords used for title and tags combinations (beside tags generated from your
-                        image). This
-                        will take effect on new listing preparation:
+                    <div>Comma separated keywords for next listings creation. They are not related to your current listing creation. They are used to suggest title, tags, and beginning of description beside keywords obtained from images analysis and your input for title beginning.<span class="text-red-600">Do not put here keywords specific to currently chosen designs only! Use generic keywords which you wish to include in your title, tags and beginning of listing description across all listings you generate within chosen preset. </span>
                     </div>
                 </div>
 
@@ -258,6 +256,10 @@
 <script>
     function submitPresetInnerForm() {
         console.log("preset inner change");
+
+        // round price to 2 decimal places
+        const price = document.getElementById("id_price");
+        price.value = Math.round(price.value * 100) / 100;
 
         {# add hidden value specifying if details is open or not #}
         const details = document.getElementById("description_details");
