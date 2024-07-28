@@ -1,5 +1,6 @@
 import datetime
 import gc
+import json
 import time
 
 import aiohttp
@@ -38,16 +39,26 @@ async def check_psd(request):
     if not psd_url:
         return HttpResponse('No PSD URL provided')
 
-    res = await send_request_to_aws('https://pfhete3nhe.execute-api.us-east-1.amazonaws.com/default/photopea-result',
-                                    settings.API_KEY_MOCKUP, {
-                                        "psd_url": psd_url,
-                                        "image_urls": [
-                                            "https://fifdee-static.s3.amazonaws.com/sample.png",
-                                        ],
-                                        "initial": True,
-                                    })
+    client = settings.LAMBDA_CLIENT
+    function_name = 'photopea-result'
+    payload = {
+        "body": {
+            "psd_url": psd_url,
+            "image_urls": [
+                "https://fifdee-static.s3.amazonaws.com/sample.png",
+            ],
+            "initial": True
+        }
+    }
 
-    print('res', res)
+    response = client.invoke(
+        FunctionName=function_name,
+        InvocationType="RequestResponse",
+        Payload=json.dumps({'body': payload})
+    )
+
+    res = json.loads(json.load(response['Payload'])['body'])
+    print(res)
 
     try:
         thumbnail_filename = get_filename_from_url(res['thumbnail_url'])
