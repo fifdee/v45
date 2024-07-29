@@ -16,7 +16,7 @@ from django.conf import settings
 from django.utils.timezone import now
 
 from parent.aws_lambda_generic import send_request_to_aws
-from parent.models import UsageCost, UserProfile, UploadedImage
+from parent.models import UsageCost, UserProfile, UploadedImage, AdminSetting
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
     get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
 from parent.views import get_user_profile, specific_page, is_authenticated, \
@@ -71,9 +71,15 @@ async def check_psd(request):
             'layers': layers,
         }
 
+        psd_type = 'psd'
+        if await is_admin(request):
+            if await AdminSetting.objects.aget(name='psd_for_all'):
+                print('psd_for_all active: psd_builtin')
+                psd_type = 'psd_builtin'
+
         await UploadedImage.objects.acreate(user=request.user, image_filename=image_filename,
-                                            thumbnail_filename=thumbnail_filename, app_name='etsy_uploader', type='psd',
-                                            additional_json=additional_json)
+                                            thumbnail_filename=thumbnail_filename, app_name='etsy_uploader',
+                                            type=psd_type, additional_json=additional_json)
 
         return render(request, 'processed_psd.html',
                       {
@@ -92,16 +98,16 @@ async def check_psd(request):
     except Exception as e:
         print(e)
         return render(request, 'processed_psd.html',
-               {
-                   'result_images': [
-                       {
-                           'message': 'Uploaded file is not supported.',
-                           'id': f'processed-{str(uuid.uuid4())[0:8]}',
-                       }
-                   ],
-                   'is_authenticated': True,
-                   'app_name': 'etsy_uploader',
-               })
+                      {
+                          'result_images': [
+                              {
+                                  'message': 'Uploaded file is not supported.',
+                                  'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                              }
+                          ],
+                          'is_authenticated': True,
+                          'app_name': 'etsy_uploader',
+                      })
 
 
 async def perform_action(request):
@@ -450,7 +456,8 @@ async def prepare_tags(request):
                 return HttpResponse('Error getting tags')
 
         try:
-            description = await etsy_uploader_get_description_aws({'title': result['title'], 'tags': ', '.join(result['tags'])})
+            description = await etsy_uploader_get_description_aws(
+                {'title': result['title'], 'tags': ', '.join(result['tags'])})
             print('description', description)
             preset_options.short_description = description['description']
         except KeyError:

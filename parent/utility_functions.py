@@ -242,6 +242,12 @@ def delete_from_aws(image_model):
                         Bucket=bucket,
                         Key=f'media/{psd_filename}',
                     )
+
+                    default_jpg_filename = psd_filename + 'default.jpg'
+                    settings.S3_CLIENT.delete_object(
+                        Bucket=bucket,
+                        Key=f'media/{default_jpg_filename}',
+                    )
                 except Exception as e:
                     print(e)
         except Exception as e:

@@ -116,3 +116,14 @@ class TimeTaken(models.Model):
 class Redirection(models.Model):
     name = models.CharField(max_length=255)
     url = models.URLField()
+
+    def __str__(self):
+        return self.name + ' - ' + self.url
+
+
+class AdminSetting(models.Model):
+    name = models.CharField(max_length=30)
+    value = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.name + ' - ' + str(self.value)

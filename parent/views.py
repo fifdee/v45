@@ -233,7 +233,7 @@ def generate_private_s3_url(filename, persistent=True):
 
 @sync_to_async
 def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
-    if type == 'free':
+    if type == 'free' or 'builtin' in type:
         images = UploadedImage.objects.filter(app_name=app_name,
                                               type=type).order_by('-created_at')[int(index):int(index) + 10]
     else:
