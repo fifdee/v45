@@ -244,7 +244,7 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     print_memory_allocation('after processing')
 
     if not body.get('text_result'):
-        print(output_image_urls)
+        print('result:', processed)
 
         if not body.get('output_image_urls_only'):
             return render(request, 'processed_image.html',
@@ -253,6 +253,7 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                                   {
                                       'output_thumbnail_url': output_thumbnail_urls[i],
                                       'output_image_url': output_image_urls[i],
+                                      'prompt': processed.get('prompt', ''),
                                       'id': f'processed-{str(uuid.uuid4())[0:8]}',
                                   } for i in range(len(output_image_urls))
                               ],

@@ -71,6 +71,18 @@
                     if (node.classList && node.classList.contains('chosen-prompt-form')) {
                         htmx.process(node);
                     }
+                    if (node.classList && node.classList.contains('chosen-image')) {
+                        htmx.process(node);
+
+                        // if chosen-image contains data-prompt, update #options-inner with the prompt
+                        const prompt = node.getAttribute('data-prompt');
+                        if (prompt) {
+                            const prompt_element = document.getElementById('id_prompt');
+                            prompt_element.innerHTML = prompt;
+                            // update the prompt in the form
+                            prompt_element.value = prompt;
+                        }
+                    }
                 });
             });
         });
@@ -82,4 +94,75 @@
         console.log(e);
     }
 
+</script>
+
+
+<script>
+    function resizeAndCompressImagesImageGenerator(files, hash) {
+        function displaySelectedImages(files, index) {
+            if (index < files.length) {
+                const file = files[index];
+                const reader = new FileReader();
+                reader.onload = function () {
+                    const image = new Image();
+                    image.src = reader.result;
+                    image.onload = function () {
+                        let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(512, image);
+
+                        const timestamp = new Date().getTime();
+                        const image_base = get_base64_image(image, new_img_w, new_img_h, 0.85)
+                        const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 0.7)
+
+                        const time_taken = new Date().getTime() - timestamp;
+                        console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
+
+                        add_selected_image_to_results(image_base, thumbnail_base, hash,
+                            '{% url 'image_generator:perform_action' %}')
+
+
+                        // Process the next image in the queue
+                        displaySelectedImages(files, index + 1);
+                        if (index === files.length - 1) {
+                            console.log('All images loaded')
+                            hide('base64-loading');
+                        }
+                    };
+                };
+
+                reader.readAsDataURL(file);
+                console.log('Processing image ' + (index + 1) + ' of ' + files.length);
+            }
+        }
+
+        // Start the process with the first image
+        displaySelectedImages(files, 0);
+        console.log('Loading images...')
+        show('base64-loading');
+    }
+
+    function collapseImageGeneratorInfo(selectedFiles, hash) {
+        const ImageGeneratorInfo = document.getElementById('info-part');
+        if (!ImageGeneratorInfo) {
+            resizeAndCompressImagesImageGenerator(selectedFiles, hash);
+            return;
+        }
+        ImageGeneratorInfo.style.maxHeight = '0';
+        show('time-taken');
+
+        setTimeout(() => {
+            ImageGeneratorInfo.hidden = true;
+            resizeAndCompressImagesImageGenerator(selectedFiles, hash);
+        }, 500); // The duration should match the animation duration
+    }
+
+    try {
+        const fileInput = document.querySelector('input[name="images"]');
+        fileInput.addEventListener('change', async (event) => {
+            const selectedFiles = event.target.files;
+            const uniqueIdentifier = await generateUniqueIdentifier();
+            collapseImageGeneratorInfo(selectedFiles, uniqueIdentifier);
+        });
+    } catch (e) {
+        console.log(e);
+    }
 </script>

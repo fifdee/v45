@@ -22,15 +22,16 @@ async def perform_action(request):
             print('saving prompt to options')
             options = (await ImageGeneratorOptions.objects.aget_or_create(user=request.user))[0]
             options.prompt = form.cleaned_data['prompt']
-            # options.style = form.cleaned_data['style']
-            # options.color = form.cleaned_data['color']
-            # options.lightning = form.cleaned_data['lightning']
             await options.asave()
 
     # return await perform_action_generic(request, 'image_generator', freepik_gen_aws, ImageGeneratorOptions,
     #                                     store_uploaded=False,
     #                                     additional_fields={})
 
+    negative_prompt = ''
     return await perform_action_generic(request, 'image_generator', image_generator_runpod,
                                         ImageGeneratorOptions, store_uploaded=False,
-                                        additional_fields={'prompt': form.cleaned_data['prompt']})
+                                        additional_fields={
+                                            'prompt': form.cleaned_data.get('prompt'),
+                                            'negative_prompt': negative_prompt,
+                                        })

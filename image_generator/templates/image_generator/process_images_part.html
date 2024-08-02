@@ -4,6 +4,40 @@
     <div class="h-full overflow-hidden bg-white rounded-md">
         <div class="py-0">
             <div class="mb-6 mx-4">
+                <div onclick="set_value('select-images', '')"
+                     class="w-full">
+                    <div class="">
+                        <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                            <div class="relative flex flex-col items-center justify-center p-4 md:p-4 text-center text-yellow-500 focus-within:border-yellow-500">
+                                <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                                     alt="select images">
+
+                                <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
+                                    <span class="">Select images to </span>
+                                    <span class="text-yellow-600 inline-block">create similar <img
+                                            class="max-h-8 inline-block"
+                                            alt="device"
+                                            src="{% static 'images/device.svg' %}">
+                                    </span>
+                                </p>
+                                <p class="hidden md:block text-coolGray-500 font-medium">reimagine (recreate)</p>
+                                <input id="select-images"
+                                       class="absolute top-0 left-0 w-full h-full opacity-0"
+                                       name="images"
+                                       accept="image/png, image/jpeg, image/gif, image/webp"
+                                       type="file" multiple
+                                       aria-label="Select images"
+                                >
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center m-3">
+                    <div>or write the prompt yourself</div>
+                </div>
+
                 <div class="text-coolGray-500 font-medium text-base " id="options"
                      hx-get="{% url 'image_generator:htmx_options_form' %}" hx-trigger="load">
 
