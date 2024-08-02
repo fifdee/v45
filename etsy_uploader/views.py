@@ -57,10 +57,10 @@ async def check_psd(request):
         Payload=json.dumps({'body': payload})
     )
 
-    res = json.loads(json.load(response['Payload'])['body'])
-    print(res)
-
     try:
+        res = json.loads(json.load(response['Payload'])['body'])
+        print(res)
+
         thumbnail_filename = get_filename_from_url(res['thumbnail_url'])
         image_filename = get_filename_from_url(res['mockup_url'])
         psd_filename = image_filename.replace('.jpg', '')

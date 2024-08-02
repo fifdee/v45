@@ -69,10 +69,10 @@ class ImageGeneratorOptions(models.Model):
     ]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    prompt = models.TextField(default="Happy panda, solid color background")
-    style = models.CharField(max_length=100, choices=OPTIONS_STYLE, default='cartoon')
-    color = models.CharField(max_length=100, choices=OPTIONS_COLOR, default='pastel')
-    lightning = models.CharField(max_length=100, choices=OPTIONS_LIGHTNING, default='studio')
+    prompt = models.TextField(default="A fashion model in a vibrant red dress, posing against a backdrop of a bustling city street at sunset, with neon lights reflecting on her outfit, capturing a dynamic urban atmosphere.")
+    style = models.CharField(max_length=100, choices=OPTIONS_STYLE, default='cartoon')  # legacy, was used for freepik generator
+    color = models.CharField(max_length=100, choices=OPTIONS_COLOR, default='pastel')  # legacy, was used for freepik generator
+    lightning = models.CharField(max_length=100, choices=OPTIONS_LIGHTNING, default='studio')  # legacy, was used for freepik generator
 
     def __str__(self):
         return self.user.email + ' - ' + self.prompt

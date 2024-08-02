@@ -4,33 +4,6 @@
 <form class="" id="options-inner" hx-post="{% url 'image_generator:htmx_options_form' %}" hx-target="#options">
     {{ options_form.non_field_errors }}
 
-    <div class="flex flex-wrap place-items-center">
-        <div class="">
-            {{ options_form.style.label_tag }}
-        </div>
-        <div class="px-3">
-            {{ options_form.style|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-        </div>
-    </div>
-
-    <div class="flex flex-wrap place-items-center mt-1">
-        <div class="">
-            {{ options_form.color.label_tag }}
-        </div>
-        <div class="px-3">
-            {{ options_form.color|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-        </div>
-    </div>
-
-    <div class="flex flex-wrap place-items-center mt-1">
-        <div class="">
-            {{ options_form.lightning.label_tag }}
-        </div>
-        <div class="px-3">
-            {{ options_form.lightning|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-        </div>
-    </div>
-
     <div class="mt-1">
         {{ options_form.prompt|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full h-22" }}
     </div>
@@ -77,21 +50,6 @@
         promptInput.setAttribute('type', 'hidden');
         promptInput.setAttribute('name', 'prompt');
         promptInput.setAttribute('value', document.getElementById('id_prompt').value);
-
-        const styleInput = document.createElement('input');
-        styleInput.setAttribute('type', 'hidden');
-        styleInput.setAttribute('name', 'style');
-        styleInput.setAttribute('value', document.getElementById('id_style').value);
-
-        const colorInput = document.createElement('input');
-        colorInput.setAttribute('type', 'hidden');
-        colorInput.setAttribute('name', 'color');
-        colorInput.setAttribute('value', document.getElementById('id_color').value);
-
-        const lightningInput = document.createElement('input');
-        lightningInput.setAttribute('type', 'hidden');
-        lightningInput.setAttribute('name', 'lightning');
-        lightningInput.setAttribute('value', document.getElementById('id_lightning').value);
 
         promptForm.appendChild(uuidInput);
         promptForm.appendChild(promptInput);

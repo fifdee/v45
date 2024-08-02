@@ -118,6 +118,7 @@ INSTALLED_APPS = [
     'image_crop.apps.ImageCropConfig',
     'mailing_admin.apps.MailingAdminConfig',
     'etsy_full_automation.apps.EtsyFullAutomationConfig',
+    'logo.apps.LogoConfig',
 
     'allauth',
     'allauth.account',

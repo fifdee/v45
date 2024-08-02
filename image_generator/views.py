@@ -3,6 +3,7 @@ from asgiref.sync import sync_to_async
 from image_generator.aws_lambda import freepik_gen_aws
 from image_generator.models import ImageGeneratorOptions
 from image_generator.forms import ImageGeneratorOptionsForm
+from image_generator.runpod import image_generator_runpod
 from parent.utility_functions import get_model_instance_fields_with_values
 from parent.views import htmx_options_form_generic
 from parent.views_processing import perform_action_generic
@@ -18,13 +19,18 @@ async def perform_action(request):
     form = ImageGeneratorOptionsForm(request.POST)
     if form.is_valid():
         if await is_authenticated(request):
+            print('saving prompt to options')
             options = (await ImageGeneratorOptions.objects.aget_or_create(user=request.user))[0]
             options.prompt = form.cleaned_data['prompt']
-            options.style = form.cleaned_data['style']
-            options.color = form.cleaned_data['color']
-            options.lightning = form.cleaned_data['lightning']
+            # options.style = form.cleaned_data['style']
+            # options.color = form.cleaned_data['color']
+            # options.lightning = form.cleaned_data['lightning']
             await options.asave()
 
-    return await perform_action_generic(request, 'image_generator', freepik_gen_aws, ImageGeneratorOptions,
-                                        store_uploaded=False,
-                                        additional_fields={})
+    # return await perform_action_generic(request, 'image_generator', freepik_gen_aws, ImageGeneratorOptions,
+    #                                     store_uploaded=False,
+    #                                     additional_fields={})
+
+    return await perform_action_generic(request, 'image_generator', image_generator_runpod,
+                                        ImageGeneratorOptions, store_uploaded=False,
+                                        additional_fields={'prompt': form.cleaned_data['prompt']})

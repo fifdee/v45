@@ -43,6 +43,7 @@ urlpatterns = [
     path('reset-password/', reset_password, name='reset_password'),
     path('send-email-confirmation/', send_email_confirmation, name='send_email_confirmation'),
     path('background-remover/', include('background_remover.urls')),
+    path('logo/', include('logo.urls')),
     path('image-upscale/', include('image_upscale.urls')),
     path('pattern-maker/', include('pattern_maker.urls')),
     path('pattern-repeater/', include('pattern_repeater.urls')),

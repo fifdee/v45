@@ -1,0 +1,166 @@
+{% load static %}
+
+{% include 'hidden_loading.html' %}
+
+<dialog id="images-on-server-modal">
+    {% include 'images_on_server_modal.html' %}
+</dialog>
+
+<dialog id="images-on-server-modal-list">
+    {% include 'images_on_server_modal_list.html' %}
+</dialog>
+
+<div id="app_content_inner">
+    <div class="py-0 lg:py-5">
+        <section class="bg-white overflow-hidden"
+                 style="">
+            <div class="container px-4 mx-auto">
+                <div class="mx-1 mt-3">
+                    <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
+                        Circular design with text</h1>
+                    <div class="text-md px-1 text-coolGray-500">
+                    {% if is_authenticated %}
+                        <span
+                            hx-post="{% url 'parent:htmx_get_credits_cost' 'logo' %}"
+                            hx-trigger="load"></span><span> per one image</span></div>
+
+                        <div id="process-switch">
+                            <div id="rpi"
+                                 onclick="show('loading');hide('app_content_inner');"
+                                 class="text-md p-1 text-coolGray-500 hover:text-yellow-500 cursor-pointer"
+                                 hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
+                                 hx-vals='{
+                                            "is_authenticated": {{ is_authenticated|lower }},
+                                            "app_title": "Circular design with text",
+                                            "type": "processed",
+                                            "template_name": "logo"
+                                         }'
+                                 hx-target="#app_content">
+                                >> View your recently processed images
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <div id="info-part"
+                     class="mt-5 flex flex-wrap -mx-4 overflow-hidden max-h-96 transition-max-h ease-in-out duration-500">
+                    {% include 'logo/info_part.html' %}
+                </div>
+            </div>
+        </section>
+        <section class="bg-white py-4">
+            <div id="insert-results-recent" class="container px-4 mx-auto">
+                <div id="process-images-part" class="flex flex-wrap -m-2 mb-0">
+                    {% include 'logo/process_images_part.html' %}
+                </div>
+
+                <div id="time-taken"
+                     class="text-md lg:text-xl font-heading text-coolGray-500 hidden"
+                     hx-post="{% url 'parent:get_time_taken' 'image_crop' %}" hx-trigger="load">
+                </div>
+
+                <div id="results"
+                     class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
+                            place-items-center">
+                </div>
+                <div id="recent"
+                     class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
+                            place-items-center">
+                </div>
+
+                <div id="base64-loading" class="hidden">
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    function resizeAndCompressImagesLogo(files, hash) {
+        function displaySelectedImagesLogo(files, index) {
+            if (index < files.length) {
+                const file = files[index];
+                const reader = new FileReader();
+                reader.onload = function () {
+                    const image = new Image();
+                    image.src = reader.result;
+                    image.onload = function () {
+                        let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(6000, image);
+
+                        const timestamp = new Date().getTime();
+                        const image_base = get_base64_image(image, new_img_w, new_img_h, 0.9)
+                        const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 0.7)
+
+                        const time_taken = new Date().getTime() - timestamp;
+                        console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
+
+                        add_selected_image_to_results(image_base, thumbnail_base, hash,
+                            '{% url 'logo:perform_action' %}')
+
+                        // Process the next image in the queue
+                        displaySelectedImagesLogo(files, index + 1);
+                        if (index === files.length - 1) {
+                            console.log('All images loaded')
+                            hide('base64-loading');
+                        }
+                    };
+                };
+
+                reader.readAsDataURL(file);
+                console.log('Processing image ' + (index + 1) + ' of ' + files.length);
+            }
+        }
+
+        // Start the process with the first image
+        displaySelectedImagesLogo(files, 0);
+        show('base64-loading');
+    }
+
+    function collapseInfoLogo(selectedFiles, hash) {
+        const info_part = document.getElementById('info-part');
+        if (!info_part) {
+            resizeAndCompressImagesLogo(selectedFiles, hash);
+            return;
+        }
+        info_part.style.maxHeight = '0';
+        show('time-taken');
+
+        setTimeout(() => {
+            info_part.hidden = true;
+            resizeAndCompressImagesLogo(selectedFiles, hash);
+        }, 500); // The duration should match the animation duration
+    }
+
+    try {
+        const fileInput = document.querySelector('input[name="images"]');
+        fileInput.addEventListener('change', async (event) => {
+            const selectedFiles = event.target.files;
+            const uniqueIdentifier = await generateUniqueIdentifier();
+            collapseInfoLogo(selectedFiles, uniqueIdentifier);
+        });
+    } catch (e) {
+        console.log(e);
+    }
+</script>
+
+<script>
+    try {
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                    if (node.classList && node.classList.contains('chosen-image')) {
+                        htmx.process(node);
+                    }
+                });
+            });
+        });
+
+        observer.observe(document.querySelector('#results'), {
+            childList: true,
+        });
+    } catch (e) {
+        console.log(e);
+    }
+</script>

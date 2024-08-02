@@ -23,6 +23,13 @@
                             <h1 class="text-xl text-coolGray-500 font-medium">Digital art listing creator & uploader for Etsy</h1>
                         </div>
 
+{#                        <div onclick="hide('app_content_inner');show('loading');set_url('logo')"#}
+{#                             hx-post="{% url 'parent:load_template' 'logo' 'logo' %}"#}
+{#                             hx-target="#app_content"#}
+{#                             hx-vals='{"update_is_authenticated":"yes", "update_is_admin":"yes"}'#}
+{#                             class="m-2 p-3 relative rounded-lg border-2 border-yellow-500 zoom-in-animation cursor-pointer">#}
+{#                            <h1 class="text-xl text-coolGray-500 font-medium">Circular design with text generator</h1>#}
+{#                        </div>#}
 
                         <div onclick="hide('app_content_inner');show('loading');set_url('image-generator')"
                              hx-post="{% url 'parent:load_template' 'image_generator' 'image_generator' %}"
