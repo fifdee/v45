@@ -70,6 +70,9 @@ class ImageGeneratorOptions(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     prompt = models.TextField(default="A fashion model in a vibrant red dress, posing against a backdrop of a bustling city street at sunset, with neon lights reflecting on her outfit, capturing a dynamic urban atmosphere.")
+    aspect_ratio = models.CharField(max_length=100, choices=[('square', 'square'), ('portrait', 'portrait'), ('landscape', 'landscape')], default='square')
+    remove_background = models.BooleanField(default=False)
+    cut_edges = models.BooleanField(default=True)
     style = models.CharField(max_length=100, choices=OPTIONS_STYLE, default='cartoon')  # legacy, was used for freepik generator
     color = models.CharField(max_length=100, choices=OPTIONS_COLOR, default='pastel')  # legacy, was used for freepik generator
     lightning = models.CharField(max_length=100, choices=OPTIONS_LIGHTNING, default='studio')  # legacy, was used for freepik generator

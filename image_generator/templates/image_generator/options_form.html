@@ -9,19 +9,58 @@
             {{ options_form.prompt|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full h-22" }}
         </div>
 
+        <div class="mt-1 flex flex-wrap place-items-center">
+            <div class="">
+                {{ options_form.aspect_ratio.label_tag }}
+            </div>
+            <div class="px-3">
+                {{ options_form.aspect_ratio|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" }}
+            </div>
+        </div>
+
+        <div class="mt-1 flex flex-wrap place-items-center">
+            <div class="">
+                {{ options_form.remove_background.label_tag }}
+            </div>
+            <div class="px-3">
+                {{ options_form.remove_background }}
+            </div>
+        </div>
+
+        {% if options_form.remove_background.value == True %}
+            <div class="mt-1 flex flex-wrap place-items-center">
+                <div class="">
+                    {{ options_form.cut_edges.label_tag }}
+                </div>
+                <div class="px-3">
+                    {{ options_form.cut_edges }}
+                </div>
+            </div>
+        {% endif %}
+
         <button id="generate-image-button"
                 onclick="submit_new_form_htmx_prompt('{% url 'image_generator:perform_action' %}');collapseInfo();"
-                class="p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
-                type="submit">Generate image
+                class="mt-2 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
+                >Generate image
         </button>
     </form>
 </div>
 
-{#<script>#}
-{#    document.getElementById("options-inner").addEventListener("change", function () {#}
-{#        htmx.trigger("#options-inner", "submit");#}
-{#    });#}
-{#</script>#}
+<script>
+    document.getElementById("id_aspect_ratio").addEventListener("change", function () {
+        htmx.trigger("#options-inner", "submit");
+    });
+
+    document.getElementById("id_remove_background").addEventListener("change", function () {
+        htmx.trigger("#options-inner", "submit");
+    });
+
+    if (document.getElementById("id_cut_edges")) {
+        document.getElementById("id_cut_edges").addEventListener("change", function () {
+            htmx.trigger("#options-inner", "submit");
+        });
+    }
+</script>
 
 <script>
     async function submit_new_form_htmx_prompt(post_url) {
@@ -53,10 +92,19 @@
         promptInput.setAttribute('name', 'prompt');
         promptInput.setAttribute('value', document.getElementById('id_prompt').value);
 
+        const removeBackgroundInput = document.createElement('input');
+        removeBackgroundInput.setAttribute('type', 'hidden');
+        const bgrem = document.getElementById('id_remove_background');
+        // if bgrem has checked attribute, set value to true, else set to false
+        if (bgrem.hasAttribute('checked')) {
+            removeBackgroundInput.setAttribute('value', 'true');
+        } else {
+            removeBackgroundInput.setAttribute('value', 'false');
+        }
+
         promptForm.appendChild(uuidInput);
         promptForm.appendChild(promptInput);
 
         htmx.trigger(promptForm, 'submit');
     }
 </script>
-

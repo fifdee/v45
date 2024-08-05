@@ -17,12 +17,15 @@ async def htmx_options_form(request):
 
 async def perform_action(request):
     form = ImageGeneratorOptionsForm(request.POST)
+    options = (await ImageGeneratorOptions.objects.aget_or_create(user=request.user))[0]
     if form.is_valid():
         if await is_authenticated(request):
             print('saving prompt to options')
-            options = (await ImageGeneratorOptions.objects.aget_or_create(user=request.user))[0]
             options.prompt = form.cleaned_data['prompt']
+            print('remove_background:', options.remove_background)
             await options.asave()
+    else:
+        print('form not valid')
 
     # return await perform_action_generic(request, 'image_generator', freepik_gen_aws, ImageGeneratorOptions,
     #                                     store_uploaded=False,
@@ -34,4 +37,5 @@ async def perform_action(request):
                                         additional_fields={
                                             'prompt': form.cleaned_data.get('prompt'),
                                             'negative_prompt': negative_prompt,
+                                            'remove_background': options.remove_background,
                                         })
