@@ -102,6 +102,28 @@
             removeBackgroundInput.setAttribute('value', 'false');
         }
 
+        const cutEdgesInput = document.createElement('input');
+        cutEdgesInput.setAttribute('type', 'hidden');
+        const cutEdges = document.getElementById('id_cut_edges');
+        if (cutEdges) {
+            // if cutEdges has checked attribute, set value to true, else set to false
+            if (cutEdges.hasAttribute('checked')) {
+                cutEdgesInput.setAttribute('value', 'true');
+            } else {
+                cutEdgesInput.setAttribute('value', 'false');
+            }
+        } else {
+            cutEdgesInput.setAttribute('value', 'false');
+        }
+
+        const aspectRatioInput = document.createElement('input');
+        aspectRatioInput.setAttribute('type', 'hidden');
+        aspectRatioInput.setAttribute('name', 'aspect_ratio');
+        aspectRatioInput.setAttribute('value', document.getElementById('id_aspect_ratio').value);
+
+        promptForm.appendChild(aspectRatioInput);
+        promptForm.appendChild(cutEdgesInput);
+        promptForm.appendChild(removeBackgroundInput);
         promptForm.appendChild(uuidInput);
         promptForm.appendChild(promptInput);
 
