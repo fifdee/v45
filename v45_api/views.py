@@ -62,6 +62,7 @@ class RemoveQueueElement(APIView):
         print('request data', request.data)
         print('request body', request.body)
         print('request POST', request.POST)
+        print('@@@')
 
         if queue_element_id:
             # remove queue element from BulkUploadQueueElement model
