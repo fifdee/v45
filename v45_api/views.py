@@ -65,6 +65,7 @@ class RemoveQueueElement(APIView):
                 # remove queue element from BulkUploadQueueElement model
                 queue_element = BulkUploadQueueElement.objects.filter(id=queue_element_id).first()
                 user = queue_element.user
+                queue_element.delete()
                 print(f'removed queue element with id: {queue_element_id}')
 
                 request.user = user
