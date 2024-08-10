@@ -1,0 +1,62 @@
+<div class="p-2 m-2 border border-2 border-yellow-500 rounded-lg text-coolGray-500 text-xl">
+    <div>Number of listings in the queue: {{ queue_elements }}</div>
+    <div>Currently processing: {{ processing }}</div>
+
+    {% if message %}
+        <div>{{ message }}</div>
+    {% endif %}
+
+    <div class="flex flex-container flex-wrap">
+    {% if message %}
+        <button id="resume_queue_button"
+                onclick="resumeQueue();"
+                class="text-lg m-2 p-2 border border-2 border-yellow-500 rounded-md">Resume queue</button>
+    {% endif %}
+
+    {% if queue_elements > 0 %}
+        <button id="clear_queue_button"
+                onclick="clearQueue();"
+                class="text-lg m-2 p-2 border border-2 border-yellow-500 rounded-md">Remove all from queue</button>
+    {% endif %}
+    </div>
+</div>
+
+<script>
+    function clearQueue() {
+        if (!confirm("Are you sure you want to remove all listings from the queue?")) {
+            return;
+        }
+
+        hide('clear_queue_button');
+
+        fetch("{% url 'etsy_uploader:clear_queue' %}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": getCookie("csrftoken"),
+            },
+        }).then(response => {
+            if (response.ok) {
+                console.log("Queue cleared")
+            } else {
+                console.log("Error clearing queue")
+            }
+        });
+    }
+
+    function resumeQueue() {
+        hide('resume_queue_button');
+
+        fetch("{% url 'etsy_uploader:resume_queue' %}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": getCookie("csrftoken"),
+            },
+        }).then(response => {
+            if (response.ok) {
+                console.log("Queue resumed")
+            } else {
+                console.log("Error resuming queue")
+            }
+        });
+    }
+</script>

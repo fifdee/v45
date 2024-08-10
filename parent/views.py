@@ -76,6 +76,9 @@ async def home(request):
 
 
 async def specific_page(request, template_folder, template_name):
+    template_folder = template_folder.replace('-', '_')
+    template_name = template_name.replace('-', '_')
+
     return render(request, 'base.html',
                   {'is_authenticated': await is_authenticated(request),
                    'is_admin': await is_admin(request),
@@ -168,6 +171,14 @@ def is_authenticated(request):
 @sync_to_async
 def is_admin(request):
     if request.user.is_superuser:
+        return True
+    else:
+        return False
+
+
+@sync_to_async
+def is_admin_user(user):
+    if user.is_superuser:
         return True
     else:
         return False

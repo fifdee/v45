@@ -14,6 +14,26 @@ def validate_not_empty(value):
         raise ValidationError('This field cannot be empty')
 
 
+class BulkUploadStatus(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    status = models.CharField(max_length=255, default='ok')
+    message = models.TextField(default='')
+
+
+class BulkUploadQueueElement(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    marketplace = models.CharField(max_length=255, default='etsy')
+    designs_urls = models.JSONField()
+    preset_name = models.CharField(max_length=255)
+    shop_name = models.CharField(max_length=255)
+    added_at = models.DateTimeField(auto_now_add=True)
+    processing_started_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=255, default='waiting')
+
+    def __str__(self):
+        return f'{self.user.email} - {self.marketplace} - {self.preset_name} - {self.shop_name} - {self.added_at}'
+
+
 class EtsyUploaderOptions(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     images_from_server_chosen_option = models.CharField(max_length=100, default='Image Upscale')

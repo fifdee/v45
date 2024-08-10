@@ -24,7 +24,7 @@ class EtsyPaidStorageForm(forms.ModelForm):
         model = EtsyUploaderOptions
         fields = ['paid_storage']
         labels = {
-            'paid_storage': 'Enable paid storage for this listing - images will be stored on our servers in original size and quality. Your listing will include PDF file with link and password to protected ZIP archive with selected images. Cost: 2 credits per day per 1000 MB (1 GB) of storage, scaled accordingly to your usage.'
+            'paid_storage': 'Enable paid storage - images will be stored on our servers in original size (up to 5000x5000px) and quality. Your listings will include PDF file with link and password to protected ZIP archive with selected images. Cost: 2 credits per day per 1000 MB (1 GB) of storage, scaled accordingly to your usage.'
         }
         widgets = {
             'paid_storage': forms.CheckboxInput()
@@ -69,6 +69,25 @@ class EtsyPresetForm(forms.ModelForm):
             # 'price': forms.NumberInput(attrs={'step': '0.1'}),
             'name': forms.TextInput(attrs={'readonly': 'readonly'}),
             # 'taxonomy_id': forms.TextInput(attrs={'placeholder': 'Optional'})
+        }
+
+
+class EtsyBulkUploadPresetForm(forms.ModelForm):
+    class Meta:
+        model = EtsyPreset
+        fields = ['name', 'keywords', 'description', 'price', 'should_auto_renew',
+                  'publish_immediately', 'one_image_for_video']
+        labels = {
+            'name': 'Chosen preset:',
+            'description': 'Description',
+            'price': 'Price (your shop currency)',
+            'should_auto_renew': 'Auto renew listing',
+            'publish_immediately': 'Select if you want to publish listing immediately (Etsy fees will apply). If not, it will be saved as draft (you will have to publish it manually via Etsy dashboard).',
+            'keywords': 'Comma separated keywords for the purpose of title and tags preparation.',
+            'one_image_for_video': 'Select if you want to use only first image for video creation.'
+        }
+        widgets = {
+            'name': forms.TextInput(attrs={'readonly': 'readonly'}),
         }
 
 

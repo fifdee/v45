@@ -51,14 +51,14 @@ def get_preview_forms(preview_image_instances):
             preview_image_instances.order_by('preview_number')]
 
 
-async def get_preset_form(preset_name, user_profile):
+async def get_preset_form(preset_name, user_profile, EtsyPresetFormModel=EtsyPresetForm):
     preset, just_created = await EtsyPreset.objects.aget_or_create(user_profile=user_profile, name=preset_name,
                                                                    defaults=await get_preset_defaults(preset_name))
 
     if just_created:
         await create_preview_image_defaults(preset)
 
-    preset_form = EtsyPresetForm(instance=preset)
+    preset_form = EtsyPresetFormModel(instance=preset)
     preview_image_instances = EtsyPreviewImage.objects.filter(etsy_preset=preset)
     await refresh_custom_json_links_models(preview_image_instances)
 

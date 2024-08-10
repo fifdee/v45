@@ -1027,6 +1027,11 @@ video {
   background-color: rgb(255 255 255 / var(--tw-bg-opacity));
 }
 
+.bg-coolGray-500 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(107 114 128 / var(--tw-bg-opacity));
+}
+
 .bg-coolGray-800 {
   --tw-bg-opacity: 1;
   background-color: rgb(51 63 81 / var(--tw-bg-opacity));

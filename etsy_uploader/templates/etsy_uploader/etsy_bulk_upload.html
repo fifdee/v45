@@ -1,0 +1,274 @@
+{% load static %}
+
+{% include 'hidden_loading.html' %}
+
+<dialog id="images-on-server-modal-list">
+    {% include 'images_on_server_modal_list.html' %}
+</dialog>
+
+<dialog id="images-on-server-modal">
+    {% include 'images_on_server_modal.html' %}
+</dialog>
+
+
+<div id="app_content_inner">
+    <div class="py-0 lg:py-5">
+        <section class="bg-white overflow-hidden"
+                 style="">
+            <div class="container px-4 mx-auto">
+                <div class="mx-1 mt-3">
+                    <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
+                        Digital art listing creator & uploader for Etsy - bulk upload</h1>
+
+                    <div class="text-md px-1 text-coolGray-500">
+                        Create many listings at once with bulk upload
+                    </div>
+
+                    <div class="text-md px-1 text-coolGray-500">
+                        <span
+                                hx-post="{% url 'parent:htmx_get_credits_cost' 'etsy_uploader' %}"
+                                hx-trigger="load"></span><span> per one created listing + 10 credits per each PSD mockup (optional)</span>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-4">
+            <div class="container px-4 mx-auto text-coolGray-500">
+                <div class="text-xl text-yellow-600">You have dozens, hundreds or thousands designs and want them to be
+                    listed on Etsy quickly. This is the perfect solution.
+                </div>
+                <div class="text-lg">How it works:</div>
+                <ul class="text-lg mt-2 mx-4">
+                    <li>1. Choose your preset (edit per your needs, make sure to do it the first time you select a
+                        preset).
+                    </li>
+                    <li>2. Upload your designs packed into one ZIP file.
+                        <details class="mx-4">
+                            <summary class="cursor-pointer">How to prepare the ZIP file?</summary>
+                            <div class="mx-4">Disclaimer: names of your designs, folders (directories) and subfolders
+                                (subdirectories) do not matter.
+                            </div>
+                            <ul class="mx-4 mt-4">
+                                <li>If you want to create listings from every single design (number of created listings
+                                    equals number of designs):
+                                </li>
+                                <li>a) Create a main folder with your designs.</li>
+                                <li>b) Put all your designs into this folder (PNG or JPG).</li>
+                                <li>c) Compress the main folder into a ZIP file.</li>
+                            </ul>
+
+                            <ul class="mx-4 mt-4">
+                                <li>If your listings should be built from more than one design:</li>
+                                <li>a) Create a main folder.</li>
+                                <li>b) Inside the main folder, create as many subfolders as the number of total Etsy
+                                    listings you wish to create.
+                                </li>
+                                <li>c) Put from 1 to 25 designs (PNG or JPG) to each subfolder. Each subfolder with its
+                                    designs represents one Etsy listing. Do not put more than 25 designs into one
+                                    subfolder. If you do, only the first 25 will be used anyway.
+                                </li>
+                                <li>d) Compress the main folder into a ZIP file.</li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li>3. Wait for the info on detected number of designs and listings to create.</li>
+                    <li>4. Start the process.</li>
+                </ul>
+                <div class="text-lg mt-2">
+                    <details class="">
+                        <summary class="cursor-pointer">Additional information</summary>
+                        <ul class="mx-4">
+                            <li>Maximum number of simultaneously processed listings is 8.
+                                Once listing creation completes, the next listing creation process from the queue starts
+                                until all your designs are processed.
+                                After starting the process you can leave the website, everything works in the server
+                                backend.
+                            </li>
+                            <li>Due to bulk upload nature, you cannot edit titles, tags and beginning of descriptions
+                                via v45. If you do not trust AI suggestions, make sure the preset option: "publish
+                                immediately" is unchecked. This way all your listings will be created as drafts, so you
+                                can then edit them through Etsy dashboard before publishing.
+                            </li>
+                            <li></li>
+                        </ul>
+                    </details>
+                </div>
+
+                <div class="text-xl text-coolGray-500 mt-5">Your chosen shop: {{ chosen_shop }}</div>
+                <div><span class="cursor-pointer"
+                           onclick="hide('app_content_inner');show('loading');
+                            set_url('listing-creator-for-etsy')"
+                           hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
+                           hx-target="#app_content"
+                           hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'>Go back to change</span>
+                </div>
+
+                <div id="queue-info-outer" class="m-2"
+                     hx-get="{% url 'etsy_uploader:htmx_queue_info' %}"
+                     hx-trigger="every 2s"
+                >{% include 'etsy_uploader/queue_info.html' %}</div>
+
+                <div class="text-xl text-coolGray-500 mt-5">Choose your preset (configuration of these presets is
+                    shared between standard listing creator and bulk uploader):
+                </div>
+                <div class="flex flex-wrap">
+                    <button id=""
+                            onclick="remove_content('bulk_upload_preset');"
+                            hx-indicator="#bulk_preset_loading"
+                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                            hx-target="#bulk_upload_preset"
+                            hx-vals='{"name": "generic" }'
+                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                    >Generic Digital Art
+                    </button>
+
+                    <button id=""
+                            onclick="remove_content('bulk_upload_preset');"
+                            hx-indicator="#bulk_preset_loading"
+                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                            hx-target="#bulk_upload_preset"
+                            hx-vals='{"name": "clipart" }'
+                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                    >Clip art
+                    </button>
+
+                    <button id=""
+                            onclick="remove_content('bulk_upload_preset');"
+                            hx-indicator="#bulk_preset_loading"
+                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                            hx-target="#bulk_upload_preset"
+                            hx-vals='{"name": "digital_paper" }'
+                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                    >Digital Paper - Seamless Patterns
+                    </button>
+
+                    <button id=""
+                            onclick="remove_content('bulk_upload_preset');"
+                            hx-indicator="#bulk_preset_loading"
+                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                            hx-target="#bulk_upload_preset"
+                            hx-vals='{"name": "wall_art" }'
+                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                    >Wall Art
+                    </button>
+
+                    <button id=""
+                            onclick="remove_content('bulk_upload_preset');"
+                            hx-indicator="#bulk_preset_loading"
+                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                            hx-target="#bulk_upload_preset"
+                            hx-vals='{"name": "tumbler_wrap" }'
+                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                    >Tumbler Wrap
+                    </button>
+
+                </div>
+
+                <div id="bulk_upload_preset">
+
+                </div>
+
+                <div id="select-bulk-container"
+                     onclick="set_value('select-bulk', '')"
+                     class="w-full mt-4 hidden">
+                    <div class="">
+                        <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                            <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center text-yellow-500 focus-within:border-yellow-500">
+                                <img class="mb-0.5 animate-bounce max-h-8" src="{% static 'images/touch.png' %}"
+                                     alt="select zip file">
+
+                                <p class="mb-1 text-lg xl:text-xl text-coolGray-800 font-medium">
+                                    <span class="">Select ZIP file</span>
+                                    <span class="text-yellow-600 inline-block">from device <img
+                                            class="max-h-8 inline-block"
+                                            alt="device"
+                                            src="{% static 'images/device.svg' %}">
+                                    </span>
+                                </p>
+                                <p class="hidden md:block text-coolGray-500 font-medium"></p>
+                                <input id="select-bulk"
+                                       class="absolute top-0 left-0 w-full h-full opacity-0"
+                                       name="zip_file"
+                                       accept=".zip"
+                                       type="file" multiple
+                                       aria-label="Select zip file"
+                                >
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div id="files-preview"
+                     class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
+                            place-items-center">
+                </div>
+
+                <div id="bulk_preset_loading" class="htmx-indicator">
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    try {
+        const fileInput = document.querySelector('input[name="zip_file"]');
+        fileInput.addEventListener('change', async (event) => {
+            const selectedFiles = event.target.files;
+            const uniqueIdentifier = await generateUniqueIdentifier();
+
+            // iterate through selected files
+            for (let i = 0; i < selectedFiles.length; i++) {
+                const file = selectedFiles[i];
+                add_selected_image_to_input(null, null, null, uniqueIdentifier, false, 20, false, 'files-preview', null, null, file);
+            }
+        });
+    } catch (e) {
+        console.log(e);
+    }
+</script>
+
+<script>
+    async function bulk_create_listings(zip_file_id) {
+        const zipFile = document.getElementById(`zip-file-${zip_file_id}`);
+        const button = zipFile.querySelector('button');
+        button.innerText = "Added to queue";
+        button.disabled = true;
+        // set new classes to button
+        button.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+        button.classList.add('bg-coolGray-500', 'cursor-not-allowed');
+        let bulk_upload_preset_name = document.getElementById('bulk_upload_preset_name');
+        bulk_upload_preset_name = bulk_upload_preset_name.querySelector('input').value;
+
+        let uploaded_designs_urls = zipFile.dataset.uploaded_designs_urls;
+        // replace ' to "
+        uploaded_designs_urls = uploaded_designs_urls.replace(/'/g, '"');
+        uploaded_designs_urls = JSON.parse(uploaded_designs_urls);
+
+        console.log("{{ chosen_shop }}", bulk_upload_preset_name);
+
+        const response = await fetch("{% url 'etsy_uploader:add_to_queue' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+            },
+            body: JSON.stringify({
+                "shop_name": "{{ chosen_shop }}",
+                "preset_name": bulk_upload_preset_name,
+                "uploaded_designs_urls": uploaded_designs_urls,
+            }),
+        });
+
+        if (response.ok) {
+            const data = await response.text();
+            console.log(data);
+        }
+    }
+</script>

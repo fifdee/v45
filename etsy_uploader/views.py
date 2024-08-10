@@ -1,14 +1,16 @@
 import datetime
 import gc
 import json
+import threading
 import time
 
 import aiohttp
+import asyncio
 import pkce as pkce
 import uuid
 import tracemalloc
 
-from asgiref.sync import sync_to_async
+from asgiref.sync import sync_to_async, async_to_sync
 from django.db.models import Sum
 from django.http import HttpResponse
 from django.shortcuts import render
@@ -20,15 +22,374 @@ from parent.models import UsageCost, UserProfile, UploadedImage, AdminSetting
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
     get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
 from parent.views import get_user_profile, specific_page, is_authenticated, \
-    set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic, is_admin
+    set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic, is_admin, \
+    get_current_credits_of_user
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check, \
     etsy_uploader_get_tags_v2_aws, etsy_uploader_get_description_aws
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
-    EtsyPaidStorageForm
-from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile
+    EtsyPaidStorageForm, EtsyBulkUploadPresetForm
+from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
+    BulkUploadQueueElement, BulkUploadStatus
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models
+
+
+async def resume_queue(request):
+    if not await is_authenticated(request):
+        return HttpResponse("You must be logged in.")
+
+    upload_status = await BulkUploadStatus.objects.aget(user=request.user)
+    upload_status.status = 'ok'
+    upload_status.message = ''
+    await upload_status.asave()
+
+    await proceed_with_queue(request)
+
+    return HttpResponse('Queue resumed')
+
+
+async def proceed_with_queue(request):
+    upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=request.user,
+                                                                           defaults={'status': 'ok', 'message': ''})
+    # try to proceed next from queue
+    if upload_status.status == 'ok':
+        this_run_ids = []
+        while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 8 \
+                and await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').acount() > 0:
+            queue_element = await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').afirst()
+            if queue_element.id in this_run_ids:
+                print('queue element already in this run, skipping it')
+                continue
+
+            r = await proceed_next_from_queue(request, queue_element.id)
+            this_run_ids.append(queue_element.id)
+
+            if 'error' in r:
+                upload_status.status = 'error'
+                upload_status.message = r
+                await upload_status.asave()
+                break
+
+
+async def proceed_next_from_queue(request, queue_element_id):
+    print('proceed_next_from_queue')
+    queue_element = await BulkUploadQueueElement.objects.aget(id=queue_element_id, user=request.user)
+    user_profile = await get_user_profile(request.user)
+    preset_options_instance = await EtsyPreset.objects.aget(user_profile=user_profile,
+                                                            name=queue_element.preset_name)
+    preset_options_instance_id = preset_options_instance.id
+
+    res = await refresh_token_if_old(
+        await EtsyToken.objects.aget(user_profile=user_profile, shop_name=queue_element.shop_name))
+    if 'error' in res:
+        return f"error: {res['error']}"
+
+    images = queue_element.designs_urls
+
+    preview_images_options = []
+    async for e in EtsyPreviewImage.objects.filter(etsy_preset=preset_options_instance):
+        preview_images_options.append(await get_model_instance_fields_with_values(e))
+
+    user_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_name=queue_element.shop_name)
+    paid_storage = (await EtsyUploaderOptions.objects.aget(user=request.user)).paid_storage
+
+    # update title, tags and description beginning
+    # result = etsy_uploader_get_tags_v2_aws(
+    #     {
+    #         "input_image_urls": images[:2],
+    #         "title_part": '',
+    #         "keywords": preset_options_instance.keywords,
+    #         "resize": True
+    #     })
+    # result = await result
+    # if 'error' in result:
+    #     print('getting tags error in bulk upload', result)
+    #     await queue_element.adelete()
+    #     return 'ok'  # to proceed with another queue elements
+    #
+    # try:
+    #     description = await etsy_uploader_get_description_aws(
+    #         {'title': result['title'], 'tags': ', '.join(result['tags'])})
+    #     preset_options_instance.short_description = description['description']
+    # except KeyError:
+    #     await queue_element.adelete()
+    #     print('description error in bulk upload:', description)
+    #     return 'ok'
+    #
+    # try:
+    #     preset_options_instance.title = result['title']
+    #     for i, tag in enumerate(result['tags']):
+    #         setattr(preset_options_instance, f'tag{i + 1}', tag)
+    #
+    #     preset_options_instance.resize_value = None
+    #     await preset_options_instance.asave()
+    # except KeyError:
+    #     await queue_element.adelete()
+    #     print('error saving tags in bulk upload:', result)
+    #     return 'ok'
+
+    # await process_authenticated(request, etsy_uploader_process_aws,
+    #                             preset_options_instance,
+    #                             images, [], app_cost, 'etsy_uploader', store_uploaded=False,
+    #                             additional_fields=additional_fields)
+
+    additional_fields = {
+        "access_token": user_token.access_token,
+        "shop_id": user_token.shop_id,
+        "queue_element_id": queue_element_id,
+        "preview_images_options": preview_images_options,
+        "text_result": True,
+        "paid_storage": paid_storage,
+        "user_id": request.user.id,
+        "is_admin": await is_admin(request),
+    }
+
+    psd_mockups = []
+    for preview_image_option in preview_images_options:
+        if preview_image_option['type'] == 'psd':
+            psd_mockups.append(True)
+
+    print('additional_fields', additional_fields)
+
+    usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
+    app_cost = usage_cost.cost + 10 * len(psd_mockups)
+    print('app_cost', app_cost)
+    print('current_credits', await get_current_credits_of_user(request.user))
+
+    if await get_current_credits_of_user(request.user) < app_cost:
+        print('not enough credits to continue')
+        return 'error: not enough credits to continue'
+
+    def process(queue_element_id, preset_options_instance_id):
+        # update title, tags and description beginning
+        queue_element = BulkUploadQueueElement.objects.get(id=queue_element_id)
+        preset_options_instance = EtsyPreset.objects.get(id=preset_options_instance_id)
+
+        result = async_to_sync(etsy_uploader_get_tags_v2_aws)(
+            {
+                "input_image_urls": images[:2],
+                "title_part": '',
+                "keywords": preset_options_instance.keywords,
+                "resize": True
+            })
+        if 'error' in result:
+            print('getting tags error in bulk upload', result)
+            queue_element.delete()
+            return 'ok'  # to proceed with another queue elements
+
+        try:
+            description = async_to_sync(etsy_uploader_get_description_aws)(
+                {'title': result['title'], 'tags': ', '.join(result['tags'])})
+            preset_options_instance.short_description = description['description']
+        except KeyError:
+            queue_element.delete()
+            print('description error in bulk upload:', description)
+            return 'ok'
+
+        try:
+            preset_options_instance.title = result['title']
+            for i, tag in enumerate(result['tags']):
+                setattr(preset_options_instance, f'tag{i + 1}', tag)
+
+            preset_options_instance.resize_value = None
+
+        except KeyError:
+            queue_element.delete()
+            print('error saving tags in bulk upload:', result)
+            return 'ok'
+
+        async_to_sync(process_authenticated)(request, etsy_uploader_process_aws,
+                                             preset_options_instance,
+                                             images, [], app_cost, 'etsy_uploader', store_uploaded=False,
+                                             additional_fields=additional_fields)
+
+    queue_element.status = 'processing'
+    queue_element.processing_started_at = now()
+    await queue_element.asave()
+
+    # threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id), daemon=True).start()
+
+    return 'ok'
+
+
+async def clear_queue(request):
+    if not await is_authenticated(request):
+        return HttpResponse("You must be logged in.")
+
+    user = request.user
+
+    async def delete_queue_element(queue_element):
+        await queue_element.adelete()
+
+    async def main(user):
+        # Fetch queue elements asynchronously
+        queue_elements = await sync_to_async(list)(
+            BulkUploadQueueElement.objects.filter(user=user, status='waiting')
+        )
+
+        # Create a list of deletion tasks
+        tasks = [
+            delete_queue_element(queue_element)
+            for queue_element in queue_elements
+        ]
+
+        # Run all deletion tasks concurrently
+        await asyncio.gather(*tasks)
+
+    await main(user)
+
+    return HttpResponse('Queue cleared')
+
+
+async def htmx_queue_info(request):
+    if request.method == 'GET':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user = request.user
+        processing = await BulkUploadQueueElement.objects.filter(user=user, status='processing').acount()
+        queue_elements_count = await BulkUploadQueueElement.objects.filter(user=user).acount()
+        queue_elements_count -= processing
+
+        upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=user,
+                                                                               defaults={'status': 'ok', 'message': ''})
+
+        # remove queue elements that are processing for more than 5 minutes
+        async def delete_if_processing_too_long(queue_element):
+            # Check if the element has been processing for more than 5 minutes
+            if (now() - queue_element.processing_started_at).total_seconds() > 300:
+                print(f'Removed queue element {queue_element.id} due to processing for more than 5 minutes')
+                await queue_element.adelete()
+
+        async def remove_processing_queue_elements(user):
+            # Fetch the processing queue elements asynchronously
+            queue_elements = await sync_to_async(list)(
+                BulkUploadQueueElement.objects.filter(user=user, status='processing')
+            )
+
+            # Create tasks for deleting elements that have been processing too long
+            tasks = [
+                delete_if_processing_too_long(queue_element)
+                for queue_element in queue_elements
+            ]
+
+            # Run all deletion tasks concurrently
+            await asyncio.gather(*tasks)
+
+        await remove_processing_queue_elements(user)
+        await proceed_with_queue(request)
+
+        return render(request, 'etsy_uploader/queue_info.html',
+                      {
+                          'queue_elements': queue_elements_count,
+                          'processing': processing,
+                          'message': upload_status.message,
+                          'is_authenticated': True,
+                          'app_name': 'etsy_uploader',
+                      })
+
+
+async def add_to_queue(request):
+    print('bulk_listings_create')
+    if request.method == 'POST':
+        try:
+            if not await is_authenticated(request):
+                return HttpResponse("You must be logged in.")
+
+            upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=request.user,
+                                                                                   defaults={'status': 'ok',
+                                                                                             'message': ''})
+
+            import json
+            post_data = json.loads(request.body.decode("utf-8"))
+            print('post_data', post_data)
+
+            async def upload_task(user, designs_urls, preset_name, shop_name):
+                await BulkUploadQueueElement.objects.acreate(
+                    user=user,
+                    designs_urls=designs_urls,
+                    preset_name=preset_name,
+                    shop_name=shop_name
+                )
+
+            async def main(post_data, request):
+                tasks = [
+                    upload_task(
+                        request.user,
+                        listing_designs_urls,
+                        post_data['preset_name'],
+                        post_data['shop_name']
+                    )
+                    for listing_designs_urls in post_data['uploaded_designs_urls']
+                ]
+
+                await asyncio.gather(*tasks)
+
+            await main(post_data, request)
+
+            await proceed_with_queue(request)
+
+            return HttpResponse('Added to queue')
+
+        except Exception as e:
+            print(e)
+            return HttpResponse('Error adding to queue')
+
+
+async def check_zip(request):
+    print('check_zip')
+    print(request.POST)
+    try:
+        zip_url = request.POST.get('zip')
+        if not zip_url:
+            return HttpResponse('No ZIP URL provided')
+
+        client = settings.LAMBDA_CLIENT
+        function_name = 'check-zip'
+        payload = {
+            "body": {
+                "zip_url": zip_url,
+            }
+        }
+
+        response = client.invoke(
+            FunctionName=function_name,
+            InvocationType="RequestResponse",
+            Payload=json.dumps({'body': payload})
+        )
+
+        res = json.loads(json.load(response['Payload'])['body'])
+        print(res)
+
+        designs_detected = res['designs_detected']
+        listings_to_create = res['listings_to_create']
+        uploaded_designs_urls = res['uploaded_designs_urls']
+
+        credits_cost = ...  # calculate credits cost based on number of listings and current psd_mockups
+
+        return render(request, 'processed_zip.html',
+                      {
+                          'message': f"""
+                          Designs detected: {designs_detected}
+                          Listings to create: {listings_to_create}                          
+                          """,
+                          'id': f'processed-{str(uuid.uuid4())[0:8]}',
+
+                          'is_authenticated': True,
+                          'app_name': 'etsy_uploader',
+                          'uploaded_designs_urls': uploaded_designs_urls,
+                      })
+    except Exception as e:
+        print(e)
+        return render(request, 'processed_zip.html',
+                      {
+                          'message': f'Error processing the zip file. {e}',
+                          'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                          'error': True,
+                          'is_authenticated': True,
+                          'app_name': 'etsy_uploader',
+                      })
 
 
 async def check_psd(request):
@@ -261,10 +622,83 @@ async def htmx_preset_form(request):
             return HttpResponse('Error saving preset')
 
 
+async def htmx_bulk_upload_preset_form(request):
+    print('htmx_bulk_upload_preset_form')
+    if request.method == "GET":
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        # try:
+        preset_name = request.GET.get('name', 'generic')
+        preset_options, just_created = await EtsyPreset.objects.aget_or_create(
+            user_profile=await get_user_profile(request.user), name=preset_name,
+            defaults=await get_preset_defaults(preset_name))
+        if just_created:
+            await create_preview_image_defaults(preset_options)
+
+        # preset_form = EtsyBulkUploadPresetForm(instance=preset_options)
+        preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user),
+                                                                  EtsyBulkUploadPresetForm)
+
+        paid_storage_options, created = await EtsyUploaderOptions.objects.aget_or_create(user=request.user)
+        paid_storage_form = await sync_to_async(EtsyPaidStorageForm)(instance=paid_storage_options)
+
+        return await sync_to_async(render)(request, f'etsy_uploader/etsy_bulk_upload_forms.html',
+                                           {
+                                               'form': preset_form,
+                                               'preview_images_forms': preview_images_forms,
+                                               'paid_storage_form': paid_storage_form,
+                                               'is_authenticated': True
+                                           })
+
+        # except Exception as e:
+        #     print(e)
+        #     return HttpResponse('Error getting preset')
+
+    elif request.method == "POST":
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        try:
+            preset_name = request.POST.get('name', 'generic')
+            preset = await EtsyPreset.objects.aget(user_profile=await get_user_profile(request.user), name=preset_name)
+            preset_form = EtsyBulkUploadPresetForm(request.POST, instance=preset)
+            details_open = request.POST.get('details_open', None)
+
+            invalid = False
+            if preset_form.is_valid():
+                fields_to_check = ['description', 'price']
+                for field in fields_to_check:
+                    if not preset_form.cleaned_data[field] or preset_form.cleaned_data[field] == '':
+                        invalid = True
+                        preset_form.add_error(field, 'This field cannot be empty')
+
+                if not invalid:
+                    print('valid')
+                    await sync_to_async(preset_form.save)()
+
+            else:
+                invalid = True
+                print('invalid', preset_form.errors)
+
+            return render(request, f'etsy_uploader/etsy_form_no_tags.html',
+                          {'form': preset_form, 'is_authenticated': True, 'preset_error': invalid,
+                           'open': details_open})
+
+        except EtsyPreset.DoesNotExist:
+            print('Preset does not exist')
+            return HttpResponse('Preset does not exist')
+
+        except Exception as e:
+            print(e)
+            return HttpResponse('Error saving preset')
+
+
 async def htmx_preview_form(request):
     print('htmx_preview_form')
-    print(request.POST)
+
     if request.method == "POST":
+        print(request.POST)
         if not await is_authenticated(request):
             return HttpResponse("You must be logged in.")
 
@@ -436,8 +870,12 @@ async def prepare_tags(request):
             await create_preview_image_defaults(preset_options)
 
         result = etsy_uploader_get_tags_v2_aws(
-            {"input_image_urls": uploaded_urls_thumbnails, "title_part": title_part,
-             "keywords": preset_options.keywords})
+            {
+                "input_image_urls": uploaded_urls_thumbnails,
+                "title_part": title_part,
+                "keywords": preset_options.keywords,
+                "resize": False
+            })
 
         file_size_info = etsy_uploader_size_check({"input_image_urls": uploaded_urls})
 

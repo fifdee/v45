@@ -584,7 +584,7 @@
         }
     }
 
-    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon = true, max_images_count = 10, persistent = false, section_id = 'chosen-images', psd = null, layers = null) {
+    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon = true, max_images_count = 10, persistent = false, section_id = 'chosen-images', psd = null, layers = null, zip_file = null) {
         const chosenImages = document.getElementById(section_id);
         if (chosenImages.childElementCount >= max_images_count) {
             console.log('max images alert')
@@ -668,7 +668,7 @@
 
         if (!image && !thumbnail) {
             // upload psd
-            if (psd) {
+            if (psd || zip_file) {
                 divElement.dataset.uploading = 'true';
                 // make imgElement.src white rectangle
                 imgElement.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0MCIgaGVpZ2h0PSIyNDAiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+Cg==';
@@ -678,19 +678,22 @@
                 uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
                 uploadProgress.style.textAlign = 'center';
 
-                console.log('uploading psd')
+                const key = zip_file ? 'zip' : 'psd';
+                const post_url = zip_file ? "{% url 'etsy_uploader:check_zip' %}" : "{% url 'etsy_uploader:check_psd' %}";
+                const file = zip_file ? zip_file : psd;
+                console.log('uploading file')
 
                 let data = new FormData();
                 data.append('uuid', hash)
-                upload_image(psd, {
+                upload_image(file, {
                     'data': data,
-                    'key': 'psd',
+                    'key': key,
                     'persistent': persistent,
                     'el_id_progress': 'upload-progress-' + id,
                     'to_invoke': fetch_and_return,
                     'remove-button': removeOverlayImg,
                     'zoomin-button': zoominOverlayImg,
-                    'post_url': "{% url 'etsy_uploader:check_psd' %}",
+                    'post_url': post_url,
                     'chosenImageForm': divElement,
                     'imgElement': imgElement
                 })
@@ -724,14 +727,16 @@
                 divElement.dataset.psd = psd
                 divElement.dataset.layers = layers
 
-                if (document.getElementById('base64-loading').classList.contains('hidden')) {
-                    if (section_id === 'chosen-images') {
-                        setTimeout(function () {
-                            if (check_if_all_images_are_uploaded()) {
-                                show('create-pattern-button');
-                                show('etsy-uploader-preset');
-                            }
-                        }, 250);
+                if (document.getElementById('base64-loading')) {
+                    if (document.getElementById('base64-loading').classList.contains('hidden')) {
+                        if (section_id === 'chosen-images') {
+                            setTimeout(function () {
+                                if (check_if_all_images_are_uploaded()) {
+                                    show('create-pattern-button');
+                                    show('etsy-uploader-preset');
+                                }
+                            }, 250);
+                        }
                     }
                 }
             }
@@ -780,9 +785,12 @@
         remove_element('thumbnail-input-' + id.split('-')[2])
 
         const chosenImages = document.getElementById('chosen-images');
-        if (chosenImages.childElementCount === 0) {
-            hide('create-pattern-button');
-            hide('etsy-uploader-preset');
+
+        if (chosenImages) {
+            if (chosenImages.childElementCount === 0) {
+                hide('create-pattern-button');
+                hide('etsy-uploader-preset');
+            }
         }
     }
 

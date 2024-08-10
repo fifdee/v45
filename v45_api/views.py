@@ -9,8 +9,9 @@ from rest_framework_api_key.permissions import HasAPIKey
 from rest_framework import authentication, status
 from rest_framework.views import APIView
 
+from etsy_uploader.views import proceed_with_queue
 from parent.models import CreditsPack, UserProfile, UploadedImage
-from etsy_uploader.models import PaidStorageFile, EtsyToken
+from etsy_uploader.models import PaidStorageFile, EtsyToken, BulkUploadQueueElement
 from .serializers import CreditsPackSerializer, PaidStorageFileSerializer, UploadedImageSerializer
 from .verify_email import _verify_email
 
@@ -51,10 +52,30 @@ class CreditsPackViewSet(ModelViewSet):
                         headers=headers)
 
 
+class RemoveQueueElement(APIView):
+    permission_classes = [HasAPIKey]
+
+    def post(self, request, *args, **kwargs):
+        my_result = 'ok'
+        # get queue element id from request
+        queue_element_id = request.data.get('queue_element_id', None)
+        if queue_element_id:
+            # remove queue element from BulkUploadQueueElement model
+            queue_element = BulkUploadQueueElement.objects.filter(id=queue_element_id).first()
+            user = queue_element.user
+            print(f'removed queue element with id: {queue_element_id}')
+
+            request.user = user
+            async_to_sync(proceed_with_queue)(request)
+            print('proceeded with queue')
+
+        return Response(data={"result": my_result}, status=status.HTTP_200_OK)
+
+
 class PaidStorageFileViewSet(ModelViewSet):
     queryset = PaidStorageFile.objects.all()
     serializer_class = PaidStorageFileSerializer
-    permission_classes = [HasAPIKey | IsAuthenticated]
+    permission_classes = [HasAPIKey]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

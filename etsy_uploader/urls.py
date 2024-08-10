@@ -3,7 +3,8 @@ from django.urls import path
 from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request_token_with_code, etsy_uploader, \
     etsy_uploader_content, prepare_tags, htmx_preset_form, perform_action, htmx_preview_form, htmx_select_shop, \
     htmx_add_shop, htmx_remove_shop, set_images_from_server_chosen_option, get_images_from_server_chosen_option, \
-    htmx_storage_form, check_psd
+    htmx_storage_form, check_psd, htmx_bulk_upload_preset_form, check_zip, add_to_queue, htmx_queue_info, clear_queue, \
+    resume_queue
 from etsy_uploader.views_paid_storage import delete_file, htmx_show_paid_storage_files, get_paid_storage_info
 
 app_name = 'etsy_uploader'
@@ -19,11 +20,17 @@ urlpatterns = [
     path('auth', etsy_sends_code, name='etsy_sends_code'),
     path('request-token/', request_token_with_code, name='request_token'),
     path('prepare-tags/', prepare_tags, name='prepare_tags'),
+    path('bulk-upload-preset-form/', htmx_bulk_upload_preset_form, name='htmx_bulk_upload_preset_form'),
     path('update-preset-form/', htmx_preset_form, name='htmx_preset_form'),
     path('update-preview-form/', htmx_preview_form, name='htmx_preview_form'),
     path('update-storage-form/', htmx_storage_form, name='htmx_storage_form'),
     path('perform-action/', perform_action, name='perform_action'),
     path('check-psd', check_psd, name='check_psd'),
+    path('check-zip', check_zip, name='check_zip'),
+    path('add-to-queue', add_to_queue, name='add_to_queue'),
+    path('queue-info', htmx_queue_info, name='htmx_queue_info'),
+    path('clear-queue', clear_queue, name='clear_queue'),
+    path('resume-queue', resume_queue, name='resume_queue'),
     path('get-paid-storage-info/', get_paid_storage_info, name='get_paid_storage_info'),
     path('set-images-from-server-chosen-option', set_images_from_server_chosen_option,
          name='set_images_from_server_chosen_option'),

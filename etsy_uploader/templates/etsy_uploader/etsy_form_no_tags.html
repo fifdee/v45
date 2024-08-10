@@ -1,0 +1,132 @@
+{% load extras %}
+<div id="preset-outer-form">
+    <form data-error="{{ preset_error }}"
+          class="preset-inner text-coolGray-500 font-medium text-base" onchange="submitBulkUploadPresetInnerForm();"
+          id="preset-inner-form" hx-post="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+          hx-sync="this:replace"
+          hx-target="#preset-outer-form">
+
+        <div class="flex flex-wrap place-items-center">
+            <div class="">
+                {{ form.name.label_tag }}
+            </div>
+            <div class="px-3">
+                <span id="bulk_upload_preset_name">{{ form.name|add_class:"text-yellow-600" }}</span>
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ form.name.errors }}</div>
+        </div>
+
+        <div class="flex flex-wrap place-items-center mt-2">
+            <div>
+                {{ form.publish_immediately.label_tag }}
+            </div>
+            <div class="px-3">
+                {{ form.publish_immediately|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ form.publish_immediately.errors }}</div>
+        </div>
+
+        <details id="description_details" class="mt-2" {% if open == 'open' %}open{% endif %}>
+            <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Description, price & other
+                settings (saved for chosen preset)
+            </summary>
+            <div class="mx-4">
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>Generic part of description - should be applicable to all your listings across chosen preset:</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2 w-full">
+                    <div class="px-3 w-full">
+                        {{ form.description|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full h-22" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.description.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>
+                        {{ form.price.label_tag }}
+                    </div>
+                    <div class="px-3">
+                        {{ form.price|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.price.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>
+                        {{ form.should_auto_renew.label_tag }}
+                    </div>
+                    <div class="px-3">
+                        {{ form.should_auto_renew|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.should_auto_renew.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>Comma separated keywords used to suggest title, tags, and beginning of description beside keywords obtained from images analysis.<span class="text-red-600"> Use generic keywords which you wish to include in your title, tags and beginning of listing description across all listings you generate within chosen preset. </span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2 w-full">
+                    <div class="px-3 w-full">
+                        {{ form.keywords|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.keywords.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>
+                        {{ form.one_image_for_video.label_tag }}
+                    </div>
+                    <div class="px-3">
+                        {{ form.one_image_for_video|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.one_image_for_video.errors }}</div>
+                </div>
+            </div>
+        </details>
+    </form>
+</div>
+
+<script>
+    function submitBulkUploadPresetInnerForm() {
+        console.log("bulk upload preset inner change");
+
+        // round price to 2 decimal places
+        const price = document.getElementById("id_price");
+        price.value = Math.round(price.value * 100) / 100;
+
+        {# add hidden value specifying if details is open or not #}
+        const details = document.getElementById("description_details");
+        const open = details.hasAttribute("open");
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "details_open";
+        if (open) {
+            input.value = "open";
+        } else {
+            input.value = "closed";
+        }
+        document.getElementById("preset-inner-form").appendChild(input);
+
+        htmx.trigger("#preset-inner-form", "submit");
+    }
+
+    function get_preset_name() {
+        return document.getElementById("id_name").value;
+    }
+</script>

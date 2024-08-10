@@ -172,10 +172,9 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     uploaded_images = []
     content_thumbnails = []
 
-    print_memory_allocation('before perform_upload')
     res = await perform_upload(request, app_name, 'user_uploaded', images, thumbnails, uploaded_urls, uploaded_images,
                                content_thumbnails)
-    print_memory_allocation('after perform_upload')
+
     if res.get('processing_error'):
         return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
 
