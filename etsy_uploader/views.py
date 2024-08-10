@@ -208,7 +208,7 @@ async def proceed_next_from_queue(request, queue_element_id):
     queue_element.processing_started_at = now()
     await queue_element.asave()
 
-    # threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id), daemon=True).start()
+    threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id), daemon=True).start()
 
     return 'ok'
 
