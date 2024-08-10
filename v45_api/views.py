@@ -56,9 +56,13 @@ class RemoveQueueElement(APIView):
     permission_classes = [HasAPIKey]
 
     def post(self, request, *args, **kwargs):
-        my_result = 'ok'
         # get queue element id from request
         queue_element_id = request.data.get('queue_element_id', None)
+        print(f'received queue element id: {queue_element_id}')
+        print('request data', request.data)
+        print('request body', request.body)
+        print('request POST', request.POST)
+
         if queue_element_id:
             # remove queue element from BulkUploadQueueElement model
             queue_element = BulkUploadQueueElement.objects.filter(id=queue_element_id).first()
@@ -69,7 +73,7 @@ class RemoveQueueElement(APIView):
             async_to_sync(proceed_with_queue)(request)
             print('proceeded with queue')
 
-        return Response(data={"result": my_result}, status=status.HTTP_200_OK)
+        return Response(data={"result": f"queue element id: {queue_element_id}"}, status=status.HTTP_200_OK)
 
 
 class PaidStorageFileViewSet(ModelViewSet):
