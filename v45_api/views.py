@@ -56,25 +56,26 @@ class RemoveQueueElement(APIView):
     permission_classes = [HasAPIKey]
 
     def post(self, request, *args, **kwargs):
-        # get queue element id from request
-        queue_element_id = request.data.get('queue_element_id', None)
-        print(f'received queue element id: {queue_element_id}')
-        print('request data', request.data)
-        print('request body', request.body)
-        print('request POST', request.POST)
-        print('@@@')
+        try:
+            # get queue element id from request
+            queue_element_id = int(request.data.get('queue_element_id', None))
+            print(f'received queue element id: {queue_element_id}')
 
-        if queue_element_id:
-            # remove queue element from BulkUploadQueueElement model
-            queue_element = BulkUploadQueueElement.objects.filter(id=queue_element_id).first()
-            user = queue_element.user
-            print(f'removed queue element with id: {queue_element_id}')
+            if queue_element_id:
+                # remove queue element from BulkUploadQueueElement model
+                queue_element = BulkUploadQueueElement.objects.filter(id=queue_element_id).first()
+                user = queue_element.user
+                print(f'removed queue element with id: {queue_element_id}')
 
-            request.user = user
-            async_to_sync(proceed_with_queue)(request)
-            print('proceeded with queue')
+                request.user = user
+                async_to_sync(proceed_with_queue)(request)
+                print('proceeded with queue')
 
-        return Response(data={"result": f"queue element id: {queue_element_id}"}, status=status.HTTP_200_OK)
+            return Response(data={"result": f"queue element id: {queue_element_id}"}, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            print(f"Error removing queue element: {e}")
+            return Response(data={"error": f"Error removing queue element: {e}"}, status=status.HTTP_200_OK)
 
 
 class PaidStorageFileViewSet(ModelViewSet):
