@@ -1001,6 +1001,7 @@ async def etsy_uploader_content(request):
                                   context={"shop_id": response["shop_id"],
                                            "shop_name": shop_name,
                                            "is_authenticated": True,
+                                           "is_admin": await is_admin(request),
                                            "bonus_credits": bonus_credits})
             except EtsyToken.DoesNotExist:
                 return await etsy_authenticate_link(request)

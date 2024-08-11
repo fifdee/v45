@@ -50,9 +50,10 @@ urlpatterns = [
     path('image-generator/', include('image_generator.urls')),
     path('image-crop/', include('image_crop.urls')),
     path('listing-creator-for-etsy/', include('etsy_uploader.urls')),
+    path('mailing-admin/', include('mailing_admin.urls')),
+    path('etsy-full-automation/', include('etsy_full_automation.urls')),
+
     path('<template_folder>/<template_name>', specific_page, name='specific_page'),
     path('<template_folder>/<template_name>/', specific_page, name='specific_page'),
     path('<app_name>/', specific_app, name='specific_app'),
-    path('mailing-admin/', include('mailing_admin.urls')),
-    path('etsy-full-automation/', include('etsy_full_automation.urls')),
 ]
