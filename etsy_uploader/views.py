@@ -98,7 +98,8 @@ def process_next_element(request):
             user=request.user, status='waiting').first()
 
         if queue_element:
-            BulkUploadQueueElement.objects.filter(id=queue_element.id).update(status='processing')
+            BulkUploadQueueElement.objects.filter(id=queue_element.id).update(status='processing',
+                                                                              processing_started_at=now())
 
     return queue_element
 
