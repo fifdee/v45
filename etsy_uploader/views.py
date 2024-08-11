@@ -69,7 +69,7 @@ async def proceed_with_queue(request):
 
             # Start a transaction in a separate thread
             try:
-                queue_element = await sync_to_async(process_next_element)(request)
+                queue_element = await process_next_element(request)
 
                 # If no element was found, break the loop
                 if not queue_element:
