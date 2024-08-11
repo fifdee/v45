@@ -49,27 +49,77 @@ async def resume_queue(request):
     return HttpResponse('Queue resumed')
 
 
+from django.db import transaction, DatabaseError
+from django.db.models import F
+import asyncio
+
+
 async def proceed_with_queue(request):
     upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=request.user,
                                                                            defaults={'status': 'ok', 'message': ''})
-    # try to proceed next from queue
+
+    # Proceed only if status is 'ok'
     if upload_status.status == 'ok':
         this_run_ids = []
-        while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 8 \
-                and await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').acount() > 0:
-            queue_element = await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').afirst()
-            if queue_element.id in this_run_ids:
-                print('queue element already in this run, skipping it')
-                continue
 
-            r = await proceed_next_from_queue(request, queue_element.id)
-            this_run_ids.append(queue_element.id)
+        while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 8 and \
+                await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').acount() > 0:
 
-            if 'error' in r:
-                upload_status.status = 'error'
-                upload_status.message = r
-                await upload_status.asave()
-                break
+            # Start a database transaction to ensure atomicity
+            try:
+                async with transaction.atomic():
+                    # Select the first 'waiting' element and update its status atomically
+                    queue_element = await BulkUploadQueueElement.objects.select_for_update(skip_locked=True).filter(
+                        user=request.user, status='waiting').afirst()
+
+                    # If no element was found, break the loop
+                    if not queue_element:
+                        break
+
+                    # Mark as 'processing' to avoid other processes picking it up
+                    await BulkUploadQueueElement.objects.filter(id=queue_element.id).update(
+                        status='processing', processing_started_at=now())
+
+                if queue_element.id in this_run_ids:
+                    print('queue element already in this run, skipping it')
+                    continue
+
+                r = await proceed_next_from_queue(request, queue_element.id)
+                this_run_ids.append(queue_element.id)
+
+                if 'error' in r:
+                    upload_status.status = 'error'
+                    upload_status.message = r
+                    await upload_status.asave()
+                    break
+
+            except DatabaseError as e:
+                print(f"Database error: {e}")
+                await asyncio.sleep(1)  # Optional: back off before retrying
+                continue  # Retry the loop in case of database errors
+
+
+# async def proceed_with_queue(request):
+#     upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=request.user,
+#                                                                            defaults={'status': 'ok', 'message': ''})
+#     # try to proceed next from queue
+#     if upload_status.status == 'ok':
+#         this_run_ids = []
+#         while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 8 \
+#                 and await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').acount() > 0:
+#             queue_element = await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').afirst()
+#             if queue_element.id in this_run_ids:
+#                 print('queue element already in this run, skipping it')
+#                 continue
+#
+#             r = await proceed_next_from_queue(request, queue_element.id)
+#             this_run_ids.append(queue_element.id)
+#
+#             if 'error' in r:
+#                 upload_status.status = 'error'
+#                 upload_status.message = r
+#                 await upload_status.asave()
+#                 break
 
 
 async def proceed_next_from_queue(request, queue_element_id):
@@ -83,6 +133,9 @@ async def proceed_next_from_queue(request, queue_element_id):
     res = await refresh_token_if_old(
         await EtsyToken.objects.aget(user_profile=user_profile, shop_name=queue_element.shop_name))
     if 'error' in res:
+        print('error refreshing token inside proceed_next_from_queue:', res)
+        queue_element.status = 'waiting'
+        await queue_element.asave()
         return f"error: {res['error']}"
 
     images = queue_element.designs_urls
@@ -93,46 +146,6 @@ async def proceed_next_from_queue(request, queue_element_id):
 
     user_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_name=queue_element.shop_name)
     paid_storage = (await EtsyUploaderOptions.objects.aget(user=request.user)).paid_storage
-
-    # update title, tags and description beginning
-    # result = etsy_uploader_get_tags_v2_aws(
-    #     {
-    #         "input_image_urls": images[:2],
-    #         "title_part": '',
-    #         "keywords": preset_options_instance.keywords,
-    #         "resize": True
-    #     })
-    # result = await result
-    # if 'error' in result:
-    #     print('getting tags error in bulk upload', result)
-    #     await queue_element.adelete()
-    #     return 'ok'  # to proceed with another queue elements
-    #
-    # try:
-    #     description = await etsy_uploader_get_description_aws(
-    #         {'title': result['title'], 'tags': ', '.join(result['tags'])})
-    #     preset_options_instance.short_description = description['description']
-    # except KeyError:
-    #     await queue_element.adelete()
-    #     print('description error in bulk upload:', description)
-    #     return 'ok'
-    #
-    # try:
-    #     preset_options_instance.title = result['title']
-    #     for i, tag in enumerate(result['tags']):
-    #         setattr(preset_options_instance, f'tag{i + 1}', tag)
-    #
-    #     preset_options_instance.resize_value = None
-    #     await preset_options_instance.asave()
-    # except KeyError:
-    #     await queue_element.adelete()
-    #     print('error saving tags in bulk upload:', result)
-    #     return 'ok'
-
-    # await process_authenticated(request, etsy_uploader_process_aws,
-    #                             preset_options_instance,
-    #                             images, [], app_cost, 'etsy_uploader', store_uploaded=False,
-    #                             additional_fields=additional_fields)
 
     additional_fields = {
         "access_token": user_token.access_token,
@@ -159,6 +172,8 @@ async def proceed_next_from_queue(request, queue_element_id):
 
     if await get_current_credits_of_user(request.user) < app_cost:
         print('not enough credits to continue')
+        queue_element.status = 'waiting'
+        await queue_element.asave()
         return 'error: not enough credits to continue'
 
     def process(queue_element_id, preset_options_instance_id):
@@ -203,10 +218,6 @@ async def proceed_next_from_queue(request, queue_element_id):
                                              preset_options_instance,
                                              images, [], app_cost, 'etsy_uploader', store_uploaded=False,
                                              additional_fields=additional_fields)
-
-    queue_element.status = 'processing'
-    queue_element.processing_started_at = now()
-    await queue_element.asave()
 
     threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id), daemon=True).start()
 
