@@ -53,36 +53,27 @@ from django.db import transaction, DatabaseError
 from django.db.models import F
 import asyncio
 
+from django.db import transaction, DatabaseError
+from asgiref.sync import sync_to_async
+
 
 async def proceed_with_queue(request):
     upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=request.user,
                                                                            defaults={'status': 'ok', 'message': ''})
 
-    # Proceed only if status is 'ok'
     if upload_status.status == 'ok':
         this_run_ids = []
 
         while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 8 and \
                 await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').acount() > 0:
 
-            # Start a database transaction to ensure atomicity
+            # Start a transaction in a separate thread
             try:
-                async with transaction.atomic():
-                    # Select the first 'waiting' element and update its status atomically
-                    queue_element = await BulkUploadQueueElement.objects.select_for_update(skip_locked=True).filter(
-                        user=request.user, status='waiting').afirst()
+                queue_element = await sync_to_async(process_next_element)(request)
 
-                    # If no element was found, break the loop
-                    if not queue_element:
-                        break
-
-                    # Mark as 'processing' to avoid other processes picking it up
-                    await BulkUploadQueueElement.objects.filter(id=queue_element.id).update(
-                        status='processing', processing_started_at=now())
-
-                if queue_element.id in this_run_ids:
-                    print('queue element already in this run, skipping it')
-                    continue
+                # If no element was found, break the loop
+                if not queue_element:
+                    break
 
                 r = await proceed_next_from_queue(request, queue_element.id)
                 this_run_ids.append(queue_element.id)
@@ -97,6 +88,19 @@ async def proceed_with_queue(request):
                 print(f"Database error: {e}")
                 await asyncio.sleep(1)  # Optional: back off before retrying
                 continue  # Retry the loop in case of database errors
+
+
+@sync_to_async
+def process_next_element(request):
+    with transaction.atomic():
+        # Select the first 'waiting' element and update its status atomically
+        queue_element = BulkUploadQueueElement.objects.select_for_update(skip_locked=True).filter(
+            user=request.user, status='waiting').first()
+
+        if queue_element:
+            BulkUploadQueueElement.objects.filter(id=queue_element.id).update(status='processing')
+
+    return queue_element
 
 
 # async def proceed_with_queue(request):
