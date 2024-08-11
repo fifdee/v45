@@ -221,13 +221,7 @@ def get_user_email(user):
 @sync_to_async
 def get_user_profile(user):
     try:
-        userprofile, created = UserProfile.objects.get_or_create(user=user, defaults={
-            'credits': 0,
-            user: user
-        })
-        if created:
-            print(f'created userprofile inside get_user_profile')
-        return userprofile
+        return user.userprofile
     except Exception as e:
         print(e)
         return ''
