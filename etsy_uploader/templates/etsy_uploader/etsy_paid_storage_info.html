@@ -1,27 +1,27 @@
 <div id="process-switch">
     <div id="rpi"
-         onclick="show('loading');hide('app_content_inner');"
-         class="mt-2"
-         hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
-         hx-vals='{
+         class="mt-2">
+        View & download your recently generated preview images from created listings. <span
+            onclick="show('loading');hide('app_content_inner');"
+            hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
+            hx-vals='{
                                             "is_authenticated": {{ is_authenticated|lower }},
                                             "app_title": "Digital art listing creator & uploader for Etsy",
                                             "subtitle": "(Recently generated preview images)",
                                             "type": "mockup",
                                             "template_name": "etsy_uploader"
                                          }'
-         hx-target="#app_content">
-        View & download your recently generated preview images from created listings. <span
+            hx-target="#app_content"
             class="text-yellow-600 font-bold cursor-pointer">Click here</span>.
     </div>
 
-    <div id="rpi" hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_paid_storage_gallery' %}"
-         hx-target="#app_content"
-         hx-vals='{"is_authenticated": "True"}'
-         onclick="show('loading');hide('app_content_inner');clear_select_images();"
-         class="">Omit Etsy file size upload limits with paid storage. <span id="paid-storage-details"></span>
-        <span
-                class="text-yellow-600 font-bold cursor-pointer">Check details</span>.
+    <div id="rpi"
+         class="">Omit Etsy file size upload limits with paid storage (refers to digital download listing type). <span id="paid-storage-details"></span>
+        <span hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_paid_storage_gallery' %}"
+              hx-target="#app_content"
+              hx-vals='{"is_authenticated": "True"}'
+              onclick="show('loading');hide('app_content_inner');clear_select_images();"
+              class="text-yellow-600 font-bold cursor-pointer">Check details</span>.
     </div>
 
     <div>

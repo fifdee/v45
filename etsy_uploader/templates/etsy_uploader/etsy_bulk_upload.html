@@ -96,7 +96,7 @@
                     </details>
                 </div>
 
-                <div class="text-xl text-coolGray-500 mt-5">Your chosen shop: {{ chosen_shop }}</div>
+                <div class="text-xl text-coolGray-500 font-bold mt-5">Your chosen shop: {{ chosen_shop }}, listing type: {{ listing_type }}</div>
                 <div><span class="cursor-pointer"
                            onclick="hide('app_content_inner');show('loading');
                             set_url('listing-creator-for-etsy')"
@@ -114,55 +114,77 @@
                     shared between standard listing creator and bulk uploader):
                 </div>
                 <div class="flex flex-wrap">
-                    <button id=""
-                            onclick="remove_content('bulk_upload_preset');"
-                            hx-indicator="#bulk_preset_loading"
-                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                            hx-target="#bulk_upload_preset"
-                            hx-vals='{"name": "generic" }'
-                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                    >Generic Digital Art
-                    </button>
+                    {% if listing_type == 'digital download' %}
+                        <button id=""
+                                onclick="remove_content('bulk_upload_preset');"
+                                hx-indicator="#bulk_preset_loading"
+                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                                hx-target="#bulk_upload_preset"
+                                hx-vals='{"name": "generic" }'
+                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                        >Generic Digital Art
+                        </button>
 
-                    <button id=""
-                            onclick="remove_content('bulk_upload_preset');"
-                            hx-indicator="#bulk_preset_loading"
-                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                            hx-target="#bulk_upload_preset"
-                            hx-vals='{"name": "clipart" }'
-                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                    >Clip art
-                    </button>
+                        <button id=""
+                                onclick="remove_content('bulk_upload_preset');"
+                                hx-indicator="#bulk_preset_loading"
+                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                                hx-target="#bulk_upload_preset"
+                                hx-vals='{"name": "clipart" }'
+                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                        >Clip art
+                        </button>
 
-                    <button id=""
-                            onclick="remove_content('bulk_upload_preset');"
-                            hx-indicator="#bulk_preset_loading"
-                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                            hx-target="#bulk_upload_preset"
-                            hx-vals='{"name": "digital_paper" }'
-                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                    >Digital Paper - Seamless Patterns
-                    </button>
+                        <button id=""
+                                onclick="remove_content('bulk_upload_preset');"
+                                hx-indicator="#bulk_preset_loading"
+                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                                hx-target="#bulk_upload_preset"
+                                hx-vals='{"name": "digital_paper" }'
+                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                        >Digital Paper - Seamless Patterns
+                        </button>
 
-                    <button id=""
-                            onclick="remove_content('bulk_upload_preset');"
-                            hx-indicator="#bulk_preset_loading"
-                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                            hx-target="#bulk_upload_preset"
-                            hx-vals='{"name": "wall_art" }'
-                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                    >Wall Art
-                    </button>
+                        <button id=""
+                                onclick="remove_content('bulk_upload_preset');"
+                                hx-indicator="#bulk_preset_loading"
+                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                                hx-target="#bulk_upload_preset"
+                                hx-vals='{"name": "wall_art" }'
+                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                        >Wall Art
+                        </button>
 
-                    <button id=""
-                            onclick="remove_content('bulk_upload_preset');"
-                            hx-indicator="#bulk_preset_loading"
-                            hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                            hx-target="#bulk_upload_preset"
-                            hx-vals='{"name": "tumbler_wrap" }'
-                            class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                    >Tumbler Wrap
-                    </button>
+                        <button id=""
+                                onclick="remove_content('bulk_upload_preset');"
+                                hx-indicator="#bulk_preset_loading"
+                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                                hx-target="#bulk_upload_preset"
+                                hx-vals='{"name": "tumbler_wrap" }'
+                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                        >Tumbler Wrap
+                        </button>
+                    {% elif listing_type == 'physical product' %}
+                        <button id=""
+                                onclick="remove_content('bulk_upload_preset');"
+                                hx-indicator="#bulk_preset_loading"
+                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                                hx-target="#bulk_upload_preset"
+                                hx-vals='{"name": "t-shirt" }'
+                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                        >T-shirt
+                        </button>
+
+                        <button id=""
+                                onclick="remove_content('bulk_upload_preset');"
+                                hx-indicator="#bulk_preset_loading"
+                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                                hx-target="#bulk_upload_preset"
+                                hx-vals='{"name": "hoodie" }'
+                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                        >Hoodie
+                        </button>
+                    {% endif %}
 
                 </div>
 

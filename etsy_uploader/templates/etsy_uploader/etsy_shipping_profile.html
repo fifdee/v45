@@ -1,0 +1,13 @@
+{% load extras %}
+
+<form id="inner-select-shipping-profile-form" class="mb-1 mt-2" onchange="submitSelectShippingProfileForm();"
+      hx-post="{% url 'etsy_uploader:htmx_select_shipping_profile' %}" hx-target="#select-shipping-profile-outer">
+    Shipping
+    profile: {{ shipping_profile_form.shipping_profile_title|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+</form>
+
+<script>
+    function submitSelectShippingProfileForm() {
+        htmx.trigger("#inner-select-shipping-profile-form", "submit");
+    }
+</script>

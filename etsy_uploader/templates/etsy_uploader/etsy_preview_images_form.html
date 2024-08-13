@@ -437,6 +437,8 @@
                 <div class="text-base text-coolGray-500">All your images selected for sale will create a collage.</div>
         {% elif preview_form.type.value == 'tshirt_mockup' %}
                 <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a t-shirt mockup.</div>
+        {% elif preview_form.type.value == 'tshirt_collage' %}
+            <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a collage of t-shirts in 9 different colors.</div>
         {% elif preview_form.type.value == 'mug_mockup' %}
                 <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a mug mockup.</div>
         {% endif %}

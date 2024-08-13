@@ -1,5 +1,7 @@
 <div id="etsy-uploader-forms">
-    {% include 'etsy_uploader/etsy_form_paid_storage.html' %}
+    {% if listing_type != 'physical' %}
+        {% include 'etsy_uploader/etsy_form_paid_storage.html' %}
+    {% endif %}
     {% include 'etsy_uploader/etsy_form_no_tags.html' %}
     {% include 'etsy_uploader/etsy_preview_images_forms.html' %}
 </div>

@@ -29,7 +29,7 @@ from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, e
     etsy_uploader_get_tags_v2_aws, etsy_uploader_get_description_aws
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
-    EtsyPaidStorageForm, EtsyBulkUploadPresetForm
+    EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
     BulkUploadQueueElement, BulkUploadStatus
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models
@@ -155,6 +155,7 @@ async def proceed_next_from_queue(request, queue_element_id):
     additional_fields = {
         "access_token": user_token.access_token,
         "shop_id": user_token.shop_id,
+        "shipping_profile_id": user_token.chosen_shipping_profile,
         "queue_element_id": queue_element_id,
         "preview_images_options": preview_images_options,
         "text_result": True,
@@ -191,6 +192,7 @@ async def proceed_next_from_queue(request, queue_element_id):
                 "input_image_urls": images[:2],
                 "title_part": '',
                 "keywords": preset_options_instance.keywords,
+                "listing_type": preset_options_instance.listing_type,
                 "resize": True
             })
         if 'error' in result:
@@ -513,6 +515,7 @@ async def perform_action(request):
     additional_fields = {
         "access_token": user_token.access_token,
         "shop_id": user_token.shop_id,
+        "shipping_profile_id": user_token.chosen_shipping_profile,
         "preview_images_options": preview_images_options,
         "text_result": True,
         "paid_storage": paid_storage,
@@ -664,6 +667,7 @@ async def htmx_bulk_upload_preset_form(request):
                                                'form': preset_form,
                                                'preview_images_forms': preview_images_forms,
                                                'paid_storage_form': paid_storage_form,
+                                               'listing_type': preset_options.listing_type,
                                                'is_authenticated': True
                                            })
 
@@ -770,6 +774,53 @@ async def htmx_preview_form(request):
             return HttpResponse('Preset does not exist')
         except EtsyPreviewImage.DoesNotExist:
             return HttpResponse('Preview image does not exist')
+
+
+async def htmx_select_listing_type(request):
+    if request.method == 'GET':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+        token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+        listing_type_form = await sync_to_async(EtsyListingTypeForm)(initial={'listing_type': token.listing_type})
+
+        return render(request, 'etsy_uploader/etsy_select_listing_type.html',
+                      {'listing_type_form': listing_type_form, 'is_authenticated': True})
+
+    elif request.method == 'POST':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+        token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+        listing_type_form = await sync_to_async(EtsyListingTypeForm)(request.POST,
+                                                                     initial={'listing_type': token.listing_type})
+
+        if listing_type_form.is_valid():
+            token.listing_type = listing_type_form.cleaned_data['listing_type']
+            await token.asave()
+
+        return render(request, 'etsy_uploader/etsy_token_reload.html')
+
+
+async def htmx_select_shipping_profile(request):
+    if request.method == 'POST':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+        token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+        shipping_profile_form = await sync_to_async(EtsyShippingProfileForm)(request.POST, initial={
+            'chosen': None, 'shipping_profiles': token.shipping_profiles
+        })
+
+        if shipping_profile_form.is_valid():
+            token.chosen_shipping_profile = shipping_profile_form.cleaned_data['shipping_profile_title']
+            await token.asave()
+
+        return render(request, 'etsy_uploader/etsy_shipping_profile.html',
+                      {'shipping_profile_form': shipping_profile_form})
 
 
 async def htmx_select_shop(request):
@@ -890,6 +941,7 @@ async def prepare_tags(request):
                 "input_image_urls": uploaded_urls_thumbnails,
                 "title_part": title_part,
                 "keywords": preset_options.keywords,
+                "listing_type": preset_options.listing_type,
                 "resize": False
             })
 
@@ -950,7 +1002,8 @@ async def prepare_tags(request):
 
         preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user))
         return await sync_to_async(render)(request, "etsy_uploader/etsy_files_info_and_form.html",
-                                           {'form': preset_form, 'preview_images_forms': preview_images_forms,
+                                           {'form': preset_form, 'listing_type': preset_options.listing_type,
+                                            'preview_images_forms': preview_images_forms,
                                             'file_size_info': file_size_info_message, 'resize_value': resize_value,
                                             'paid_storage_form': paid_storage_form})
 
@@ -991,20 +1044,44 @@ async def etsy_uploader_content(request):
                     response = await ask_for_shop_id(etsy_token)
                     if 'error' in response:
                         return HttpResponse(response['error'])
+                    shop_id = response['shop_id']
 
-                    if await is_already_connected(user_profile, response['shop_id']):
+                    if await is_already_connected(user_profile, shop_id):
                         await clear_token(etsy_token)
                         return render(request, "etsy_uploader/etsy_duplicate_shop.html")
 
-                    bonus_credits = await add_credits_if_new_shop_id(user_profile, response['shop_id'])
+                    response = await ask_for_shipping_profiles(etsy_token, shop_id)
+                    if 'error' in response:
+                        return HttpResponse(response['error'])
+                    print('shipping profiles response', response)
+                    etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+                    if not etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
+                        return HttpResponse(
+                            'You must have at least one shipping profile in your Etsy shop to create physical product listings. <a href="https://www.etsy.com/your/shops/me/tools/shipping-profiles" target="_blank"><u>Click and create profile.</u></a> Reload this page after setting up the shipping profile.')
 
-                    shop_name = await ask_for_shop_name(etsy_token, response['shop_id'])
+                    response = await ask_for_production_partners(etsy_token, shop_id)
+                    if 'error' in response:
+                        return HttpResponse(response['error'])
+
+                    shipping_profile_form = None
+                    if etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
+                        shipping_profile_form = await sync_to_async(EtsyShippingProfileForm)(
+                            initial={'shipping_profiles': etsy_token.shipping_profiles,
+                                     'chosen': etsy_token.chosen_shipping_profile})
+
+                    bonus_credits = await add_credits_if_new_shop_id(user_profile, shop_id)
+
+                    shop_name = await ask_for_shop_name(etsy_token, shop_id)
                     if 'error' in shop_name:
                         return HttpResponse(shop_name['error'])
 
+                    listing_type = 'physical product' if etsy_token.listing_type == 'physical' else 'digital download'
+
                     return render(request, "etsy_uploader/etsy_content.html",
-                                  context={"shop_id": response["shop_id"],
+                                  context={"shop_id": shop_id,
                                            "shop_name": shop_name,
+                                           "listing_type": listing_type,
+                                           "shipping_profile_form": shipping_profile_form,
                                            "is_authenticated": True,
                                            "is_admin": await is_admin(request),
                                            "bonus_credits": bonus_credits})
@@ -1022,6 +1099,35 @@ async def add_credits_if_new_shop_id(user_profile, shop_id):
         await user_profile.asave()
         return "yes"
     return "no"
+
+
+async def ask_for_shipping_profiles(etsy_token, shop_id):
+    response = await send_request({}, f'https://openapi.etsy.com/v3/application/shops/{shop_id}/shipping-profiles',
+                                  etsy_token)
+    try:
+        shipping_profiles = response['results']
+        etsy_token.shipping_profiles = shipping_profiles
+
+        if not etsy_token.chosen_shipping_profile and shipping_profiles:
+            etsy_token.chosen_shipping_profile = shipping_profiles[0]
+
+        await etsy_token.asave()
+        return response
+    except KeyError:
+        return {'error': 'Error getting shipping_profiles.'}
+
+
+async def ask_for_production_partners(etsy_token, shop_id):
+    response = await send_request({}, f'https://openapi.etsy.com/v3/application/shops/{shop_id}/production-partners',
+                                  etsy_token)
+    try:
+        production_partners = response['results']
+        etsy_token.production_partners = production_partners
+
+        await etsy_token.asave()
+        return response
+    except KeyError:
+        return {'error': 'Error getting production_partners.'}
 
 
 async def ask_for_shop_id(etsy_token):

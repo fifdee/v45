@@ -1,6 +1,6 @@
 from django import forms
 
-from etsy_uploader.models import EtsyPreset, EtsyPreviewImage, EtsyUploaderOptions
+from etsy_uploader.models import EtsyPreset, EtsyPreviewImage, EtsyUploaderOptions, EtsyToken
 from django.templatetags.static import static
 from django.forms.widgets import Select
 
@@ -17,6 +17,26 @@ class ConnectedShopsForm(forms.Form):
         choices = [(token.shop_id, token.shop_name) for token in kwargs['initial']['shops']]
         self.fields['shop_name'] = forms.ChoiceField(choices=sorted(choices))
         self.initial['shop_name'] = kwargs['initial']['chosen']
+
+
+class EtsyShippingProfileForm(forms.Form):
+    shipping_profile_title = forms.Select()
+
+    def __init__(self, *args, **kwargs):
+        super(EtsyShippingProfileForm, self).__init__(*args, **kwargs)
+        choices = [(shipping_profile['shipping_profile_id'], shipping_profile['title']) for shipping_profile in
+                   kwargs['initial']['shipping_profiles']]
+        self.fields['shipping_profile_title'] = forms.ChoiceField(choices=sorted(choices))
+        self.initial['shipping_profile_title'] = kwargs['initial']['chosen']
+
+
+class EtsyListingTypeForm(forms.ModelForm):
+    class Meta:
+        model = EtsyToken
+        fields = ['listing_type']
+        labels = {
+            'listing_type': 'Listing type'
+        }
 
 
 class EtsyPaidStorageForm(forms.ModelForm):

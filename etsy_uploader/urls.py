@@ -4,7 +4,7 @@ from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request
     etsy_uploader_content, prepare_tags, htmx_preset_form, perform_action, htmx_preview_form, htmx_select_shop, \
     htmx_add_shop, htmx_remove_shop, set_images_from_server_chosen_option, get_images_from_server_chosen_option, \
     htmx_storage_form, check_psd, htmx_bulk_upload_preset_form, check_zip, add_to_queue, htmx_queue_info, clear_queue, \
-    resume_queue
+    resume_queue, htmx_select_listing_type, htmx_select_shipping_profile
 from etsy_uploader.views_paid_storage import delete_file, htmx_show_paid_storage_files, get_paid_storage_info
 
 app_name = 'etsy_uploader'
@@ -15,6 +15,8 @@ urlpatterns = [
     path('delete-file/<id>/', delete_file, name='delete_file'),
     path('show-paid-storage-files/<index>/', htmx_show_paid_storage_files, name='htmx_show_paid_storage_files'),
     path('select-shop/', htmx_select_shop, name='htmx_select_shop'),
+    path('select-shipping-profile/', htmx_select_shipping_profile, name='htmx_select_shipping_profile'),
+    path('select-listing-type/', htmx_select_listing_type, name='htmx_select_listing_type'),
     path('add-shop/', htmx_add_shop, name='htmx_add_shop'),
     path('remove-shop/', htmx_remove_shop, name='htmx_remove_shop'),
     path('auth', etsy_sends_code, name='etsy_sends_code'),

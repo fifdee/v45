@@ -27,7 +27,8 @@
                     <div class="text-md px-1 text-coolGray-500">
                         <span
                                 hx-post="{% url 'parent:htmx_get_credits_cost' 'etsy_uploader' %}"
-                                hx-trigger="load"></span><span> per one created listing + 10 credits per each PSD mockup (optional)</span></div>
+                                hx-trigger="load"></span><span> per one created listing + 10 credits per each PSD mockup (optional)</span>
+                    </div>
 
                 </div>
                 <div id="info-part"
@@ -66,36 +67,51 @@
                         </div>
 
                         <div class="flex flex-wrap">
-                            <button id=""
-                                    onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'generic');"
-                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                            >Generic Digital Art
-                            </button>
+                            <div id="digital-download-container" class="">
+                                <button id=""
+                                        onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'generic');"
+                                        class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                                >Generic Digital Art
+                                </button>
 
-                            <button id=""
-                                    onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'clipart');"
-                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                            >Clip art
-                            </button>
+                                <button id=""
+                                        onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'clipart');"
+                                        class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                                >Clip art
+                                </button>
 
-                            <button id=""
-                                    onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'digital_paper');"
-                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                            >Digital Paper - Seamless Patterns
-                            </button>
+                                <button id=""
+                                        onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'digital_paper');"
+                                        class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                                >Digital Paper - Seamless Patterns
+                                </button>
 
-                            <button id=""
-                                    onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'wall_art');"
-                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                            >Wall Art
-                            </button>
+                                <button id=""
+                                        onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'wall_art');"
+                                        class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                                >Wall Art
+                                </button>
 
-                            <button id=""
-                                    onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'tumbler_wrap');"
-                                    class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                            >Tumbler Wrap
-                            </button>
+                                <button id=""
+                                        onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'tumbler_wrap');"
+                                        class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                                >Tumbler Wrap
+                                </button>
+                            </div>
 
+                            <div id="physical-product-container" class="">
+                                <button id=""
+                                        onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 't-shirt');"
+                                        class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                                >T-shirt
+                                </button>
+
+                                <button id=""
+                                        onclick="collapseInfoAndWait(); submit_new_form_htmx_etsy_tags('{% url 'etsy_uploader:prepare_tags' %}', 'hoodie');"
+                                        class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                                >Hoodie
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -63,6 +63,11 @@ class EtsyConnectedShop(models.Model):
 
 
 class EtsyToken(models.Model):
+    listing_type_choices = [
+        ('digital', 'Digital download - PNG/JPG files'),
+        ('physical', 'Physical product - t-shirt, mug, etc.'),
+    ]
+
     user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='etsytoken')
     chosen_in_user_profile = models.OneToOneField(UserProfile, on_delete=models.CASCADE,
                                                   related_name='chosen_etsytoken',
@@ -79,6 +84,10 @@ class EtsyToken(models.Model):
     code = models.CharField(max_length=255, blank=True, null=True)
     shop_id = models.CharField(max_length=255, blank=True, null=True, default=uuid.uuid4)
     shop_name = models.CharField(max_length=255, blank=True, null=True, default='waiting for connection')
+    listing_type = models.CharField(max_length=255, default='digital', choices=listing_type_choices)
+    shipping_profiles = models.JSONField(default=list, blank=True, null=True)
+    chosen_shipping_profile = models.JSONField(default=dict, blank=True, null=True)
+    production_partners = models.JSONField(default=list, blank=True, null=True)
 
     def __str__(self):
         return f'{self.user_profile.user.email} - {self.shop_name} - {self.shop_id}'
@@ -114,6 +123,10 @@ class EtsyPreset(models.Model):
     resize_value = models.IntegerField(default=None, blank=True, null=True)
     one_image_for_video = models.BooleanField(default=False)
 
+    quantity = models.IntegerField(default=999, validators=[MinValueValidator(1), MaxValueValidator(999)], blank=True)
+    listing_type = models.CharField(max_length=255, default='digital', blank=True)
+    production_partners = models.JSONField(default=list, blank=True, null=True)
+
     def __str__(self):
         return self.name
 
@@ -130,6 +143,7 @@ class EtsyPreviewImage(models.Model):
         ("tumbler_mockup", "Tumbler wrap mockup"),
         ("collage_original", "Clipart collage"),
         ("tshirt_mockup", "T-shirt mockup"),
+        ("tshirt_collage", "Collage of T-shirts in different colors"),
         ("mug_mockup", "Mug mockup"),
     ]
 
@@ -179,7 +193,8 @@ class EtsyPreviewImage(models.Model):
                                                 validators=[MinValueValidator(0.0), MaxValueValidator(0.9)])
     bg_col_tumbler_wallart = models.CharField(max_length=7, default='#000000', blank=True, null=True)
 
-    custom_json = models.JSONField(blank=True, null=True)  # for custom images or PSD files (json string with list of image, thumnbail, psd filenames)
+    custom_json = models.JSONField(blank=True,
+                                   null=True)  # for custom images or PSD files (json string with list of image, thumnbail, psd filenames)
     repeat_same_image = models.BooleanField(default=False)  # for PSD smart layers if more than one
 
     def __str__(self):
