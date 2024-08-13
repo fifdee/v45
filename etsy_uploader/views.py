@@ -31,8 +31,11 @@ from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defa
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
-    BulkUploadQueueElement, BulkUploadStatus
+    BulkUploadQueueElement, BulkUploadStatus, BulkUploadError
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models
+import asyncio
+from django.db import transaction, DatabaseError
+from asgiref.sync import sync_to_async
 
 
 async def resume_queue(request):
@@ -47,14 +50,6 @@ async def resume_queue(request):
     await proceed_with_queue(request)
 
     return HttpResponse('Queue resumed')
-
-
-from django.db import transaction, DatabaseError
-from django.db.models import F
-import asyncio
-
-from django.db import transaction, DatabaseError
-from asgiref.sync import sync_to_async
 
 
 async def proceed_with_queue(request):
@@ -104,31 +99,8 @@ def process_next_element(request):
     return queue_element
 
 
-# async def proceed_with_queue(request):
-#     upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=request.user,
-#                                                                            defaults={'status': 'ok', 'message': ''})
-#     # try to proceed next from queue
-#     if upload_status.status == 'ok':
-#         this_run_ids = []
-#         while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 8 \
-#                 and await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').acount() > 0:
-#             queue_element = await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').afirst()
-#             if queue_element.id in this_run_ids:
-#                 print('queue element already in this run, skipping it')
-#                 continue
-#
-#             r = await proceed_next_from_queue(request, queue_element.id)
-#             this_run_ids.append(queue_element.id)
-#
-#             if 'error' in r:
-#                 upload_status.status = 'error'
-#                 upload_status.message = r
-#                 await upload_status.asave()
-#                 break
-
-
 async def proceed_next_from_queue(request, queue_element_id):
-    print('proceed_next_from_queue')
+    print('proceed_next_from_queue', queue_element_id)
     queue_element = await BulkUploadQueueElement.objects.aget(id=queue_element_id, user=request.user)
     user_profile = await get_user_profile(request.user)
     preset_options_instance = await EtsyPreset.objects.aget(user_profile=user_profile,
@@ -169,12 +141,8 @@ async def proceed_next_from_queue(request, queue_element_id):
         if preview_image_option['type'] == 'psd':
             psd_mockups.append(True)
 
-    print('additional_fields', additional_fields)
-
     usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
     app_cost = usage_cost.cost + 10 * len(psd_mockups)
-    print('app_cost', app_cost)
-    print('current_credits', await get_current_credits_of_user(request.user))
 
     if await get_current_credits_of_user(request.user) < app_cost:
         print('not enough credits to continue')
@@ -182,7 +150,7 @@ async def proceed_next_from_queue(request, queue_element_id):
         await queue_element.asave()
         return 'error: not enough credits to continue'
 
-    def process(queue_element_id, preset_options_instance_id):
+    def process(queue_element_id, preset_options_instance_id, images, app_cost, request):
         # update title, tags and description beginning
         queue_element = BulkUploadQueueElement.objects.get(id=queue_element_id)
         preset_options_instance = EtsyPreset.objects.get(id=preset_options_instance_id)
@@ -197,6 +165,7 @@ async def proceed_next_from_queue(request, queue_element_id):
             })
         if 'error' in result:
             print('getting tags error in bulk upload', result)
+            BulkUploadError.objects.create(user=request.user, error=result)
             queue_element.delete()
             return 'ok'  # to proceed with another queue elements
 
@@ -208,6 +177,7 @@ async def proceed_next_from_queue(request, queue_element_id):
             queue_element.delete()
             print('description error in bulk upload')
             print('tags result:', result)
+            BulkUploadError.objects.create(user=request.user, error=result)
             return 'ok'
 
         try:
@@ -220,6 +190,7 @@ async def proceed_next_from_queue(request, queue_element_id):
         except KeyError:
             queue_element.delete()
             print('error saving tags in bulk upload:', result)
+            BulkUploadError.objects.create(user=request.user, error=result)
             return 'ok'
 
         async_to_sync(process_authenticated)(request, etsy_uploader_process_aws,
@@ -227,7 +198,7 @@ async def proceed_next_from_queue(request, queue_element_id):
                                              images, [], app_cost, 'etsy_uploader', store_uploaded=False,
                                              additional_fields=additional_fields)
 
-    threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id), daemon=True).start()
+    threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id, images, app_cost, request), daemon=True).start()
 
     return 'ok'
 
@@ -372,14 +343,23 @@ async def check_zip(request):
             }
         }
 
+        start_time = time.time()
+
         response = client.invoke(
             FunctionName=function_name,
             InvocationType="RequestResponse",
             Payload=json.dumps({'body': payload})
         )
 
+        invoke_time = time.time()
+
         res = json.loads(json.load(response['Payload'])['body'])
         print(res)
+
+        end_time = time.time()
+        print(f"Total Time: {end_time - start_time} seconds")
+        print(f"Invoke Time: {invoke_time - start_time} seconds")
+        print(f"Deserialization Time: {end_time - invoke_time} seconds")
 
         designs_detected = res['designs_detected']
         listings_to_create = res['listings_to_create']

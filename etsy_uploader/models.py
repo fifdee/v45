@@ -14,6 +14,15 @@ def validate_not_empty(value):
         raise ValidationError('This field cannot be empty')
 
 
+class BulkUploadError(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    error = models.TextField()
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.user.email} - {self.error} - {self.added_at}'
+
+
 class BulkUploadStatus(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     status = models.CharField(max_length=255, default='ok')
