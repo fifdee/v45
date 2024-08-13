@@ -206,7 +206,8 @@ async def proceed_next_from_queue(request, queue_element_id):
             preset_options_instance.short_description = description['description']
         except KeyError:
             queue_element.delete()
-            print('description error in bulk upload:', description)
+            print('description error in bulk upload')
+            print('tags result:', result)
             return 'ok'
 
         try:
