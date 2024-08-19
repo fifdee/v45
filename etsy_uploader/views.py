@@ -29,13 +29,15 @@ from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, e
     etsy_uploader_get_tags_v2_aws, etsy_uploader_get_description_aws
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
-    EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm
+    EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm, VariationForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
     BulkUploadQueueElement, BulkUploadStatus, BulkUploadError
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models
 import asyncio
 from django.db import transaction, DatabaseError
 from asgiref.sync import sync_to_async
+
+from .variation_properties import variation
 
 
 async def resume_queue(request):
@@ -622,6 +624,56 @@ async def htmx_preset_form(request):
             return HttpResponse('Error saving preset')
 
 
+async def htmx_variations_form(request):
+    print('htmx_variations_form')
+    if request.method == "POST":
+        preset_name = request.POST.get('preset_name')
+        preset = await EtsyPreset.objects.aget(user_profile=await get_user_profile(request.user), name=preset_name)
+        selected_variants = preset.variants
+        full_variants = variation.get(int(preset.taxonomy_id))
+
+        variations_form = VariationForm(variants=full_variants, selected_variants=selected_variants, data=request.POST)
+        if variations_form.is_valid():
+            selected_variations = variations_form.cleaned_data
+
+            # Prepare the data to match the preset.variants structure
+            updated_variants = []
+
+            for var in full_variants:
+                field_name = var['property_name'].replace(' ', '_').lower()
+                selected_value_ids = selected_variations.get(field_name)
+
+                # Filter the original value_ids and values based on the selected options
+                selected_value_ids_str = ",".join(selected_value_ids)
+                selected_values = [
+                    value for id, value in zip(var['value_ids'].split(','), var['values'].split(','))
+                    if id in selected_value_ids
+                ]
+                selected_values_str = ",".join(selected_values)
+
+                updated_variant = {
+                    'property_name': var['property_name'],
+                    'property_id': var['property_id'],
+                    'value_ids': selected_value_ids_str,
+                    'values': selected_values_str,
+                }
+
+                # Add scale_id if it exists in the original variant
+                if 'scale_id' in var:
+                    updated_variant['scale_id'] = var['scale_id']
+
+                updated_variants.append(updated_variant)
+
+            # Save the updated variants back to the preset
+            preset.variants = updated_variants
+            await preset.asave()
+
+            # Optionally, redirect or render a success message
+            print("Updated variants saved:", updated_variants)
+
+        return render(request, 'etsy_uploader/etsy_form_variations.html', {'variations_form': variations_form})
+
+
 async def htmx_bulk_upload_preset_form(request):
     print('htmx_bulk_upload_preset_form')
     if request.method == "GET":
@@ -643,11 +695,18 @@ async def htmx_bulk_upload_preset_form(request):
         paid_storage_options, created = await EtsyUploaderOptions.objects.aget_or_create(user=request.user)
         paid_storage_form = await sync_to_async(EtsyPaidStorageForm)(instance=paid_storage_options)
 
+        variations_form = None
+        if preset_options.variants:
+            full_variants = variation.get(int(preset_options.taxonomy_id))
+            selected_variants = preset_options.variants
+            variations_form = VariationForm(variants=full_variants, selected_variants=selected_variants)
+
         return await sync_to_async(render)(request, f'etsy_uploader/etsy_bulk_upload_forms.html',
                                            {
                                                'form': preset_form,
                                                'preview_images_forms': preview_images_forms,
                                                'paid_storage_form': paid_storage_form,
+                                               'variations_form': variations_form,
                                                'listing_type': preset_options.listing_type,
                                                'is_authenticated': True
                                            })
@@ -981,10 +1040,17 @@ async def prepare_tags(request):
         paid_storage_options, created = await EtsyUploaderOptions.objects.aget_or_create(user=request.user)
         paid_storage_form = await sync_to_async(EtsyPaidStorageForm)(instance=paid_storage_options)
 
+        variations_form = None
+        if preset_options.variants:
+            full_variants = variation.get(int(preset_options.taxonomy_id))
+            selected_variants = preset_options.variants
+            variations_form = VariationForm(variants=full_variants, selected_variants=selected_variants)
+
         preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user))
         return await sync_to_async(render)(request, "etsy_uploader/etsy_files_info_and_form.html",
                                            {'form': preset_form, 'listing_type': preset_options.listing_type,
                                             'preview_images_forms': preview_images_forms,
+                                            'variations_form': variations_form,
                                             'file_size_info': file_size_info_message, 'resize_value': resize_value,
                                             'paid_storage_form': paid_storage_form})
 
@@ -1034,7 +1100,7 @@ async def etsy_uploader_content(request):
                     response = await ask_for_shipping_profiles(etsy_token, shop_id)
                     if 'error' in response:
                         return HttpResponse(response['error'])
-                    print('shipping profiles response', response)
+
                     etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
                     if not etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
                         return HttpResponse(

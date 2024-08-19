@@ -80,12 +80,28 @@ Please note that this is a digital product; no physical items will be shipped.""
             'description': """T-shirt with unique design. Lightweight, comfortable, ultra soft.""",
             'keywords': 't-shirt,apparel,tshirt,tee shirt',
             'price': 20.00,
+            'quantity': 1,
             'taxonomy_id': '482',
             'should_auto_renew': True,
-            'when_made': f'2020_{datetime.datetime.now().year}',
+            'when_made': 'made_to_order',
             'publish_immediately': False,
             'one_image_for_video': False,
             'listing_type': 'physical',
+            'variants': [  # t-shirt
+                {
+                    'property_name': 'Primary color',
+                    'property_id': 200,
+                    'value_ids': "1,2,4,6,7,9,10,11,3872138",
+                    'values': "Black,Blue,Green,Orange,Pink,Red,White,Yellow,Sky blue",
+                },
+                {
+                    'property_name': 'Size',
+                    'property_id': 62809790533,
+                    'value_ids': "2137,2139,2141,2144",
+                    'values': "S,M,L,XL",
+                    'scale_id': 51,
+                },
+            ]
         }
     elif preset_name == 'hoodie':
         return {
@@ -93,12 +109,28 @@ Please note that this is a digital product; no physical items will be shipped.""
             'description': """Hoodie with unique design. Lightweight, comfortable, ultra soft.""",
             'keywords': 'hoodie,apparel',
             'price': 30.00,
+            'quantity': 1,
             'taxonomy_id': '1853',
             'should_auto_renew': True,
-            'when_made': f'2020_{datetime.datetime.now().year}',
+            'when_made': 'made_to_order',
             'publish_immediately': False,
             'one_image_for_video': False,
             'listing_type': 'physical',
+            'variants': [  # hoodie
+                {
+                    'property_name': 'Primary color',
+                    'property_id': 200,
+                    'value_ids': "1,2,4,6,7,9,10,11,3872138",
+                    'values': "Black,Blue,Green,Orange,Pink,Red,White,Yellow,Sky blue",
+                },
+                {
+                    'property_name': 'Size',
+                    'property_id': 62809790533,
+                    'value_ids': "2137,2139,2141,2144",
+                    'values': "S,M,L,XL",
+                    'scale_id': 51,
+                },
+            ]
         }
 
 
@@ -180,7 +212,8 @@ async def create_preview_image_defaults(preset):
                                                background_transparency=0.25)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='wallart_mockup',
                                                watermark=False,
-                                               line_1_text='Included versions for common frame sizes', line_1_font_name='KaushanScript',
+                                               line_1_text='Included versions for common frame sizes',
+                                               line_1_font_name='KaushanScript',
                                                font_color='#000000', background_color='#ffffff',
                                                background_transparency=0.25)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='wallart_mockup',
@@ -190,7 +223,8 @@ async def create_preview_image_defaults(preset):
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tumbler_mockup',
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='tumbler_mockup',
-                                               watermark=False, line_1_text='Tumbler wrap design', line_1_font_name='KaushanScript',
+                                               watermark=False, line_1_text='Tumbler wrap design',
+                                               line_1_font_name='KaushanScript',
                                                line_2_text='Digital download', line_2_font_name='KaushanScript',
                                                font_color='#000000', background_color='#ffffff',
                                                background_transparency=0.25)
@@ -209,7 +243,8 @@ async def create_preview_image_defaults(preset):
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='tumbler_mockup',
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='collage_squares',
-                                               watermark=False, line_1_text='Designs included', line_1_font_name='KaushanScript',
+                                               watermark=False, line_1_text='Designs included',
+                                               line_1_font_name='KaushanScript',
                                                font_color='#000000', background_color='#ffffff',
                                                background_transparency=0.25)
 
@@ -217,9 +252,10 @@ async def create_preview_image_defaults(preset):
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='collage_original',
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='collage_original',
-                                               watermark=False, line_1_text='Clipart bundle', line_1_font_name='KaushanScript',
+                                               watermark=False, line_1_text='Clipart bundle',
+                                               line_1_font_name='KaushanScript',
                                                line_2_text='Digital download', line_2_font_name='KaushanScript',
-                                               font_color='#000000', background_color='#ffffff',)
+                                               font_color='#000000', background_color='#ffffff', )
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='mug_mockup',
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='tshirt_mockup',
@@ -242,41 +278,41 @@ async def create_preview_image_defaults(preset):
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='tshirt_collage',
                                                watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='tshirt_mockup',
-                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
+                                               watermark=True)
 
     elif preset.name == 'hoodie':
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tshirt_mockup',
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='hoodie_mockup',
                                                watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='tshirt_collage',
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='hoodie_collage',
                                                watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='tshirt_mockup',
-                                               watermark=False)
-        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='tshirt_mockup',
-                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
+                                               watermark=True)

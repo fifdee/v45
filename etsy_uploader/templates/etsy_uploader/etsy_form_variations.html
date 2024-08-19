@@ -1,0 +1,77 @@
+<form method="post" class="text-coolGray-500 font-medium text-base"
+      onchange="submitVariationsInnerForm();"
+      id="variations-inner-form" hx-post="{% url 'etsy_uploader:htmx_variations_form' %}"
+      hx-sync="this:replace"
+      hx-target="#variations-outer-form"
+>
+    {% csrf_token %}
+
+    <!-- Iterate over each field in the form -->
+
+    {% for field in variations_form %}
+        <div class="variation-group">
+            <label>{{ field.label }}</label>
+            {% if field.label == 'Primary color' %}
+                <div>Contrast ratio will be calculated for each product color and design. Product colors with too low contrast ratio will be automatically excluded.</div>
+            {% endif %}
+            <div class="options-container">
+                {% for id, label in field.field.choices %}
+                    <div class="option-item">
+                        <input type="checkbox" name="{{ field.name }}" value="{{ id }}"
+                               id="{{ field.id_for_label }}_{{ id }}"
+                               {% if id in field.value %}checked{% endif %}>
+                        <label for="{{ field.id_for_label }}_{{ id }}">{{ label }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+            <!-- Display errors for each field, if any -->
+            {% if field.errors %}
+                <div class="error text-red-600">
+                    {{ field.errors }}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+</form>
+
+<style>
+    .variation-group {
+        margin-bottom: 20px; /* Space between different variations */
+    }
+
+    .options-container {
+        display: flex; /* Flexbox container for options */
+        flex-wrap: wrap; /* Wrap options to next line if needed */
+        gap: 10px; /* Space between options */
+    }
+
+    .option-item {
+        display: flex; /* Flexbox container for option label and input */
+        align-items: center; /* Align checkbox/radio button with text */
+        margin-right: 15px; /* Space between options */
+    }
+
+    .option-item label {
+        margin-left: 5px; /* Space between input and label text */
+    }
+
+    .option-item input {
+        margin-right: 5px; /* Space between input and label within option */
+    }
+</style>
+
+<script>
+    function submitVariationsInnerForm() {
+        console.log("variations inner change");
+
+        // add preset_name to the form
+        let preset_name = document.getElementById("id_name").value;
+        let preset_name_input = document.createElement("input");
+        preset_name_input.type = "hidden";
+        preset_name_input.name = "preset_name";
+        preset_name_input.value = preset_name;
+        document.getElementById("variations-inner-form").appendChild(preset_name_input);
+
+        htmx.trigger("#variations-inner-form", "submit");
+    }
+</script>

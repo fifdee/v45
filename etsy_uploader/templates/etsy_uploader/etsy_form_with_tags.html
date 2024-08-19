@@ -200,6 +200,15 @@
                 </div>
 
                 <div class="flex flex-wrap place-items-center mt-2">
+                    <div class="px-3">
+                        {{ form.swap_descriptions|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.swap_descriptions.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
                     <div>
                         {{ form.price.label_tag }}
                     </div>
@@ -209,6 +218,18 @@
                 </div>
                 <div>
                     <div class="text-red-600">{{ form.price.errors }}</div>
+                </div>
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>
+                        {{ form.quantity.label_tag }}
+                    </div>
+                    <div class="px-3">
+                        {{ form.quantity|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.quantity.errors }}</div>
                 </div>
 
                 <div class="flex flex-wrap place-items-center mt-2">
@@ -280,4 +301,12 @@
     function get_preset_name() {
         return document.getElementById("id_name").value;
     }
+
+    function round_quantity() {
+        const quantity = document.getElementById("id_quantity");
+        quantity.value = Math.round(quantity.value);
+    }
+
+    // add event listener to round_quantity
+    document.getElementById("id_quantity").addEventListener("change", round_quantity);
 </script>

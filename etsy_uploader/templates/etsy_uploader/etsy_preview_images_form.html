@@ -485,6 +485,15 @@
                 </div>
             {% endif %}
 
+            {% if preview_form.type.value == 'tshirt_mockup' or preview_form.type.value == 'hoodie_mockup' or preview_form.type.value == 'tshirt_collage' or preview_form.type.value == 'hoodie_collage' %}
+                <div class="flex flex-wrap place-items-center w-full">
+                    {{ preview_form.design_size.label_tag }}
+                    <span>
+                            {{ preview_form.design_size|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </span>
+                </div>
+            {% endif %}
+
             <div class="mt-1">
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.watermark.label_tag }}

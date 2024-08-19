@@ -2,7 +2,19 @@
     {% if listing_type != 'physical' %}
         {% include 'etsy_uploader/etsy_form_paid_storage.html' %}
     {% endif %}
+
     {% include 'etsy_uploader/etsy_form_no_tags.html' %}
+
+    {% if listing_type == 'physical' %}
+        <details class="mt-2">
+            <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Product variations (saved for chosen preset)
+            </summary>
+            <div id="variations-outer-form" class="mx-4">
+                {% include 'etsy_uploader/etsy_form_variations.html' %}
+            </div>
+        </details>
+    {% endif %}
+
     {% include 'etsy_uploader/etsy_preview_images_forms.html' %}
 </div>
 

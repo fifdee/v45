@@ -74,7 +74,7 @@ class EtsyConnectedShop(models.Model):
 class EtsyToken(models.Model):
     listing_type_choices = [
         ('digital', 'Digital download - PNG/JPG files'),
-        ('physical', 'Physical product - t-shirt, mug, etc.'),
+        ('physical', 'Physical product - t-shirt, hoodie, etc.'),
     ]
 
     user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='etsytoken')
@@ -103,6 +103,11 @@ class EtsyToken(models.Model):
 
 
 class EtsyPreset(models.Model):
+    swap_descriptions_choices = [
+        ('standard', 'Design related description at the beginning, generic at the end'),
+        ('swapped', 'Generic description at the beginning, design related at the end'),
+    ]
+
     user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='etsy_preset')
     name = models.CharField(max_length=255, default='generic')
     title = models.TextField(validators=[MinLengthValidator(3), MaxLengthValidator(140)], blank=True)
@@ -135,6 +140,10 @@ class EtsyPreset(models.Model):
     quantity = models.IntegerField(default=999, validators=[MinValueValidator(1), MaxValueValidator(999)], blank=True)
     listing_type = models.CharField(max_length=255, default='digital', blank=True)
     production_partners = models.JSONField(default=list, blank=True, null=True)
+    swap_descriptions = models.CharField(max_length=255, default='standard', choices=swap_descriptions_choices)
+
+    variants = models.JSONField(default=list, blank=True,
+                                null=True)  # for physical products; available options from etsy_preset_defaults
 
     def __str__(self):
         return self.name
@@ -153,6 +162,8 @@ class EtsyPreviewImage(models.Model):
         ("collage_original", "Clipart collage"),
         ("tshirt_mockup", "T-shirt mockup"),
         ("tshirt_collage", "Collage of T-shirts in different colors"),
+        ("hoodie_mockup", "Hoodie mockup"),
+        ("hoodie_collage", "Collage of hoodies in different colors"),
         ("mug_mockup", "Mug mockup"),
     ]
 
@@ -183,6 +194,11 @@ class EtsyPreviewImage(models.Model):
         ("bottom_right", "Bottom right"),
     }
 
+    DesignSizeOptions = {
+        'small': 'small',
+        'large': 'large',
+    }
+
     etsy_preset = models.ForeignKey(EtsyPreset, on_delete=models.CASCADE, related_name='preview_image')
     preview_number = models.IntegerField(default=1)
     type = models.CharField(max_length=30, choices=Types,
@@ -205,6 +221,7 @@ class EtsyPreviewImage(models.Model):
     custom_json = models.JSONField(blank=True,
                                    null=True)  # for custom images or PSD files (json string with list of image, thumnbail, psd filenames)
     repeat_same_image = models.BooleanField(default=False)  # for PSD smart layers if more than one
+    design_size = models.CharField(max_length=30, default='large', choices=DesignSizeOptions)
 
     def __str__(self):
         return f'{self.etsy_preset.name} preview image, type: {self.type}, number: {self.preview_number}'

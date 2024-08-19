@@ -5,6 +5,18 @@
     {% endif %}
 
     {% include 'etsy_uploader/etsy_form_with_tags.html' %}
+
+    {% if listing_type == 'physical' %}
+        <details class="mt-2">
+            <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Product variations (saved
+                for chosen preset)
+            </summary>
+            <div id="variations-outer-form" class="mx-4">
+                {% include 'etsy_uploader/etsy_form_variations.html' %}
+            </div>
+        </details>
+    {% endif %}
+
     {% include 'etsy_uploader/etsy_preview_images_forms.html' %}
 </div>
 
@@ -14,7 +26,8 @@
         type="button">Create listing
 </button>
 
-<div hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="click from:#create-listing-button delay:1000" hx-target="#credits">
+<div hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="click from:#create-listing-button delay:1000"
+     hx-target="#credits">
 </div>
 
 <script>

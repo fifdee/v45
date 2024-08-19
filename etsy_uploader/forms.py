@@ -4,6 +4,8 @@ from etsy_uploader.models import EtsyPreset, EtsyPreviewImage, EtsyUploaderOptio
 from django.templatetags.static import static
 from django.forms.widgets import Select
 
+from etsy_uploader.variation_properties import variation
+
 
 class ImageAsUrlCheckNoThumbnail(forms.Form):
     image = forms.URLField(max_length=1000, required=True)
@@ -56,7 +58,7 @@ class EtsyPresetForm(forms.ModelForm):
         model = EtsyPreset
         fields = ['name', 'title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
                   'tag11', 'tag12', 'tag13', 'keywords', 'description', 'price', 'should_auto_renew',
-                  'publish_immediately', 'one_image_for_video', 'short_description']
+                  'publish_immediately', 'one_image_for_video', 'short_description', 'quantity', 'swap_descriptions']
         labels = {
             'name': 'Chosen preset:',
             'title': 'Title',
@@ -76,6 +78,7 @@ class EtsyPresetForm(forms.ModelForm):
             'short_description': 'Description beginning - related to design',
             'description': 'Description',
             'price': 'Price (your shop currency)',
+            'quantity': 'Quantity',
             # 'taxonomy_id': 'Taxonomy ID (numeric ID of the category)',
             'should_auto_renew': 'Auto renew listing',
             # 'when_made': 'When made',
@@ -92,15 +95,51 @@ class EtsyPresetForm(forms.ModelForm):
         }
 
 
+class VariationForm(forms.Form):
+    def __init__(self, variants, selected_variants=None, *args, **kwargs):
+        super(VariationForm, self).__init__(*args, **kwargs)
+
+        print('selected variants inside form', selected_variants)
+
+        # Prepare a dictionary for quick lookup of selected values by property name
+        selected_variants_dict = {}
+        if selected_variants:
+            for var in selected_variants:
+                field_name = var['property_name'].replace(' ', '_').lower()
+                selected_variants_dict[field_name] = var['value_ids'].split(',')
+
+        for var in variants:
+            field_name = var['property_name'].replace(' ', '_').lower()
+            field_label = var['property_name']
+            choices = list(zip(var['value_ids'].split(','), var['values'].split(',')))
+
+            print('choices', choices)
+
+            # Set initial value to pre-select the defaults
+            initial = selected_variants_dict.get(field_name, [])
+
+            print('initial', initial)
+
+            # Create a MultipleChoiceField for each variation with pre-selected values
+            self.fields[field_name] = forms.MultipleChoiceField(
+                label=field_label,
+                choices=choices,
+                widget=forms.CheckboxSelectMultiple,  # Use checkboxes to allow multiple selections
+                required=True,  # Make sure at least one option is selected
+                initial=initial  # Pre-select the values that are in the preset
+            )
+
+
 class EtsyBulkUploadPresetForm(forms.ModelForm):
     class Meta:
         model = EtsyPreset
         fields = ['name', 'keywords', 'description', 'price', 'should_auto_renew',
-                  'publish_immediately', 'one_image_for_video']
+                  'publish_immediately', 'one_image_for_video', 'quantity', 'swap_descriptions']
         labels = {
             'name': 'Chosen preset:',
             'description': 'Description',
             'price': 'Price (your shop currency)',
+            'quantity': 'Quantity',
             'should_auto_renew': 'Auto renew listing',
             'publish_immediately': 'Select if you want to publish listing immediately (Etsy fees will apply). If not, it will be saved as draft (you will have to publish it manually via Etsy dashboard).',
             'keywords': 'Comma separated keywords for the purpose of title and tags preparation.',
@@ -117,7 +156,8 @@ class EtsyPreviewImageForm(forms.ModelForm):
         fields = ['etsy_preset', 'preview_number', 'type', 'watermark', 'watermark_text', 'shop_icon', 'line_1_text',
                   'line_1_font_name', 'line_2_text',
                   'line_2_font_name', 'line_3_text', 'line_3_font_name', 'font_color', 'background_color',
-                  'background_transparency', 'custom_json', 'repeat_same_image', 'bg_col_tumbler_wallart']
+                  'background_transparency', 'custom_json', 'repeat_same_image', 'bg_col_tumbler_wallart',
+                  'design_size']
         labels = {
             'type': 'Type of preview image',
             'watermark': 'Add watermark',
@@ -133,6 +173,7 @@ class EtsyPreviewImageForm(forms.ModelForm):
             'background_color': 'Background color behind text lines',
             'background_transparency': 'Background transparency (0.0 covers the image, 0.9 is barely visible)',
             'bg_col_tumbler_wallart': 'Background color behind transparent image',
+            'design_size': 'Design size',
             'repeat_same_image': 'Repeat same image: select if you want to use only one image for all smart layers found in the PSD file (if there is only one smart layer, this option does not change anything).',
         }
 
