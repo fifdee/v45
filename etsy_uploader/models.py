@@ -194,10 +194,10 @@ class EtsyPreviewImage(models.Model):
         ("bottom_right", "Bottom right"),
     }
 
-    DesignSizeOptions = {
-        'small': 'small',
-        'large': 'large',
-    }
+    DesignSizeOptions = [
+        ('small', 'small'),
+        ('large', 'large'),
+    ]
 
     etsy_preset = models.ForeignKey(EtsyPreset, on_delete=models.CASCADE, related_name='preview_image')
     preview_number = models.IntegerField(default=1)
@@ -221,7 +221,7 @@ class EtsyPreviewImage(models.Model):
     custom_json = models.JSONField(blank=True,
                                    null=True)  # for custom images or PSD files (json string with list of image, thumnbail, psd filenames)
     repeat_same_image = models.BooleanField(default=False)  # for PSD smart layers if more than one
-    design_size = models.CharField(max_length=30, default='large', choices=DesignSizeOptions)
+    design_size = models.CharField(max_length=30, default='large', choices=DesignSizeOptions, blank=True)
 
     def __str__(self):
         return f'{self.etsy_preset.name} preview image, type: {self.type}, number: {self.preview_number}'
