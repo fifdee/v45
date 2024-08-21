@@ -1,0 +1,18 @@
+{% load static %}
+
+<div class="w-full p-0">
+    <div class="h-full overflow-hidden bg-white rounded-md">
+        <div class="py-0">
+            <div class="mb-6 mx-4">
+                <div class="text-coolGray-500 font-medium text-base " id="options"
+                     hx-get="{% url 'etsy_shop_name_generator:htmx_options_form' %}" hx-trigger="load">
+
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

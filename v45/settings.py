@@ -119,6 +119,7 @@ INSTALLED_APPS = [
     'mailing_admin.apps.MailingAdminConfig',
     'etsy_full_automation.apps.EtsyFullAutomationConfig',
     'logo.apps.LogoConfig',
+    'etsy_shop_name_generator.apps.EtsyShopNameGeneratorConfig',
 
     'allauth',
     'allauth.account',

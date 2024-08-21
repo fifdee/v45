@@ -164,6 +164,8 @@ class EtsyPreviewImage(models.Model):
         ("tshirt_collage", "Collage of T-shirts in different colors"),
         ("hoodie_mockup", "Hoodie mockup"),
         ("hoodie_collage", "Collage of hoodies in different colors"),
+        ("sweatshirt_mockup", "Sweatshirt mockup"),
+        ("sweatshirt_collage", "Collage of sweatshirts in different colors"),
         ("mug_mockup", "Mug mockup"),
     ]
 

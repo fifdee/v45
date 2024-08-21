@@ -35,6 +35,7 @@
         <option value="$MODULE_DIR$/etsy_uploader/templates" />
         <option value="$MODULE_DIR$/image_crop/templates" />
         <option value="$MODULE_DIR$/etsy_full_automation/templates" />
+        <option value="$MODULE_DIR$/etsy_shop_name_generator/templates" />
       </list>
     </option>
   </component>

@@ -1,0 +1,40 @@
+{% load static %}
+
+{% include 'hidden_loading.html' %}
+
+<div id="app_content_inner">
+    <div class="py-0 lg:py-5">
+        <section class="bg-white overflow-hidden"
+                 style="">
+            <div class="container px-4 mx-auto">
+                <div class="mx-1 mt-3">
+                    <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
+                        Etsy shop name generator</h1>
+                    <div class="text-md px-1 text-coolGray-500">
+                        <span>Free to use</span>
+                    </div>
+                </div>
+                <div id="info-part"
+                     class="mt-5 flex flex-wrap -mx-4 overflow-hidden max-h-96 transition-max-h ease-in-out duration-500">
+                    {% include 'etsy_shop_name_generator/info_part.html' %}
+                </div>
+            </div>
+        </section>
+        <section class="bg-white py-4">
+            <div id="insert-results-recent" class="container px-4 mx-auto">
+                <div id="process-images-part" class="flex flex-wrap -m-2 mb-0">
+                    {% include 'etsy_shop_name_generator/process_part.html' %}
+                </div>
+
+                <div id="results"
+                     class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
+                            place-items-center">
+                </div>
+                <div id="recent"
+                     class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
+                            place-items-center">
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

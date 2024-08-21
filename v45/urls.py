@@ -45,6 +45,7 @@ urlpatterns = [
     path('background-remover/', include('background_remover.urls')),
     path('logo/', include('logo.urls')),
     path('image-upscale/', include('image_upscale.urls')),
+    path('etsy-shop-name-generator/', include('etsy_shop_name_generator.urls')),
     path('pattern-maker/', include('pattern_maker.urls')),
     path('pattern-repeater/', include('pattern_repeater.urls')),
     path('image-generator/', include('image_generator.urls')),

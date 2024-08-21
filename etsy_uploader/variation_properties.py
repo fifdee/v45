@@ -31,4 +31,19 @@ variation = {
             'scale_id': 51,
         },
     ],
+    2202: [  # sweatshirt
+        {
+            'property_name': 'Primary color',
+            'property_id': 200,
+            'value_ids': "1,5,10,3872138,3872139,3872140,3872141,3872142",
+            'values': "Black,Gray,White,Sky blue,Mint,Sand,Indigo,Oxford grey",
+        },
+        {
+            'property_name': 'Size',
+            'property_id': 62809790533,
+            'value_ids': "2133,2135,2137,2139,2141,2144,2147,2149,2151",
+            'values': "XXS,XS,S,M,L,XL,2X,3X,4X",
+            'scale_id': 51,
+        },
+    ],
 }

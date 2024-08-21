@@ -1,0 +1,22 @@
+{% load extras %}
+
+<form class=""
+      id="options-inner" hx-post="{% url 'etsy_shop_name_generator:htmx_options_form' %}" hx-target="#options">
+    {% if not is_authenticated %}
+        {% include 'please_login_form.html' %}
+    {% endif %}
+    {{ options_form.non_field_errors }}
+
+    <div class="">
+        {{ options_form.model.label_tag }}
+        <span class="">
+            {{ options_form.model|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </span>
+    </div>
+</form>
+
+<script>
+    document.getElementById("options-inner").addEventListener("change", function () {
+        htmx.trigger("#options-inner", "submit");
+    });
+</script>

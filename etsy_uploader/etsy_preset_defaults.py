@@ -103,6 +103,35 @@ Please note that this is a digital product; no physical items will be shipped.""
                 },
             ]
         }
+    elif preset_name == 't-shirt_small':
+        return {
+            'name': preset_name,
+            'description': """T-shirt with unique, small graphic design. Lightweight, comfortable, ultra soft.""",
+            'keywords': 't-shirt,apparel,tshirt,tee shirt,small graphic',
+            'price': 20.00,
+            'quantity': 1,
+            'taxonomy_id': '482',
+            'should_auto_renew': True,
+            'when_made': 'made_to_order',
+            'publish_immediately': False,
+            'one_image_for_video': False,
+            'listing_type': 'physical',
+            'variants': [  # t-shirt
+                {
+                    'property_name': 'Primary color',
+                    'property_id': 200,
+                    'value_ids': "1,2,4,6,7,9,10,11,3872138",
+                    'values': "Black,Blue,Green,Orange,Pink,Red,White,Yellow,Sky blue",
+                },
+                {
+                    'property_name': 'Size',
+                    'property_id': 62809790533,
+                    'value_ids': "2137,2139,2141,2144",
+                    'values': "S,M,L,XL",
+                    'scale_id': 51,
+                },
+            ]
+        }
     elif preset_name == 'hoodie':
         return {
             'name': preset_name,
@@ -122,6 +151,93 @@ Please note that this is a digital product; no physical items will be shipped.""
                     'property_id': 200,
                     'value_ids': "1,2,4,6,7,9,10,11,3872138",
                     'values': "Black,Blue,Green,Orange,Pink,Red,White,Yellow,Sky blue",
+                },
+                {
+                    'property_name': 'Size',
+                    'property_id': 62809790533,
+                    'value_ids': "2137,2139,2141,2144",
+                    'values': "S,M,L,XL",
+                    'scale_id': 51,
+                },
+            ]
+        }
+    elif preset_name == 'hoodie_small':
+        return {
+            'name': preset_name,
+            'description': """Hoodie with unique, small graphic design. Lightweight, comfortable, ultra soft.""",
+            'keywords': 'hoodie,apparel,small graphic',
+            'price': 30.00,
+            'quantity': 1,
+            'taxonomy_id': '1853',
+            'should_auto_renew': True,
+            'when_made': 'made_to_order',
+            'publish_immediately': False,
+            'one_image_for_video': False,
+            'listing_type': 'physical',
+            'variants': [  # hoodie
+                {
+                    'property_name': 'Primary color',
+                    'property_id': 200,
+                    'value_ids': "1,2,4,6,7,9,10,11,3872138",
+                    'values': "Black,Blue,Green,Orange,Pink,Red,White,Yellow,Sky blue",
+                },
+                {
+                    'property_name': 'Size',
+                    'property_id': 62809790533,
+                    'value_ids': "2137,2139,2141,2144",
+                    'values': "S,M,L,XL",
+                    'scale_id': 51,
+                },
+            ]
+        }
+    elif preset_name == 'sweatshirt':
+        return {
+            'name': preset_name,
+            'description': """Sweatshirt with unique design. Lightweight, comfortable, ultra soft.""",
+            'keywords': 'sweatshirt,apparel',
+            'price': 30.00,
+            'quantity': 1,
+            'taxonomy_id': '2202',
+            'should_auto_renew': True,
+            'when_made': 'made_to_order',
+            'publish_immediately': False,
+            'one_image_for_video': False,
+            'listing_type': 'physical',
+            'variants': [  # sweatshirt
+                {
+                    'property_name': 'Primary color',
+                    'property_id': 200,
+                    'value_ids': "1,5,10,3872138,3872139,3872140,3872141,3872142",
+                    'values': "Black,Gray,White,Sky blue,Mint,Sand,Indigo,Oxford grey",
+                },
+                {
+                    'property_name': 'Size',
+                    'property_id': 62809790533,
+                    'value_ids': "2137,2139,2141,2144",
+                    'values': "S,M,L,XL",
+                    'scale_id': 51,
+                },
+            ]
+        }
+    elif preset_name == 'sweatshirt_small':
+        return {
+            'name': preset_name,
+            'description': """Sweatshirt with unique, small graphic design. Lightweight, comfortable, ultra soft.""",
+            'keywords': 'sweatshirt,apparel,small graphic',
+            'price': 30.00,
+            'quantity': 1,
+            'taxonomy_id': '2202',
+            'should_auto_renew': True,
+            'when_made': 'made_to_order',
+            'publish_immediately': False,
+            'one_image_for_video': False,
+            'listing_type': 'physical',
+            'variants': [  # sweatshirt
+                {
+                    'property_name': 'Primary color',
+                    'property_id': 200,
+                    'value_ids': "1,5,10,3872138,3872139,3872140,3872141,3872142",
+                    'values': "Black,Gray,White,Sky blue,Mint,Sand,Indigo,Oxford grey",
                 },
                 {
                     'property_name': 'Size',
@@ -295,11 +411,99 @@ async def create_preview_image_defaults(preset):
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
                                                watermark=True)
 
+    elif preset.name == 't-shirt_small':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tshirt_mockup',
+                                               watermark=False, design_size='small')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='tshirt_collage',
+                                               watermark=False, design_size='small')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
+                                               watermark=True)
+
     elif preset.name == 'hoodie':
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='hoodie_mockup',
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='hoodie_collage',
                                                watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
+                                               watermark=True)
+
+    elif preset.name == 'hoodie_small':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='hoodie_mockup',
+                                               watermark=False, design_size='small')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='hoodie_collage',
+                                               watermark=False, design_size='small')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
+                                               watermark=True)
+
+    elif preset.name == 'sweatshirt':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='sweatshirt_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='sweatshirt_collage',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
+                                               watermark=True)
+
+    elif preset.name == 'sweatshirt_small':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='sweatshirt_mockup',
+                                               watermark=False, design_size='small')
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='sweatshirt_collage',
+                                               watermark=False, design_size='small')
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
                                                watermark=True)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
