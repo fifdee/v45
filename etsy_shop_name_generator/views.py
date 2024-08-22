@@ -30,7 +30,9 @@ async def perform_action(request):
     if not await is_authenticated(request):
         keywords = 'digital,art,printable'
     else:
-        options = await EtsyShopNameGeneratorOptions.objects.aget(user=request.user)
+        options = await EtsyShopNameGeneratorOptions.objects.aget_or_create(user=request.user, defaults={
+            'user': request.user,
+            'search_phrase': 'digital,art,printable'})
         keywords = options.search_phrase
 
     keywords_list = keywords.split(',')
