@@ -1,0 +1,8 @@
+<h1 class="text-coolGray-500 font-bold">Click idea to check Etsy shop name availability. Even though this app uses official Etsy API to find shops with given name, it may not be accurate in 100%.</h1>
+<div class="flex flex-container flex-wrap">
+    {% for idea in ideas %}
+        <div id="outer-{{ idea }}">
+            {% include 'etsy_shop_name_generator/idea.html' %}
+        </div>
+    {% endfor %}
+</div>

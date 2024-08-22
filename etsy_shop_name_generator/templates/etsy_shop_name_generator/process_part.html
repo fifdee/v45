@@ -11,6 +11,18 @@
                         <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
                     </div>
                 </div>
+
+                <div hx-post="{% url 'etsy_shop_name_generator:perform_action' %}" hx-trigger="load"
+                     hx-target="#ideas-container" hx-indicator="#ideas_loading">
+                </div>
+
+                <div class="mt-5" id="ideas-container"></div>
+
+                <div id="ideas_loading" class="htmx-indicator">
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                    </div>
+                </div>
             </div>
 
         </div>

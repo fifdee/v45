@@ -9,5 +9,5 @@ class EtsyShopNameGeneratorOptionsForm(forms.ModelForm):
         fields = ['search_phrase']
 
         labels = {
-            'search_phrase': 'Keywords',
+            'search_phrase': 'Comma-separated keywords for idea generation',
         }

@@ -1,19 +1,29 @@
 {% load extras %}
 
-<form class=""
-      id="options-inner" hx-post="{% url 'etsy_shop_name_generator:htmx_options_form' %}" hx-target="#options">
-    {% if not is_authenticated %}
-        {% include 'please_login_form.html' %}
-    {% endif %}
-    {{ options_form.non_field_errors }}
+<div class="flex flex-container flex-wrap">
+    <form class="mb-2 mx-1"
+          id="options-inner" hx-post="{% url 'etsy_shop_name_generator:htmx_options_form' %}" hx-target="#options">
+        {% if not is_authenticated %}
+            {% include 'please_login_form.html' %}
+        {% endif %}
+        {{ options_form.non_field_errors }}
 
-    <div class="">
-        {{ options_form.model.label_tag }}
-        <span class="">
-            {{ options_form.model|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        <div class="">
+            {{ options_form.search_phrase.label_tag }}
+            <span class="">
+            {{ options_form.search_phrase|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
         </span>
+        </div>
+    </form>
+
+    <div class="cursor-pointer p-2 text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+         hx-post="{% url 'etsy_shop_name_generator:perform_action' %}"
+         hx-target="#ideas-container" hx-indicator="#ideas_loading"
+         onclick="remove_content('ideas-container')"
+    >
+        Reload
     </div>
-</form>
+</div>
 
 <script>
     document.getElementById("options-inner").addEventListener("change", function () {

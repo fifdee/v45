@@ -1,0 +1,34 @@
+<div class="cursor-pointer text-coolGray-500 border border-2 border-yellow-500 rounded-lg p-2 m-1
+    {% if initial %}
+
+    {% else %}
+        {% if failed %}
+            bg-red-300
+        {% else %}
+            {% if taken %}
+                bg-red-300
+            {% else %}
+                bg-green-300
+            {% endif %}
+        {% endif %}
+    {% endif %}
+"
+     hx-post="{% url 'etsy_shop_name_generator:check_availability' %}"
+     hx-vals='{"idea": "{{ idea }}" }'
+     onclick="this.innerText = 'Checking...';"
+     hx-target="#outer-{{ idea }}"
+>
+    {% if initial %}
+        {{ idea }}
+    {% else %}
+        {% if failed %}
+            {{ idea }} - check failed
+        {% else %}
+            {% if taken %}
+                {{ idea }} - taken
+            {% else %}
+                {{ idea }} - available
+            {% endif %}
+        {% endif %}
+    {% endif %}
+</div>
