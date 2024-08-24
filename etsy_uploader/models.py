@@ -97,6 +97,8 @@ class EtsyToken(models.Model):
     shipping_profiles = models.JSONField(default=list, blank=True, null=True)
     chosen_shipping_profile = models.JSONField(default=dict, blank=True, null=True)
     production_partners = models.JSONField(default=list, blank=True, null=True)
+    return_policies = models.JSONField(default=list, blank=True, null=True)
+    chosen_return_policy = models.JSONField(default=dict, blank=True, null=True)
 
     def __str__(self):
         return f'{self.user_profile.user.email} - {self.shop_name} - {self.shop_id}'

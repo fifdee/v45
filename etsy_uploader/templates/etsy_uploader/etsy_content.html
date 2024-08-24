@@ -1,15 +1,22 @@
 {% load extras %}
 
 {% if listing_type == 'physical product' %}
-    <div id="select-shipping-profile-outer">
-        {% include 'etsy_uploader/etsy_shipping_profile.html' %}
+    <div class="flex flex-container flex-wrap">
+        <div id="select-shipping-profile-outer" class="mr-3">
+            {% include 'etsy_uploader/etsy_shipping_profile.html' %}
+        </div>
+
+        <div id="select-return-policy-outer" class="">
+            {% include 'etsy_uploader/etsy_return_policy.html' %}
+        </div>
     </div>
 {% endif %}
 
 {% include 'etsy_uploader/etsy_paid_storage_info.html' %}
 
 <p class="text-md md:text-lg font-medium p-2">Your currently chosen Etsy shop: {{ shop_name }}. Select images you would
-    like to {% if listing_type == 'digital download' %}sell{% elif listing_type == 'physical product' %}use{% endif %} for your new listing (maximum 25 images, 5000x5000 px).</p>
+    like to {% if listing_type == 'digital download' %}sell{% elif listing_type == 'physical product' %}use{% endif %}
+    for your new listing (maximum 25 images, 5000x5000 px).</p>
 {% if bonus_credits == 'yes' %}
     <p class="text-md md:text-lg font-medium p-2 text-yellow-600">You have just got bonus 250 credits for connecting new
         shop!</p>

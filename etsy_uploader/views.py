@@ -29,7 +29,8 @@ from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, e
     etsy_uploader_get_tags_v2_aws, etsy_uploader_get_description_aws
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
-    EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm, VariationForm
+    EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm, VariationForm, \
+    EtsyReturnPolicyForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
     BulkUploadQueueElement, BulkUploadStatus, BulkUploadError
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models
@@ -130,6 +131,7 @@ async def proceed_next_from_queue(request, queue_element_id):
         "access_token": user_token.access_token,
         "shop_id": user_token.shop_id,
         "shipping_profile_id": user_token.chosen_shipping_profile,
+        "return_policy": user_token.return_policy,
         "queue_element_id": queue_element_id,
         "preview_images_options": preview_images_options,
         "text_result": True,
@@ -499,6 +501,7 @@ async def perform_action(request):
         "access_token": user_token.access_token,
         "shop_id": user_token.shop_id,
         "shipping_profile_id": user_token.chosen_shipping_profile,
+        "return_policy": user_token.return_policy,
         "preview_images_options": preview_images_options,
         "text_result": True,
         "paid_storage": paid_storage,
@@ -863,6 +866,25 @@ async def htmx_select_shipping_profile(request):
                       {'shipping_profile_form': shipping_profile_form})
 
 
+async def htmx_select_return_policy(request):
+    if request.method == 'POST':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+        token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+        return_policy_form = await sync_to_async(EtsyReturnPolicyForm)(request.POST, initial={
+            'chosen': None, 'return_policies': token.return_policies
+        })
+
+        if return_policy_form.is_valid():
+            token.chosen_return_policy = return_policy_form.cleaned_data['return_policy_title']
+            await token.asave()
+
+        return render(request, 'etsy_uploader/etsy_return_policy.html',
+                      {'return_policy_form': return_policy_form})
+
+
 async def htmx_select_shop(request):
     if request.method == "GET":
         if not await is_authenticated(request):
@@ -1110,6 +1132,14 @@ async def etsy_uploader_content(request):
                     if 'error' in response:
                         return HttpResponse(response['error'])
 
+                    return_policies = await get_return_policies(etsy_token, shop_id)
+                    etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+                    return_policy_form = None
+                    if etsy_token.listing_type == 'physical':
+                        return_policy_form = await sync_to_async(EtsyReturnPolicyForm)(
+                            initial={'return_policies': etsy_token.return_policies,
+                                     'chosen': etsy_token.chosen_return_policy})
+
                     shipping_profile_form = None
                     if etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
                         shipping_profile_form = await sync_to_async(EtsyShippingProfileForm)(
@@ -1129,6 +1159,7 @@ async def etsy_uploader_content(request):
                                            "shop_name": shop_name,
                                            "listing_type": listing_type,
                                            "shipping_profile_form": shipping_profile_form,
+                                           "return_policy_form": return_policy_form,
                                            "is_authenticated": True,
                                            "is_admin": await is_admin(request),
                                            "bonus_credits": bonus_credits})
@@ -1146,6 +1177,20 @@ async def add_credits_if_new_shop_id(user_profile, shop_id):
         await user_profile.asave()
         return "yes"
     return "no"
+
+
+async def get_return_policies(etsy_token, shop_id):
+    response = await send_request({}, f'https://openapi.etsy.com/v3/application/shops/{shop_id}/policies/return',
+                                  etsy_token)
+    try:
+        return_policies = response['results']
+        etsy_token.return_policies = return_policies
+        if not etsy_token.chosen_return_policy and return_policies:
+            etsy_token.chosen_return_policy = return_policies[0]
+        await etsy_token.asave()
+        return return_policies
+    except KeyError:
+        return {'error': 'Error getting return policies.'}
 
 
 async def ask_for_shipping_profiles(etsy_token, shop_id):

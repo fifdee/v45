@@ -939,9 +939,11 @@
         }
 
         // if #modal-selection equals to "built-in PSD files" and user is not admin, hide delete buttons
-        if (document.getElementById('modal-selection').value === 'built-in PSD files' && '{{ is_admin }}' === 'False') {
-            for (let i = 0; i < modal_recent_thumbnail_names.length; i++) {
-                hide('delete-' + modal_recent_thumbnail_names[i]);
+        if (document.getElementById('modal-selection')) {
+            if (document.getElementById('modal-selection').value === 'built-in PSD files' && '{{ is_admin }}' === 'False') {
+                for (let i = 0; i < modal_recent_thumbnail_names.length; i++) {
+                    hide('delete-' + modal_recent_thumbnail_names[i]);
+                }
             }
         }
     }

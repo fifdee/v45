@@ -32,6 +32,19 @@ class EtsyShippingProfileForm(forms.Form):
         self.initial['shipping_profile_title'] = kwargs['initial']['chosen']
 
 
+class EtsyReturnPolicyForm(forms.Form):
+    return_policy_title = forms.Select()
+
+    def __init__(self, *args, **kwargs):
+        super(EtsyReturnPolicyForm, self).__init__(*args, **kwargs)
+        choices = [(return_policy['return_policy_id'],
+                    f"Deadline: {return_policy['return_deadline']} days, accept returns: {return_policy['accepts_returns']}, accept exchanges: {return_policy['accepts_exchanges']}")
+                   for return_policy in
+                   kwargs['initial']['return_policies']]
+        self.fields['return_policy_title'] = forms.ChoiceField(choices=sorted(choices))
+        self.initial['return_policy_title'] = kwargs['initial']['chosen']
+
+
 class EtsyListingTypeForm(forms.ModelForm):
     class Meta:
         model = EtsyToken
