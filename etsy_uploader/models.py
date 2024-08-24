@@ -129,6 +129,8 @@ class EtsyPreset(models.Model):
     keywords = models.CharField(max_length=100, default='', blank=True)
     short_description = models.TextField(blank=True, null=True)
     description = models.TextField(blank=True, validators=[MinLengthValidator(30)])
+    made_with_ai = models.BooleanField(default=False)
+    made_with_ai_notice = models.TextField(blank=True, default='Please note: This artwork is created using artificial intelligence. Each piece is one-of-a-kind, crafted with the assistance of AI tools to produce imaginative and innovative designs.')
     price = models.DecimalField(max_digits=10, decimal_places=2, default=1.0,
                                 validators=[MinValueValidator(0.7), MaxValueValidator(5000)], blank=True)
     taxonomy_id = models.CharField(max_length=255, default='', validators=[MinLengthValidator(1)], blank=True)

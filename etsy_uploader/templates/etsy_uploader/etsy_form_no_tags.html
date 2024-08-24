@@ -59,6 +59,33 @@
 
                 <div class="flex flex-wrap place-items-center mt-2">
                     <div>
+                        {{ form.made_with_ai.label_tag }}
+                    </div>
+                    <div class="px-3">
+                        {{ form.made_with_ai|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-red-600">{{ form.made_with_ai.errors }}</div>
+                </div>
+
+                {% if form.made_with_ai.value %}
+                    <div class="flex flex-wrap place-items-center mt-2">
+                        <div>Text that will be added to the end of the description if the "Made with AI" box is checked. Example: "Please note: This artwork is created using artificial intelligence. Each piece is one-of-a-kind, crafted with the assistance of AI tools to produce imaginative and innovative designs."</div>
+                    </div>
+
+                    <div class="flex flex-wrap place-items-center mt-2 w-full">
+                        <div class="px-3 w-full">
+                            {{ form.made_with_ai_notice|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full h-22" }}
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-red-600">{{ form.made_with_ai_notice.errors }}</div>
+                    </div>
+                {% endif %}
+
+                <div class="flex flex-wrap place-items-center mt-2">
+                    <div>
                         {{ form.price.label_tag }}
                     </div>
                     <div class="px-3">
