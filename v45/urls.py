@@ -34,7 +34,7 @@ urlpatterns = [
     path('robots.txt/', robots_txt_view),
     path('favicon.ico/', favicon_view),
     path('privacy-policy/', privacy_policy, name='privacy_policy'),
-    path('how-to-make-money/', how_to_make_money, name='how_to_make_money'),
+    path('how-can-we-earn-money-online-from-home/', how_to_make_money, name='how-can-we-earn-money-online-from-home'),
     path('terms-of-use/', terms_of_use, name='terms_of_use'),
     path('user-profile/', user_profile, name='user_profile'),
     path('user-profile/successfully-added-credits/', user_profile, name='user_profile'),

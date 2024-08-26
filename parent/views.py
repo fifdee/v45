@@ -64,7 +64,7 @@ async def terms_of_use(request):
 
 
 async def how_to_make_money(request):
-    return await specific_page(request, 'generic', 'how-to-make-money')
+    return await specific_page(request, 'generic', 'how-can-we-earn-money-online-from-home')
 
 
 async def home(request):

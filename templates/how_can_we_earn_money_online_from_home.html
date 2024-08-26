@@ -7,17 +7,15 @@
         <div class="container px-4 mx-auto">
             <div class="max-w-5xl mx-auto">
                 <div class="mb-6">
-                    <h1 class="mb-2 text-2xl md:text-3xl font-bold">How to make money with digital art (you don't have
-                        to be an artist!)</h1>
-                    <h1 class="mb-2 text-xl md:text-2xl font-bold">Three main approaches:</h1>
-                    <h1 class="mb-2 text-xl md:text-2xl font-bold">1. Selling digital art on <span
-                            class="text-yellow-600"><a href="https://etsy.me/3SqcXDA" target="_blank">Etsy</a></span></h1>
-                    <h1 class="mb-2 text-xl md:text-2xl font-bold">2. Selling print on demand (POD) products with <span
-                            class="text-yellow-600"><a
-                            href="https://www.printful.com/a/7815054:d049508febbd7138ec12ee45ea2adffc" target="_blank">Printful</a></span>
-                    </h1>
-                    <h1 class="mb-2 text-xl md:text-2xl font-bold">3. Combine both.</h1>
-                    <p class="text-lg text-coolGray-500 font-bold mb-4 mt-5">1. Selling digital art on Etsy</p>
+                    <h1 class="mb-2 text-2xl md:text-3xl font-bold">How can we earn money online from home?</h1>
+
+
+                    <img src="{% static 'images/info.webp' %}" alt="How can we earn money online from home: infographic">
+
+{#                    <h1 class="mb-2 text-xl md:text-2xl font-bold">Three main approaches:</h1>#}
+                    <h1 class="mb-2 text-xl md:text-2xl font-bold">Selling digital art on <span
+                            class="text-yellow-600"><a href="https://www.etsy.com/" target="_blank">Etsy</a></span></h1>
+
                     <p class="text-lg text-coolGray-500 font-medium mb-4">First of all you need to <a
                             class="text-yellow-600" href="https://etsy.me/3SqcXDA" target="_blank">open your shop</a>. If you use the
                         provided link, you'll be able to submit your first 40 product listings for free. Follow the
@@ -41,12 +39,7 @@
                                   hx-post="{% url 'parent:load_template' 'image_generator' 'image_generator' %}"
                                   hx-target="#app_content"
                                   hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
-                        >Image Generator</span>, then <span class="text-yellow-600 cursor-pointer"
-                                                            onclick="hide('app_content_inner');show('loading');set_url('background-remover')"
-                                                            hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
-                                                            hx-target="#app_content"
-                                                            hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
-                        >Background Remover</span> and lastly <span class="text-yellow-600 cursor-pointer"
+                        >Image Generator</span> with selected option to generate an image with a transparent background and preferably also selected option to cut the edges of object after removing background, then <span class="text-yellow-600 cursor-pointer"
                                                                     onclick="hide('app_content_inner');show('loading');set_url('image-upscale')"
                                                                     hx-post="{% url 'parent:load_template' 'image_upscale' 'image_upscale' %}"
                                                                     hx-target="#app_content"
@@ -56,34 +49,17 @@
                         / anime method in settings if the generated art is cartoonish). Once you have a desired pack of
                         clipart images, you may create a listing on Etsy and start making money with it.</p>
 
-                    <p class="text-lg text-coolGray-500 font-medium mb-4">
-                        General advice for generating images for later background removal: use "blank background" or
-                        "solid color background" phrase at the end of your prompt, for example: "funny smiling tiger,
-                        pixar style, blank background". Such generated images will be easier to process with <span
-                            class="text-yellow-600 cursor-pointer"
-                            onclick="hide('app_content_inner');show('loading');set_url('background-remover')"
-                            hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
-                            hx-target="#app_content"
-                            hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'>Background Remover.</span>
-                    </p>
-
 
                     <p class="text-lg text-coolGray-500 font-medium mb-4"><a class="text-yellow-600"
                                                                              href="https://www.etsy.com/pl/search?q=seamless%20pattern" target="_blank">>Seamless
                         patterns.</a> Designs of repeatable images, i.e. for digital paper (to pack gifts), phone cases,
-                        mugs, tumbler wraps and so on. After you create images with <span
+                        mugs, tumbler wraps and so on. After you create transparent images with <span
                                 class="text-yellow-600 cursor-pointer"
                                 onclick="hide('app_content_inner');show('loading');set_url('image-generator')"
                                 hx-post="{% url 'parent:load_template' 'image_generator' 'image_generator' %}"
                                 hx-target="#app_content"
                                 hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
-                        >Image Generator</span> and get rid of background with <span
-                                class="text-yellow-600 cursor-pointer"
-                                onclick="hide('app_content_inner');show('loading');set_url('background-remover')"
-                                hx-post="{% url 'parent:load_template' 'background_remover' 'background_remover' %}"
-                                hx-target="#app_content"
-                                hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
-                        >Background Remover</span>, use <span class="text-yellow-600 cursor-pointer"
+                        >Image Generator</span>, use <span class="text-yellow-600 cursor-pointer"
                                                               onclick="hide('app_content_inner');show('loading');set_url('pattern-maker')"
                                                               hx-post="{% url 'parent:load_template' 'pattern_maker' 'pattern_maker' %}"
                                                               hx-target="#app_content"
@@ -97,7 +73,7 @@
                                                                             hx-target="#app_content"
                                                                             hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                         >Pattern Repeater</span> which will repeat tiles of your previously generated pattern (you may
-                        set number of tiles to repeat horizontally and vertically in app settings).</p>
+                        set number of tiles to repeat horizontally and vertically in app settings). You can also use thousands of free to use SVGs ("select images from the cloud") to create unique designs.</p>
 
                     <p class="text-lg text-coolGray-500 font-medium mb-4"><a class="text-yellow-600"
                                                                              href="https://www.etsy.com/pl/search?q=wall%20art" target="_blank">>Wall
@@ -121,40 +97,40 @@
                     </p>
 
 
-                    <p class="text-lg text-coolGray-500 font-bold mb-4 mt-5">2. Selling print on demand (POD) products
-                        with Printful</p>
-                    <p class="text-lg text-coolGray-500 font-medium mb-4">Firstly, <a
-                            class="text-yellow-600"
-                            href="https://www.printful.com/a/7815054:d049508febbd7138ec12ee45ea2adffc" target="_blank">set up your
-                        account</a>. In short, selling POD products means that you provide artwork and Printful takes
-                        care of the rest - printing, packaging, shipping and customer service. You can sell your designs
-                        on various products like t-shirts, hoodies, mugs, posters, phone cases, pillows, blankets, hats,
-                        bags, socks and many more.
-                    </p>
-
-                    <p class="text-lg text-coolGray-500 font-medium mb-4">Process of preparing images for Printful is
-                        similar to the one
-                        described in the previous point. You should properly advertise your Printful shop on social
-                        media etc. in order to get customers, which might be difficult. This is where third option might
-                        be helpful.</p>
-
-                    <p class="text-lg text-coolGray-500 font-bold mb-4 mt-5">3. Combine both</p>
-
-                    <p class="text-lg text-coolGray-500 font-medium mb-4">When you connect your Etsy account with
-                        Printful account, each time you add a product to your Printful shop, this item is also listed on
-                        your Etsy shop. This way you get organic traffic available thanks to Etsy. <a
-                                class="text-yellow-600"
-                                href="https://help.printful.com/hc/en-us/articles/360014008560-How-do-I-connect-Etsy-with-Printful" target="_blank">Printful
-                            guide on connecting with Etsy.</a></p>
-
-                    <p class="text-lg text-coolGray-500 font-medium mb-4">Keep in mind that although when using Printful
-                        you provide only digital art, your customers get a physical product. Therefore, it's best not to
-                        confuse users selling both digital art and physical products on one Etsy store. You may create
-                        two Etsy shops - one for digital downloads only, second for POD products from Printful. Etsy
-                        allows creating second (or more) shop, but you must use different e-mail address. Check <a
-                                class="text-yellow-600"
-                                href="https://help.etsy.com/hc/en-us/articles/360017604474-How-to-Open-a-Second-Shop-on-Etsy?segment=selling" target="_blank">this
-                            article</a> for details.</p>
+{#                    <p class="text-lg text-coolGray-500 font-bold mb-4 mt-5">2. Selling print on demand (POD) products#}
+{#                        with Printful</p>#}
+{#                    <p class="text-lg text-coolGray-500 font-medium mb-4">Firstly, <a#}
+{#                            class="text-yellow-600"#}
+{#                            href="https://www.printful.com/a/7815054:d049508febbd7138ec12ee45ea2adffc" target="_blank">set up your#}
+{#                        account</a>. In short, selling POD products means that you provide artwork and Printful takes#}
+{#                        care of the rest - printing, packaging, shipping and customer service. You can sell your designs#}
+{#                        on various products like t-shirts, hoodies, mugs, posters, phone cases, pillows, blankets, hats,#}
+{#                        bags, socks and many more.#}
+{#                    </p>#}
+{##}
+{#                    <p class="text-lg text-coolGray-500 font-medium mb-4">Process of preparing images for Printful is#}
+{#                        similar to the one#}
+{#                        described in the previous point. You should properly advertise your Printful shop on social#}
+{#                        media etc. in order to get customers, which might be difficult. This is where third option might#}
+{#                        be helpful.</p>#}
+{##}
+{#                    <p class="text-lg text-coolGray-500 font-bold mb-4 mt-5">3. Combine both</p>#}
+{##}
+{#                    <p class="text-lg text-coolGray-500 font-medium mb-4">When you connect your Etsy account with#}
+{#                        Printful account, each time you add a product to your Printful shop, this item is also listed on#}
+{#                        your Etsy shop. This way you get organic traffic available thanks to Etsy. <a#}
+{#                                class="text-yellow-600"#}
+{#                                href="https://help.printful.com/hc/en-us/articles/360014008560-How-do-I-connect-Etsy-with-Printful" target="_blank">Printful#}
+{#                            guide on connecting with Etsy.</a></p>#}
+{##}
+{#                    <p class="text-lg text-coolGray-500 font-medium mb-4">Keep in mind that although when using Printful#}
+{#                        you provide only digital art, your customers get a physical product. Therefore, it's best not to#}
+{#                        confuse users selling both digital art and physical products on one Etsy store. You may create#}
+{#                        two Etsy shops - one for digital downloads only, second for POD products from Printful. Etsy#}
+{#                        allows creating second (or more) shop, but you must use different e-mail address. Check <a#}
+{#                                class="text-yellow-600"#}
+{#                                href="https://help.etsy.com/hc/en-us/articles/360017604474-How-to-Open-a-Second-Shop-on-Etsy?segment=selling" target="_blank">this#}
+{#                            article</a> for details.</p>#}
                 </div>
             </div>
         </div>
