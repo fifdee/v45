@@ -17,7 +17,7 @@ from django.shortcuts import render
 from django.conf import settings
 from django.utils.timezone import now
 
-from parent.aws_lambda_generic import send_request_to_aws
+from parent.aws_lambda_generic import send_request_to_aws, aws_invoke_lambda
 from parent.models import UsageCost, UserProfile, UploadedImage, AdminSetting
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
     get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
@@ -37,6 +37,7 @@ from .utils import send_request, get_preset_form, refresh_custom_json_links, ref
 import asyncio
 from django.db import transaction, DatabaseError
 from asgiref.sync import sync_to_async
+from aiobotocore.session import get_session
 
 from .variation_properties import variation
 
@@ -202,7 +203,8 @@ async def proceed_next_from_queue(request, queue_element_id):
                                              images, [], app_cost, 'etsy_uploader', store_uploaded=False,
                                              additional_fields=additional_fields)
 
-    threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id, images, app_cost, request), daemon=True).start()
+    threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id, images, app_cost, request),
+                     daemon=True).start()
 
     return 'ok'
 
@@ -339,31 +341,7 @@ async def check_zip(request):
         if not zip_url:
             return HttpResponse('No ZIP URL provided')
 
-        client = settings.LAMBDA_CLIENT
-        function_name = 'check-zip'
-        payload = {
-            "body": {
-                "zip_url": zip_url,
-            }
-        }
-
-        start_time = time.time()
-
-        response = client.invoke(
-            FunctionName=function_name,
-            InvocationType="RequestResponse",
-            Payload=json.dumps({'body': payload})
-        )
-
-        invoke_time = time.time()
-
-        res = json.loads(json.load(response['Payload'])['body'])
-        print(res)
-
-        end_time = time.time()
-        print(f"Total Time: {end_time - start_time} seconds")
-        print(f"Invoke Time: {invoke_time - start_time} seconds")
-        print(f"Deserialization Time: {end_time - invoke_time} seconds")
+        res = await aws_invoke_lambda('check-zip', {'zip_url': zip_url})
 
         designs_detected = res['designs_detected']
         listings_to_create = res['listings_to_create']
@@ -399,31 +377,16 @@ async def check_psd(request):
     print('check_psd')
     print(request.POST)
 
-    psd_url = request.POST.get('psd')
-    if not psd_url:
-        return HttpResponse('No PSD URL provided')
-
-    client = settings.LAMBDA_CLIENT
-    function_name = 'photopea-result'
-    payload = {
-        "body": {
-            "psd_url": psd_url,
-            "image_urls": [
-                "https://fifdee-static.s3.amazonaws.com/sample.png",
-            ],
-            "initial": True
-        }
-    }
-
-    response = client.invoke(
-        FunctionName=function_name,
-        InvocationType="RequestResponse",
-        Payload=json.dumps({'body': payload})
-    )
-
     try:
-        res = json.loads(json.load(response['Payload'])['body'])
-        print(res)
+        psd_url = request.POST.get('psd')
+        if not psd_url:
+            return HttpResponse('No PSD URL provided')
+
+        res = await aws_invoke_lambda('photopea-result', {"psd_url": psd_url,
+                                                    "image_urls": [
+                                                        "https://fifdee-static.s3.amazonaws.com/sample.png",
+                                                    ],
+                                                    "initial": True})
 
         thumbnail_filename = get_filename_from_url(res['thumbnail_url'])
         image_filename = get_filename_from_url(res['mockup_url'])
@@ -441,37 +404,120 @@ async def check_psd(request):
                 print('psd_for_all active: psd_builtin')
                 psd_type = 'psd_builtin'
 
-        await UploadedImage.objects.acreate(user=request.user, image_filename=image_filename,
-                                            thumbnail_filename=thumbnail_filename, app_name='etsy_uploader',
-                                            type=psd_type, additional_json=additional_json)
+        await UploadedImage.objects.acreate(
+            user=request.user,
+            image_filename=image_filename,
+            thumbnail_filename=thumbnail_filename,
+            app_name='etsy_uploader',
+            type=psd_type,
+            additional_json=additional_json
+        )
 
-        return render(request, 'processed_psd.html',
-                      {
-                          'result_images': [
-                              {
-                                  'output_thumbnail_url': res['thumbnail_url'],
-                                  'output_image_url': res['mockup_url'],
-                                  'psd': psd_filename,
-                                  'layers': layers,
-                                  'id': f'processed-{str(uuid.uuid4())[0:8]}',
-                              }
-                          ],
-                          'is_authenticated': True,
-                          'app_name': 'etsy_uploader',
-                      })
+        return render(request, 'processed_psd.html', {
+            'result_images': [
+                {
+                    'output_thumbnail_url': res['thumbnail_url'],
+                    'output_image_url': res['mockup_url'],
+                    'psd': psd_filename,
+                    'layers': layers,
+                    'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                }
+            ],
+            'is_authenticated': True,
+            'app_name': 'etsy_uploader',
+        })
+
     except Exception as e:
         print(e)
-        return render(request, 'processed_psd.html',
-                      {
-                          'result_images': [
-                              {
-                                  'message': 'Uploaded file is not supported.',
-                                  'id': f'processed-{str(uuid.uuid4())[0:8]}',
-                              }
-                          ],
-                          'is_authenticated': True,
-                          'app_name': 'etsy_uploader',
-                      })
+        return render(request, 'processed_psd.html', {
+            'result_images': [
+                {
+                    'message': 'Uploaded file is not supported.',
+                    'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                }
+            ],
+            'is_authenticated': True,
+            'app_name': 'etsy_uploader',
+        })
+
+
+# async def check_psd(request):
+#     print('check_psd')
+#     print(request.POST)
+#
+#     psd_url = request.POST.get('psd')
+#     if not psd_url:
+#         return HttpResponse('No PSD URL provided')
+#
+#     client = settings.LAMBDA_CLIENT
+#     function_name = 'photopea-result'
+#     payload = {
+#         "body": {
+#             "psd_url": psd_url,
+#             "image_urls": [
+#                 "https://fifdee-static.s3.amazonaws.com/sample.png",
+#             ],
+#             "initial": True
+#         }
+#     }
+#
+#     response = client.invoke(
+#         FunctionName=function_name,
+#         InvocationType="RequestResponse",
+#         Payload=json.dumps({'body': payload})
+#     )
+#
+#     try:
+#         res = json.loads(json.load(response['Payload'])['body'])
+#         print(res)
+#
+#         thumbnail_filename = get_filename_from_url(res['thumbnail_url'])
+#         image_filename = get_filename_from_url(res['mockup_url'])
+#         psd_filename = image_filename.replace('.jpg', '')
+#         layers = res['layers']
+#
+#         additional_json = {
+#             'psd': psd_filename,
+#             'layers': layers,
+#         }
+#
+#         psd_type = 'psd'
+#         if await is_admin(request):
+#             if await AdminSetting.objects.aget(name='psd_for_all'):
+#                 print('psd_for_all active: psd_builtin')
+#                 psd_type = 'psd_builtin'
+#
+#         await UploadedImage.objects.acreate(user=request.user, image_filename=image_filename,
+#                                             thumbnail_filename=thumbnail_filename, app_name='etsy_uploader',
+#                                             type=psd_type, additional_json=additional_json)
+#
+#         return render(request, 'processed_psd.html',
+#                       {
+#                           'result_images': [
+#                               {
+#                                   'output_thumbnail_url': res['thumbnail_url'],
+#                                   'output_image_url': res['mockup_url'],
+#                                   'psd': psd_filename,
+#                                   'layers': layers,
+#                                   'id': f'processed-{str(uuid.uuid4())[0:8]}',
+#                               }
+#                           ],
+#                           'is_authenticated': True,
+#                           'app_name': 'etsy_uploader',
+#                       })
+#     except Exception as e:
+#         print(e)
+#         return render(request, 'processed_psd.html',
+#                       {
+#                           'result_images': [
+#                               {
+#                                   'message': 'Uploaded file is not supported.',
+#                                   'id': f'processed-{str(uuid.uuid4())[0:8]}',
+#                               }
+#                           ],
+#                           'is_authenticated': True,
+#                           'app_name': 'etsy_uploader',
+#                       })
 
 
 async def perform_action(request):

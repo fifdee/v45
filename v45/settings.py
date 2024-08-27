@@ -279,6 +279,7 @@ S3_CLIENT = SESSION.client('s3')
 S3_CLIENT_ACCELERATED = SESSION.client('s3', config=boto3.session.Config(s3={'use_accelerate_endpoint': True}))
 
 LAMBDA_CLIENT = SESSION.client('lambda', region_name='us-east-1')
+AWS_REGION_NAME = 'us-east-1'
 AWS_DEFAULT_ACL = None
 AWS_STORAGE_BUCKET_NAME = 'v45'
 AWS_STORAGE_TEMP_BUCKET_NAME = 'image-processing-stuff'
