@@ -212,6 +212,7 @@ class EtsyPreviewImage(models.Model):
     watermark = models.BooleanField(default=True)
     watermark_text = models.CharField(max_length=30, default='preview')
     shop_icon = models.CharField(max_length=30, choices=ShopIconOptions, default='none')
+    vertical_alignment = models.CharField(max_length=30, default='center', choices=[('top', 'top'), ('center', 'center'), ('bottom', 'bottom')])
     line_1_text = models.CharField(max_length=80, blank=True, null=True)
     line_1_font_name = models.CharField(max_length=30, choices=Fonts, default='default')
     line_2_text = models.CharField(max_length=80, blank=True, null=True)

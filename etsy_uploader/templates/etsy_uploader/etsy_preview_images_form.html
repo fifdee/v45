@@ -531,6 +531,18 @@
 
                 <div class="mt-1">
                     <div class="flex flex-wrap place-items-center w-full">
+                        {{ preview_form.vertical_alignment.label_tag }}
+                        <span>
+                            {{ preview_form.vertical_alignment|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                        </span>
+                    </div>
+                    <div>
+                        <div class="text-red-600">{{ preview_form.vertical_alignment.errors }}</div>
+                    </div>
+                </div>
+
+                <div class="mt-1">
+                    <div class="flex flex-wrap place-items-center w-full">
                         {{ preview_form.line_1_text.label_tag }}
                         <span>
                             {{ preview_form.line_1_text|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
