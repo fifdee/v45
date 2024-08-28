@@ -3,8 +3,8 @@ variation = {
         {
             'property_name': 'Primary color',
             'property_id': 200,
-            'value_ids': "1,2,5,4,6,7,9,10,11,3872138",
-            'values': "Black,Blue,Gray,Green,Orange,Pink,Red,White,Yellow,Sky blue",
+            'value_ids': "1,2,5,4,6,7,9,10,11,3872138,1213,3,3172138,3272138,3372138",
+            'values': "Black,Blue,Gray,Green,Orange,Pink,Red,White,Yellow,Sky blue,Beige,Brown,Charcoal,French navy,Heather grey",
             # 'value_ids': "1213,1,2,1216,3,1219,1218,1214,5,4,6,7,8,1220,9,1217,1215,10,11",
             # 'values': "Beige,Black,Blue,Bronze,Brown,Clear,Copper,Gold,Gray,Green,Orange,Pink,Purple,Rainbow,Red,Rose gold,Silver,White,Yellow",
         },
