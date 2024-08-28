@@ -73,6 +73,10 @@ class ImageGeneratorOptions(models.Model):
     aspect_ratio = models.CharField(max_length=100, choices=[('square', 'square'), ('portrait', 'portrait'), ('landscape', 'landscape')], default='square')
     remove_background = models.BooleanField(default=False)
     cut_edges = models.BooleanField(default=True)
+    number_results = models.CharField(max_length=100, default='1', choices=[('1', '1'), ('2', '2'), ('3', '3'),
+                                                                            ('4', '4'), ('5', '5'), ('6', '6'),
+                                                                            ])
+
     style = models.CharField(max_length=100, choices=OPTIONS_STYLE, default='cartoon')  # legacy, was used for freepik generator
     color = models.CharField(max_length=100, choices=OPTIONS_COLOR, default='pastel')  # legacy, was used for freepik generator
     lightning = models.CharField(max_length=100, choices=OPTIONS_LIGHTNING, default='studio')  # legacy, was used for freepik generator

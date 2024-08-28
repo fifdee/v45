@@ -2,7 +2,10 @@
 {% load static %}
 
 <div>
-    <form class="" id="options-inner" hx-post="{% url 'image_generator:htmx_options_form' %}" hx-target="#options">
+    <form class="" id="options-inner" hx-post="{% url 'image_generator:htmx_options_form' %}"
+          hx-target="#options"
+          {% if is_authenticated %}hx-swap="none"{% endif %}
+    >
         {{ options_form.non_field_errors }}
 
         <div class="mt-1">
@@ -20,6 +23,15 @@
 
         <div class="mt-1 flex flex-wrap place-items-center">
             <div class="">
+                {{ options_form.number_results.label_tag }}
+            </div>
+            <div class="px-3">
+                {{ options_form.number_results|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" }}
+            </div>
+        </div>
+
+        <div class="mt-1 flex flex-wrap place-items-center">
+            <div class="">
                 {{ options_form.remove_background.label_tag }}
             </div>
             <div class="px-3">
@@ -27,31 +39,36 @@
             </div>
         </div>
 
-        {% if options_form.remove_background.value == True %}
-            <div class="mt-1 flex flex-wrap place-items-center">
-                <div class="">
-                    {{ options_form.cut_edges.label_tag }}
-                </div>
-                <div class="px-3">
-                    {{ options_form.cut_edges }}
-                </div>
+        <div class="mt-1 flex flex-wrap place-items-center">
+            <div class="">
+                {{ options_form.cut_edges.label_tag }}
             </div>
-        {% endif %}
-
-        <button id="generate-image-button"
-                onclick="submit_new_form_htmx_prompt('{% url 'image_generator:perform_action' %}');collapseInfo();"
-                class="mt-2 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
-                >Generate image
-        </button>
+            <div class="px-3">
+                {{ options_form.cut_edges }}
+            </div>
+        </div>
     </form>
+    <button id="generate-image-button"
+            onclick="submit_new_form_htmx_prompt('{% url 'image_generator:perform_action' %}');collapseInfo();"
+            class="mt-2 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
+    >Generate image
+    </button>
 </div>
 
 <script>
+    document.getElementById("id_prompt").addEventListener("change", function () {
+        htmx.trigger("#options-inner", "submit");
+    });
+
     document.getElementById("id_aspect_ratio").addEventListener("change", function () {
         htmx.trigger("#options-inner", "submit");
     });
 
     document.getElementById("id_remove_background").addEventListener("change", function () {
+        htmx.trigger("#options-inner", "submit");
+    });
+
+    document.getElementById("id_number_results").addEventListener("change", function () {
         htmx.trigger("#options-inner", "submit");
     });
 
@@ -87,45 +104,7 @@
         const uniqueIdentifier = await generateUniqueIdentifier();
         uuidInput.setAttribute('value', uniqueIdentifier);
 
-        const promptInput = document.createElement('input');
-        promptInput.setAttribute('type', 'hidden');
-        promptInput.setAttribute('name', 'prompt');
-        promptInput.setAttribute('value', document.getElementById('id_prompt').value);
-
-        const removeBackgroundInput = document.createElement('input');
-        removeBackgroundInput.setAttribute('type', 'hidden');
-        const bgrem = document.getElementById('id_remove_background');
-        // if bgrem has checked attribute, set value to true, else set to false
-        if (bgrem.hasAttribute('checked')) {
-            removeBackgroundInput.setAttribute('value', 'true');
-        } else {
-            removeBackgroundInput.setAttribute('value', 'false');
-        }
-
-        const cutEdgesInput = document.createElement('input');
-        cutEdgesInput.setAttribute('type', 'hidden');
-        const cutEdges = document.getElementById('id_cut_edges');
-        if (cutEdges) {
-            // if cutEdges has checked attribute, set value to true, else set to false
-            if (cutEdges.hasAttribute('checked')) {
-                cutEdgesInput.setAttribute('value', 'true');
-            } else {
-                cutEdgesInput.setAttribute('value', 'false');
-            }
-        } else {
-            cutEdgesInput.setAttribute('value', 'false');
-        }
-
-        const aspectRatioInput = document.createElement('input');
-        aspectRatioInput.setAttribute('type', 'hidden');
-        aspectRatioInput.setAttribute('name', 'aspect_ratio');
-        aspectRatioInput.setAttribute('value', document.getElementById('id_aspect_ratio').value);
-
-        promptForm.appendChild(aspectRatioInput);
-        promptForm.appendChild(cutEdgesInput);
-        promptForm.appendChild(removeBackgroundInput);
         promptForm.appendChild(uuidInput);
-        promptForm.appendChild(promptInput);
 
         htmx.trigger(promptForm, 'submit');
     }

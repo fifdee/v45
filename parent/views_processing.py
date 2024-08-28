@@ -18,6 +18,7 @@ import tracemalloc
 
 from storages.backends.s3 import S3File
 
+from image_generator.models import ImageGeneratorOptions
 from parent.aws_lambda_generic import upload_base64
 from parent.forms import ImageAsUrlCheck
 from parent.models import UsageCost, UploadedImage, TimeTaken
@@ -30,14 +31,15 @@ from parent.views import is_authenticated, change_credits_of_uuid, get_current_c
 
 
 async def perform_action_generic(request, app_name, aws_lambda_or_runpod_function, app_model_options, store_uploaded,
-                                 additional_fields=None):
+                                 additional_fields=None, app_cost=None):
     try:
         if request.method == 'POST':
             gc.collect()
             print_memory_allocation('perform action beginning')
 
-            usage_cost = await UsageCost.objects.aget(name=app_name)
-            app_cost = usage_cost.cost
+            if not app_cost:
+                usage_cost = await UsageCost.objects.aget(name=app_name)
+                app_cost = usage_cost.cost
 
             images = await get_images_list_from_post_request(request)
             print(f'images len: {len(images)}')
@@ -246,6 +248,11 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         print('result:', processed)
 
         if not body.get('output_image_urls_only'):
+            if processed.get('prompt', None):
+                gen_options = await ImageGeneratorOptions.objects.aget(user=request.user)
+                gen_options.prompt = processed.get('prompt')
+                await gen_options.asave()
+
             return render(request, 'processed_image.html',
                           {
                               'result_images': [
