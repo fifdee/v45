@@ -199,4 +199,4 @@ async def htmx_remove_pinterest(request):
         current_bound_token = await PinterestToken.objects.aget(user_profile=user_profile)
         await current_bound_token.adelete()
 
-        return render(request, "pinterest/pinterest_token_reload.html")
+        return render(request, "reload_profile.html")
