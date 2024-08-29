@@ -19,10 +19,16 @@
                                     hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                                     onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');
                                     set_url('user-profile')">Connect your Etsy shop and get 250 free credits</h3>
+                            {% else %}
+                                {% if is_admin %}
+                                    <div class="text-center" hx-post="{% url 'pinterest:pinterest_app_content' %}"
+                                         hx-trigger="load"></div>
+                                {% endif %}
                             {% endif %}
 
                             <div id="available-credits-pack-container">
-                                <div hx-post="{% url 'parent:get_available_credits_pack' %}" hx-trigger="load" hx-target="#available-credits-pack-container"></div>
+                                <div hx-post="{% url 'parent:get_available_credits_pack' %}" hx-trigger="load"
+                                     hx-target="#available-credits-pack-container"></div>
                             </div>
 
                             <div class="flex flex-wrap justify-center">
@@ -48,7 +54,8 @@
                             </div>
                         </div>
 
-                        <div class="mt-5 text-xl text-coolGray-500 text-center font-medium">Pay as you go. No subscription. Credits do
+                        <div class="mt-5 text-xl text-coolGray-500 text-center font-medium">Pay as you go. No
+                            subscription. Credits do
                             not expire.
                         </div>
 

@@ -36,6 +36,7 @@
         <option value="$MODULE_DIR$/image_crop/templates" />
         <option value="$MODULE_DIR$/etsy_full_automation/templates" />
         <option value="$MODULE_DIR$/etsy_shop_name_generator/templates" />
+        <option value="$MODULE_DIR$/pinterest/templates" />
       </list>
     </option>
   </component>

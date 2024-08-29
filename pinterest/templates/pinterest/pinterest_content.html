@@ -1,0 +1,22 @@
+{% load extras %}
+
+<div class="text-md md:text-lg font-medium p-2">You are connected to your Pinterest account! Each time listing generated
+    with Listing Creator is published, a corresponding Pin will be created, pointing to your Etsy listing.
+</div>
+<div id="outer-remove-pinterest" class="inline-block">
+    <form id="inner-remove-pinterest" onclick="removePinterest();"
+          hx-post="{% url 'pinterest:htmx_remove_pinterest' %}" hx-target="#outer-remove-pinterest"
+          class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer text-xs">
+        Remove connection
+    </form>
+</div>
+
+<script>
+    function removePinterest() {
+        if (!confirm("Are you sure you want to remove Pinterest connection?")) {
+            return;
+        }
+
+        htmx.trigger("#inner-remove-pinterest", "submit")
+    }
+</script>

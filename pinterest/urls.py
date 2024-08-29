@@ -1,0 +1,12 @@
+from django.urls import path
+
+from pinterest.views import pinterest_sends_code, request_token_with_code, pinterest_content, htmx_remove_pinterest
+
+app_name = 'pinterest'
+
+urlpatterns = [
+    path('auth', pinterest_sends_code, name='pinterest_sends_code'),
+    path('request-token/', request_token_with_code, name='request_token'),
+    path('app-content/', pinterest_content, name='pinterest_app_content'),
+    path('remove-pinterest/', htmx_remove_pinterest, name='htmx_remove_pinterest'),
+]

@@ -56,6 +56,9 @@ ETSY_CLIENT_SECRET = env('ETSY_CLIENT_SECRET')
 ETSY_REDIRECT_URI = env('ETSY_REDIRECT_URI')
 OPENAI_API_KEY = env('OPENAI_API_KEY')
 FREEPIKGEN_API_KEY = env('FREEPIKGEN_API_KEY')
+PINTEREST_CLIENT_ID = env('PINTEREST_CLIENT_ID')
+PINTEREST_CLIENT_SECRET = env('PINTEREST_CLIENT_SECRET')
+PINTEREST_REDIRECT_URI = env('PINTEREST_REDIRECT_URI')
 
 if not DEBUG:
     sentry_sdk.init(
@@ -120,6 +123,7 @@ INSTALLED_APPS = [
     'etsy_full_automation.apps.EtsyFullAutomationConfig',
     'logo.apps.LogoConfig',
     'etsy_shop_name_generator.apps.EtsyShopNameGeneratorConfig',
+    'pinterest.apps.PinterestConfig',
 
     'allauth',
     'allauth.account',
