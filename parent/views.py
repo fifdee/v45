@@ -15,7 +15,7 @@ from django.shortcuts import render, redirect
 from django.template import TemplateDoesNotExist
 from django.forms import ModelForm
 
-from etsy_uploader.models import PaidStorageFile, EtsyToken
+from etsy_uploader.models import PaidStorageFile, EtsyToken, EtsyPreviewImage
 from parent.aws_lambda_generic import send_request_to_aws
 from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken, Redirection
@@ -268,11 +268,24 @@ def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
                 image_url = generate_private_s3_url(image.image_filename, persistent=False)
                 thumbnail_url = generate_private_s3_url(image.thumbnail_filename, persistent=False)
 
+                print('app_name', app_name)
+                print('type', type)
+
                 input_image_urls = {"input_image_urls": [image_url, thumbnail_url], "retries": 1}
                 resp = async_to_sync(verify_urls)(input_image_urls)
                 if 'error' in resp:
-                    image.delete()
-                    return
+                    image_url = generate_private_s3_url(image.image_filename, persistent=True)
+                    thumbnail_url = generate_private_s3_url(image.thumbnail_filename, persistent=True)
+                    input_image_urls = {"input_image_urls": [image_url, thumbnail_url], "retries": 1}
+                    resp = async_to_sync(verify_urls)(input_image_urls)
+
+                    if 'error' in resp:
+                        print('deleting image', image.image_filename, image_url, image.additional_json)
+                        image.delete()
+                        return
+                    else:
+                        print('image from persistent storage, skipping deletion')
+                        return
 
             output.append({'image_url': image_url,
                            'thumbnail_url': thumbnail_url,
