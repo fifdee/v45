@@ -88,8 +88,7 @@ class AddPinQueueElement(APIView):
 
     def post(self, request, *args, **kwargs):
         try:
-
-            data = request.data.get('queue_element_id', None)
+            data = request.data
             print(f'received data for social media post: {data}')
 
             user = User.objects.get(id=int(data['user_id']))
