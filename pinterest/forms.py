@@ -9,4 +9,6 @@ class PinterestBoardsForm(forms.Form):
         choices = [(board['id'], board['name']) for board in
                    kwargs['initial']['boards']]
         self.fields['board_title'] = forms.ChoiceField(choices=sorted(choices))
-        self.initial['board_title'] = kwargs['initial']['chosen']
+
+        if kwargs['initial']['chosen']:
+            self.initial['board_title'] = kwargs['initial']['chosen']['id']

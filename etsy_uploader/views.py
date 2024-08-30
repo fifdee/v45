@@ -131,8 +131,9 @@ async def proceed_next_from_queue(request, queue_element_id):
 
     pinterest_integrated = False
     pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
-    if pinterest_token.access_token:
-        pinterest_integrated = True
+    if pinterest_token:
+        if pinterest_token.access_token:
+            pinterest_integrated = True
 
     additional_fields = {
         "access_token": user_token.access_token,
@@ -473,8 +474,9 @@ async def perform_action(request):
 
     pinterest_integrated = False
     pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
-    if pinterest_token.access_token:
-        pinterest_integrated = True
+    if pinterest_token:
+        if pinterest_token.access_token:
+            pinterest_integrated = True
 
     additional_fields = {
         "access_token": user_token.access_token,
@@ -1365,6 +1367,21 @@ async def request_token_with_code(request):
                         return HttpResponse('Error connecting to Etsy. Please try again.')
 
         return render(request, "etsy_uploader/etsy_successful_connection.html")
+
+
+async def is_listing_active(listing_id, user):
+    user_profile = await get_user_profile(user)
+    etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+    await refresh_token_if_old(etsy_token)
+    etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+    response = await send_request({}, f'https://openapi.etsy.com/v3/application/listings/{listing_id}', etsy_token)
+
+    try:
+        active = response['state'] == 'active'
+        return active
+
+    except KeyError:
+        return False
 
 
 async def set_images_from_server_chosen_option(request):

@@ -228,6 +228,7 @@ async def get_boards(pinterest_token):
             pinterest_token.chosen_board = boards[0]
 
         if pinterest_token.chosen_board not in boards:
+            print('chosen board not in boards, setting first board as chosen')
             pinterest_token.chosen_board = boards[0]
 
         await pinterest_token.asave()
@@ -235,6 +236,27 @@ async def get_boards(pinterest_token):
         return {'boards': boards, 'chosen_board': pinterest_token.chosen_board}
     except KeyError:
         return {'error': f'Error getting pinterest boards. {response["message"]}'}
+
+
+async def create_pin(pinterest_queue_element):
+    user = pinterest_queue_element.user
+    user_profile = await get_user_profile(user)
+    pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
+
+    data = {
+        "link": pinterest_queue_element.listing_link,
+        "title": pinterest_queue_element.title,
+        "description": pinterest_queue_element.description,
+        "dominant_color": pinterest_queue_element.dominant_color,
+        "board_id": pinterest_token.chosen_board['id'],
+        "media_source":
+            {
+                "source_type": "image_url",
+                "url": pinterest_queue_element.preview_image,
+            },
+    }
+    response = await send_request(data, f'https://api.pinterest.com/v5/boards', pinterest_token)
+    return response
 
 
 async def create_default_board(pinterest_token):
@@ -258,8 +280,11 @@ async def htmx_select_board(request):
         })
 
         if boards_form.is_valid():
-            token.chosen_board = boards_form.cleaned_data['board_title']
+            board_id = boards_form.cleaned_data['board_title']
+            token.chosen_board = [board for board in token.boards if board['id'] == board_id][0]
             await token.asave()
+        else:
+            print('select board form invalid')
 
         return render(request, 'pinterest/pinterest_board.html',
                       {'boards_form': boards_form})

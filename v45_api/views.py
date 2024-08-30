@@ -1,7 +1,9 @@
 import time
+from datetime import timedelta
 
 from asgiref.sync import async_to_sync
 from django.db.models import Sum
+from django.utils.timezone import now
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
@@ -9,9 +11,11 @@ from rest_framework_api_key.permissions import HasAPIKey
 from rest_framework import authentication, status
 from rest_framework.views import APIView
 
-from etsy_uploader.views import proceed_with_queue
-from parent.models import CreditsPack, UserProfile, UploadedImage
+from etsy_uploader.views import proceed_with_queue, is_listing_active
+from parent.models import CreditsPack, UserProfile, UploadedImage, User
 from etsy_uploader.models import PaidStorageFile, EtsyToken, BulkUploadQueueElement
+from pinterest.models import PinterestQueueElement, PinterestToken
+from pinterest.views import create_pin
 from .serializers import CreditsPackSerializer, PaidStorageFileSerializer, UploadedImageSerializer
 from .verify_email import _verify_email
 
@@ -88,7 +92,52 @@ class AddPinQueueElement(APIView):
             data = request.data.get('queue_element_id', None)
             print(f'received data for social media post: {data}')
 
-            ...
+            user = User.objects.get(id=int(data['user_id']))
+            user_profile = UserProfile.objects.get(user=user)
+
+            PinterestQueueElement.objects.create(
+                user=user,
+                listing_link=data['listing_link'],
+                listing_id=data['listing_id'],
+                title=data['short_title'],
+                description='Listed on Etsy with https://v45.org' + '\n' + data['short_description'] + '\n\n' + data['hashtags'],
+                board_id=PinterestToken.objects.get(user_profile=user_profile).chosen_board['id'],
+                preview_image=data['preview_image'],  # url
+            )
+
+            return Response(data={"result": f"saved social media post data"}, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            print(f"Error saving social media post data: {e}")
+            return Response(data={"error": f"Error saving social media post data {e}"}, status=status.HTTP_200_OK)
+
+
+class PublishPinsFromQueue(APIView):
+    permission_classes = [HasAPIKey]
+
+    def post(self, request, *args, **kwargs):
+        try:
+            # get all PinterestQueueElement objects
+            queue_elements = PinterestQueueElement.objects.all()
+            for queue_element in queue_elements:
+                if queue_element.added_time < now() - timedelta(days=1):
+                    print(f'removed old queue pin element')
+                    queue_element.delete()
+                    continue
+
+                listing_live = False
+                if async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user):
+                    listing_live = True
+
+                if listing_live:
+                    # publish pin to Pinterest
+                    res = async_to_sync(create_pin(queue_element))
+                    if not res.get('id', None):
+                        print(f'error publishing pin: {res}')
+                    else:
+                        print(f'published pin: {queue_element.listing_link}')
+
+                    queue_element.delete()
 
             return Response(data={"result": f"saved social media post data"}, status=status.HTTP_200_OK)
 

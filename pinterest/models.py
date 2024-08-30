@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.timezone import now
 
 from parent.models import UserProfile, User
 
@@ -30,3 +31,4 @@ class PinterestQueueElement(models.Model):
     dominant_color = models.CharField(max_length=7, blank=True, null=True)
     board_id = models.CharField(max_length=256)
     preview_image = models.CharField(max_length=1024)  # url
+    added_time = models.DateTimeField(auto_now_add=True)
