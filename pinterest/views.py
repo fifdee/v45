@@ -303,6 +303,6 @@ async def send_request(data, endpoint, token, method='GET', content_type='applic
                 server_response = await resp.json()
                 return server_response
         elif method == 'POST':
-            async with session.post(endpoint, headers=headers, data=data) as resp:
+            async with session.post(endpoint, headers=headers, json=data) as resp:
                 server_response = await resp.json()
                 return server_response
