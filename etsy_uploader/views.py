@@ -130,7 +130,10 @@ async def proceed_next_from_queue(request, queue_element_id):
     paid_storage = (await EtsyUploaderOptions.objects.aget(user=request.user)).paid_storage
 
     pinterest_integrated = False
-    pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
+    try:
+        pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
+    except PinterestToken.DoesNotExist:
+        pinterest_token = None
     if pinterest_token:
         if pinterest_token.access_token:
             pinterest_integrated = True
@@ -473,7 +476,11 @@ async def perform_action(request):
     paid_storage = (await EtsyUploaderOptions.objects.aget(user=request.user)).paid_storage
 
     pinterest_integrated = False
-    pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
+    try:
+        pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
+    except PinterestToken.DoesNotExist:
+        pinterest_token = None
+
     if pinterest_token:
         if pinterest_token.access_token:
             pinterest_integrated = True
