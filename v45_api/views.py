@@ -134,7 +134,7 @@ class PublishPinsFromQueue(APIView):
 
                 if listing_live:
                     # publish pin to Pinterest
-                    res = async_to_sync(create_pin(queue_element))
+                    res = async_to_sync(create_pin)(queue_element)
                     if not res.get('id', None):
                         print(f'error publishing pin: {res}')
                     else:
@@ -142,11 +142,11 @@ class PublishPinsFromQueue(APIView):
 
                     queue_element.delete()
 
-            return Response(data={"result": f"saved social media post data"}, status=status.HTTP_200_OK)
+            return Response(data={"result": f"checked pins queue"}, status=status.HTTP_200_OK)
 
         except Exception as e:
-            print(f"Error saving social media post data: {e}")
-            return Response(data={"error": f"Error saving social media post data {e}"}, status=status.HTTP_200_OK)
+            print(f"Error checking pins queue: {e}")
+            return Response(data={"error": f"Error checking pins queue {e}"}, status=status.HTTP_200_OK)
 
 
 class PaidStorageFileViewSet(ModelViewSet):
