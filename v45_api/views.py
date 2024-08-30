@@ -79,6 +79,24 @@ class RemoveQueueElement(APIView):
             return Response(data={"error": f"Error removing queue element: {e}"}, status=status.HTTP_200_OK)
 
 
+class AddPinQueueElement(APIView):
+    permission_classes = [HasAPIKey]
+
+    def post(self, request, *args, **kwargs):
+        try:
+
+            data = request.data.get('queue_element_id', None)
+            print(f'received data for social media post: {data}')
+
+            ...
+
+            return Response(data={"result": f"saved social media post data"}, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            print(f"Error saving social media post data: {e}")
+            return Response(data={"error": f"Error saving social media post data {e}"}, status=status.HTTP_200_OK)
+
+
 class PaidStorageFileViewSet(ModelViewSet):
     queryset = PaidStorageFile.objects.all()
     serializer_class = PaidStorageFileSerializer

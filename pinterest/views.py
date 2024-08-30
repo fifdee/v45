@@ -12,6 +12,7 @@ from django.utils.timezone import now
 
 from parent.models import UserProfile
 from parent.views import get_user_profile, is_authenticated, is_admin
+from pinterest.forms import PinterestBoardsForm
 from pinterest.models import PinterestToken
 
 
@@ -29,10 +30,20 @@ async def pinterest_content(request):
                     if 'error' in res:
                         return HttpResponse(res['error'])
 
+                    pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
+                    boards_res = await get_boards(pinterest_token)
+                    if 'error' in boards_res:
+                        return HttpResponse(boards_res['error'])
+
+                    boards_form = await sync_to_async(PinterestBoardsForm)(
+                        initial={'boards': boards_res['boards'],
+                                 'chosen': boards_res['chosen_board']})
+
                     return render(request, "pinterest/pinterest_content.html",
                                   context={
-                                           "is_authenticated": True,
-                                           "is_admin": await is_admin(request),
+                                      "boards_form": boards_form,
+                                      "is_authenticated": True,
+                                      "is_admin": await is_admin(request),
                                   })
 
             except PinterestToken.DoesNotExist:
@@ -44,7 +55,7 @@ async def pinterest_content(request):
 # Create your views here.
 async def auth_get_code(request):
     if request.method == "POST":
-        scope = 'boards:write,pins:write'
+        scope = 'boards:read,boards:write,pins:read,pins:write'
         user_profile = await get_user_profile(request.user)
         state = f'{user_profile.id}_upr_{uuid.uuid4()}'
 
@@ -185,7 +196,7 @@ async def refresh_token_if_old(pinterest_token):
                         error_description = ''
                     return {'error': f'The app cannot get access to your Pinterest account. '
                                      f'This could happen if you changed your Pinterest password or e-mail address recently. '
-                                     f'Click the button above to remove connection connect it once again. '                                     
+                                     f'Click the button above to remove connection connect it once again. '
                                      f'{error_description}'}
     return {}
 
@@ -200,3 +211,74 @@ async def htmx_remove_pinterest(request):
         await current_bound_token.adelete()
 
         return render(request, "reload_profile.html")
+
+
+async def get_boards(pinterest_token):
+    response = await send_request({}, f'https://api.pinterest.com/v5/boards?privacy=PUBLIC', pinterest_token)
+    try:
+        boards = response['items']
+        if not boards:
+            default_board = await create_default_board(pinterest_token)
+            if not 'id' in default_board:
+                return {'error': 'Error creating default board.'}
+            boards = [default_board]
+
+        pinterest_token.boards = boards
+        if not pinterest_token.chosen_board and boards:
+            pinterest_token.chosen_board = boards[0]
+
+        if pinterest_token.chosen_board not in boards:
+            pinterest_token.chosen_board = boards[0]
+
+        await pinterest_token.asave()
+
+        return {'boards': boards, 'chosen_board': pinterest_token.chosen_board}
+    except KeyError:
+        return {'error': f'Error getting pinterest boards. {response["message"]}'}
+
+
+async def create_default_board(pinterest_token):
+    data = {
+        "name": "default",
+        "privacy": "PUBLIC"
+    }
+    response = await send_request(data, f'https://api.pinterest.com/v5/boards', pinterest_token)
+    return response
+
+
+async def htmx_select_board(request):
+    if request.method == 'POST':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+        token = await PinterestToken.objects.aget(user_profile=user_profile)
+        boards_form = await sync_to_async(PinterestBoardsForm)(request.POST, initial={
+            'chosen': None, 'boards': token.boards
+        })
+
+        if boards_form.is_valid():
+            token.chosen_board = boards_form.cleaned_data['board_title']
+            await token.asave()
+
+        return render(request, 'pinterest/pinterest_board.html',
+                      {'boards_form': boards_form})
+
+
+async def send_request(data, endpoint, token, method='GET', content_type='application/json',
+                       files=None):
+    headers = {
+        'Content-Type': content_type,
+        'Accept': 'application/json',
+        'Authorization': f'Bearer {token.access_token}'
+    }
+
+    async with aiohttp.ClientSession() as session:
+        if method == 'GET':
+            async with session.get(endpoint, headers=headers) as resp:
+                server_response = await resp.json()
+                return server_response
+        elif method == 'POST':
+            async with session.post(endpoint, headers=headers, data=data, files=files) as resp:
+                server_response = await resp.json()
+                return server_response

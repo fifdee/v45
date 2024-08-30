@@ -25,6 +25,7 @@ from parent.views import get_user_profile, specific_page, is_authenticated, \
     set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic, is_admin, \
     get_current_credits_of_user
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
+from pinterest.models import PinterestToken
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check, \
     etsy_uploader_get_tags_v2_aws, etsy_uploader_get_description_aws
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
@@ -128,6 +129,11 @@ async def proceed_next_from_queue(request, queue_element_id):
     user_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_name=queue_element.shop_name)
     paid_storage = (await EtsyUploaderOptions.objects.aget(user=request.user)).paid_storage
 
+    pinterest_integrated = False
+    pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
+    if pinterest_token.access_token:
+        pinterest_integrated = True
+
     additional_fields = {
         "access_token": user_token.access_token,
         "shop_id": user_token.shop_id,
@@ -139,6 +145,7 @@ async def proceed_next_from_queue(request, queue_element_id):
         "paid_storage": paid_storage,
         "user_id": request.user.id,
         "is_admin": await is_admin(request),
+        "pinterest_integrated": pinterest_integrated,
     }
 
     psd_mockups = []
@@ -383,10 +390,10 @@ async def check_psd(request):
             return HttpResponse('No PSD URL provided')
 
         res = await aws_invoke_lambda('photopea-result', {"psd_url": psd_url,
-                                                    "image_urls": [
-                                                        "https://fifdee-static.s3.amazonaws.com/sample.png",
-                                                    ],
-                                                    "initial": True})
+                                                          "image_urls": [
+                                                              "https://fifdee-static.s3.amazonaws.com/sample.png",
+                                                          ],
+                                                          "initial": True})
 
         thumbnail_filename = get_filename_from_url(res['thumbnail_url'])
         image_filename = get_filename_from_url(res['mockup_url'])
@@ -441,85 +448,6 @@ async def check_psd(request):
         })
 
 
-# async def check_psd(request):
-#     print('check_psd')
-#     print(request.POST)
-#
-#     psd_url = request.POST.get('psd')
-#     if not psd_url:
-#         return HttpResponse('No PSD URL provided')
-#
-#     client = settings.LAMBDA_CLIENT
-#     function_name = 'photopea-result'
-#     payload = {
-#         "body": {
-#             "psd_url": psd_url,
-#             "image_urls": [
-#                 "https://fifdee-static.s3.amazonaws.com/sample.png",
-#             ],
-#             "initial": True
-#         }
-#     }
-#
-#     response = client.invoke(
-#         FunctionName=function_name,
-#         InvocationType="RequestResponse",
-#         Payload=json.dumps({'body': payload})
-#     )
-#
-#     try:
-#         res = json.loads(json.load(response['Payload'])['body'])
-#         print(res)
-#
-#         thumbnail_filename = get_filename_from_url(res['thumbnail_url'])
-#         image_filename = get_filename_from_url(res['mockup_url'])
-#         psd_filename = image_filename.replace('.jpg', '')
-#         layers = res['layers']
-#
-#         additional_json = {
-#             'psd': psd_filename,
-#             'layers': layers,
-#         }
-#
-#         psd_type = 'psd'
-#         if await is_admin(request):
-#             if await AdminSetting.objects.aget(name='psd_for_all'):
-#                 print('psd_for_all active: psd_builtin')
-#                 psd_type = 'psd_builtin'
-#
-#         await UploadedImage.objects.acreate(user=request.user, image_filename=image_filename,
-#                                             thumbnail_filename=thumbnail_filename, app_name='etsy_uploader',
-#                                             type=psd_type, additional_json=additional_json)
-#
-#         return render(request, 'processed_psd.html',
-#                       {
-#                           'result_images': [
-#                               {
-#                                   'output_thumbnail_url': res['thumbnail_url'],
-#                                   'output_image_url': res['mockup_url'],
-#                                   'psd': psd_filename,
-#                                   'layers': layers,
-#                                   'id': f'processed-{str(uuid.uuid4())[0:8]}',
-#                               }
-#                           ],
-#                           'is_authenticated': True,
-#                           'app_name': 'etsy_uploader',
-#                       })
-#     except Exception as e:
-#         print(e)
-#         return render(request, 'processed_psd.html',
-#                       {
-#                           'result_images': [
-#                               {
-#                                   'message': 'Uploaded file is not supported.',
-#                                   'id': f'processed-{str(uuid.uuid4())[0:8]}',
-#                               }
-#                           ],
-#                           'is_authenticated': True,
-#                           'app_name': 'etsy_uploader',
-#                       })
-
-
 async def perform_action(request):
     if not await is_authenticated(request):
         return HttpResponse("You must be logged in.")
@@ -543,6 +471,11 @@ async def perform_action(request):
 
     paid_storage = (await EtsyUploaderOptions.objects.aget(user=request.user)).paid_storage
 
+    pinterest_integrated = False
+    pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
+    if pinterest_token.access_token:
+        pinterest_integrated = True
+
     additional_fields = {
         "access_token": user_token.access_token,
         "shop_id": user_token.shop_id,
@@ -553,6 +486,7 @@ async def perform_action(request):
         "paid_storage": paid_storage,
         "user_id": request.user.id,
         "is_admin": await is_admin(request),
+        "pinterest_integrated": pinterest_integrated,
     }
 
     psd_mockups = []

@@ -1,6 +1,6 @@
 from django.db import models
 
-from parent.models import UserProfile
+from parent.models import UserProfile, User
 
 
 # Create your models here.
@@ -14,6 +14,19 @@ class PinterestToken(models.Model):
     token_age = models.DateTimeField(auto_now_add=True)
     state = models.CharField(max_length=1024, blank=True, null=True)
     code = models.CharField(max_length=1024, blank=True, null=True)
+    boards = models.JSONField(default=dict)
+    chosen_board = models.JSONField(default=dict)
 
     def __str__(self):
         return f'{self.user_profile.user.username} - Pinterest Token'
+
+
+class PinterestQueueElement(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    listing_link = models.CharField(max_length=1024)
+    listing_id = models.CharField(max_length=100)
+    title = models.CharField(max_length=100)
+    description = models.CharField(max_length=800, blank=True, null=True)
+    dominant_color = models.CharField(max_length=7, blank=True, null=True)
+    board_id = models.CharField(max_length=256)
+    preview_image = models.CharField(max_length=1024)  # url
