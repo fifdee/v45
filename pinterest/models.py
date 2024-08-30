@@ -30,5 +30,5 @@ class PinterestQueueElement(models.Model):
     description = models.CharField(max_length=800, blank=True, null=True)
     dominant_color = models.CharField(max_length=7, blank=True, null=True)
     board_id = models.CharField(max_length=256)
-    preview_image = models.CharField(max_length=1024)  # url
+    preview_image = models.CharField(max_length=2048)  # url
     added_time = models.DateTimeField(auto_now_add=True)

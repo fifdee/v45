@@ -94,12 +94,15 @@ class AddPinQueueElement(APIView):
             user = User.objects.get(id=int(data['user_id']))
             user_profile = UserProfile.objects.get(user=user)
 
+            description = 'Listed on Etsy with https://v45.org' + '\n' + data['short_description'] + '\n\n' + data['hashtags']
+            description = description[:800]
+
             PinterestQueueElement.objects.create(
                 user=user,
                 listing_link=data['listing_link'],
                 listing_id=data['listing_id'],
-                title=data['short_title'],
-                description='Listed on Etsy with https://v45.org' + '\n' + data['short_description'] + '\n\n' + data['hashtags'],
+                title=data['short_title'][:100],
+                description=description,
                 board_id=PinterestToken.objects.get(user_profile=user_profile).chosen_board['id'],
                 preview_image=data['preview_image'],  # url
             )
