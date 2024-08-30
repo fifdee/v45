@@ -290,8 +290,7 @@ async def htmx_select_board(request):
                       {'boards_form': boards_form})
 
 
-async def send_request(data, endpoint, token, method='GET', content_type='application/json',
-                       files=None):
+async def send_request(data, endpoint, token, method='GET', content_type='application/json'):
     headers = {
         'Content-Type': content_type,
         'Accept': 'application/json',
@@ -304,6 +303,6 @@ async def send_request(data, endpoint, token, method='GET', content_type='applic
                 server_response = await resp.json()
                 return server_response
         elif method == 'POST':
-            async with session.post(endpoint, headers=headers, data=data, files=files) as resp:
+            async with session.post(endpoint, headers=headers, data=data) as resp:
                 server_response = await resp.json()
                 return server_response
