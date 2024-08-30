@@ -1376,18 +1376,19 @@ async def request_token_with_code(request):
         return render(request, "etsy_uploader/etsy_successful_connection.html")
 
 
-async def is_listing_active(listing_id, user):
-    user_profile = await get_user_profile(user)
-    etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
-    await refresh_token_if_old(etsy_token)
-    etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
-    response = await send_request({}, f'https://openapi.etsy.com/v3/application/listings/{listing_id}', etsy_token)
-
+async def is_listing_active(listing_id, user, shop_id):
     try:
+        user_profile = await get_user_profile(user)
+        etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_id=shop_id)
+        await refresh_token_if_old(etsy_token)
+        etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_id=shop_id)
+        response = await send_request({}, f'https://openapi.etsy.com/v3/application/listings/{listing_id}', etsy_token)
+
         active = response['state'] == 'active'
         return active
 
-    except KeyError:
+    except Exception as e:
+        print('is_listing_active error:', e)
         return False
 
 

@@ -24,6 +24,7 @@ class PinterestToken(models.Model):
 
 class PinterestQueueElement(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
+    shop_id = models.CharField(max_length=100)
     listing_link = models.CharField(max_length=1024)
     listing_id = models.CharField(max_length=100)
     title = models.CharField(max_length=100)

@@ -94,11 +94,12 @@ class AddPinQueueElement(APIView):
             user = User.objects.get(id=int(data['user_id']))
             user_profile = UserProfile.objects.get(user=user)
 
-            description = 'Listed on Etsy with https://v45.org' + '\n' + data['short_description'] + '\n\n' + data['hashtags']
+            description = 'Listed on Etsy with https://v45.org ' + '\n' + data['short_description'] + '\n\n ' + data['hashtags']
             description = description[:800]
 
             PinterestQueueElement.objects.create(
                 user=user,
+                shop_id=data['shop_id'],
                 listing_link=data['listing_link'],
                 listing_id=data['listing_id'],
                 title=data['short_title'][:100],
@@ -128,7 +129,7 @@ class PublishPinsFromQueue(APIView):
                     continue
 
                 listing_live = False
-                if async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user):
+                if async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user, queue_element.shop_id):
                     listing_live = True
 
                 if listing_live:
