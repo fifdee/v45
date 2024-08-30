@@ -255,7 +255,10 @@ async def create_pin(pinterest_queue_element):
                 "url": pinterest_queue_element.preview_image,
             },
     }
-    response = await send_request(data, f'https://api.pinterest.com/v5/pins', pinterest_token, method='POST')
+    # TODO: uncomment in production
+    # response = await send_request(data, f'https://api.pinterest.com/v5/pins', pinterest_token, method='POST')
+    response = await send_request(data, f'https://api-sandbox.pinterest.com/v5/pins', pinterest_token, method='POST')
+
     return response
 
 
