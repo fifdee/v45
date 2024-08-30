@@ -255,7 +255,7 @@ async def create_pin(pinterest_queue_element):
                 "url": pinterest_queue_element.preview_image,
             },
     }
-    response = await send_request(data, f'https://api.pinterest.com/v5/boards', pinterest_token)
+    response = await send_request(data, f'https://api.pinterest.com/v5/pins', pinterest_token, method='POST')
     return response
 
 
@@ -264,7 +264,7 @@ async def create_default_board(pinterest_token):
         "name": "default",
         "privacy": "PUBLIC"
     }
-    response = await send_request(data, f'https://api.pinterest.com/v5/boards', pinterest_token)
+    response = await send_request(data, f'https://api.pinterest.com/v5/boards', pinterest_token, method='POST')
     return response
 
 
