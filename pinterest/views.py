@@ -136,7 +136,7 @@ async def request_token_with_code(request):
         }
 
         async with aiohttp.ClientSession() as session:
-            api_url = 'https://api.pinterest.com/v5/oauth/token'
+            api_url = f'{settings.PINTEREST_API_URL}oauth/token'
             headers = {
                 'Authorization': f'Basic {encoded_credentials}',
                 'Content-Type': 'application/x-www-form-urlencoded'
@@ -165,7 +165,7 @@ async def refresh_token_if_old(pinterest_token):
     if now() - pinterest_token.token_age > datetime.timedelta(seconds=pinterest_token.expires_in):
         print('Refreshing token')
         async with aiohttp.ClientSession() as session:
-            api_url = 'https://api.pinterest.com/v5/oauth/token'
+            api_url = f'{settings.PINTEREST_API_URL}oauth/token'
 
             credentials = f"{settings.PINTEREST_CLIENT_ID}:{settings.PINTEREST_CLIENT_SECRET}"
             encoded_credentials = base64.b64encode(credentials.encode()).decode()
@@ -214,7 +214,7 @@ async def htmx_remove_pinterest(request):
 
 
 async def get_boards(pinterest_token):
-    response = await send_request({}, f'https://api.pinterest.com/v5/boards?privacy=PUBLIC', pinterest_token)
+    response = await send_request({}, f'{settings.PINTEREST_API_URL}boards?privacy=PUBLIC', pinterest_token)
     try:
         boards = response['items']
         if not boards:
@@ -255,7 +255,7 @@ async def create_pin(pinterest_queue_element):
                 "url": pinterest_queue_element.preview_image,
             },
     }
-    response = await send_request(data, f'https://api.pinterest.com/v5/pins', pinterest_token, method='POST')
+    response = await send_request(data, f'{settings.PINTEREST_API_URL}pins', pinterest_token, method='POST')
 
     return response
 
@@ -265,7 +265,7 @@ async def create_default_board(pinterest_token):
         "name": "default",
         "privacy": "PUBLIC"
     }
-    response = await send_request(data, f'https://api.pinterest.com/v5/boards', pinterest_token, method='POST')
+    response = await send_request(data, f'{settings.PINTEREST_API_URL}boards', pinterest_token, method='POST')
     return response
 
 
