@@ -203,7 +203,9 @@ def lower_credits_of_user(user, value):
 @sync_to_async
 def get_current_credits_of_user(user):
     try:
-        return user.userprofile.credits
+        userprofile = UserProfile.objects.get(user=user)
+        return userprofile.credits
+        # return user.userprofile.credits
     except Exception as e:
         print(e)
         return 0
