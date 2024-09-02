@@ -163,6 +163,9 @@ class EtsyPreset(models.Model):
     variants = models.JSONField(default=list, blank=True,
                                 null=True)  # for physical products; available options from etsy_preset_defaults
 
+    upscale = models.BooleanField(default=False)
+    crop = models.BooleanField(default=False)
+
     def __str__(self):
         return self.name
 

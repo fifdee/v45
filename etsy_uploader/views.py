@@ -1437,6 +1437,7 @@ async def request_token_with_code(request):
 
 
 async def is_listing_active(listing_id, user, shop_id):
+    res = {'active': False}
     try:
         user_profile = await get_user_profile(user)
         etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_id=shop_id)
@@ -1445,11 +1446,14 @@ async def is_listing_active(listing_id, user, shop_id):
         response = await send_request({}, f'https://openapi.etsy.com/v3/application/listings/{listing_id}', etsy_token)
 
         active = response['state'] == 'active'
-        return active
+        res['active'] = active
+        return res
 
     except Exception as e:
         print('is_listing_active error:', e)
-        return False
+        res['error'] = True
+        res['active'] = False
+        return res
 
 
 async def set_images_from_server_chosen_option(request):

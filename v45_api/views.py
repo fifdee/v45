@@ -92,7 +92,8 @@ class QueueCheck(APIView):
             # get all users who have at least one BulkUploadQueueElement object associated with them
             users_with_queue = BulkUploadQueueElement.objects.values('user').distinct()
             for user in users_with_queue:
-                request.user = int(user['user'])
+                user = User.objects.get(id=int(user['user']))
+                request.user = user
                 async_to_sync(proceed_with_queue)(request)
 
             print('total time - queue check: ', time.time() - t1)
@@ -140,17 +141,21 @@ class PublishPinsFromQueue(APIView):
 
     def post(self, request, *args, **kwargs):
         try:
-            # get all PinterestQueueElement objects
+            queue_elements_to_delete = []
+
             queue_elements = PinterestQueueElement.objects.all()
             for queue_element in queue_elements:
                 if queue_element.added_time < now() - timedelta(days=1):
-                    print(f'removed old queue pin element')
-                    queue_element.delete()
+                    queue_elements_to_delete.append(queue_element)
                     continue
 
                 listing_live = False
-                if async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user, queue_element.shop_id):
-                    listing_live = True
+                result = async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user, queue_element.shop_id)
+                if result.get('error', None):
+                    if result['active']:
+                        listing_live = True
+                else:
+                    queue_elements_to_delete.append(queue_element)
 
                 if listing_live:
                     # publish pin to Pinterest
@@ -161,6 +166,9 @@ class PublishPinsFromQueue(APIView):
                         print(f'published pin: {queue_element.listing_link}')
 
                     queue_element.delete()
+
+            for queue_element in queue_elements_to_delete:
+                queue_element.delete()
 
             return Response(data={"result": f"checked pins queue"}, status=status.HTTP_200_OK)
 
