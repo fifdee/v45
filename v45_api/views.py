@@ -83,6 +83,26 @@ class RemoveQueueElement(APIView):
             return Response(data={"error": f"Error removing queue element: {e}"}, status=status.HTTP_200_OK)
 
 
+class QueueCheck(APIView):
+    permission_classes = [HasAPIKey]
+
+    def post(self, request, *args, **kwargs):
+        try:
+            t1 = time.time()
+            # get all users who have at least one BulkUploadQueueElement object associated with them
+            users_with_queue = BulkUploadQueueElement.objects.values('user').distinct()
+            for user in users_with_queue:
+                request.user = user
+                async_to_sync(proceed_with_queue)(request)
+
+            print('total time - queue check: ', time.time() - t1)
+            return Response(data={"result": f"queue checked"}, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            print(f"Error checking queue: {e}")
+            return Response(data={"error": f"Error checking queue: {e}"}, status=status.HTTP_200_OK)
+
+
 class AddPinQueueElement(APIView):
     permission_classes = [HasAPIKey]
 

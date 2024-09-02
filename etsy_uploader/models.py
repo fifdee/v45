@@ -24,9 +24,23 @@ class BulkUploadError(models.Model):
 
 
 class BulkUploadStatus(models.Model):
+    frequency = [
+        ('asap', 'As fast as possible'),
+        ('every_1_hour', '1 listing every 1 hour'),
+        ('every_2_hours', '1 listing every 2 hours'),
+        ('every_3_hours', '1 listing every 3 hours'),
+        ('every_4_hours', '1 listing every 4 hours'),
+        ('every_6_hours', '1 listing every 6 hours'),
+        ('every_8_hours', '1 listing every 8 hours'),
+        ('every_12_hours', '1 listing every 12 hours'),
+        ('every_24_hours', '1 listing every 24 hours'),
+    ]
+
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     status = models.CharField(max_length=255, default='ok')
     message = models.TextField(default='')
+    upload_frequency = models.CharField(max_length=255, default='asap', choices=frequency, blank=True)
+    last_listing_created_at = models.JSONField(default=dict)
 
 
 class BulkUploadQueueElement(models.Model):

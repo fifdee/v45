@@ -1,6 +1,6 @@
 from django import forms
 
-from etsy_uploader.models import EtsyPreset, EtsyPreviewImage, EtsyUploaderOptions, EtsyToken
+from etsy_uploader.models import EtsyPreset, EtsyPreviewImage, EtsyUploaderOptions, EtsyToken, BulkUploadStatus
 from django.templatetags.static import static
 from django.forms.widgets import Select
 
@@ -51,6 +51,15 @@ class EtsyListingTypeForm(forms.ModelForm):
         fields = ['listing_type']
         labels = {
             'listing_type': 'Listing type'
+        }
+
+
+class EtsyUploadFrequencyForm(forms.ModelForm):
+    class Meta:
+        model = BulkUploadStatus
+        fields = ['upload_frequency']
+        labels = {
+            'upload_frequency': 'Upload frequency'
         }
 
 

@@ -2,7 +2,7 @@ from django.urls import include, path
 from rest_framework import routers
 
 from v45_api.views import CreditsPackViewSet, PaidStorageFileViewSet, ChargeForPaidStorage, GetShopIds, VerifyEmails, \
-    UploadedImageViewSet, RemoveQueueElement, AddPinQueueElement, PublishPinsFromQueue
+    UploadedImageViewSet, RemoveQueueElement, AddPinQueueElement, PublishPinsFromQueue, QueueCheck
 
 router = routers.DefaultRouter()
 router.register('credits-pack', CreditsPackViewSet)
@@ -17,4 +17,5 @@ urlpatterns = [
     path('remove-queue-element/', RemoveQueueElement.as_view()),
     path('add-pin-queue-element/', AddPinQueueElement.as_view()),
     path('publish-pins-from-queue/', PublishPinsFromQueue.as_view()),
+    path('queue-check/', QueueCheck.as_view()),
 ]

@@ -1,0 +1,28 @@
+{% load extras %}
+<div id="upload-frequency-outer-form">
+    <form data-error="{{ upload_frequency_error }}"
+          class="upload-frequency-inner text-coolGray-500 font-medium text-base" onchange="submitUploadFrequencyInnerForm();"
+          id="upload-frequency-inner-form" hx-post="{% url 'etsy_uploader:upload_frequency_form_change' %}"
+          hx-sync="this:replace"
+          hx-target="#upload-frequency-outer-form">
+
+        <div class="flex flex-wrap place-items-center">
+            <div class="">
+                {{ upload_frequency_form.upload_frequency.label_tag }}
+            </div>
+            <div class="px-3">
+                {{ upload_frequency_form.upload_frequency|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ upload_frequency_form.upload_frequency.errors }}</div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function submitUploadFrequencyInnerForm() {
+        console.log("upload frequency inner change");
+        htmx.trigger("#upload-frequency-inner-form", "submit");
+    }
+</script>

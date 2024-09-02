@@ -3,6 +3,7 @@ import gc
 import json
 import threading
 import time
+import re
 
 import aiohttp
 import asyncio
@@ -31,7 +32,7 @@ from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, e
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm, VariationForm, \
-    EtsyReturnPolicyForm
+    EtsyReturnPolicyForm, EtsyUploadFrequencyForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
     BulkUploadQueueElement, BulkUploadStatus, BulkUploadError
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models
@@ -67,9 +68,35 @@ async def proceed_with_queue(request):
         while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 8 and \
                 await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').acount() > 0:
 
-            # Start a transaction in a separate thread
+            chosen_shop_name = None
+            if upload_status.upload_frequency:
+                if upload_status.upload_frequency != 'asap':
+                    delay = int(re.search(r'\d+', upload_status.upload_frequency).group())
+
+                    def get_shop_names():
+                        return list(BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').values_list(
+                            'shop_name', flat=True).distinct())
+
+                    shop_names = await sync_to_async(get_shop_names)()
+
+                    for shop_name in shop_names:
+                        if upload_status.last_listing_created_at.get(shop_name):
+                            listing_created_at = datetime.datetime.strptime(
+                                upload_status.last_listing_created_at[shop_name], "%Y-%m-%d %H:%M:%S")
+
+                            if (datetime.datetime.now() - listing_created_at).total_seconds() / 3600 >= delay:
+                                chosen_shop_name = shop_name
+                                break
+                        else:
+                            chosen_shop_name = shop_name
+                            break
+
+                    if not chosen_shop_name:
+                        break
+
             try:
-                queue_element = await process_next_element(request)
+                queue_element = await process_next_element(request, chosen_shop_name)
+                shop_name = queue_element.shop_name
 
                 # If no element was found, break the loop
                 if not queue_element:
@@ -84,6 +111,10 @@ async def proceed_with_queue(request):
                     await upload_status.asave()
                     break
 
+                timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                upload_status.last_listing_created_at[shop_name] = timestamp
+                await upload_status.asave()
+
             except DatabaseError as e:
                 print(f"Database error: {e}")
                 await asyncio.sleep(1)  # Optional: back off before retrying
@@ -91,11 +122,16 @@ async def proceed_with_queue(request):
 
 
 @sync_to_async
-def process_next_element(request):
+def process_next_element(request, chosen_shop_name):
     with transaction.atomic():
         # Select the first 'waiting' element and update its status atomically
-        queue_element = BulkUploadQueueElement.objects.select_for_update(skip_locked=True).filter(
-            user=request.user, status='waiting').first()
+
+        if chosen_shop_name:
+            queue_element = BulkUploadQueueElement.objects.select_for_update(skip_locked=True).filter(
+                user=request.user, status='waiting', shop_name=chosen_shop_name).first()
+        else:
+            queue_element = BulkUploadQueueElement.objects.select_for_update(skip_locked=True).filter(
+                user=request.user, status='waiting').first()
 
         if queue_element:
             BulkUploadQueueElement.objects.filter(id=queue_element.id).update(status='processing',
@@ -247,6 +283,30 @@ async def clear_queue(request):
     await main(user)
 
     return HttpResponse('Queue cleared')
+
+
+async def upload_frequency_form_change(request):
+    if not await is_authenticated(request):
+        return HttpResponse("You must be logged in.")
+
+    user = request.user
+    upload_status = await BulkUploadStatus.objects.aget(user=user)
+
+    if request.method == 'GET':
+        upload_frequency_form = EtsyUploadFrequencyForm(instance=upload_status)
+        return render(request, 'etsy_uploader/etsy_upload_frequency_form.html',
+                      {'upload_frequency_form': upload_frequency_form})
+
+    elif request.method == 'POST':
+        upload_frequency_form = EtsyUploadFrequencyForm(request.POST, instance=upload_status)
+        if upload_frequency_form.is_valid():
+            await sync_to_async(upload_frequency_form.save)()
+            return render(request, 'etsy_uploader/etsy_upload_frequency_form.html',
+                          {'upload_frequency_form': upload_frequency_form})
+        else:
+            return HttpResponse('Error saving frequency')
+
+    return HttpResponse('Error saving frequency')
 
 
 async def htmx_queue_info(request):
