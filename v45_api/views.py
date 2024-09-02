@@ -92,7 +92,7 @@ class QueueCheck(APIView):
             # get all users who have at least one BulkUploadQueueElement object associated with them
             users_with_queue = BulkUploadQueueElement.objects.values('user').distinct()
             for user in users_with_queue:
-                request.user = user
+                request.user = int(user['user'])
                 async_to_sync(proceed_with_queue)(request)
 
             print('total time - queue check: ', time.time() - t1)
