@@ -166,6 +166,7 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     t1 = time.time()
 
     if await get_current_credits_of_user(request.user) < app_cost:
+        print('not enough credits')
         return render(request, 'please_buy_credits.html')
 
     await lower_credits_of_user(request.user, app_cost)
@@ -174,10 +175,13 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     uploaded_images = []
     content_thumbnails = []
 
+    print('before perform_upload')
     res = await perform_upload(request, app_name, 'user_uploaded', images, thumbnails, uploaded_urls, uploaded_images,
                                content_thumbnails)
+    print('after perform_upload')
 
     if res.get('processing_error'):
+        print('processing_error: ', res.get('processing_error'))
         return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
 
     # check if app_model_options is a model class or an instance
