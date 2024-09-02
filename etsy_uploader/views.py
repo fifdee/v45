@@ -245,11 +245,13 @@ async def proceed_next_from_queue(request, queue_element_id):
             BulkUploadError.objects.create(user=request.user, error=result)
             return 'ok'
 
+        print('user inside process, before process_authenticated', request.user)
         async_to_sync(process_authenticated)(request, etsy_uploader_process_aws,
                                              preset_options_instance,
                                              images, [], app_cost, 'etsy_uploader', store_uploaded=False,
                                              additional_fields=additional_fields)
 
+    print('user before process', request.user)
     threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id, images, app_cost, request),
                      daemon=True).start()
 

@@ -165,6 +165,8 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     print('User is authenticated')
     t1 = time.time()
 
+    print('user inside process_authenticated', request.user)
+
     if await get_current_credits_of_user(request.user) < app_cost:
         print('not enough credits')
         return render(request, 'please_buy_credits.html')
