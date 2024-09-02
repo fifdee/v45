@@ -21,7 +21,7 @@ from storages.backends.s3 import S3File
 from image_generator.models import ImageGeneratorOptions
 from parent.aws_lambda_generic import upload_base64
 from parent.forms import ImageAsUrlCheck
-from parent.models import UsageCost, UploadedImage, TimeTaken
+from parent.models import UsageCost, UploadedImage, TimeTaken, User
 from parent.utility_functions import get_images_list_from_post_request, base64_image_verified, time_to_log_in, \
     get_model_class_fields_with_default_values, decode_base64_file, get_model_instance_fields_with_values, \
     create_image_from_url_save_to_db, verify_images, print_memory_allocation, encode_to_base64, write_file, \
@@ -165,13 +165,15 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     print('User is authenticated')
     t1 = time.time()
 
-    print('user inside process_authenticated', request.user)
+    user = await User.objects.aget(id=additional_fields.get('user_id') if additional_fields.get('user_id') else request.user.id)
+    request.user = user
+    print('user inside process_authenticated', user)
 
-    if await get_current_credits_of_user(request.user) < app_cost:
+    if await get_current_credits_of_user(user) < app_cost:
         print('not enough credits')
         return render(request, 'please_buy_credits.html')
 
-    await lower_credits_of_user(request.user, app_cost)
+    await lower_credits_of_user(user, app_cost)
 
     uploaded_urls = []
     uploaded_images = []
@@ -195,12 +197,12 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                 options.update(await get_model_instance_fields_with_values(app_model_option))
             else:
                 options.update(await get_model_instance_fields_with_values(
-                    (await app_model_option.objects.aget_or_create(user=request.user))[0]))
+                    (await app_model_option.objects.aget_or_create(user=user))[0]))
     elif isinstance(app_model_options, models.Model):
         options = await get_model_instance_fields_with_values(app_model_options)
     else:
         options = await get_model_instance_fields_with_values(
-            (await app_model_options.objects.aget_or_create(user=request.user))[0])
+            (await app_model_options.objects.aget_or_create(user=user))[0])
 
     body = {
         "input_image_urls": uploaded_urls,
@@ -219,7 +221,7 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
             processed = await aws_lambda_or_runpod_function(body)
             output_thumbnail_url = processed.get('thumbnail_url')
         if not output_thumbnail_url:
-            await lower_credits_of_user(request.user, -app_cost)
+            await lower_credits_of_user(user, -app_cost)
 
             return render(request, 'processing_error.html',
                           {'processing_error': 'Error occurred while processing image'})
@@ -237,7 +239,7 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         tasks = []
         for output_image_url, output_thumbnail_url in zip(output_image_urls, output_thumbnail_urls):
             tasks.append(
-                create_image_from_url_save_to_db_filenames(output_image_url, output_thumbnail_url, request.user,
+                create_image_from_url_save_to_db_filenames(output_image_url, output_thumbnail_url, user,
                                                            app_name))
 
         for task in tasks:
@@ -255,7 +257,7 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
 
         if not body.get('output_image_urls_only'):
             if processed.get('prompt', None):
-                gen_options = await ImageGeneratorOptions.objects.aget(user=request.user)
+                gen_options = await ImageGeneratorOptions.objects.aget(user=user)
                 gen_options.prompt = processed.get('prompt')
                 await gen_options.asave()
 

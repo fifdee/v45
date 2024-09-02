@@ -19,7 +19,7 @@ from django.conf import settings
 from django.utils.timezone import now
 
 from parent.aws_lambda_generic import send_request_to_aws, aws_invoke_lambda
-from parent.models import UsageCost, UserProfile, UploadedImage, AdminSetting
+from parent.models import UsageCost, UserProfile, UploadedImage, AdminSetting, User
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
     get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
 from parent.views import get_user_profile, specific_page, is_authenticated, \
@@ -202,8 +202,9 @@ async def proceed_next_from_queue(request, queue_element_id):
         await queue_element.asave()
         return 'error: not enough credits to continue'
 
-    def process(queue_element_id, preset_options_instance_id, images, app_cost, request):
+    def process(queue_element_id, preset_options_instance_id, images, app_cost, user_id, additional_fields):
         # update title, tags and description beginning
+        user = User.objects.get(id=user_id)
         queue_element = BulkUploadQueueElement.objects.get(id=queue_element_id)
         preset_options_instance = EtsyPreset.objects.get(id=preset_options_instance_id)
 
@@ -217,7 +218,7 @@ async def proceed_next_from_queue(request, queue_element_id):
             })
         if 'error' in result:
             print('getting tags error in bulk upload', result)
-            BulkUploadError.objects.create(user=request.user, error=result)
+            BulkUploadError.objects.create(user=user, error=result)
             queue_element.delete()
             return 'ok'  # to proceed with another queue elements
 
@@ -229,7 +230,7 @@ async def proceed_next_from_queue(request, queue_element_id):
             queue_element.delete()
             print('description error in bulk upload')
             print('tags result:', result)
-            BulkUploadError.objects.create(user=request.user, error=result)
+            BulkUploadError.objects.create(user=user, error=result)
             return 'ok'
 
         try:
@@ -242,17 +243,18 @@ async def proceed_next_from_queue(request, queue_element_id):
         except KeyError:
             queue_element.delete()
             print('error saving tags in bulk upload:', result)
-            BulkUploadError.objects.create(user=request.user, error=result)
+            BulkUploadError.objects.create(user=user, error=result)
             return 'ok'
 
-        print('user inside process, before process_authenticated', request.user)
+        print('user inside process, before process_authenticated', user)
         async_to_sync(process_authenticated)(request, etsy_uploader_process_aws,
                                              preset_options_instance,
                                              images, [], app_cost, 'etsy_uploader', store_uploaded=False,
                                              additional_fields=additional_fields)
 
     print('user before process', request.user)
-    threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id, images, app_cost, request),
+    user_id = request.user.id
+    threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id, images, app_cost, user_id, additional_fields),
                      daemon=True).start()
 
     return 'ok'
