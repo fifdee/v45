@@ -164,14 +164,21 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                                 app_name, store_uploaded=False, additional_fields=None):
     print('User is authenticated')
     t1 = time.time()
+    if not additional_fields:
+        additional_fields = {}
 
-    user = await User.objects.aget(id=additional_fields.get('user_id') if additional_fields.get('user_id') else request.user.id)
-    request.user = user
+    user = await User.objects.aget(
+        id=additional_fields.get('user_id') if additional_fields.get('user_id') else request.user.id)
+    if request:
+        request.user = user
     print('user inside process_authenticated', user)
 
     if await get_current_credits_of_user(user) < app_cost:
         print('not enough credits')
-        return render(request, 'please_buy_credits.html')
+        if request:
+            return render(request, 'please_buy_credits.html')
+        else:
+            return 'not enough credits'
 
     await lower_credits_of_user(user, app_cost)
 
@@ -179,14 +186,16 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     uploaded_images = []
     content_thumbnails = []
 
-    print('before perform_upload')
-    res = await perform_upload(request, app_name, 'user_uploaded', images, thumbnails, uploaded_urls, uploaded_images,
+    print('images before perform_upload inside process_authenticated: ', images)
+    res = await perform_upload(user, app_name, 'user_uploaded', images, thumbnails, uploaded_urls, uploaded_images,
                                content_thumbnails)
-    print('after perform_upload')
 
     if res.get('processing_error'):
         print('processing_error: ', res.get('processing_error'))
-        return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
+        if request:
+            return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
+        else:
+            return res.get('processing_error')
 
     # check if app_model_options is a model class or an instance
     from django.db import models
@@ -223,8 +232,11 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
         if not output_thumbnail_url:
             await lower_credits_of_user(user, -app_cost)
 
-            return render(request, 'processing_error.html',
-                          {'processing_error': 'Error occurred while processing image'})
+            if request:
+                return render(request, 'processing_error.html',
+                              {'processing_error': 'Error occurred while processing image'})
+            else:
+                return 'Error occurred while processing image'
 
         output_image_urls = []
         output_thumbnail_urls = []
@@ -261,25 +273,31 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
                 gen_options.prompt = processed.get('prompt')
                 await gen_options.asave()
 
-            return render(request, 'processed_image.html',
-                          {
-                              'result_images': [
-                                  {
-                                      'output_thumbnail_url': output_thumbnail_urls[i],
-                                      'output_image_url': output_image_urls[i],
-                                      'prompt': processed.get('prompt', ''),
-                                      'id': f'processed-{str(uuid.uuid4())[0:8]}',
-                                  } for i in range(len(output_image_urls))
-                              ],
-                              'is_authenticated': True,
-                              'app_name': app_name,
-                          })
+            if request:
+                return render(request, 'processed_image.html',
+                              {
+                                  'result_images': [
+                                      {
+                                          'output_thumbnail_url': output_thumbnail_urls[i],
+                                          'output_image_url': output_image_urls[i],
+                                          'prompt': processed.get('prompt', ''),
+                                          'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                                      } for i in range(len(output_image_urls))
+                                  ],
+                                  'is_authenticated': True,
+                                  'app_name': app_name,
+                              })
+            else:
+                return output_image_urls
         else:
             return output_image_urls
 
     else:
-        return render(request, 'processed_text.html',
+        if request:
+            return render(request, 'processed_text.html',
                       {'result': processed, 'app_name': app_name, 'is_authenticated': True})
+        else:
+            return processed
 
 
 def remove_if_already_uploaded(request, content_thumbnails):
@@ -320,7 +338,7 @@ async def perform_save_to_db_only(request, app_name, type):
             uploaded_urls_thumbnails = []
 
             print('thumbnails: ', thumbnails)
-            await perform_upload(request, app_name, type, images, thumbnails, uploaded_urls, uploaded_images,
+            await perform_upload(request.user, app_name, type, images, thumbnails, uploaded_urls, uploaded_images,
                                  content_thumbnails, uploaded_urls_thumbnails)
 
             tasks = []
@@ -350,7 +368,7 @@ async def perform_save_to_db_only(request, app_name, type):
         return render(request, 'processing_error.html', {'processing_error': f'{str(e)[:50]}...'})
 
 
-async def perform_upload(request, app_name, type, images, thumbnails, uploaded_urls, uploaded_images,
+async def perform_upload(user, app_name, type, images, thumbnails, uploaded_urls, uploaded_images,
                          content_thumbnails, uploaded_urls_thumbnails=[]):
     content_imgs = []
     print_memory_allocation('perform upload start')
@@ -391,7 +409,7 @@ async def perform_upload(request, app_name, type, images, thumbnails, uploaded_u
         for chunk in content_thumbnail['content_thumbnail'].chunks():
             lf2.write(chunk)
 
-        uploaded_image = await UploadedImage.objects.acreate(user=request.user, type=type, app_name=app_name)
+        uploaded_image = await UploadedImage.objects.acreate(user=user, type=type, app_name=app_name)
 
         def upload_image_sync():
             uploaded_image.image.save(content_img.name, lf1)

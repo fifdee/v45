@@ -1,6 +1,7 @@
+from parent.models import UsageCost
 from parent.views import htmx_options_form_generic, set_images_from_server_chosen_option_generic, \
     get_images_from_server_chosen_option_generic
-from parent.views_processing import perform_action_generic
+from parent.views_processing import perform_action_generic, process_authenticated
 from image_crop.aws_lambda import image_crop_aws
 from image_crop.forms import ImageCropOptionsForm
 from image_crop.models import ImageCropOptions
@@ -16,6 +17,17 @@ async def perform_action(request):
 
     return await perform_action_generic(request, 'image_crop', image_crop_aws, ImageCropOptions,
                                         store_uploaded=False)
+
+
+async def crop_authenticated(images, user_id):
+    app_cost_instance = await UsageCost.objects.aget(name='image_crop')
+    app_cost = app_cost_instance.cost
+    additional_fields = {'user_id': user_id, 'output_image_urls_only': True}
+
+    print('crop_authenticated')
+
+    return await process_authenticated(None, image_crop_aws, ImageCropOptions, images, [], app_cost,
+                                       'image_crop', False, additional_fields)
 
 
 async def set_images_from_server_chosen_option(request):

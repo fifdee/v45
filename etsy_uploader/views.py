@@ -18,6 +18,7 @@ from django.shortcuts import render
 from django.conf import settings
 from django.utils.timezone import now
 
+from image_upscale.views import upscale_authenticated
 from parent.aws_lambda_generic import send_request_to_aws, aws_invoke_lambda
 from parent.models import UsageCost, UserProfile, UploadedImage, AdminSetting, User
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
@@ -74,8 +75,9 @@ async def proceed_with_queue(request):
                     delay = int(re.search(r'\d+', upload_status.upload_frequency).group())
 
                     def get_shop_names():
-                        return list(BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').values_list(
-                            'shop_name', flat=True).distinct())
+                        return list(
+                            BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').values_list(
+                                'shop_name', flat=True).distinct())
 
                     shop_names = await sync_to_async(get_shop_names)()
 
@@ -254,7 +256,8 @@ async def proceed_next_from_queue(request, queue_element_id):
 
     print('user before process', request.user)
     user_id = request.user.id
-    threading.Thread(target=process, args=(queue_element_id, preset_options_instance_id, images, app_cost, user_id, additional_fields),
+    threading.Thread(target=process,
+                     args=(queue_element_id, preset_options_instance_id, images, app_cost, user_id, additional_fields),
                      daemon=True).start()
 
     return 'ok'
@@ -1028,6 +1031,9 @@ async def prepare_tags(request):
         images = await get_images_list_from_post_request(request)
         thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
 
+        if len(images) != len(thumbnails):
+            thumbnails = images
+
         res = await verify_images(images, thumbnails)
         if res.get('processing_error'):
             return render(request, 'processing_error.html', {'processing_error': res.get('processing_error')})
@@ -1038,7 +1044,7 @@ async def prepare_tags(request):
         uploaded_images = []
         content_thumbnails = []
         uploaded_urls_thumbnails = []
-        res = await perform_upload(request, 'etsy_uploader', 'user_uploaded', images, thumbnails, uploaded_urls,
+        res = await perform_upload(request.user, 'etsy_uploader', 'user_uploaded', images, thumbnails, uploaded_urls,
                                    uploaded_images, content_thumbnails, uploaded_urls_thumbnails)
 
         print(uploaded_urls_thumbnails)
