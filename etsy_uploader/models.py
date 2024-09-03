@@ -6,6 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator, MinLeng
 from django.db import models
 
 from parent.models import UserProfile, User
+from parent.utility_functions import delete_from_aws, delete_queue_element_from_aws_paid_storage
 
 
 def validate_not_empty(value):
@@ -55,6 +56,10 @@ class BulkUploadQueueElement(models.Model):
 
     def __str__(self):
         return f'{self.user.email} - {self.marketplace} - {self.preset_name} - {self.shop_name} - {self.added_at}'
+
+    def delete(self, using=None, keep_parents=False):
+        delete_queue_element_from_aws_paid_storage(self)
+        super().delete(using=using, keep_parents=keep_parents)
 
 
 class EtsyUploaderOptions(models.Model):

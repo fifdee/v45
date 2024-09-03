@@ -59,7 +59,7 @@ FREEPIKGEN_API_KEY = env('FREEPIKGEN_API_KEY')
 PINTEREST_CLIENT_ID = env('PINTEREST_CLIENT_ID')
 PINTEREST_CLIENT_SECRET = env('PINTEREST_CLIENT_SECRET')
 PINTEREST_REDIRECT_URI = env('PINTEREST_REDIRECT_URI')
-PINTEREST_API_URL = 'https://api-sandbox.pinterest.com/v5/'
+PINTEREST_API_URL = 'https://api.pinterest.com/v5/'
 
 if not DEBUG:
     sentry_sdk.init(
