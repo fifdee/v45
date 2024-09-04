@@ -232,7 +232,8 @@ async def get_boards(pinterest_token):
         if not pinterest_token.chosen_board and boards:
             pinterest_token.chosen_board = boards[0]
 
-        if pinterest_token.chosen_board not in boards:
+        boards_ids = [board['id'] for board in boards]
+        if pinterest_token.chosen_board['id'] not in boards_ids:
             print('chosen board not in boards, setting first board as chosen')
             pinterest_token.chosen_board = boards[0]
 
