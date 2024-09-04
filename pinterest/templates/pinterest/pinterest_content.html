@@ -6,11 +6,15 @@
     >
         <img class="mr-2 max-h-12 inline-block" src="{% static 'images/pinterest.svg' %}"
              alt="">
-        <span class="nowrap">{% if short %}Pinterest connected <span id="select-board-outer" class="mr-3">
-                {% include 'pinterest/pinterest_board.html' %}
+        {% if error %}
+            <span class="nowrap">Pinterest connection failed</span>
+        {% else %}
+            <span class="nowrap">{% if short %}Pinterest connected <span id="select-board-outer" class="mr-3">
+                    {% include 'pinterest/pinterest_board.html' %}
+                </span>
+            {% else %}Connected!{% endif %}
             </span>
-        {% else %}Connected!{% endif %}
-        </span>
+        {% endif %}
 
         {% if not short %}
             <div id="outer-remove-pinterest" class="inline-block">
@@ -24,6 +28,11 @@
     </div>
 
     {% if not short %}
+        {% if error %}
+        <div class="w-full md:w-1/2 mb-6 text-coolGray-500">
+            {{ error }}
+        </div>
+        {% else %}
         <div class="w-full md:w-1/2 mb-6 text-coolGray-500">
             You are connected to your Pinterest account! Each time listing generated
             with Listing Creator is published, a corresponding Pin will be created, pointing to your Etsy listing.
@@ -32,6 +41,7 @@
                 {% include 'pinterest/pinterest_board.html' %}
             </div>
         </div>
+        {% endif %}
     {% endif %}
 </div>
 

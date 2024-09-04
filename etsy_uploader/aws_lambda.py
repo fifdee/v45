@@ -57,8 +57,11 @@ async def etsy_uploader_process_aws(body_content):
                     body_content['input_image_urls'] = body_content['options']['images_urls']
         except Exception as e:
             print(f'Error upscaling or cropping images: {e}')
+            # NOTIFY USER WITH EMAIL ???
 
-        await send_request_to_aws(api_url, api_key, body_content)
+        else:
+            print('Sending request to AWS - listing creator')
+            await send_request_to_aws(api_url, api_key, body_content)
 
     def run_main():
         asyncio.run(main())

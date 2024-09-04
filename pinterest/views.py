@@ -30,7 +30,13 @@ async def pinterest_content(request):
                 else:
                     res = await refresh_token_if_old(pinterest_token)
                     if 'error' in res:
-                        return HttpResponse(res['error'])
+                        return render(request, "pinterest/pinterest_content.html",
+                                      context={
+                                          "is_authenticated": True,
+                                          "is_admin": await is_admin(request),
+                                          "short": True if short else False,
+                                          "error": res['error']
+                                      })
 
                     pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
                     boards_res = await get_boards(pinterest_token)
@@ -201,7 +207,7 @@ async def refresh_token_if_old(pinterest_token):
                         error_description = ''
                     return {'error': f'The app cannot get access to your Pinterest account. '
                                      f'This could happen if you changed your Pinterest password or e-mail address recently. '
-                                     f'Click the button above to remove connection connect it once again. '
+                                     f'Click the button to remove connection, connect it once again. '
                                      f'{error_description}'}
     return {}
 

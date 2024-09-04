@@ -123,14 +123,12 @@
                             "Redeem".
                         </div>
 
-                        {% if is_admin %}
                         <div class="text-center mt-5" hx-post="{% url 'pinterest:pinterest_app_content' %}"
                              hx-trigger="load">
                             <div class="flex justify-center">
                                 <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
                             </div>
                         </div>
-                        {% endif %}
 
                         <div class="flex justify-center mt-4">
                             <a href="{% url 'account_logout' %}"

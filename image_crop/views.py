@@ -26,8 +26,18 @@ async def crop_authenticated(images, user_id):
 
     print('crop_authenticated')
 
-    return await process_authenticated(None, image_crop_aws, ImageCropOptions, images, [], app_cost,
-                                       'image_crop', False, additional_fields)
+    retries = 5
+    while retries > 0:
+        output_image_urls = await process_authenticated(None, image_crop_aws, ImageCropOptions, images, [], app_cost,
+                                                        'image_crop', False, additional_fields)
+
+        if output_image_urls and len(output_image_urls) > 0 and output_image_urls[0].startswith('https'):
+            return output_image_urls
+
+        retries -= 1
+        print('retrying cropping')
+
+    raise Exception('Error cropping images')
 
 
 async def set_images_from_server_chosen_option(request):
