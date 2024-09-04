@@ -151,13 +151,16 @@ class PublishPinsFromQueue(APIView):
                     continue
 
                 listing_live = False
-                result = async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user, queue_element.shop_id)
-                if result.get('error', None):
-                    if result['active']:
+
+                try:
+                    is_active = async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user, queue_element.shop_id)
+                    if is_active:
                         listing_live = True
-                else:
-                    print(f'error checking listing: {result}, deleting pin queue element')
+
+                except Exception as e:
+                    print(f'error checking listing: {e}, deleting pin queue element')
                     queue_elements_to_delete.append(queue_element)
+                    continue
 
                 if listing_live:
                     # publish pin to Pinterest
