@@ -36,7 +36,8 @@ from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageF
     EtsyReturnPolicyForm, EtsyUploadFrequencyForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
     BulkUploadQueueElement, BulkUploadStatus, BulkUploadError
-from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models
+from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models, \
+    get_urls_from_paid_storage_not_zip, remove_from_paid_storage
 import asyncio
 from django.db import transaction, DatabaseError
 from asgiref.sync import sync_to_async
@@ -316,6 +317,34 @@ async def upload_frequency_form_change(request):
     return HttpResponse('Error saving frequency')
 
 
+async def htmx_remove_not_bound_elements(request):
+    if request.method == 'POST':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user = request.user
+
+        designs_urls = await sync_to_async(list)(
+            BulkUploadQueueElement.objects.filter(user=user).values_list('designs_urls', flat=True)
+        )
+        designs_urls_bound_to_queue_element = []
+        for designs in designs_urls:
+            designs_urls_bound_to_queue_element.extend(designs)
+
+        all_urls_in_paid_storage = await get_urls_from_paid_storage_not_zip(user)
+
+        print('all_urls_in_paid_storage', all_urls_in_paid_storage)
+        print('designs_urls_bound_to_queue_element', designs_urls_bound_to_queue_element)
+
+        for url in all_urls_in_paid_storage:
+            if url not in designs_urls_bound_to_queue_element:
+                print('deleting image from paid storage', url)
+                filename = get_filename_from_url(url)
+                await remove_from_paid_storage(user, filename)
+
+        return HttpResponse('ok')
+
+
 async def htmx_queue_info(request):
     if request.method == 'GET':
         if not await is_authenticated(request):
@@ -351,8 +380,44 @@ async def htmx_queue_info(request):
             # Run all deletion tasks concurrently
             await asyncio.gather(*tasks)
 
+        async def count_elements_in_queue_paid_storage(user):
+            # Initialize the AWS S3 parameters
+            s3_bucket = settings.AWS_STORAGE_PAID_BUCKET_NAME
+            user_id = await get_user_id(user)
+            s3_prefix = f"{user_id}/"
+
+            queue_elements_count = 0
+            queue_elements_size = 0
+
+            # Get an aiobotocore session
+            session = get_session()
+
+            # Create an asynchronous S3 client using aiobotocore session
+            async with session.create_client(
+                    's3',
+                    region_name=settings.AWS_REGION_NAME,
+                    aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+                    aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY
+            ) as s3_client:
+                # Create a paginator
+                paginator = s3_client.get_paginator("list_objects_v2")
+
+                # Iterate over pages asynchronously
+                async for result in paginator.paginate(Bucket=s3_bucket, Prefix=s3_prefix):
+                    # Process each object in the current page
+                    for content in result.get("Contents", []):
+                        if not content["Key"].endswith(".zip"):
+                            queue_elements_count += 1
+                            queue_elements_size += content["Size"]
+
+                queue_elements_size = int(queue_elements_size / 1024 / 1024)
+
+            return queue_elements_count, queue_elements_size
+
         await remove_processing_queue_elements(user)
         await proceed_with_queue(request)
+        queue_elements_count_paid_storage, queue_elements_size = await count_elements_in_queue_paid_storage(user)
+        cost_per_day = int(queue_elements_size * 2 / 1000)
 
         return render(request, 'etsy_uploader/queue_info.html',
                       {
@@ -361,6 +426,9 @@ async def htmx_queue_info(request):
                           'message': upload_status.message,
                           'is_authenticated': True,
                           'app_name': 'etsy_uploader',
+                          'queue_elements_paid_storage': queue_elements_count_paid_storage,
+                          'queue_elements_size': queue_elements_size,
+                          'cost_per_day': cost_per_day,
                       })
 
 

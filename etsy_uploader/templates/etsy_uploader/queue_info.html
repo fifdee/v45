@@ -1,6 +1,11 @@
 <div class="p-2 m-2 border border-2 border-yellow-500 rounded-lg text-coolGray-500 font-medium text-base">
+    <div class="text-xs">Refreshing every 3 seconds</div>
     <div>Number of listings in the queue: {{ queue_elements }}</div>
     <div>Currently processing: {{ processing }}</div>
+
+    {% if cost_per_day > 0 %}
+        <div>Current size of bulk upload elements: {{ queue_elements_size }} MB, cost per day: {{ cost_per_day }} credits (charged at 08:00 UTC). Every processed listing decreases the size (and cost) of bulk upload elements.</div>
+    {% endif %}
 
     {% if message %}
         <div>{{ message }}</div>

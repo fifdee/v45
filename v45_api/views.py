@@ -17,6 +17,7 @@ from etsy_uploader.models import PaidStorageFile, EtsyToken, BulkUploadQueueElem
 from pinterest.models import PinterestQueueElement, PinterestToken
 from pinterest.views import create_pin
 from .serializers import CreditsPackSerializer, PaidStorageFileSerializer, UploadedImageSerializer
+from .utils import count_size_in_queue_paid_storage
 from .verify_email import _verify_email
 
 
@@ -115,7 +116,8 @@ class AddPinQueueElement(APIView):
             user = User.objects.get(id=int(data['user_id']))
             user_profile = UserProfile.objects.get(user=user)
 
-            description = 'Listed on Etsy with https://v45.org ' + '\n' + data['short_description'] + '\n\n ' + data['hashtags']
+            description = 'Listed on Etsy with https://v45.org ' + '\n' + data['short_description'] + '\n\n ' + data[
+                'hashtags']
             description = description[:800]
 
             PinterestQueueElement.objects.create(
@@ -153,7 +155,8 @@ class PublishPinsFromQueue(APIView):
                 listing_live = False
 
                 try:
-                    is_active = async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user, queue_element.shop_id)
+                    is_active = async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user,
+                                                                 queue_element.shop_id)
                     if is_active:
                         listing_live = True
 
@@ -210,6 +213,10 @@ class ChargeForPaidStorage(APIView):
 
         # filter all users who have at least one paid storage file associated with them
         users_with_paid_storage = PaidStorageFile.objects.values('user').distinct()
+
+        # add users from BulkUploadQueueElement model
+        users_with_queue = BulkUploadQueueElement.objects.values('user').distinct()
+
         for user in users_with_paid_storage:
             # get all paid storage files for this user
             paid_storage_files = PaidStorageFile.objects.filter(user=user['user'])
@@ -226,6 +233,23 @@ class ChargeForPaidStorage(APIView):
                 user_email = user_profile.user.email
                 print(
                     f'charged user {user_email} for paid storage: {cost_per_day} credits; total credits: {user_profile.credits}')
+
+        for user in users_with_queue:
+            try:
+                user_id = user['user']
+                queue_size = count_size_in_queue_paid_storage(user_id)
+                queue_cost_per_day = int(queue_size * 2 / 1000)
+
+                if queue_cost_per_day > 0:
+                    user_profile = UserProfile.objects.get(user=user_id)
+                    user_profile.credits -= queue_cost_per_day
+                    user_profile.save()
+                    user_email = user_profile.user.email
+                    print(
+                        f'charged user {user_email} for paid storage (bulk upload queue elements): {queue_cost_per_day} credits; total credits: {user_profile.credits}')
+
+            except Exception as e:
+                print(f'error charging user for paid storage (bulk upload queue elements): {e}')
 
         print('total time - charge for paid storage: ', time.time() - t1)
 

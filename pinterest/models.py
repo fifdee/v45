@@ -19,7 +19,7 @@ class PinterestToken(models.Model):
     chosen_board = models.JSONField(default=dict)
 
     def __str__(self):
-        return f'{self.user_profile.user.username} - Pinterest Token'
+        return f'{self.user_profile.user.username} - Pinterest Token - {self.access_token}'
 
 
 class PinterestQueueElement(models.Model):

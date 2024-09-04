@@ -112,10 +112,14 @@
                 </div>
                 {% endif %}
 
+                <div hx-post="{% url 'etsy_uploader:htmx_remove_not_bound_elements' %}" hx-trigger="load" hx-swap="none"></div>
+
                 <div id="queue-info-outer" class="m-2"
                      hx-get="{% url 'etsy_uploader:htmx_queue_info' %}"
-                     hx-trigger="every 2s"
-                >{% include 'etsy_uploader/queue_info.html' %}</div>
+                     hx-trigger="every 3s"
+                >
+                    {% include 'etsy_uploader/queue_info.html' %}
+                </div>
 
                 <div class="text-coolGray-500 font-medium text-base mt-5">Choose your preset (configuration of these presets is
                     shared between standard listing creator and bulk uploader):
