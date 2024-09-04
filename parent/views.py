@@ -221,6 +221,15 @@ def get_user_email(user):
 
 
 @sync_to_async
+def get_user_id(user):
+    try:
+        return user.id
+    except Exception as e:
+        print(e)
+        return ''
+
+
+@sync_to_async
 def get_user_profile(user):
     try:
         return user.userprofile

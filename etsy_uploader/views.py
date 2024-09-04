@@ -25,7 +25,7 @@ from parent.utility_functions import base64_image_verified, get_images_list_from
     get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
 from parent.views import get_user_profile, specific_page, is_authenticated, \
     set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic, is_admin, \
-    get_current_credits_of_user, generate_private_s3_url
+    get_current_credits_of_user, generate_private_s3_url, get_user_id
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from pinterest.models import PinterestToken
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check, \
@@ -419,7 +419,7 @@ async def check_zip(request):
         if not zip_url:
             return HttpResponse('No ZIP URL provided')
 
-        user_id = request.user.id
+        user_id = await get_user_id(request.user)
         res = await aws_invoke_lambda('check-zip2', {'zip_url': zip_url, 'user_id': user_id})
 
         designs_detected = res['designs_detected']
