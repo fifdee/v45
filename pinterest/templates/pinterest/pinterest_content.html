@@ -2,29 +2,37 @@
 {% load static %}
 
 <div class="w-full flex justify-center">
-    <div class="w-full md:w-1/2 inline-flex items-center justify-center py-3 px-7 text-base text-coolGray-500 font-medium text-center leading-6 bg-white"
+    <div class="w-full {% if not short %}md:w-1/2{% endif %} inline-flex items-center justify-center py-3 px-7 text-base text-coolGray-500 font-medium text-center leading-6 bg-white"
     >
         <img class="mr-2 max-h-12 inline-block" src="{% static 'images/pinterest.svg' %}"
              alt="">
-        <span>Connected!</span>
+        <span class="nowrap">{% if short %}Pinterest connected <span id="select-board-outer" class="mr-3">
+                {% include 'pinterest/pinterest_board.html' %}
+            </span>
+        {% else %}Connected!{% endif %}
+        </span>
 
-        <div id="outer-remove-pinterest" class="inline-block">
-            <form id="inner-remove-pinterest" onclick="removePinterest();"
-                  hx-post="{% url 'pinterest:htmx_remove_pinterest' %}" hx-target="#outer-remove-pinterest"
-                  class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer text-xs">
-                Remove connection
-            </form>
-        </div>
+        {% if not short %}
+            <div id="outer-remove-pinterest" class="inline-block">
+                <form id="inner-remove-pinterest" onclick="removePinterest();"
+                      hx-post="{% url 'pinterest:htmx_remove_pinterest' %}" hx-target="#outer-remove-pinterest"
+                      class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer text-xs">
+                    Remove connection
+                </form>
+            </div>
+        {% endif %}
     </div>
 
-    <div class="w-full md:w-1/2 mb-6 text-coolGray-500">
-        You are connected to your Pinterest account! Each time listing generated
-        with Listing Creator is published, a corresponding Pin will be created, pointing to your Etsy listing.
+    {% if not short %}
+        <div class="w-full md:w-1/2 mb-6 text-coolGray-500">
+            You are connected to your Pinterest account! Each time listing generated
+            with Listing Creator is published, a corresponding Pin will be created, pointing to your Etsy listing.
 
-        <div id="select-board-outer" class="mr-3">
-            {% include 'pinterest/pinterest_board.html' %}
+            <div id="select-board-outer" class="mr-3">
+                {% include 'pinterest/pinterest_board.html' %}
+            </div>
         </div>
-    </div>
+    {% endif %}
 </div>
 
 <script>

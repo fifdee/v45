@@ -37,7 +37,16 @@
     </div>
 </div>
 <div class="w-full md:w-1/2 px-4 mb-4">
-    <div class="relative max-w-max mx-auto">
+    <div class="relative max-w-max mx-auto flex justify-center">
         <img class="relative max-h-48" src="{% static 'images/etsy_uploader.webp' %}" alt="preview">
     </div>
+
+    {% if is_admin %}
+    <div class="hidden sm:flex text-center mt-5" hx-post="{% url 'pinterest:pinterest_app_content' %}"
+         hx-trigger="load" hx-vals='{"short": "yes"}'>
+        <div class="flex justify-center">
+            <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+        </div>
+    </div>
+    {% endif %}
 </div>

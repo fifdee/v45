@@ -146,6 +146,7 @@ class PublishPinsFromQueue(APIView):
             queue_elements = PinterestQueueElement.objects.all()
             for queue_element in queue_elements:
                 if queue_element.added_time < now() - timedelta(days=1):
+                    print(f'queue element too old: {queue_element.added_time}, deleting pin queue element')
                     queue_elements_to_delete.append(queue_element)
                     continue
 
@@ -155,6 +156,7 @@ class PublishPinsFromQueue(APIView):
                     if result['active']:
                         listing_live = True
                 else:
+                    print(f'error checking listing: {result}, deleting pin queue element')
                     queue_elements_to_delete.append(queue_element)
 
                 if listing_live:

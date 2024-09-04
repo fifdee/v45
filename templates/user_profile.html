@@ -20,10 +20,7 @@
                                     onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');
                                     set_url('user-profile')">Connect your Etsy shop and get 250 free credits</h3>
                             {% else %}
-                                {% if is_admin %}
-                                    <div class="text-center" hx-post="{% url 'pinterest:pinterest_app_content' %}"
-                                         hx-trigger="load"></div>
-                                {% endif %}
+
                             {% endif %}
 
                             <div id="available-credits-pack-container">
@@ -125,6 +122,15 @@
                         <div class="text-md text-coolGray-500 text-center">Paste the code in the form above and click
                             "Redeem".
                         </div>
+
+                        {% if is_admin %}
+                        <div class="text-center mt-5" hx-post="{% url 'pinterest:pinterest_app_content' %}"
+                             hx-trigger="load">
+                            <div class="flex justify-center">
+                                <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
+                            </div>
+                        </div>
+                        {% endif %}
 
                         <div class="flex justify-center mt-4">
                             <a href="{% url 'account_logout' %}"

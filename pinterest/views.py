@@ -19,6 +19,8 @@ from pinterest.models import PinterestToken
 async def pinterest_content(request):
     if request.method == "POST":
         if await is_authenticated(request):
+            short = request.POST.get('short', None)
+
             user_profile = await get_user_profile(request.user)
             try:
                 pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
@@ -44,6 +46,7 @@ async def pinterest_content(request):
                                       "boards_form": boards_form,
                                       "is_authenticated": True,
                                       "is_admin": await is_admin(request),
+                                      "short": True if short else False
                                   })
 
             except PinterestToken.DoesNotExist:
@@ -55,6 +58,8 @@ async def pinterest_content(request):
 # Create your views here.
 async def auth_get_code(request):
     if request.method == "POST":
+        short = request.POST.get('short', None)
+
         scope = 'boards:read,boards:write,pins:read,pins:write'
         user_profile = await get_user_profile(request.user)
         state = f'{user_profile.id}_upr_{uuid.uuid4()}'
@@ -73,7 +78,7 @@ async def auth_get_code(request):
         auth_link = f'https://www.pinterest.com/oauth/?client_id={settings.PINTEREST_CLIENT_ID}&response_type=code&redirect_uri={settings.PINTEREST_REDIRECT_URI}' \
                     f'&scope={scope}&state={state}'
 
-        return render(request, "pinterest/pinterest_authenticate.html", context={"auth_link": auth_link})
+        return render(request, "pinterest/pinterest_authenticate.html", context={"auth_link": auth_link, "short": short})
 
 
 async def pinterest_sends_code(request):

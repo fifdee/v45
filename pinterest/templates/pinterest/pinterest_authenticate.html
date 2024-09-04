@@ -1,7 +1,7 @@
 {% load static %}
 
 <div class="w-full flex justify-center">
-    <a class="w-full md:w-1/2 inline-flex items-center justify-center py-3 px-7 text-base text-coolGray-500 font-medium text-center leading-6 bg-white border border-2 rounded-lg border-yellow-500 hover:border-coolGray-200 shadow-sm"
+    <a class="w-full md:w-1/2 inline-flex items-center justify-center py-3 px-7 text-base text-coolGray-500 font-medium text-center leading-6 bg-white hover:border-coolGray-200 shadow-sm"
        href="{{ auth_link }}"
     >
         <img class="mr-2 max-h-12 inline-block" src="{% static 'images/pinterest.svg' %}"
@@ -9,8 +9,10 @@
         <span>Connect to Pinterest</span>
     </a>
 
+    {% if not short %}
     <div class="w-full md:w-1/2 mb-6 text-coolGray-500">
         Once you connect with Pinterest, each time listing generated
         with Listing Creator is published, a corresponding Pin will be created, pointing to your Etsy listing.
     </div>
+    {% endif %}
 </div>
