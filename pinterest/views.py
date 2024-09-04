@@ -58,7 +58,7 @@ async def pinterest_content(request):
             except PinterestToken.DoesNotExist:
                 return await auth_get_code(request)
         else:
-            return HttpResponse('You need to be logged in to use this feature.')
+            return HttpResponse('')
 
 
 # Create your views here.
