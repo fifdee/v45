@@ -1,5 +1,6 @@
 import base64
 import random
+import re
 
 import aiohttp
 from aiobotocore.session import get_session
@@ -142,3 +143,28 @@ async def send_request(data, endpoint, token, method='GET', content_type='applic
             async with session.post(endpoint, headers=headers, data=data, files=files) as resp:
                 server_response = await resp.json()
                 return server_response
+
+
+def get_delay_in_hours(upload_frequency):
+    # Pattern to capture numbers (including fractions) and units
+    pattern = re.search(r'(\d+(?:_\d+)?)(?:_(hour|minutes))', upload_frequency)
+
+    # Extracting the number and unit from the match
+    if pattern:
+        # Replace underscores with a dot to handle fractional values correctly
+        delay_str = pattern.group(1).replace('_', '.')
+        delay = float(delay_str)  # Convert to float for fractional values
+        unit = pattern.group(2)
+
+        # Convert the delay to hours if needed
+        if unit == 'hour':
+            delay_in_hours = delay
+        elif unit == 'minutes':
+            delay_in_hours = delay / 60
+        else:
+            delay_in_hours = None
+
+        return delay_in_hours
+    else:
+        print("Invalid format")
+        return None

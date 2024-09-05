@@ -1,0 +1,28 @@
+{% load extras %}
+<div id="add-immediately-outer-form">
+    <form data-error="{{ add_immediately_error }}"
+          class="add-immediately-inner text-coolGray-500 font-medium text-base" onchange="submitAddImmediatelyInnerForm();"
+          id="add-immediately-inner-form" hx-post="{% url 'etsy_uploader:add_immediately_form_change' %}"
+          hx-sync="this:replace"
+          hx-target="#add-immediately-outer-form">
+
+        <div class="flex flex-wrap place-items-center">
+            <div class="">
+                {{ add_immediately_form.add_immediately.label_tag }}
+            </div>
+            <div class="px-3">
+                {{ add_immediately_form.add_immediately|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ add_immediately_form.add_immediately.errors }}</div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function submitAddImmediatelyInnerForm() {
+        console.log("add immediately inner change");
+        htmx.trigger("#add-immediately-inner-form", "submit");
+    }
+</script>

@@ -33,11 +33,11 @@ from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, e
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm, VariationForm, \
-    EtsyReturnPolicyForm, EtsyUploadFrequencyForm
+    EtsyReturnPolicyForm, EtsyUploadFrequencyForm, EtsyUploadAddImmediatelyForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
     BulkUploadQueueElement, BulkUploadStatus, BulkUploadError
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models, \
-    get_urls_from_paid_storage_not_zip, remove_from_paid_storage
+    get_urls_from_paid_storage_not_zip, remove_from_paid_storage, get_delay_in_hours
 import asyncio
 from django.db import transaction, DatabaseError
 from asgiref.sync import sync_to_async
@@ -73,7 +73,7 @@ async def proceed_with_queue(request):
             chosen_shop_name = None
             if upload_status.upload_frequency:
                 if upload_status.upload_frequency != 'asap':
-                    delay = int(re.search(r'\d+', upload_status.upload_frequency).group())
+                    delay = get_delay_in_hours(upload_status.upload_frequency)
 
                     def get_shop_names():
                         return list(
@@ -211,30 +211,34 @@ async def proceed_next_from_queue(request, queue_element_id):
         queue_element = BulkUploadQueueElement.objects.get(id=queue_element_id)
         preset_options_instance = EtsyPreset.objects.get(id=preset_options_instance_id)
 
-        result = async_to_sync(etsy_uploader_get_tags_v2_aws)(
-            {
-                "input_image_urls": images[:2],
-                "title_part": '',
-                "keywords": preset_options_instance.keywords,
-                "listing_type": preset_options_instance.listing_type,
-                "resize": True
-            })
-        if 'error' in result:
-            print('getting tags error in bulk upload', result)
-            BulkUploadError.objects.create(user=user, error=result)
-            queue_element.delete()
-            return 'ok'  # to proceed with another queue elements
+        body_for_tags = {
+            "input_image_urls": images[:2],
+            "title_part": '',
+            "keywords": preset_options_instance.keywords,
+            "listing_type": preset_options_instance.listing_type,
+            "resize": True
+        }
 
-        try:
-            description = async_to_sync(etsy_uploader_get_description_aws)(
-                {'title': result['title'], 'tags': ', '.join(result['tags'])})
-            preset_options_instance.short_description = description['description']
-        except KeyError:
-            queue_element.delete()
-            print('description error in bulk upload')
-            print('tags result:', result)
-            BulkUploadError.objects.create(user=user, error=result)
-            return 'ok'
+        result = async_to_sync(etsy_uploader_get_tags_v2_aws)(body_for_tags)
+        if 'error' in result or 'tags' not in result or 'title' not in result:
+            result = async_to_sync(etsy_uploader_get_tags_v2_aws)(body_for_tags)
+            if 'error' in result or 'tags' not in result or 'title' not in result:
+                print('getting tags error in bulk upload', result)
+                BulkUploadError.objects.create(user=user, error=result)
+                queue_element.delete()
+                return 'ok'  # to proceed with another queue elements
+
+        body_for_description = {'title': result['title'], 'tags': ', '.join(result['tags'])}
+        description = async_to_sync(etsy_uploader_get_description_aws)(body_for_description)
+        if 'error' in description or 'description' not in description:
+            description = async_to_sync(etsy_uploader_get_description_aws)(body_for_description)
+            if 'error' in description or 'description' not in description:
+                queue_element.delete()
+                print('description error in bulk upload')
+                print('tags result:', result)
+                BulkUploadError.objects.create(user=user, error=result)
+                return 'ok'
+        preset_options_instance.short_description = description['description']
 
         try:
             preset_options_instance.title = result['title']
@@ -315,6 +319,30 @@ async def upload_frequency_form_change(request):
             return HttpResponse('Error saving frequency')
 
     return HttpResponse('Error saving frequency')
+
+
+async def add_immediately_form_change(request):
+    if not await is_authenticated(request):
+        return HttpResponse("You must be logged in.")
+
+    user = request.user
+    upload_status = await BulkUploadStatus.objects.aget(user=user)
+
+    if request.method == 'GET':
+        add_immediately_form = EtsyUploadAddImmediatelyForm(instance=upload_status)
+        return render(request, 'etsy_uploader/add_immediately_form.html',
+                      {'add_immediately_form': add_immediately_form})
+
+    elif request.method == 'POST':
+        add_immediately_form = EtsyUploadAddImmediatelyForm(request.POST, instance=upload_status)
+        if add_immediately_form.is_valid():
+            await sync_to_async(add_immediately_form.save)()
+            return render(request, 'etsy_uploader/add_immediately_form.html',
+                          {'add_immediately_form': add_immediately_form})
+        else:
+            return HttpResponse('Error saving add_immediately')
+
+    return HttpResponse('Error saving add_immediately')
 
 
 async def htmx_remove_not_bound_elements(request):
@@ -494,6 +522,9 @@ async def check_zip(request):
         listings_to_create = res['listings_to_create']
         uploaded_designs_urls = res['uploaded_designs_urls']
 
+        bulk_upload_status = await BulkUploadStatus.objects.aget(user=request.user)
+        add_immediately = bulk_upload_status.add_immediately
+
         credits_cost = ...  # calculate credits cost based on number of listings and current psd_mockups
 
         return render(request, 'processed_zip.html',
@@ -507,6 +538,7 @@ async def check_zip(request):
                           'is_authenticated': True,
                           'app_name': 'etsy_uploader',
                           'uploaded_designs_urls': uploaded_designs_urls,
+                          'add_immediately': add_immediately,
                       })
     except Exception as e:
         print(e)

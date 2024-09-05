@@ -6,7 +6,7 @@ from image_generator.models import ImageGeneratorOptions
 class ImageGeneratorOptionsForm(forms.ModelForm):
     class Meta:
         model = ImageGeneratorOptions
-        fields = ['prompt', 'remove_background', 'cut_edges', 'aspect_ratio', 'number_results']
+        fields = ['prompt', 'remove_background', 'cut_edges', 'aspect_ratio', 'number_results', 'keywords']
 
         labels = {
             'prompt': 'Describe your image',

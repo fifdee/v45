@@ -36,27 +36,34 @@
 
         <section class="mt-4">
             <div class="container px-4 mx-auto text-coolGray-500">
-                <div class="font-medium text-base text-yellow-600">You have dozens, hundreds or thousands designs and want them to be
+                <div class="font-medium text-base text-yellow-600">You have dozens, hundreds or thousands designs and
+                    want them to be
                     listed on Etsy quickly. This is the perfect solution.
                 </div>
                 <div class="text-coolGray-500 font-medium text-base">How it works:</div>
                 <ul class="text-coolGray-500 text-base mt-2 mx-4">
-                    <li class="font-medium">1. Choose your preset (edit per your needs, make sure to do it the first time you select a
+                    <li class="font-medium">1. Choose your preset (edit per your needs, make sure to do it the first
+                        time you select a
                         preset).
                     </li>
                     <li class=""><span class="font-medium">2. Upload your designs packed into one ZIP file.</span>
                         <details class="mx-4">
-                            <summary class="cursor-pointer font-medium">How to prepare the ZIP file?</summary>
+                            <summary class="cursor-pointer font-medium">How to prepare the ZIP file <span
+                                    class="text-yellow-600">+ sample ZIP files</span></summary>
                             <div class="mx-4">Disclaimer: names of your designs, folders (directories) and subfolders
                                 (subdirectories) do not matter.
                             </div>
                             <ul class="mx-4 mt-4">
-                                <li class="font-medium">If you want to create listings from every single design (number of created listings
+                                <li class="font-medium">If you want to create listings from every single design (number
+                                    of created listings
                                     equals number of designs):
                                 </li>
                                 <li>a) Create a main folder with your designs.</li>
                                 <li>b) Put all your designs into this folder (PNG or JPG).</li>
                                 <li>c) Compress the main folder into a ZIP file.</li>
+                                <li><a href="https://fifdee-static.s3.amazonaws.com/separated_listings.zip"
+                                       class="text-yellow-600">Click to download sample ZIP file which will generate 9
+                                    listings, each with 1 design.</a></li>
                             </ul>
 
                             <ul class="mx-4 mt-4">
@@ -70,17 +77,22 @@
                                     subfolder. If you do, only the first 25 will be used anyway.
                                 </li>
                                 <li>d) Compress the main folder into a ZIP file.</li>
+                                <li><a href="https://fifdee-static.s3.amazonaws.com/3_listings_3_designs_each.zip"
+                                       class="text-yellow-600">Click to download sample ZIP file which will generate 3
+                                    listings, each with 3 designs.</a></li>
                             </ul>
                         </details>
                     </li>
-                    <li class="font-medium">3. Wait for the info on detected number of designs and listings to create.</li>
+                    <li class="font-medium">3. Wait for the info on detected number of designs and listings to create.
+                    </li>
                     <li class="font-medium">4. Start the process.</li>
                 </ul>
                 <div class="text-coolGray-500 text-base mt-2">
                     <details class="">
                         <summary class="cursor-pointer font-medium">Additional information</summary>
                         <ul class="mx-4">
-                            <li>Maximum number of simultaneously processed listings is 8 (when you choose "as fast as possible" upload frequency).
+                            <li>Maximum number of simultaneously processed listings is 8 (when you choose "as fast as
+                                possible" upload frequency).
                                 Once listing creation completes, the next listing creation process from the queue starts
                                 until all your designs are processed.
                                 After starting the process you can leave the website, everything works in the server
@@ -89,30 +101,33 @@
                             <li>Due to bulk upload nature, you cannot edit titles, tags and beginning of descriptions
                                 via v45. If you do not trust AI suggestions, make sure the preset option: "publish
                                 immediately" is unchecked. This way all your listings will be created as drafts, so you
-                                can then edit them through Etsy dashboard before publishing.
+                                can then edit them through Etsy dashboard before publishing. On the other hand, setting
+                                upload frequency other than "as fast as possible" only makes sense if you selected
+                                option to publish listings immediately. This way you can schedule listings creation, for
+                                example every 8 hours to keep your shop fresh and active.
                             </li>
                             <li></li>
                         </ul>
                     </details>
                 </div>
 
-                <div class="text-coolGray-500 font-medium text-base mt-5">Your chosen shop: <span class="text-yellow-600">{{ chosen_shop }}</span>, listing type: <span class="text-yellow-600">{{ listing_type }}</span>
+                <div class="text-coolGray-500 font-medium text-base mt-5">Your chosen shop: <span
+                        class="text-yellow-600">{{ chosen_shop }}</span>, listing type: <span
+                        class="text-yellow-600">{{ listing_type }}</span>
                     <span class="cursor-pointer border border-2 border-yellow-500 rounded-lg p-1 mx-4"
-                           onclick="hide('app_content_inner');show('loading');
+                          onclick="hide('app_content_inner');show('loading');
                             set_url('listing-creator-for-etsy')"
-                           hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
-                           hx-target="#app_content"
-                           hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'>Go back to change</span>
+                          hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_uploader' %}"
+                          hx-target="#app_content"
+                          hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'>Go back to change</span>
                 </div>
 
-
-                {% if is_admin %}
                 <div class="mt-3" hx-get="{% url 'etsy_uploader:upload_frequency_form_change' %}" hx-trigger="load">
                     {% include 'etsy_uploader/etsy_upload_frequency_form.html' %}
                 </div>
-                {% endif %}
 
-                <div hx-post="{% url 'etsy_uploader:htmx_remove_not_bound_elements' %}" hx-trigger="load" hx-swap="none"></div>
+                <div hx-post="{% url 'etsy_uploader:htmx_remove_not_bound_elements' %}" hx-trigger="load"
+                     hx-swap="none"></div>
 
                 <div id="queue-info-outer" class="m-2"
                      hx-get="{% url 'etsy_uploader:htmx_queue_info' %}"
@@ -121,8 +136,10 @@
                     {% include 'etsy_uploader/queue_info.html' %}
                 </div>
 
-                <div class="text-coolGray-500 font-medium text-base mt-5">Choose your preset (configuration of these presets is
-                    shared between standard listing creator and bulk uploader):
+                <div class="text-coolGray-500 font-medium text-base mt-5">Choose your preset (configuration of these
+                    presets is
+                    shared between standard listing creator and bulk uploader).<br> Please note that any changes to the
+                    preset after starting bulk upload WILL AFFECT listings waiting in the queue.
                 </div>
                 <div class="flex flex-wrap">
                     {% if listing_type == 'digital download' %}
@@ -272,6 +289,10 @@
 
                         </div>
                     </div>
+
+                    <div class="mt-3" hx-get="{% url 'etsy_uploader:add_immediately_form_change' %}" hx-trigger="load">
+                        {% include 'etsy_uploader/add_immediately_form.html' %}
+                    </div>
                 </div>
 
                 <div id="files-preview"
@@ -344,4 +365,36 @@
             console.log(data);
         }
     }
+</script>
+<script>
+    const filesPreview = document.getElementById('files-preview');
+
+    // Create a MutationObserver to monitor changes within the files-preview container
+    const observer = new MutationObserver((mutations) => {
+        try {
+            mutations.forEach((mutation) => {
+                // Check if nodes were added
+
+                mutation.addedNodes.forEach((addedNode) => {
+                    if (addedNode.nodeType === Node.ELEMENT_NODE && addedNode.nodeName === 'DIV') {
+                        // Extract the ID part after 'zip-file-' prefix
+                        const zipFileId = addedNode.id.split('-').slice(2).join('-'); // Adjust to your ID format
+                        const button = addedNode.querySelector('button');
+
+                        // If the immediate add checkbox is checked, trigger the function
+                        const addImmediatelyInput = document.getElementById('id_add_immediately');
+                        if (addImmediatelyInput && addImmediatelyInput.checked) {
+                            // click button
+                            button.click();
+                        }
+                    }
+                });
+            });
+        } catch (e) {
+
+        }
+    });
+
+    // Start observing #files-preview for changes to its child nodes
+    observer.observe(filesPreview, { childList: true, subtree: false });
 </script>

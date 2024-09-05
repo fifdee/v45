@@ -63,6 +63,15 @@ class EtsyUploadFrequencyForm(forms.ModelForm):
         }
 
 
+class EtsyUploadAddImmediatelyForm(forms.ModelForm):
+    class Meta:
+        model = BulkUploadStatus
+        fields = ['add_immediately']
+        labels = {
+            'add_immediately': 'Add to queue immediately after upload'
+        }
+
+
 class EtsyPaidStorageForm(forms.ModelForm):
     class Meta:
         model = EtsyUploaderOptions

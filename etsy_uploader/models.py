@@ -27,6 +27,10 @@ class BulkUploadError(models.Model):
 class BulkUploadStatus(models.Model):
     frequency = [
         ('asap', 'As fast as possible'),
+        ('every_5_minutes', '1 listing every 5 minutes'),
+        ('every_10_minutes', '1 listing every 10 minutes'),
+        ('every_15_minutes', '1 listing every 15 minutes'),
+        ('every_30_minutes', '1 listing every 30 minutes'),
         ('every_1_hour', '1 listing every 1 hour'),
         ('every_2_hours', '1 listing every 2 hours'),
         ('every_3_hours', '1 listing every 3 hours'),
@@ -40,8 +44,9 @@ class BulkUploadStatus(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     status = models.CharField(max_length=255, default='ok')
     message = models.TextField(default='')
-    upload_frequency = models.CharField(max_length=255, default='asap', choices=frequency, blank=True)
+    upload_frequency = models.CharField(max_length=255, default='asap', choices=frequency)
     last_listing_created_at = models.JSONField(default=dict)
+    add_immediately = models.BooleanField(default=False)
 
 
 class BulkUploadQueueElement(models.Model):
@@ -55,7 +60,7 @@ class BulkUploadQueueElement(models.Model):
     status = models.CharField(max_length=255, default='waiting')
 
     def __str__(self):
-        return f'{self.user.email} - {self.marketplace} - {self.preset_name} - {self.shop_name} - {self.added_at}'
+        return f'{self.user.email} - {self.status} - {self.preset_name} - {self.shop_name} - {self.added_at} - {self.marketplace}'
 
     def delete(self, using=None, keep_parents=False):
         delete_queue_element_from_aws_paid_storage(self)

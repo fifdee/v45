@@ -7,7 +7,7 @@
     <div class="text-lg">{{ message }}</div>
 
     {% if not error %}
-        <button onclick="bulk_create_listings('{{ id }}');"
+        <button id="button_enqueue" onclick="bulk_create_listings('{{ id }}');"
                 class="mt-2 zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2">
             Create listings
         </button>

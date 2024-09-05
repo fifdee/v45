@@ -27,16 +27,11 @@ async def perform_action(request):
     usage_cost = await UsageCost.objects.aget(name='image_generator')
     app_cost = int(usage_cost.cost) * int(number_results)
 
+    keywords = True if request.POST.get('keywords', False) == 'true' else False
+
+    print('keywords:', keywords)
+
     print('results to generate:', number_results)
 
     return await perform_action_generic(request, 'image_generator', freepik_gen_aws, ImageGeneratorOptions,
-                                        store_uploaded=False, additional_fields={}, app_cost=app_cost)
-
-    # negative_prompt = ''
-    # return await perform_action_generic(request, 'image_generator', image_generator_runpod,
-    #                                     ImageGeneratorOptions, store_uploaded=False,
-    #                                     additional_fields={
-    #                                         'prompt': prompt,
-    #                                         'negative_prompt': negative_prompt,
-    #                                         'remove_background': remove_background,
-    #                                     })
+                                        store_uploaded=False, additional_fields={'keywords': keywords}, app_cost=app_cost)
