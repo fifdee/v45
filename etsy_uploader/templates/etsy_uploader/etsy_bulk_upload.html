@@ -367,34 +367,37 @@
     }
 </script>
 <script>
-    const filesPreview = document.getElementById('files-preview');
+    function checkIfNewFiles(){
+        const filesPreview = document.getElementById('files-preview');
 
-    // Create a MutationObserver to monitor changes within the files-preview container
-    const observer = new MutationObserver((mutations) => {
-        try {
-            mutations.forEach((mutation) => {
-                // Check if nodes were added
+        // Create a MutationObserver to monitor changes within the files-preview container
+        const observer = new MutationObserver((mutations) => {
+            try {
+                mutations.forEach((mutation) => {
+                    // Check if nodes were added
 
-                mutation.addedNodes.forEach((addedNode) => {
-                    if (addedNode.nodeType === Node.ELEMENT_NODE && addedNode.nodeName === 'DIV') {
-                        // Extract the ID part after 'zip-file-' prefix
-                        const zipFileId = addedNode.id.split('-').slice(2).join('-'); // Adjust to your ID format
-                        const button = addedNode.querySelector('button');
+                    mutation.addedNodes.forEach((addedNode) => {
+                        if (addedNode.nodeType === Node.ELEMENT_NODE && addedNode.nodeName === 'DIV') {
+                            // Extract the ID part after 'zip-file-' prefix
+                            const zipFileId = addedNode.id.split('-').slice(2).join('-'); // Adjust to your ID format
+                            const button = addedNode.querySelector('button');
 
-                        // If the immediate add checkbox is checked, trigger the function
-                        const addImmediatelyInput = document.getElementById('id_add_immediately');
-                        if (addImmediatelyInput && addImmediatelyInput.checked) {
-                            // click button
-                            button.click();
+                            // If the immediate add checkbox is checked, trigger the function
+                            const addImmediatelyInput = document.getElementById('id_add_immediately');
+                            if (addImmediatelyInput && addImmediatelyInput.checked) {
+                                // click button
+                                button.click();
+                            }
                         }
-                    }
+                    });
                 });
-            });
-        } catch (e) {
+            } catch (e) {
 
-        }
-    });
+            }
+        });
 
-    // Start observing #files-preview for changes to its child nodes
-    observer.observe(filesPreview, { childList: true, subtree: false });
+        // Start observing #files-preview for changes to its child nodes
+        observer.observe(filesPreview, { childList: true, subtree: false });
+    }
+    checkIfNewFiles();
 </script>
