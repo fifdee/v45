@@ -145,7 +145,12 @@ def process_next_element(request, chosen_shop_name):
 
 async def proceed_next_from_queue(request, queue_element_id):
     print('proceed_next_from_queue', queue_element_id)
-    queue_element = await BulkUploadQueueElement.objects.aget(id=queue_element_id, user=request.user)
+    try:
+        queue_element = await BulkUploadQueueElement.objects.aget(id=queue_element_id, user=request.user)
+    except BulkUploadQueueElement.DoesNotExist:
+        print(f'queue element with id {queue_element_id} does not exist')
+        return 'ok'
+
     user_profile = await get_user_profile(request.user)
     preset_options_instance = await EtsyPreset.objects.aget(user_profile=user_profile,
                                                             name=queue_element.preset_name)
@@ -302,7 +307,8 @@ async def upload_frequency_form_change(request):
         return HttpResponse("You must be logged in.")
 
     user = request.user
-    upload_status = await BulkUploadStatus.objects.aget(user=user)
+    upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=user,
+                                                                           defaults={'status': 'ok', 'message': ''})
 
     if request.method == 'GET':
         upload_frequency_form = EtsyUploadFrequencyForm(instance=upload_status)
@@ -326,7 +332,8 @@ async def add_immediately_form_change(request):
         return HttpResponse("You must be logged in.")
 
     user = request.user
-    upload_status = await BulkUploadStatus.objects.aget(user=user)
+    upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=user,
+                                                                           defaults={'status': 'ok', 'message': ''})
 
     if request.method == 'GET':
         add_immediately_form = EtsyUploadAddImmediatelyForm(instance=upload_status)
@@ -522,7 +529,9 @@ async def check_zip(request):
         listings_to_create = res['listings_to_create']
         uploaded_designs_urls = res['uploaded_designs_urls']
 
-        bulk_upload_status = await BulkUploadStatus.objects.aget(user=request.user)
+        bulk_upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=request.user,
+                                                                                    defaults={'status': 'ok',
+                                                                                              'message': ''})
         add_immediately = bulk_upload_status.add_immediately
 
         credits_cost = ...  # calculate credits cost based on number of listings and current psd_mockups
