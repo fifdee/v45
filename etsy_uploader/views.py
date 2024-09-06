@@ -18,7 +18,8 @@ from django.shortcuts import render
 from django.conf import settings
 from django.utils.timezone import now
 
-from image_upscale.views import upscale_authenticated
+from image_crop.models import ImageCropOptions
+from image_upscale.models import ImageUpscaleOptions
 from parent.aws_lambda_generic import send_request_to_aws, aws_invoke_lambda
 from parent.models import UsageCost, UserProfile, UploadedImage, AdminSetting, User
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
@@ -203,6 +204,20 @@ async def proceed_next_from_queue(request, queue_element_id):
 
     usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
     app_cost = usage_cost.cost + 10 * len(psd_mockups)
+
+    if preset_options_instance.upscale:
+        upscale_cost_instance = await UsageCost.objects.aget(name='image_upscale')
+        app_cost = app_cost + upscale_cost_instance.cost * len(images)
+        upscale_model_instance = await ImageUpscaleOptions.objects.aget(user=request.user)
+        upscale_model = upscale_model_instance.model
+        additional_fields['upscale_model'] = upscale_model
+
+    if preset_options_instance.crop:
+        crop_cost_instance = await UsageCost.objects.aget(name='image_crop')
+        app_cost = app_cost + crop_cost_instance.cost * len(images)
+        crop_model_instance = await ImageCropOptions.objects.aget(user=request.user)
+        crop_options = await get_model_instance_fields_with_values(crop_model_instance)
+        additional_fields['crop_options'] = crop_options
 
     if await get_current_credits_of_user(request.user) < app_cost:
         print('not enough credits to continue')
@@ -684,6 +699,20 @@ async def perform_action(request):
 
     usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
     app_cost = usage_cost.cost + 10 * len(psd_mockups)
+
+    if preset_options_instance.upscale:
+        upscale_cost_instance = await UsageCost.objects.aget(name='image_upscale')
+        app_cost = app_cost + upscale_cost_instance.cost * len(images)
+        upscale_model_instance = await ImageUpscaleOptions.objects.aget(user=request.user)
+        upscale_model = upscale_model_instance.model
+        additional_fields['upscale_model'] = upscale_model
+
+    if preset_options_instance.crop:
+        crop_cost_instance = await UsageCost.objects.aget(name='image_crop')
+        app_cost = app_cost + crop_cost_instance.cost * len(images)
+        crop_model_instance = await ImageCropOptions.objects.aget(user=request.user)
+        crop_options = await get_model_instance_fields_with_values(crop_model_instance)
+        additional_fields['crop_options'] = crop_options
 
     return await process_authenticated(request, etsy_uploader_process_aws,
                                        preset_options_instance,
