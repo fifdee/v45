@@ -225,6 +225,13 @@ class EtsyPreviewImage(models.Model):
         ("BaiJamjuree", "BaiJamjuree"),
         ("Armata", "Armata"),
         ("XanhMono", "XanhMono"),
+        ("BebasNeue", "BebasNeue"),
+        ("Merriweather", "Merriweather"),
+        ("Montserrat", "Montserrat"),
+        ("OpenSans", "OpenSans"),
+        ("PlayfairDisplay", "PlayfairDisplay"),
+        ("Raleway", "Raleway"),
+        ("Roboto", "Roboto"),
     }
 
     ShopIconOptions = {
