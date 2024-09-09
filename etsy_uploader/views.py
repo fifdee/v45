@@ -12,6 +12,7 @@ import uuid
 import tracemalloc
 
 from asgiref.sync import sync_to_async, async_to_sync
+from django.core.mail import send_mail
 from django.db.models import Sum
 from django.http import HttpResponse
 from django.shortcuts import render
@@ -26,7 +27,7 @@ from parent.utility_functions import base64_image_verified, get_images_list_from
     get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
 from parent.views import get_user_profile, specific_page, is_authenticated, \
     set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic, is_admin, \
-    get_current_credits_of_user, generate_private_s3_url, get_user_id
+    get_current_credits_of_user, generate_private_s3_url, get_user_id, get_user_email
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from pinterest.models import PinterestToken
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check, \
@@ -34,7 +35,7 @@ from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, e
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm, VariationForm, \
-    EtsyReturnPolicyForm, EtsyUploadFrequencyForm, EtsyUploadAddImmediatelyForm
+    EtsyReturnPolicyForm, EtsyUploadFrequencyForm, EtsyUploadAddImmediatelyForm, EtsyPersonalizationForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
     BulkUploadQueueElement, BulkUploadStatus, BulkUploadError
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models, \
@@ -113,6 +114,17 @@ async def proceed_with_queue(request):
                     upload_status.status = 'error'
                     upload_status.message = r
                     await upload_status.asave()
+
+                    user_email = await get_user_email(request.user)
+                    message = f"""Hello,
+                    Bulk listing creator stopped because of this error: {r}
+                    This message was sent automatically.
+                    If you need further assistance, you can reply to this email.
+                    support@v45.org"""
+                    await sync_to_async(send_mail)(subject="Bulk listing creator status", message=message,
+                                                   from_email="support@v45.org",
+                                                   recipient_list=[user_email])
+
                     break
 
                 timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -872,6 +884,23 @@ async def htmx_variations_form(request):
         return render(request, 'etsy_uploader/etsy_form_variations.html', {'variations_form': variations_form})
 
 
+async def htmx_personalization_form(request):
+    print('htmx_personalization_form')
+    if request.method == "POST":
+        preset_name = request.POST.get('preset_name')
+        preset = await EtsyPreset.objects.aget(user_profile=await get_user_profile(request.user), name=preset_name)
+
+        personalization_form = EtsyPersonalizationForm(data=request.POST, instance=preset)
+        if personalization_form.is_valid():
+            await sync_to_async(personalization_form.save)()
+            print('valid')
+        else:
+            print('invalid', personalization_form.errors)
+
+        return render(request, 'etsy_uploader/etsy_form_personalization.html',
+                      {'personalization_form': personalization_form})
+
+
 async def htmx_bulk_upload_preset_form(request):
     print('htmx_bulk_upload_preset_form')
     if request.method == "GET":
@@ -899,12 +928,17 @@ async def htmx_bulk_upload_preset_form(request):
             selected_variants = preset_options.variants
             variations_form = VariationForm(variants=full_variants, selected_variants=selected_variants)
 
+        personalization_form = EtsyPersonalizationForm(instance=preset_options)
+
+        print(personalization_form)
+
         return await sync_to_async(render)(request, f'etsy_uploader/etsy_bulk_upload_forms.html',
                                            {
                                                'form': preset_form,
                                                'preview_images_forms': preview_images_forms,
                                                'paid_storage_form': paid_storage_form,
                                                'variations_form': variations_form,
+                                               'personalization_form': personalization_form,
                                                'listing_type': preset_options.listing_type,
                                                'is_authenticated': True
                                            })
@@ -1266,11 +1300,14 @@ async def prepare_tags(request):
             selected_variants = preset_options.variants
             variations_form = VariationForm(variants=full_variants, selected_variants=selected_variants)
 
+        personalization_form = EtsyPersonalizationForm(instance=preset_options)
+
         preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user))
         return await sync_to_async(render)(request, "etsy_uploader/etsy_files_info_and_form.html",
                                            {'form': preset_form, 'listing_type': preset_options.listing_type,
                                             'preview_images_forms': preview_images_forms,
                                             'variations_form': variations_form,
+                                            'personalization_form': personalization_form,
                                             'file_size_info': file_size_info_message, 'resize_value': resize_value,
                                             'paid_storage_form': paid_storage_form})
 

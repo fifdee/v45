@@ -16,12 +16,12 @@ from django.template import TemplateDoesNotExist
 from django.forms import ModelForm
 
 from etsy_uploader.models import PaidStorageFile, EtsyToken, EtsyPreviewImage
-from parent.aws_lambda_generic import send_request_to_aws
+from parent.aws_lambda_generic import send_request_to_aws, aws_invoke_lambda
 from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken, Redirection
 from django.conf import settings
 
-from parent.utility_functions import is_verified, print_memory_allocation, get_filename_from_url
+from parent.utility_functions import is_verified, print_memory_allocation, get_filename_from_url, get_file_size_from_url
 
 
 async def redirection(request, name):
@@ -657,7 +657,18 @@ async def verify_urls(input_image_urls):
 
     print('input_image_urls', input_image_urls)
 
-    resp = await send_request_to_aws(api_url, api_key, input_image_urls)
+    total_file_size = 0
+    try:
+        for url in input_image_urls['input_image_urls']:
+            total_file_size += await get_file_size_from_url(url)
+    except Exception as e:
+        print('error getting file size', e)
+
+    print('total_file_size', total_file_size)
+    if total_file_size < 300:  # MB
+        resp = await send_request_to_aws(api_url, api_key, input_image_urls)
+    else:
+        resp = await aws_invoke_lambda('verify-url', input_image_urls)
     print('verify_url_response', resp)
     return resp
 
@@ -667,6 +678,7 @@ async def verify_url_response(request):
         body_content = json.loads(request.body.decode("utf-8"))
         input_image_urls = {"input_image_urls": [body_content["download_url"]]}
         resp = await verify_urls(input_image_urls)
+        print('verify_url_response', resp)
         if resp.get('error'):
             return HttpResponseNotFound(resp['error'])
 

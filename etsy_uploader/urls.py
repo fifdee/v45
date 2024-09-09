@@ -5,7 +5,8 @@ from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request
     htmx_add_shop, htmx_remove_shop, set_images_from_server_chosen_option, get_images_from_server_chosen_option, \
     htmx_storage_form, check_psd, htmx_bulk_upload_preset_form, check_zip, add_to_queue, htmx_queue_info, clear_queue, \
     resume_queue, htmx_select_listing_type, htmx_select_shipping_profile, htmx_variations_form, \
-    htmx_select_return_policy, upload_frequency_form_change, htmx_remove_not_bound_elements, add_immediately_form_change
+    htmx_select_return_policy, upload_frequency_form_change, htmx_remove_not_bound_elements, \
+    add_immediately_form_change, htmx_personalization_form
 from etsy_uploader.views_paid_storage import delete_file, htmx_show_paid_storage_files, get_paid_storage_info
 
 app_name = 'etsy_uploader'
@@ -32,6 +33,7 @@ urlpatterns = [
     path('update-storage-form/', htmx_storage_form, name='htmx_storage_form'),
     path('remove-not-bound-elements/', htmx_remove_not_bound_elements, name='htmx_remove_not_bound_elements'),
     path('update-variations-form/', htmx_variations_form, name='htmx_variations_form'),
+    path('update-personalization-form/', htmx_personalization_form, name='htmx_personalization_form'),
     path('perform-action/', perform_action, name='perform_action'),
     path('check-psd', check_psd, name='check_psd'),
     path('check-zip', check_zip, name='check_zip'),

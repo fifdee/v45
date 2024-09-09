@@ -103,6 +103,66 @@ Please note that this is a digital product; no physical items will be shipped.""
                 },
             ]
         }
+    elif preset_name == 't-shirt-boy':
+        return {
+            'name': preset_name,
+            'description': """T-shirt for boys with unique design. Lightweight, comfortable, ultra soft.""",
+            'keywords': 't-shirt,apparel,tshirt,tee shirt,kids,boys',
+            'price': 20.00,
+            'quantity': 1,
+            'taxonomy_id': '11170',
+            'should_auto_renew': True,
+            'when_made': 'made_to_order',
+            'publish_immediately': False,
+            'one_image_for_video': False,
+            'listing_type': 'physical',
+            'variants': [  # t-shirt kids
+                {
+                    'property_name': 'Primary color',
+                    'property_id': 200,
+                    'value_ids': "1,2,5,4,6,7,9,10,11",
+                    'values': "Black,Blue,Gray,Green,Orange,Pink,Red,White,Yellow",
+                },
+                {
+                    'property_name': "Kids' clothing size",
+                    'property_id': 52047899318,
+                    'value_ids': "1810,1814,1818,1821,1825,1829,1833,1837,1841,1845,1850,1854,1859,1860,1864,1869,1873,1878,1882,1885,1888",
+                    'values': "0-3 months,3-6 months,6-9 months,9-12 months,12-18 months,18-24 months,2T,3T,4T,5,6,6X,7,8,10,12,14,16,18,20,21",
+                    'scale_id': 30,
+                },
+            ],
+            'personalization_instructions': 'Please provide the name and age you want to be added to the design'
+        }
+    elif preset_name == 't-shirt-girl':
+        return {
+            'name': preset_name,
+            'description': """T-shirt for girls with unique design. Lightweight, comfortable, ultra soft.""",
+            'keywords': 't-shirt,apparel,tshirt,tee shirt,kids,girls',
+            'price': 20.00,
+            'quantity': 1,
+            'taxonomy_id': '11170',
+            'should_auto_renew': True,
+            'when_made': 'made_to_order',
+            'publish_immediately': False,
+            'one_image_for_video': False,
+            'listing_type': 'physical',
+            'variants': [  # t-shirt kids
+                {
+                    'property_name': 'Primary color',
+                    'property_id': 200,
+                    'value_ids': "1,2,5,4,6,7,9,10,11",
+                    'values': "Black,Blue,Gray,Green,Orange,Pink,Red,White,Yellow",
+                },
+                {
+                    'property_name': "Kids' clothing size",
+                    'property_id': 52047899318,
+                    'value_ids': "1810,1814,1818,1821,1825,1829,1833,1837,1841,1845,1850,1854,1859,1860,1864,1869,1873,1878,1882,1885,1888",
+                    'values': "0-3 months,3-6 months,6-9 months,9-12 months,12-18 months,18-24 months,2T,3T,4T,5,6,6X,7,8,10,12,14,16,18,20,21",
+                    'scale_id': 30,
+                },
+            ],
+            'personalization_instructions': 'Please provide the name and age you want to be added to the design'
+        }
     elif preset_name == 't-shirt_small':
         return {
             'name': preset_name,
@@ -393,6 +453,48 @@ async def create_preview_image_defaults(preset):
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tshirt_mockup',
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='tshirt_collage',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
+                                               watermark=True)
+    elif preset.name == 't-shirt-boy':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tshirt_boy_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='tshirt_boy_collage',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
+                                               watermark=True)
+    elif preset.name == 't-shirt-girl':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tshirt_girl_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='tshirt_girl_collage',
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
                                                watermark=True)

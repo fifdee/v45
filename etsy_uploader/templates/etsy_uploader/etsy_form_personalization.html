@@ -1,0 +1,59 @@
+{% load extras %}
+
+<form method="post" class="text-coolGray-500 font-medium text-base"
+      onchange="submitPersonalizationInnerForm();"
+      id="personalization-inner-form" hx-post="{% url 'etsy_uploader:htmx_personalization_form' %}"
+      hx-sync="this:replace"
+      hx-target="#personalization-outer-form"
+>
+    {% csrf_token %}
+
+    <div class="flex flex-wrap place-items-center mt-2">
+        <div>
+            {{ personalization_form.personalization_instructions.label_tag }}
+        </div>
+        <div class="px-3 w-full">
+            {{ personalization_form.personalization_instructions|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ personalization_form.personalization_instructions.errors }}</div>
+    </div>
+
+    <div class="flex flex-wrap place-items-center mt-2">
+        <div>
+            {{ personalization_form.personalization_char_count_max.label_tag }}
+        </div>
+        <div class="px-3">
+            {{ personalization_form.personalization_char_count_max|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </div>
+    </div>
+    <div>
+        <div class="text-red-600">{{ personalization_form.personalization_char_count_max.errors }}</div>
+    </div>
+
+</form>
+
+<script>
+    function submitPersonalizationInnerForm() {
+        console.log("personalization inner change");
+
+        // add preset_name to the form
+        let preset_name = document.getElementById("id_name").value;
+        let preset_name_input = document.createElement("input");
+        preset_name_input.type = "hidden";
+        preset_name_input.name = "preset_name";
+        preset_name_input.value = preset_name;
+        document.getElementById("personalization-inner-form").appendChild(preset_name_input);
+
+        htmx.trigger("#personalization-inner-form", "submit");
+    }
+
+    function round_max_char() {
+        const max_char = document.getElementById("id_personalization_char_count_max");
+        max_char.value = Math.round(max_char.value);
+    }
+
+    // add event listener to round_quantity
+    document.getElementById("id_personalization_char_count_max").addEventListener("change", round_max_char);
+</script>

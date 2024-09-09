@@ -84,6 +84,16 @@ class EtsyPaidStorageForm(forms.ModelForm):
         }
 
 
+class EtsyPersonalizationForm(forms.ModelForm):
+    class Meta:
+        model = EtsyPreset
+        fields = ['personalization_instructions', 'personalization_char_count_max']
+        labels = {
+            'personalization_instructions': 'Personalization instructions (i.e. "Please provide the name and age you want to be added to the design."). Leave blank if you do not want any personalization.',
+            'personalization_char_count_max': 'Maximum number of characters for personalization (length of the text that can be added by the customer)'
+        }
+
+
 class EtsyPresetForm(forms.ModelForm):
     class Meta:
         model = EtsyPreset
@@ -123,7 +133,7 @@ class EtsyPresetForm(forms.ModelForm):
             'crop': 'Crop input image(s): settings & credits cost same as using Crop to common frame size',
         }
         widgets = {
-            # 'title': forms.Textarea(attrs={'rows': 2}),
+            'title': forms.Textarea(attrs={'rows': 2}),
             # 'description': forms.Textarea(attrs={'rows': 2}),
             # 'price': forms.NumberInput(attrs={'step': '0.1'}),
             'name': forms.TextInput(attrs={'readonly': 'readonly'}),

@@ -136,7 +136,8 @@ class EtsyPreset(models.Model):
 
     user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='etsy_preset')
     name = models.CharField(max_length=255, default='generic')
-    title = models.TextField(validators=[MinLengthValidator(3), MaxLengthValidator(140)], blank=True)
+    # title = models.TextField(validators=[MinLengthValidator(3), MaxLengthValidator(140)], blank=True)
+    title = models.CharField(max_length=140, validators=[MinLengthValidator(3)], blank=True)
     tag1 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
     tag2 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
     tag3 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
@@ -176,6 +177,9 @@ class EtsyPreset(models.Model):
     upscale = models.BooleanField(default=False)
     crop = models.BooleanField(default=False)
 
+    personalization_instructions = models.CharField(max_length=200, blank=True, null=True)  # for physical products;
+    personalization_char_count_max = models.IntegerField(default=50, blank=True, null=True)  # for physical products;
+
     def __str__(self):
         return self.name
 
@@ -192,7 +196,11 @@ class EtsyPreviewImage(models.Model):
         ("tumbler_mockup", "Tumbler wrap mockup"),
         ("collage_original", "Clipart collage"),
         ("tshirt_mockup", "T-shirt mockup"),
+        ("tshirt_boy_mockup", "T-shirt for boys mockup"),
+        ("tshirt_girl_mockup", "T-shirt for girls mockup"),
         ("tshirt_collage", "Collage of T-shirts in different colors"),
+        ("tshirt_boy_collage", "Collage of T-shirts for boys in different colors"),
+        ("tshirt_girl_collage", "Collage of T-shirts for girls in different colors"),
         ("hoodie_mockup", "Hoodie mockup"),
         ("hoodie_collage", "Collage of hoodies in different colors"),
         ("sweatshirt_mockup", "Sweatshirt mockup"),

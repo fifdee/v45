@@ -364,3 +364,46 @@ async def base64_image_verified(base64_image):
         return False
 
     return True
+
+
+def get_bucket_and_key_from_url(s3_url):
+    from urllib.parse import urlparse, unquote
+    # Parse the URL
+    parsed_url = urlparse(s3_url)
+
+    # Extract the bucket name from the host (e.g., 'image-processing-stuff.s3.amazonaws.com')
+    bucket_name = parsed_url.netloc.split('.')[0]
+
+    # Extract the object key and decode any URL-encoded characters
+    object_key = unquote(parsed_url.path.lstrip('/'))
+
+    return bucket_name, object_key
+
+
+async def get_file_size_from_url(s3_url):
+    from aiobotocore.session import get_session
+    # Create an async session
+    session = get_session()
+
+    try:
+        # Extract bucket name and object key from the URL
+        bucket_name, object_key = get_bucket_and_key_from_url(s3_url)
+
+        # Create an S3 client using your AWS credentials
+        async with session.create_client(
+                's3',
+                region_name=settings.AWS_REGION_NAME,
+                aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+                aws_access_key_id=settings.AWS_ACCESS_KEY_ID
+        ) as s3_client:
+            # Fetch the object's metadata
+            response = await s3_client.head_object(Bucket=bucket_name, Key=object_key)
+
+            # Get the size of the object in bytes
+            file_size = response['ContentLength']
+            file_size = file_size / 1024 / 1024
+            print(f"File size: {file_size} MB")
+            return file_size
+    except Exception as e:
+        print(f"Error fetching file size: {e}")
+        return None
