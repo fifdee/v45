@@ -54,12 +54,19 @@ variation = {
             'value_ids': "1,2,5,4,6,7,9,10,11",
             'values': "Black,Blue,Gray,Green,Orange,Pink,Red,White,Yellow",
         },
-        {
+{
             'property_name': "Kids' clothing size",
             'property_id': 52047899318,
-            'value_ids': "1810,1814,1818,1821,1825,1829,1833,1837,1841,1845,1850,1854,1859,1860,1864,1869,1873,1878,1882,1885,1888",
-            'values': "0-3 months,3-6 months,6-9 months,9-12 months,12-18 months,18-24 months,2T,3T,4T,5,6,6X,7,8,10,12,14,16,18,20,21",
-            'scale_id': 30,
+            'value_ids': "4445551,4445552,4445553,4445555,4445557,4445559,4445561",
+            'values': "1 YR,2 YRS,3/4 YRS,5/6 YRS,7/8 YRS,9/10 YRS,11/13 YRS",
+            'scale_id': None,
         },
+        # {
+        #     'property_name': "Kids' clothing size",
+        #     'property_id': 52047899318,
+        #     'value_ids': "1810,1814,1818,1821,1825,1829,1833,1837,1841,1845,1850,1854,1859,1860,1864,1869,1873,1878,1882,1885,1888",
+        #     'values': "0-3 months,3-6 months,6-9 months,9-12 months,12-18 months,18-24 months,2T,3T,4T,5,6,6X,7,8,10,12,14,16,18,20,21",
+        #     'scale_id': 30,
+        # },
     ]
 }
