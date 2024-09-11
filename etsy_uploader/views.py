@@ -186,7 +186,7 @@ async def proceed_next_from_queue(request, queue_element_id):
     user_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_name=queue_element.shop_name)
     paid_storage = (await EtsyUploaderOptions.objects.aget(user=request.user)).paid_storage
 
-    pinterest_integrated = False
+    pinterest_integrated, no_banner = False, False
     try:
         pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
     except PinterestToken.DoesNotExist:
@@ -194,6 +194,8 @@ async def proceed_next_from_queue(request, queue_element_id):
     if pinterest_token:
         if pinterest_token.access_token:
             pinterest_integrated = True
+            if pinterest_token.no_banner:
+                no_banner = True
 
     additional_fields = {
         "access_token": user_token.access_token,
@@ -207,6 +209,7 @@ async def proceed_next_from_queue(request, queue_element_id):
         "user_id": request.user.id,
         "is_admin": await is_admin(request),
         "pinterest_integrated": pinterest_integrated,
+        "no_banner": no_banner,
     }
 
     psd_mockups = []
@@ -216,6 +219,9 @@ async def proceed_next_from_queue(request, queue_element_id):
 
     usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
     app_cost = usage_cost.cost + 10 * len(psd_mockups)
+
+    if no_banner:
+        app_cost += 5
 
     if preset_options_instance.upscale:
         upscale_cost_instance = await UsageCost.objects.aget(name='image_upscale')
@@ -679,7 +685,7 @@ async def perform_action(request):
 
     paid_storage = (await EtsyUploaderOptions.objects.aget(user=request.user)).paid_storage
 
-    pinterest_integrated = False
+    pinterest_integrated, no_banner = False, False
     try:
         pinterest_token = await PinterestToken.objects.aget(user_profile=user_profile)
     except PinterestToken.DoesNotExist:
@@ -688,6 +694,8 @@ async def perform_action(request):
     if pinterest_token:
         if pinterest_token.access_token:
             pinterest_integrated = True
+            if pinterest_token.no_banner:
+                no_banner = True
 
     additional_fields = {
         "access_token": user_token.access_token,
@@ -700,6 +708,7 @@ async def perform_action(request):
         "user_id": request.user.id,
         "is_admin": await is_admin(request),
         "pinterest_integrated": pinterest_integrated,
+        "no_banner": no_banner,
     }
 
     psd_mockups = []
@@ -711,6 +720,9 @@ async def perform_action(request):
 
     usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
     app_cost = usage_cost.cost + 10 * len(psd_mockups)
+
+    if no_banner:
+        app_cost += 5
 
     if preset_options_instance.upscale:
         upscale_cost_instance = await UsageCost.objects.aget(name='image_upscale')

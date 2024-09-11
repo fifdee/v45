@@ -12,7 +12,7 @@ from django.utils.timezone import now
 
 from parent.models import UserProfile
 from parent.views import get_user_profile, is_authenticated, is_admin
-from pinterest.forms import PinterestBoardsForm
+from pinterest.forms import PinterestBoardsForm, PinterestNoBannerForm
 from pinterest.models import PinterestToken
 
 
@@ -47,9 +47,13 @@ async def pinterest_content(request):
                         initial={'boards': boards_res['boards'],
                                  'chosen': boards_res['chosen_board']})
 
+                    no_banner_form = await sync_to_async(PinterestNoBannerForm)(
+                        instance=pinterest_token)
+
                     return render(request, "pinterest/pinterest_content.html",
                                   context={
                                       "boards_form": boards_form,
+                                      "no_banner_form": no_banner_form,
                                       "is_authenticated": True,
                                       "is_admin": await is_admin(request),
                                       "short": True if short else False
@@ -84,7 +88,8 @@ async def auth_get_code(request):
         auth_link = f'https://www.pinterest.com/oauth/?client_id={settings.PINTEREST_CLIENT_ID}&response_type=code&redirect_uri={settings.PINTEREST_REDIRECT_URI}' \
                     f'&scope={scope}&state={state}'
 
-        return render(request, "pinterest/pinterest_authenticate.html", context={"auth_link": auth_link, "short": short})
+        return render(request, "pinterest/pinterest_authenticate.html",
+                      context={"auth_link": auth_link, "short": short})
 
 
 async def pinterest_sends_code(request):
@@ -301,6 +306,24 @@ async def htmx_select_board(request):
 
         return render(request, 'pinterest/pinterest_board.html',
                       {'boards_form': boards_form})
+
+
+async def htmx_no_banner(request):
+    if request.method == 'POST':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+        token = await PinterestToken.objects.aget(user_profile=user_profile)
+        no_banner_form = await sync_to_async(PinterestNoBannerForm)(request.POST, instance=token)
+
+        if no_banner_form.is_valid():
+            await sync_to_async(no_banner_form.save)()
+        else:
+            print('no banner form invalid')
+
+        return render(request, 'pinterest/pinterest_no_banner.html',
+                      {'no_banner_form': no_banner_form})
 
 
 async def send_request(data, endpoint, token, method='GET', content_type='application/json'):

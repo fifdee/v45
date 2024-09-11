@@ -17,6 +17,7 @@ class PinterestToken(models.Model):
     code = models.CharField(max_length=1024, blank=True, null=True)
     boards = models.JSONField(default=dict)
     chosen_board = models.JSONField(default=dict)
+    no_banner = models.BooleanField(default=False)
 
     def __str__(self):
         return f'{self.user_profile.user.username} - Pinterest Token - {self.access_token}'

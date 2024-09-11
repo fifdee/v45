@@ -116,7 +116,7 @@ class AddPinQueueElement(APIView):
             user = User.objects.get(id=int(data['user_id']))
             user_profile = UserProfile.objects.get(user=user)
 
-            description = 'Listed on Etsy with https://v45.org ' + '\n' + data['short_description'] + '\n\n ' + data[
+            description = data['short_description'] + '\n\n ' + data[
                 'hashtags']
             description = description[:800]
 
