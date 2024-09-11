@@ -220,14 +220,14 @@ async def proceed_next_from_queue(request, queue_element_id):
     if preset_options_instance.upscale:
         upscale_cost_instance = await UsageCost.objects.aget(name='image_upscale')
         app_cost = app_cost + upscale_cost_instance.cost * len(images)
-        upscale_model_instance = await ImageUpscaleOptions.objects.aget(user=request.user)
+        upscale_model_instance, created = await ImageUpscaleOptions.objects.aget_or_create(user=request.user)
         upscale_model = upscale_model_instance.model
         additional_fields['upscale_model'] = upscale_model
 
     if preset_options_instance.crop:
         crop_cost_instance = await UsageCost.objects.aget(name='image_crop')
         app_cost = app_cost + crop_cost_instance.cost * len(images)
-        crop_model_instance = await ImageCropOptions.objects.aget(user=request.user)
+        crop_model_instance, created = await ImageCropOptions.objects.aget_or_create(user=request.user)
         crop_options = await get_model_instance_fields_with_values(crop_model_instance)
         additional_fields['crop_options'] = crop_options
 
@@ -715,14 +715,14 @@ async def perform_action(request):
     if preset_options_instance.upscale:
         upscale_cost_instance = await UsageCost.objects.aget(name='image_upscale')
         app_cost = app_cost + upscale_cost_instance.cost * len(images)
-        upscale_model_instance = await ImageUpscaleOptions.objects.aget(user=request.user)
+        upscale_model_instance, created = await ImageUpscaleOptions.objects.aget_or_create(user=request.user)
         upscale_model = upscale_model_instance.model
         additional_fields['upscale_model'] = upscale_model
 
     if preset_options_instance.crop:
         crop_cost_instance = await UsageCost.objects.aget(name='image_crop')
         app_cost = app_cost + crop_cost_instance.cost * len(images)
-        crop_model_instance = await ImageCropOptions.objects.aget(user=request.user)
+        crop_model_instance, created = await ImageCropOptions.objects.aget_or_create(user=request.user)
         crop_options = await get_model_instance_fields_with_values(crop_model_instance)
         additional_fields['crop_options'] = crop_options
 
@@ -929,8 +929,6 @@ async def htmx_bulk_upload_preset_form(request):
             variations_form = VariationForm(variants=full_variants, selected_variants=selected_variants)
 
         personalization_form = EtsyPersonalizationForm(instance=preset_options)
-
-        print(personalization_form)
 
         return await sync_to_async(render)(request, f'etsy_uploader/etsy_bulk_upload_forms.html',
                                            {
