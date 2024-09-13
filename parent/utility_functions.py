@@ -405,5 +405,4 @@ async def get_file_size_from_url(s3_url):
             print(f"File size: {file_size} MB")
             return file_size
     except Exception as e:
-        print(f"Error fetching file size: {e}")
         return None
