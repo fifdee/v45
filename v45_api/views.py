@@ -2,6 +2,7 @@ import time
 from datetime import timedelta
 
 from asgiref.sync import async_to_sync
+from django.core.mail import send_mail
 from django.db.models import Sum
 from django.utils.timezone import now
 from rest_framework.permissions import IsAuthenticated
@@ -11,6 +12,7 @@ from rest_framework_api_key.permissions import HasAPIKey
 from rest_framework import authentication, status
 from rest_framework.views import APIView
 
+from mailing_admin.models import EmailMailing
 from etsy_uploader.views import proceed_with_queue, is_listing_active
 from parent.models import CreditsPack, UserProfile, UploadedImage, User
 from etsy_uploader.models import PaidStorageFile, EtsyToken, BulkUploadQueueElement
@@ -233,6 +235,32 @@ class ChargeForPaidStorage(APIView):
                 user_email = user_profile.user.email
                 print(
                     f'charged user {user_email} for paid storage: {cost_per_day} credits; total credits: {user_profile.credits}')
+
+                if user_profile.credits < 0:
+                    try:
+                        # if last email sent more than 47 hours ago
+                        last_email = EmailMailing.objects.filter(user=user_profile.user,
+                                                                 subject='v45.org warning: your credits balance is below 0!').order_by(
+                            '-created_at').first()
+                        if not last_email or now() - last_email.created_at > timedelta(hours=47):
+                            # send warning email
+                            warning_email = EmailMailing.objects.create(
+                                user=user_profile.user,
+                                subject='v45.org warning: your credits balance is below 0!',
+                                message=f"""You ran out of credits. Please top up your account to avoid removal of files from paid storage.
+                                Your current balance: {user_profile.credits} credits.
+                                If your balance goes below -500, all your files will be automatically removed from paid storage.
+                                This message was sent by v45.org""",
+                                email_from='support@v45.org',
+                                email_to=user_profile.user.email,
+                            )
+
+                            send_mail(subject=warning_email.subject, message=warning_email.message,
+                                      from_email=warning_email.email_from,
+                                      recipient_list=[warning_email.email_to])
+
+                    except Exception as e:
+                        print(f'error sending warning email: {e}')
 
         for user in users_with_queue:
             try:
