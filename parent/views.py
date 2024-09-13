@@ -1,3 +1,4 @@
+import asyncio
 import json
 import threading
 import time
@@ -660,7 +661,18 @@ async def verify_urls(input_image_urls):
     total_file_size = 0
     try:
         for url in input_image_urls['input_image_urls']:
-            total_file_size += await get_file_size_from_url(url)
+            waiting_time = 0
+            while True:
+                head_file_size = await get_file_size_from_url(url)
+                if head_file_size:
+                    break
+                else:
+                    waiting_time += 2
+                    if waiting_time > 20:
+                        raise Exception('waiting time exceeded')
+                    await asyncio.sleep(2)
+
+            total_file_size += head_file_size
     except Exception as e:
         print('error getting file size', e)
 
