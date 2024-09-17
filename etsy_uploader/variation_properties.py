@@ -16,7 +16,7 @@ variation = {
             'scale_id': 51,
         },
     ],
-    11143: [  # t-shirt for women
+    559: [  # t-shirt for women
         {
             'property_name': 'Primary color',
             'property_id': 200,

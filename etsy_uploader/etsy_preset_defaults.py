@@ -110,7 +110,7 @@ Please note that this is a digital product; no physical items will be shipped.""
             'keywords': 't-shirt,apparel,tshirt,tee shirt,woman,lady',
             'price': 20.00,
             'quantity': 1,
-            'taxonomy_id': '11143',
+            'taxonomy_id': '559',
             'should_auto_renew': True,
             'when_made': 'made_to_order',
             'publish_immediately': False,
