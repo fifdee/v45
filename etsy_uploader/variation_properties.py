@@ -16,6 +16,21 @@ variation = {
             'scale_id': 51,
         },
     ],
+    11143: [  # t-shirt for women
+        {
+            'property_name': 'Primary color',
+            'property_id': 200,
+            'value_ids': "1,2,5,4,6,7,9,10,11,3872138,1213,3,3172138,3272138,3372138",
+            'values': "Black,Blue,Gray,Green,Orange,Pink,Red,White,Yellow,Sky blue,Beige,Brown,Charcoal,French navy,Heather grey",
+        },
+        {
+            'property_name': 'Size',
+            'property_id': 62809790533,
+            'value_ids': "2133,2135,2137,2139,2141,2144,2147,2149,2151",
+            'values': "XXS,XS,S,M,L,XL,2X,3X,4X",
+            'scale_id': 51,
+        },
+    ],
     1853: [  # hoodie
         {
             'property_name': 'Primary color',

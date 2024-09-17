@@ -103,6 +103,35 @@ Please note that this is a digital product; no physical items will be shipped.""
                 },
             ]
         }
+    elif preset_name == 't-shirt-woman':
+        return {
+            'name': preset_name,
+            'description': """T-shirt for women with unique design. Lightweight, comfortable, ultra soft.""",
+            'keywords': 't-shirt,apparel,tshirt,tee shirt,woman,lady',
+            'price': 20.00,
+            'quantity': 1,
+            'taxonomy_id': '11143',
+            'should_auto_renew': True,
+            'when_made': 'made_to_order',
+            'publish_immediately': False,
+            'one_image_for_video': False,
+            'listing_type': 'physical',
+            'variants': [  # t-shirt for women
+                {
+                    'property_name': 'Primary color',
+                    'property_id': 200,
+                    'value_ids': "1,2,4,6,7,9,10,11,3872138",
+                    'values': "Black,Blue,Green,Orange,Pink,Red,White,Yellow,Sky blue",
+                },
+                {
+                    'property_name': 'Size',
+                    'property_id': 62809790533,
+                    'value_ids': "2137,2139,2141,2144",
+                    'values': "S,M,L,XL",
+                    'scale_id': 51,
+                },
+            ]
+        }
     elif preset_name == 't-shirt-boy':
         return {
             'name': preset_name,
@@ -470,6 +499,29 @@ async def create_preview_image_defaults(preset):
                                                watermark=True)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
                                                watermark=True)
+
+    elif preset.name == 't-shirt-woman':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tshirt_woman_mockup',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='tshirt_woman_collage',
+                                               watermark=False)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image',
+                                               watermark=True)
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image',
+                                               watermark=True)
+
     elif preset.name == 't-shirt-boy':
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tshirt_boy_mockup',
                                                watermark=False)

@@ -1266,13 +1266,19 @@ async def prepare_tags(request):
                 return HttpResponse('Error getting tags')
 
         try:
-            description = await etsy_uploader_get_description_aws(
-                {'title': result['title'], 'tags': ', '.join(result['tags'])})
-            print('description', description)
-            preset_options.short_description = description['description']
+            title = result['title']
+            tags = ', '.join(result['tags'])
         except KeyError:
             await file_size_info
-            return HttpResponse('Error getting tags / description beginning')
+            return HttpResponse('Error getting tags')
+
+        try:
+            description = await etsy_uploader_get_description_aws(
+                {'title': title, 'tags': tags})
+            print('description', description)
+            preset_options.short_description = description['description']
+        except Exception as e:
+            preset_options.short_description = ''
 
         file_size_info = await file_size_info
         try:
