@@ -247,12 +247,7 @@ class ChargeForPaidStorage(APIView):
                             warning_email = EmailMailing.objects.create(
                                 user=user_profile.user,
                                 subject='v45.org warning: your credits balance is below 0!',
-                                message=f"""
-                                You ran out of credits. Please top up your v45.org account to avoid removal of files from paid storage. 
-                                Your current balance: {user_profile.credits} credits.
-                                If your balance goes below -500, all your files will be automatically removed from paid storage.
-                                This message was sent by v45.org
-                                """,
+                                message=f" You ran out of credits. \nPlease top up your v45.org account to avoid removal of files from paid storage. \nYour current balance: {user_profile.credits} credits. \nIf your balance goes below -500, all your files will be automatically removed from paid storage. \nThis message was sent by v45.org",
                                 email_from='support@v45.org',
                                 email_to=user_profile.user.email,
                             )
