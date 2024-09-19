@@ -1,10 +1,12 @@
 import base64
+import datetime
 import random
 import re
 
 import aiohttp
 from aiobotocore.session import get_session
 from asgiref.sync import sync_to_async
+from dateutil import tz
 from django.conf import settings
 from itertools import combinations
 from django.templatetags.static import static
@@ -35,6 +37,37 @@ async def remove_from_paid_storage(user, filename):
         await s3_client.delete_object(Bucket=s3_bucket, Key=s3_key)
 
 
+# async def get_urls_from_paid_storage_not_zip(user):
+#     s3_bucket = settings.AWS_STORAGE_PAID_BUCKET_NAME
+#     user_id = await get_user_id(user)
+#     s3_prefix = f"{user_id}/"
+#
+#     # Get an aiobotocore session
+#     session = get_session()
+#
+#     filenames = []
+#
+#     # Create an asynchronous S3 client using aiobotocore session
+#     async with session.create_client(
+#             's3',
+#             region_name=settings.AWS_REGION_NAME,
+#             aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+#             aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY
+#     ) as s3_client:
+#         # Create a paginator
+#         paginator = s3_client.get_paginator("list_objects_v2")
+#
+#         # Iterate over pages asynchronously
+#         async for result in paginator.paginate(Bucket=s3_bucket, Prefix=s3_prefix):
+#             # Process each object in the current page
+#             for content in result.get("Contents", []):
+#                 if not content["Key"].endswith(".zip"):
+#                     filenames.append(content["Key"])
+#
+#     urls = [f'https://{s3_bucket}.s3.amazonaws.com/{filename}' for filename in filenames]
+#
+#     return urls
+
 
 async def get_urls_from_paid_storage_not_zip(user):
     s3_bucket = settings.AWS_STORAGE_PAID_BUCKET_NAME
@@ -45,6 +78,7 @@ async def get_urls_from_paid_storage_not_zip(user):
     session = get_session()
 
     filenames = []
+    now = datetime.datetime.now(tz.UTC)
 
     # Create an asynchronous S3 client using aiobotocore session
     async with session.create_client(
@@ -61,11 +95,16 @@ async def get_urls_from_paid_storage_not_zip(user):
             # Process each object in the current page
             for content in result.get("Contents", []):
                 if not content["Key"].endswith(".zip"):
-                    filenames.append(content["Key"])
+                    # Check if the object is older than 5 minutes
+                    last_modified = content["LastModified"]
+                    age = now - last_modified
+                    if age.total_seconds() > 300:  # 5 minutes in seconds
+                        filenames.append(content["Key"])
 
     urls = [f'https://{s3_bucket}.s3.amazonaws.com/{filename}' for filename in filenames]
 
     return urls
+
 
 @sync_to_async
 def refresh_custom_json_links(preview_image_forms):

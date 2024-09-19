@@ -207,7 +207,8 @@ def create_image_from_url_save_to_db(image_url, thumbnail_url, user, app_name):
 
 
 def delete_queue_element_from_aws_paid_storage(queue_model):
-    print('deleting queue element designs from aws paid storage')
+    print('deleting queue element designs from aws paid storage', queue_model.designs_urls)
+
     designs_urls = queue_model.designs_urls
     bucket = settings.AWS_STORAGE_PAID_BUCKET_NAME
 

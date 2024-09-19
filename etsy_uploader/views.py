@@ -399,9 +399,9 @@ async def htmx_remove_not_bound_elements(request):
         for designs in designs_urls:
             designs_urls_bound_to_queue_element.extend(designs)
 
-        all_urls_in_paid_storage = await get_urls_from_paid_storage_not_zip(user)
+        all_urls_in_paid_storage = await get_urls_from_paid_storage_not_zip(user)  # only urls older than 5 minutes
 
-        print('all_urls_in_paid_storage', all_urls_in_paid_storage)
+        print('all_urls_in_paid_storage_older_than_5_min', all_urls_in_paid_storage)
         print('designs_urls_bound_to_queue_element', designs_urls_bound_to_queue_element)
 
         for url in all_urls_in_paid_storage:

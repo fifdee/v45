@@ -362,18 +362,28 @@
     async function bulk_create_listings(zip_file_id) {
         const zipFile = document.getElementById(`zip-file-${zip_file_id}`);
         const button = zipFile.querySelector('button');
-        button.innerText = "Added to queue";
-        button.disabled = true;
-        // set new classes to button
-        button.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
-        button.classList.add('bg-coolGray-500', 'cursor-not-allowed');
+
         let bulk_upload_preset_name = document.getElementById('bulk_upload_preset_name');
         bulk_upload_preset_name = bulk_upload_preset_name.querySelector('input').value;
 
         let uploaded_designs_urls = zipFile.dataset.uploaded_designs_urls;
         // replace ' to "
+        uploaded_designs_urls = uploaded_designs_urls.replace(/&quot;/g, '"');
         uploaded_designs_urls = uploaded_designs_urls.replace(/'/g, '"');
-        uploaded_designs_urls = JSON.parse(uploaded_designs_urls);
+
+        try {
+            console.log(uploaded_designs_urls);
+            uploaded_designs_urls = JSON.parse(uploaded_designs_urls);
+        } catch (e) {
+            console.log(e);
+            return;
+        }
+
+        button.innerText = "Added to queue";
+        button.disabled = true;
+        // set new classes to button
+        button.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+        button.classList.add('bg-coolGray-500', 'cursor-not-allowed');
 
         console.log("{{ chosen_shop }}", bulk_upload_preset_name);
 
@@ -396,8 +406,9 @@
         }
     }
 </script>
+
 <script>
-    function checkIfNewFiles(){
+    function checkIfNewFiles() {
         const filesPreview = document.getElementById('files-preview');
 
         // Create a MutationObserver to monitor changes within the files-preview container
@@ -427,7 +438,8 @@
         });
 
         // Start observing #files-preview for changes to its child nodes
-        observer.observe(filesPreview, { childList: true, subtree: false });
+        observer.observe(filesPreview, {childList: true, subtree: false});
     }
+
     checkIfNewFiles();
 </script>

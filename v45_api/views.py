@@ -163,7 +163,7 @@ class PublishPinsFromQueue(APIView):
                         listing_live = True
 
                 except Exception as e:
-                    print(f'error checking listing: {e}, deleting pin queue element')
+                    # print(f'error checking listing: {e} (probably listing is not available anymore), deleting pin queue element')
                     queue_elements_to_delete.append(queue_element)
                     continue
 
