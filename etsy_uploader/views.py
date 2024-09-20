@@ -31,7 +31,8 @@ from parent.views import get_user_profile, specific_page, is_authenticated, \
 from parent.views_processing import perform_action_generic, perform_upload, process_authenticated
 from pinterest.models import PinterestToken
 from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, etsy_uploader_size_check, \
-    etsy_uploader_get_tags_v2_aws, etsy_uploader_get_description_aws
+    etsy_uploader_get_tags_v2_aws, etsy_uploader_get_description_aws, etsy_uploader_get_tags3_aws, \
+    etsy_uploader_get_description2_aws
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm, VariationForm, \
@@ -249,46 +250,71 @@ async def proceed_next_from_queue(request, queue_element_id):
         queue_element = BulkUploadQueueElement.objects.get(id=queue_element_id)
         preset_options_instance = EtsyPreset.objects.get(id=preset_options_instance_id)
 
-        body_for_tags = {
-            "input_image_urls": images[:2],
-            "title_part": '',
-            "keywords": preset_options_instance.keywords,
-            "listing_type": preset_options_instance.listing_type,
-            "resize": True
-        }
+        # body_for_tags = {
+        #     "input_image_urls": images[:2],
+        #     "title_part": '',
+        #     "keywords": preset_options_instance.keywords,
+        #     "listing_type": preset_options_instance.listing_type,
+        #     "resize": True
+        # }
 
-        result = async_to_sync(etsy_uploader_get_tags_v2_aws)(body_for_tags)
-        if 'error' in result or 'tags' not in result or 'title' not in result:
-            result = async_to_sync(etsy_uploader_get_tags_v2_aws)(body_for_tags)
-            if 'error' in result or 'tags' not in result or 'title' not in result:
-                print('getting tags error in bulk upload', result)
-                BulkUploadError.objects.create(user=user, error=result)
+        body_for_description = {"input_image_urls": images[:1], "resize": True}
+        description_result = async_to_sync(etsy_uploader_get_description2_aws)(body_for_description)
+        if 'error' in description_result or 'description' not in description_result:
+            description_result = async_to_sync(etsy_uploader_get_description2_aws)(body_for_description)
+            if 'error' in description_result or 'description' not in description_result:
+                print('description error in bulk upload', description_result)
+                BulkUploadError.objects.create(user=user, error=description_result)
                 queue_element.delete()
-                return 'ok'  # to proceed with another queue elements
-
-        body_for_description = {'title': result['title'], 'tags': ', '.join(result['tags'])}
-        description = async_to_sync(etsy_uploader_get_description_aws)(body_for_description)
-        if 'error' in description or 'description' not in description:
-            description = async_to_sync(etsy_uploader_get_description_aws)(body_for_description)
-            if 'error' in description or 'description' not in description:
-                queue_element.delete()
-                print('description error in bulk upload')
-                print('tags result:', result)
-                BulkUploadError.objects.create(user=user, error=result)
                 return 'ok'
-        preset_options_instance.short_description = description['description']
+
+        # result = async_to_sync(etsy_uploader_get_tags_v2_aws)(body_for_tags)
+        # if 'error' in result or 'tags' not in result or 'title' not in result:
+        #     result = async_to_sync(etsy_uploader_get_tags_v2_aws)(body_for_tags)
+        #     if 'error' in result or 'tags' not in result or 'title' not in result:
+        #         print('getting tags error in bulk upload', result)
+        #         BulkUploadError.objects.create(user=user, error=result)
+        #         queue_element.delete()
+        #         return 'ok'  # to proceed with another queue elements
+
+        body_for_title_tags = {"description": description_result['description'], "title_part": '',
+                               "keywords": preset_options_instance.keywords}
+        title_tags_result = async_to_sync(etsy_uploader_get_tags3_aws)(body_for_title_tags)
+        if 'error' in title_tags_result or 'tags' not in title_tags_result or 'title' not in title_tags_result:
+            title_tags_result = async_to_sync(etsy_uploader_get_tags3_aws)(body_for_title_tags)
+            if 'error' in title_tags_result or 'tags' not in title_tags_result or 'title' not in title_tags_result:
+                print('getting tags error in bulk upload', title_tags_result)
+                BulkUploadError.objects.create(user=user, error=title_tags_result)
+                queue_element.delete()
+                return 'ok'
+
+        # body_for_description = {'title': result['title'], 'tags': ', '.join(result['tags'])}
+        # description = async_to_sync(etsy_uploader_get_description_aws)(body_for_description)
+        # if 'error' in description or 'description' not in description:
+        #     description = async_to_sync(etsy_uploader_get_description_aws)(body_for_description)
+        #     if 'error' in description or 'description' not in description:
+        #         queue_element.delete()
+        #         print('description error in bulk upload')
+        #         print('tags result:', result)
+        #         BulkUploadError.objects.create(user=user, error=result)
+        #         return 'ok'
+        preset_options_instance.short_description = description_result['description']
 
         try:
-            preset_options_instance.title = result['title']
-            for i, tag in enumerate(result['tags']):
+            # preset_options_instance.title = result['title']
+            preset_options_instance.title = title_tags_result['title']
+            # for i, tag in enumerate(result['tags']):
+            for i, tag in enumerate(title_tags_result['tags']):
                 setattr(preset_options_instance, f'tag{i + 1}', tag)
 
             preset_options_instance.resize_value = None
 
         except KeyError:
             queue_element.delete()
-            print('error saving tags in bulk upload:', result)
-            BulkUploadError.objects.create(user=user, error=result)
+            # print('error saving tags in bulk upload:', result)
+            print('error saving tags in bulk upload:', title_tags_result)
+            # BulkUploadError.objects.create(user=user, error=result)
+            BulkUploadError.objects.create(user=user, error=title_tags_result)
             return 'ok'
 
         print('user inside process, before process_authenticated', user)
@@ -1240,13 +1266,19 @@ async def prepare_tags(request):
         if just_created:
             await create_preview_image_defaults(preset_options)
 
-        result = etsy_uploader_get_tags_v2_aws(
+        # result = etsy_uploader_get_tags_v2_aws(
+        #     {
+        #         "input_image_urls": uploaded_urls_thumbnails,
+        #         "title_part": title_part,
+        #         "keywords": preset_options.keywords,
+        #         "listing_type": preset_options.listing_type,
+        #         "resize": False
+        #     })
+
+        result = etsy_uploader_get_description2_aws(
             {
                 "input_image_urls": uploaded_urls_thumbnails,
-                "title_part": title_part,
-                "keywords": preset_options.keywords,
-                "listing_type": preset_options.listing_type,
-                "resize": False
+                "resize": False,
             })
 
         file_size_info = etsy_uploader_size_check({"input_image_urls": uploaded_urls})
@@ -1256,29 +1288,46 @@ async def prepare_tags(request):
         print('result', result)
 
         if 'error' in result:
-            # try with legacy version of getting tags
-            result = await etsy_uploader_get_tags_aws(
-                {"input_image_urls": uploaded_urls_thumbnails, "title_part": title_part,
-                 "keywords": preset_options.keywords})
+            # result = await etsy_uploader_get_tags_aws(
+            #     {"input_image_urls": uploaded_urls_thumbnails, "title_part": title_part,
+            #      "keywords": preset_options.keywords})
+            result = etsy_uploader_get_description2_aws(
+                {
+                    "input_image_urls": uploaded_urls_thumbnails,
+                    "resize": False,
+                })
 
             if 'error' in result:
                 await file_size_info
-                return HttpResponse('Error getting tags')
+                # return HttpResponse('Error getting tags')
+                return HttpResponse('Error getting description')
 
         try:
-            title = result['title']
-            tags = ', '.join(result['tags'])
+            # title = result['title']
+            # tags = ', '.join(result['tags'])
+            description = result['description']
+            preset_options.short_description = description
         except KeyError:
             await file_size_info
-            return HttpResponse('Error getting tags')
+            # return HttpResponse('Error getting tags')
+            return HttpResponse('Error getting description')
 
         try:
-            description = await etsy_uploader_get_description_aws(
-                {'title': title, 'tags': tags})
-            print('description', description)
-            preset_options.short_description = description['description']
+            # description = await etsy_uploader_get_description_aws(
+            #     {'title': title, 'tags': tags})
+            # print('description', description)
+            # preset_options.short_description = description['description']
+
+            title_tags = await etsy_uploader_get_tags3_aws(
+                {
+                    "description": description,
+                    "title_part": title_part,
+                    "keywords": preset_options.keywords
+                })
+
         except Exception as e:
-            preset_options.short_description = ''
+            # preset_options.short_description = ''
+            print(e)
 
         file_size_info = await file_size_info
         try:
@@ -1294,8 +1343,10 @@ async def prepare_tags(request):
         print('file_size_info', file_size_info)
 
         try:
-            preset_options.title = result['title']
-            for i, tag in enumerate(result['tags']):
+            # preset_options.title = result['title']
+            preset_options.title = title_tags['title']
+            # for i, tag in enumerate(result['tags']):
+            for i, tag in enumerate(title_tags['tags']):
                 setattr(preset_options, f'tag{i + 1}', tag)
 
             preset_options.images_urls = ','.join(uploaded_urls)

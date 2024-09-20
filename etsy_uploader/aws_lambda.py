@@ -31,10 +31,23 @@ async def etsy_uploader_get_tags_v2_aws(body_content):
 
     return await send_request_to_aws(api_url, api_key, body_content)
 
+async def etsy_uploader_get_tags3_aws(body_content):
+    api_url = 'https://8v7yx442bh.execute-api.us-east-1.amazonaws.com/default/tags3'
+    api_key = settings.API_KEY_GET_TAGS3
+
+    return await send_request_to_aws(api_url, api_key, body_content)
+
 
 async def etsy_uploader_get_description_aws(body_content):
     api_url = 'https://sm0nn94ktl.execute-api.us-east-1.amazonaws.com/default/description'
     api_key = settings.API_KEY_GET_DESCRIPTION
+
+    return await send_request_to_aws(api_url, api_key, body_content)
+
+
+async def etsy_uploader_get_description2_aws(body_content):
+    api_url = 'https://au3lp98aac.execute-api.us-east-1.amazonaws.com/default/description2'
+    api_key = settings.API_KEY_GET_DESCRIPTION2
 
     return await send_request_to_aws(api_url, api_key, body_content)
 
