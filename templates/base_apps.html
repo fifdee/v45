@@ -343,7 +343,7 @@
                         </div>
                     </a>
                     </li>
-                    <li hx-post="{% url 'parent:load_template' 'generic' 'privacy-policy' %}"
+                    <li hx-post="{% url 'parent:load_template' 'generic' 'privacy_policy' %}"
                         hx-target="#app_content"
                         hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                         onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('privacy-policy')">
@@ -362,7 +362,7 @@
                             </div>
                         </div>
                     </li>
-                    <li hx-post="{% url 'parent:load_template' 'generic' 'general-terms-conditions' %}"
+                    <li hx-post="{% url 'parent:load_template' 'generic' 'general_terms_conditions' %}"
                         hx-target="#app_content"
                         hx-vals='{"update_is_authenticated":"yes","update_is_admin":"yes"}'
                         onclick="hide_delayed('navbar-menu');hide('app_content_inner');show('loading');set_url('terms-of-use')">
