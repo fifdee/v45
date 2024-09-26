@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 
 from mailing_admin.models import EmailMailing
 from etsy_uploader.views import proceed_with_queue, is_listing_active
-from parent.models import CreditsPack, UserProfile, UploadedImage, User
+from parent.models import CreditsPack, UserProfile, UploadedImage, User, RunpodResult
 from etsy_uploader.models import PaidStorageFile, EtsyToken, BulkUploadQueueElement
 from pinterest.models import PinterestQueueElement, PinterestToken
 from pinterest.views import create_pin
@@ -312,3 +312,42 @@ class VerifyEmails(APIView):
         print('emails verified')
 
         return Response(data={"emails": emails}, status=status.HTTP_200_OK)
+
+
+class AddRunpodResult(APIView):
+    permission_classes = [HasAPIKey]
+
+    def post(self, request, *args, **kwargs):
+        try:
+            data = request.data
+            print(f'received data for runpod result: {data}')
+
+            RunpodResult.objects.create(
+                job_id=data['job_id'],
+                response=data
+            )
+
+            # remove old runpod results
+            RunpodResult.objects.filter(created_at__lt=now() - timedelta(days=1)).delete()
+
+            return Response(data={"result": f"saved runpod result"}, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            print(f"Error saving runpod result: {e}")
+            return Response(data={"error": f"Error saving runpod result {e}"}, status=status.HTTP_200_OK)
+
+
+class GetRunpodResult(APIView):
+    permission_classes = [HasAPIKey]
+
+    def post(self, request, *args, **kwargs):
+        try:
+            data = request.data
+
+            runpod_result = RunpodResult.objects.get(job_id=data['job_id'])
+            response = runpod_result.response
+
+            return Response(data=response, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response(data={"error": f"Error getting runpod result {e}"}, status=status.HTTP_200_OK)

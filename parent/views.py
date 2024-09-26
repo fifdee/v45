@@ -674,7 +674,7 @@ async def verify_urls(input_image_urls):
 
             total_file_size += head_file_size
     except Exception as e:
-        print('error getting file size', e)
+        print('verify urls error', e)
 
     print('total_file_size', total_file_size)
     if total_file_size < 300:  # MB
