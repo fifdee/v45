@@ -133,3 +133,6 @@ class RunpodResult(models.Model):
     job_id = models.CharField(max_length=255)
     response = models.JSONField()
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.job_id + ' - ' + str(self.response)
