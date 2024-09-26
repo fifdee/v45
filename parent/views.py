@@ -239,6 +239,16 @@ def get_user_profile(user):
         return ''
 
 
+@sync_to_async
+def generate_private_s3_url_bucket_key(bucket, key):
+    # Generate a private URL for the S3 object with a pre-signed URL
+    return settings.S3_CLIENT.generate_presigned_url(
+        "get_object",
+        Params={"Bucket": bucket, "Key": key},
+        ExpiresIn=172800  # URL expiration time in seconds
+    )
+
+
 def generate_private_s3_url(filename, persistent=True):
     if persistent:
         s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
