@@ -59,7 +59,7 @@ async def send_request_to_runpod(api_url, api_key, body_content):
                 print(body)
                 if body.get('output_image_url'):
                     print('runpod job successful')
-                    # response = body
+                    response = body
                     break
             except Exception as e:
                 print(f'Error in runpod job: {e}')
