@@ -1,11 +1,32 @@
 {% load static %}
 
 {% include 'hidden_loading.html' %}
+
+<style>
+    .video-container {
+        position: relative;
+        {#width: 100%;#}
+        max-width: 100%;
+        max-height: 60vh; /* Restrict height to 50% of viewport height */
+        aspect-ratio: 16.2 / 10.8; /* Maintain 16:9 aspect ratio */
+        overflow: hidden;
+        background-color: #fff;}
+
+    .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+</style>
+
 <div id="app_content_inner" class="">
     <section class="py-8 bg-white"
              style="">
         <div class="container px-4 mx-auto">
-            <div class="max-w-5xl mx-auto">
+            <div class="mx-auto">
                 <div class="mb-6">
                     <h1 class="mb-2 text-2xl md:text-3xl font-bold">Your time is priceless. Supercharge your digital art
                         business with these automation tools.</h1>
@@ -107,9 +128,9 @@
                         </a>
                     </div>
 
-{#                    <div class="mt-3 mb-4 mx-1">#}
-{#                        <iframe width="960" height="540" src="https://www.youtube.com/embed/nCCqrGZFpVE"></iframe>#}
-{#                    </div>#}
+                    <div class="video-container mt-3 mb-4 mx-1 p-1 flex items-center">
+                        <iframe src="https://www.youtube.com/embed/zVfn9S8YpKc?si=cQtYMnYBqgO2z2R2" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
 
                     <div class="flex flex-wrap align-center">
                         <div onclick="hide('app_content_inner');show('loading');set_url('listing-creator-for-etsy')"
