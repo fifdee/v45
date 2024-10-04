@@ -3,7 +3,7 @@ from rest_framework import routers
 
 from v45_api.views import CreditsPackViewSet, PaidStorageFileViewSet, ChargeForPaidStorage, GetShopIds, VerifyEmails, \
     UploadedImageViewSet, RemoveQueueElement, AddPinQueueElement, PublishPinsFromQueue, QueueCheck, AddRunpodResult, \
-    GetRunpodResult
+    GetRunpodResult, GiveBackCredits
 
 router = routers.DefaultRouter()
 router.register('credits-pack', CreditsPackViewSet)
@@ -21,4 +21,5 @@ urlpatterns = [
     path('queue-check/', QueueCheck.as_view()),
     path('add-runpod-result/', AddRunpodResult.as_view()),
     path('get-runpod-result/', GetRunpodResult.as_view()),
+    path('give-back-credits/', GiveBackCredits.as_view()),
 ]

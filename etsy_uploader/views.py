@@ -70,7 +70,7 @@ async def proceed_with_queue(request):
     if upload_status.status == 'ok':
         this_run_ids = []
 
-        while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 8 and \
+        while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 5 and \
                 await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').acount() > 0:
 
             chosen_shop_name = None
@@ -208,6 +208,7 @@ async def proceed_next_from_queue(request, queue_element_id):
         "text_result": True,
         "paid_storage": paid_storage,
         "user_id": request.user.id,
+        "user_email": await get_user_email(request.user),
         "is_admin": await is_admin(request),
         "pinterest_integrated": pinterest_integrated,
         "no_banner": no_banner,
@@ -243,6 +244,8 @@ async def proceed_next_from_queue(request, queue_element_id):
         queue_element.status = 'waiting'
         await queue_element.asave()
         return 'error: not enough credits to continue'
+
+    additional_fields['app_cost'] = app_cost
 
     def process(queue_element_id, preset_options_instance_id, images, app_cost, user_id, additional_fields):
         # update title, tags and description beginning
@@ -706,6 +709,7 @@ async def perform_action(request):
         "text_result": True,
         "paid_storage": paid_storage,
         "user_id": request.user.id,
+        "user_email": await get_user_email(request.user),
         "is_admin": await is_admin(request),
         "pinterest_integrated": pinterest_integrated,
         "no_banner": no_banner,
@@ -737,6 +741,8 @@ async def perform_action(request):
         crop_model_instance, created = await ImageCropOptions.objects.aget_or_create(user=request.user)
         crop_options = await get_model_instance_fields_with_values(crop_model_instance)
         additional_fields['crop_options'] = crop_options
+
+    additional_fields['app_cost'] = app_cost
 
     return await process_authenticated(request, etsy_uploader_process_aws,
                                        preset_options_instance,

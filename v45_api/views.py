@@ -351,3 +351,24 @@ class GetRunpodResult(APIView):
 
         except Exception as e:
             return Response(data={"error": f"Error getting runpod result {e}"}, status=status.HTTP_200_OK)
+
+
+class GiveBackCredits(APIView):
+    permission_classes = [HasAPIKey]
+
+    def post(self, request, *args, **kwargs):
+        try:
+            data = request.data
+            print(f'received data to give back credits: {data}')
+
+            user = User.objects.get(id=int(data['user_id']))
+            user_profile = UserProfile.objects.get(user=user)
+
+            user_profile.credits += int(data['app_cost'])
+            user_profile.save()
+
+            return Response(data={"result": f"returned {int(data['app_cost'])} credits to {user.email}"}, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            print(f"Error give back credits: {e}")
+            return Response(data={"error": f"Error give back credits {e}"}, status=status.HTTP_200_OK)
