@@ -794,10 +794,12 @@
         }
     }
 
-    function submit_new_form(post_url, additional_data = null) {
+    function submit_new_form(post_url, additional_data = null, target_id = 'results') {
         const chosenImages = document.getElementById('chosen-images');
         const chosenImagesForm = document.createElement('form');
         chosenImagesForm.classList.add('m-2', 'p-2', 'chosen-images-form', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+        // set width to 11rem
+        chosenImagesForm.style.width = '11rem';
 
         const loadingOverlayImg = document.createElement('img');
         loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
@@ -808,7 +810,7 @@
         chosenImagesForm.appendChild(counter);
 
         chosenImagesForm.appendChild(loadingOverlayImg);
-        document.getElementById('results').appendChild(chosenImagesForm);
+        document.getElementById(target_id).appendChild(chosenImagesForm);
 
         const csrftoken = getCookie('csrftoken');
         let data = new FormData();

@@ -1,33 +1,45 @@
-<div id="etsy-uploader-forms">
-    {% if listing_type == 'digital' %}
-        <h2 class="text-md md:text-lg font-medium {% if resize_value %}text-red-600{% else %}text-coolGray-500{% endif %} mb-2">{{ file_size_info }}</h2>
-        {% include 'etsy_uploader/etsy_form_paid_storage.html' %}
-    {% endif %}
+<div class="flex w-full">
+    <div id="main-part" class="w-auto mr-3">
+        <div id="etsy-uploader-forms">
+            {% if listing_type == 'digital' %}
+                <h2 class="text-md md:text-lg font-medium {% if resize_value %}text-red-600{% else %}text-coolGray-500{% endif %} mb-2">{{ file_size_info }}</h2>
+                {% include 'etsy_uploader/etsy_form_paid_storage.html' %}
+            {% endif %}
 
-    {% include 'etsy_uploader/etsy_form_with_tags.html' %}
+            {% include 'etsy_uploader/etsy_form_with_tags.html' %}
 
-    {% if listing_type == 'physical' %}
-        <details class="mt-2">
-            <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Product variations (saved
-                for chosen preset)
-            </summary>
-            <div id="variations-outer-form" class="mx-4">
-                {% include 'etsy_uploader/etsy_form_variations.html' %}
-            </div>
-            <div id="personalization-outer-form" class="mx-4">
-                {% include 'etsy_uploader/etsy_form_personalization.html' %}
-            </div>
-        </details>
-    {% endif %}
+            {% if listing_type == 'physical' %}
+                <details class="mt-2">
+                    <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Product variations
+                        (saved
+                        for chosen preset)
+                    </summary>
+                    <div id="variations-outer-form" class="mx-4">
+                        {% include 'etsy_uploader/etsy_form_variations.html' %}
+                    </div>
+                    <div id="personalization-outer-form" class="mx-4">
+                        {% include 'etsy_uploader/etsy_form_personalization.html' %}
+                    </div>
+                </details>
+            {% endif %}
 
-    {% include 'etsy_uploader/etsy_preview_images_forms.html' %}
+            {% include 'etsy_uploader/etsy_preview_images_forms.html' %}
+        </div>
+
+        <button id="create-listing-button"
+                onclick="collapseEtsyUploaderTagsPart();submit_new_form('{% url 'etsy_uploader:perform_action' %}', {'preset_name': get_preset_name()}); this.disabled=true;"
+                class="mt-4 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                type="button">Create listing
+        </button>
+    </div>
+
+    <div class="hidden md:block" style="width: 40rem; margin-left: 5px;">
+        <div id="preview-images-part" class="text-center w-auto">
+            {% include 'etsy_uploader/etsy_preview_images.html' %}
+        </div>
+    </div>
+
 </div>
-
-<button id="create-listing-button"
-        onclick="collapseEtsyUploaderTagsPart();submit_new_form('{% url 'etsy_uploader:perform_action' %}', {'preset_name': get_preset_name()}); this.disabled=true;"
-        class="mt-4 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-        type="button">Create listing
-</button>
 
 <div hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="click from:#create-listing-button delay:1000"
      hx-target="#credits">
@@ -52,5 +64,6 @@
     } catch (e) {
         console.error(e);
     }
+
 
 </script>

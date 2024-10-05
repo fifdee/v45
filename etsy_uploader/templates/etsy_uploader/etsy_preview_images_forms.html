@@ -86,3 +86,23 @@
         show('base64-loading');
     }
 </script>
+
+<script>
+    // add event listener to #details-preview-x, where x is from 1 to 10 when clicked, close all other details
+    for (let i = 1; i <= 10; i++) {
+        const details = document.getElementById(`details-preview-${i}`);
+        if (details) {
+            details.addEventListener('click', function () {
+                for (let j = 1; j <= 10; j++) {
+                    if (j !== i) {
+                        const other_details = document.getElementById(`details-preview-${j}`);
+                        if (other_details) {
+                            other_details.removeAttribute('open');
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+</script>

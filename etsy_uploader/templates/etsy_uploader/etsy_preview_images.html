@@ -1,0 +1,26 @@
+<div id="preview-images-part-to-hide">
+    <button id="generate-listing-preview-images-button"
+            onclick="submit_new_form('{% url 'etsy_uploader:htmx_get_preview_images' %}', {'preset_name': get_preset_name()}, 'preview-images-part'); this.disabled=true; remove_element('preview-images-part-to-hide');"
+            class="p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+            type="button">Generate listing preview images (optional)
+    </button>
+    <div class="text-coolGray-500 font-medium text-xs">This will take 15-60 seconds on average and is intended
+        to help you customize preview images appearance. Final listing preview images will have higher quality
+        and will be generated no matter if you click the button above or not.
+    </div>
+
+    {% if error %}
+        <div class="text-red-500 font-medium text-base">{{ error }}</div>
+    {% endif %}
+
+    <div class="grid gap-2 grid-cols-2">
+        {% for result_image in result_images %}
+            <div id="image-{{ result_image.id }}" data-prompt="{{ result_image.prompt }}"
+                 class="m-2 p-2 chosen-image relative rounded-lg border-2 border-yellow-500 zoom-in-animation">
+                <img class="max-h-24 cursor-pointer" src="{{ result_image.output_thumbnail_url }}" alt="image preview"
+                     onclick="show_full_modal('{{ result_image.output_image_url }}');"
+                >
+            </div>
+        {% endfor %}
+    </div>
+</div>

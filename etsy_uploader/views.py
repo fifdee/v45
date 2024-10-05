@@ -23,6 +23,7 @@ from image_crop.models import ImageCropOptions
 from image_upscale.models import ImageUpscaleOptions
 from parent.aws_lambda_generic import send_request_to_aws, aws_invoke_lambda
 from parent.models import UsageCost, UserProfile, UploadedImage, AdminSetting, User
+from parent.runpod_generic import send_request_to_runpod
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
     get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
 from parent.views import get_user_profile, specific_page, is_authenticated, \
@@ -1654,6 +1655,51 @@ async def is_listing_active(listing_id, user, shop_id):
 
     active = response['state'] == 'active'
     return active
+
+
+async def htmx_get_preview_images(request):
+    if request.method == 'POST':
+        try:
+            thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
+            preset_name = request.POST.get('preset_name')
+            api_url = 'https://api.runpod.ai/v2/fqu5i83mwh9y9f/'
+            api_key = settings.RUNPOD_API_SECRET
+
+            preset_options_instance = await EtsyPreset.objects.aget(user_profile=await get_user_profile(request.user),
+                                                                    name=preset_name)
+            preview_images_options = []
+            async for e in EtsyPreviewImage.objects.filter(etsy_preset=preset_options_instance):
+                preview_images_options.append(await get_model_instance_fields_with_values(e))
+
+            options = await get_model_instance_fields_with_values(preset_options_instance)
+
+            token = await EtsyToken.objects.aget(chosen_in_user_profile=await get_user_profile(request.user))
+            shop_id = token.shop_id
+
+            body_content = {
+                "input_image_urls": thumbnails,
+                "preview_images_options": preview_images_options,
+                "shop_id": shop_id,
+                "options": options,
+                "small": True
+            }
+            result = await send_request_to_runpod(api_url, api_key, body_content, prefix=None,
+                                                  result_keys=['preview_image_urls', 'preview_thumbnail_urls'])
+            preview_image_urls = sorted(result['preview_image_urls'])
+            preview_thumbnail_urls = sorted(result['preview_thumbnail_urls'])
+            result_images = [
+                                {
+                                    'output_thumbnail_url': preview_thumbnail_urls[i],
+                                    'output_image_url': preview_image_urls[i],
+                                    'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                                } for i in range(len(preview_image_urls))
+                            ]
+
+            return render(request, 'etsy_uploader/etsy_preview_images.html', {'result_images': result_images})
+        except Exception as e:
+            print(e)
+            return render(request, 'etsy_uploader/etsy_preview_images.html',
+                          {'error': f'Error getting preview images; {e}'})
 
 
 async def set_images_from_server_chosen_option(request):

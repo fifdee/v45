@@ -46,7 +46,7 @@ async def send_request_to_runpod_inner(api_url, api_key, body_content=None):
             return server_response
 
 
-async def send_request_to_runpod(api_url, api_key, body_content, prefix):
+async def send_request_to_runpod(api_url, api_key, body_content, prefix, result_keys=('output_image_url',)):
     print('send_request_to_runpod', body_content)
 
     result = await send_request_to_runpod_inner(api_url + 'run', api_key, body_content)
@@ -70,7 +70,7 @@ async def send_request_to_runpod(api_url, api_key, body_content, prefix):
             try:
                 body = json.loads(result['output']['body'])
                 print(body)
-                if body.get('output_image_url'):
+                if body.get(result_keys[0]):
                     print('runpod job successful')
                     response = body
                     break

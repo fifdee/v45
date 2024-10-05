@@ -6,7 +6,7 @@ from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request
     htmx_storage_form, check_psd, htmx_bulk_upload_preset_form, check_zip, add_to_queue, htmx_queue_info, clear_queue, \
     resume_queue, htmx_select_listing_type, htmx_select_shipping_profile, htmx_variations_form, \
     htmx_select_return_policy, upload_frequency_form_change, htmx_remove_not_bound_elements, \
-    add_immediately_form_change, htmx_personalization_form
+    add_immediately_form_change, htmx_personalization_form, htmx_get_preview_images
 from etsy_uploader.views_paid_storage import delete_file, htmx_show_paid_storage_files, get_paid_storage_info
 
 app_name = 'etsy_uploader'
@@ -41,6 +41,7 @@ urlpatterns = [
     path('queue-info', htmx_queue_info, name='htmx_queue_info'),
     path('clear-queue', clear_queue, name='clear_queue'),
     path('resume-queue', resume_queue, name='resume_queue'),
+    path('get-preview-images', htmx_get_preview_images, name='htmx_get_preview_images'),
     path('get-paid-storage-info/', get_paid_storage_info, name='get_paid_storage_info'),
     path('set-images-from-server-chosen-option', set_images_from_server_chosen_option,
          name='set_images_from_server_chosen_option'),
