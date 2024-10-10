@@ -1139,11 +1139,13 @@ async def htmx_select_shop(request):
         try:
             user_profile = await get_user_profile(request.user)
             etsy_tokens = EtsyToken.objects.filter(user_profile=user_profile)
-            chosen_shop_id = (await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)).shop_id
+            chosen_shop = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+            chosen_shop_id = chosen_shop.shop_id
+            chosen_shop_name = chosen_shop.shop_name
 
             connected_shops_form = await sync_to_async(ConnectedShopsForm)(
                 initial={'shops': etsy_tokens, 'chosen': chosen_shop_id})
-            return render(request, "etsy_uploader/etsy_select_shop.html", context={"form": connected_shops_form})
+            return render(request, "etsy_uploader/etsy_select_shop.html", context={"form": connected_shops_form, "shop_name": chosen_shop_name})
         except EtsyToken.DoesNotExist:
             return HttpResponse('')
 
@@ -1484,6 +1486,7 @@ async def ask_for_production_partners(etsy_token, shop_id):
 async def ask_for_shop_id(etsy_token):
     response = await send_request({}, 'https://openapi.etsy.com/v3/application/users/me', etsy_token)
     try:
+        print('ask_for_shop_id response', response)
         shop_id = response['shop_id']
         etsy_token.shop_id = shop_id
         await etsy_token.asave()

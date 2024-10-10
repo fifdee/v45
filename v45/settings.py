@@ -221,7 +221,7 @@ DATABASES = {
         'NAME': 'db_v45',
         'USER': 'dev',
         'PASSWORD': 'dev',
-        'HOST': '172.30.56.61',
+        'HOST': '172.24.3.230',
         'PORT': '5432',
     }
 }

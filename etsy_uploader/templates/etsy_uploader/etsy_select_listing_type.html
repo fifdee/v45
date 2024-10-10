@@ -1,14 +1,14 @@
 {% load extras %}
 
 <div class="flex flex-container flex-wrap">
-    <form id="inner-select-listing-type-form" class="mb-1 mt-2" onchange="submitSelectListingTypeForm();"
+    <form id="inner-select-listing-type-form" class="mb-1 mt-2 mr-2" onchange="submitSelectListingTypeForm();"
           hx-post="{% url 'etsy_uploader:htmx_select_listing_type' %}" hx-target="#select-listing-type-outer">
         Listing
         type: {{ listing_type_form.listing_type|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
     </form>
-</div>
 
-<div id="physical-disclaimer" class="mb-1 mt-2 text-red-600 font-bold" style="display: none">Disclaimer: this app will help you create listings only. Production and order fulfillment is up to you or your partners!</div>
+    <div id="physical-disclaimer" class="mb-1 mt-3 text-red-600 font-bold" style="display: none">Production and order fulfillment is up to you or your partners</div>
+</div>
 
 <script>
     function submitSelectListingTypeForm() {

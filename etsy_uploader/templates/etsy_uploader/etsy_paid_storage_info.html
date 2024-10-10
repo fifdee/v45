@@ -1,6 +1,6 @@
 <div id="process-switch">
     <div id="rpi"
-         class="mt-2">
+         class="mt-2 font-medium text-base text-coolGray-500">
         View & download your recently generated preview images from created listings. <span
             onclick="show('loading');hide('app_content_inner');"
             hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
@@ -16,18 +16,12 @@
     </div>
 
     <div id="rpi"
-         class="">Omit Etsy file size upload limits with paid storage (refers to digital download listing type). <span id="paid-storage-details"></span>
+         class="font-medium text-base text-coolGray-500">Paid storage (refers to digital download listing type). <span id="paid-storage-details"></span>
         <span hx-post="{% url 'parent:load_template' 'etsy_uploader' 'etsy_paid_storage_gallery' %}"
               hx-target="#app_content"
               hx-vals='{"is_authenticated": "True"}'
               onclick="show('loading');hide('app_content_inner');clear_select_images();"
               class="text-yellow-600 font-bold cursor-pointer">Check details</span>.
-    </div>
-
-    <div>
-        You can now fully customize your listing appearance with custom PSD mockups.
-        <a href="https://www.reddit.com/r/v45/comments/1dnauxb/tutorial_preparing_and_using_custom_psd_files_to/"
-           target="_blank"><span class="text-yellow-600 font-bold cursor-pointer">Learn how</span></a>.
     </div>
 </div>
 

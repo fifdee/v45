@@ -1,30 +1,33 @@
 {% load extras %}
 
-<div id="outer-select-shop-form" class="flex flex-wrap">
-    <form id="inner-select-shop-form" class="mb-1 mt-2" onchange="submitSelectShopForm();"
-          hx-post="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#outer-select-shop-form">
-        Select your shop: {{ form.shop_name|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-    </form>
+<div class="flex flex-wrap">
+    <div id="outer-select-shop-form" class="flex flex-wrap">
+        <form id="inner-select-shop-form" class="mb-1 mt-2" onchange="submitSelectShopForm();"
+            hx-post="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#outer-select-shop-form">
+            Select your shop: {{ form.shop_name|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+        </form>
 
-    <div class="flex justify-between">
-        <div id="outer-add-shop" class="inline-block">
-            <div hx-post="{% url 'etsy_uploader:htmx_add_shop' %}" hx-target="#outer-add-shop"
-                 class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer">
-                Connect new shop
+        <div class="flex justify-between">
+            <div id="outer-add-shop" class="inline-block">
+                <div hx-post="{% url 'etsy_uploader:htmx_add_shop' %}" hx-target="#outer-add-shop"
+                    class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer">
+                    Connect new shop
+                </div>
             </div>
-        </div>
 
-        <div id="outer-remove-shop" class="inline-block">
-            <form id="inner-remove-shop" onclick="removeShop();"
-                  hx-post="{% url 'etsy_uploader:htmx_remove_shop' %}" hx-target="#outer-add-shop"
-                  class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer text-xs">
-                Remove selected
-            </form>
-        </div>
+            <div id="outer-remove-shop" class="inline-block">
+                <form id="inner-remove-shop" onclick="removeShop();"
+                    hx-post="{% url 'etsy_uploader:htmx_remove_shop' %}" hx-target="#outer-add-shop"
+                    class="mb-1 mt-2 mx-4 p-1 border border-2 border-yellow-500 rounded-lg cursor-pointer text-xs">
+                    Remove selected
+                </form>
+            </div>
+        </div> 
     </div>
+    {% if shop_name != 'waiting for connection' %}    
+        <div id="select-listing-type-outer" hx-get="{% url 'etsy_uploader:htmx_select_listing_type' %}" hx-trigger="load"></div>
+    {% endif %}
 </div>
-
-<div id="select-listing-type-outer" hx-get="{% url 'etsy_uploader:htmx_select_listing_type' %}" hx-trigger="load"></div>
 
 <script>
     function submitSelectShopForm() {
