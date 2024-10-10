@@ -2,7 +2,7 @@
 
 <div class="w-full md:w-1/2 px-4">
     <div class="mx-auto">
-        <ul class="mb-6">
+        <ul class="mb-3">
             <li class="flex items-center mb-1 md:mb-2">
                 <img class="mr-3"
                      src="{% static 'flex-ui-assets/elements/cta/checkbox-yellow.svg' %}"
@@ -41,7 +41,7 @@
         <img class="relative max-h-48" src="{% static 'images/etsy_uploader.webp' %}" alt="preview">
     </div>
 
-    <div class="hidden sm:flex text-center mt-5" hx-post="{% url 'pinterest:pinterest_app_content' %}"
+    <div class="hidden sm:flex text-center" hx-post="{% url 'pinterest:pinterest_app_content' %}"
          hx-trigger="load" hx-vals='{"short": "yes"}'>
         <div class="flex justify-center">
             <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">

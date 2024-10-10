@@ -1,19 +1,22 @@
 {% load extras %}
 {% load static %}
 
-<div class="w-full flex justify-center">
-    <div class="w-full {% if not short %}md:w-1/2{% endif %} inline-flex items-center justify-center py-3 px-7 text-base text-coolGray-500 font-medium text-center leading-6 bg-white"
+<div class="w-full flex justify-center items-center">
+    <div class="w-full {% if not short %}md:w-1/2{% endif %} inline-flex items-center justify-center mt-3 px-7 text-base text-coolGray-500 font-medium text-center leading-6 bg-white"
     >
-        <img class="mr-2 max-h-12 inline-block" src="{% static 'images/pinterest.svg' %}"
-             alt="">
-        {% if error %}
-            <span class="nowrap">Pinterest connection failed</span>
-        {% else %}
-            <span class="nowrap">{% if short %}Pinterest connected <span id="select-board-outer" class="mr-3">
+        <div class="flex items-center justify-center">
+            <img class="mr-2 max-h-12 inline-block" src="{% static 'images/pinterest.svg' %}"
+                alt="">
+            {% if error %}
+                <span class="nowrap">Pinterest connection failed</span>
+            {% else %}
+    
+            <span class="nowrap">{% if short %}<span id="select-board-outer" class="mr-3">
                     {% include 'pinterest/pinterest_board.html' %}
                 </span>
             {% else %}Connected!{% endif %}
             </span>
+        </div>
         {% endif %}
 
         {% if not short %}
