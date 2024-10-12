@@ -1,6 +1,8 @@
+import asyncio
 import json
 
 import aiohttp as aiohttp
+import botocore
 from aiobotocore.session import get_session
 from asgiref.sync import sync_to_async
 from django.conf import settings
@@ -8,9 +10,18 @@ from django.conf import settings
 
 async def aws_invoke_lambda(function_name, payload, invocation_type="RequestResponse"):
     session = get_session()
+
+    # Configure the client with a timeout
+    config = botocore.config.Config(
+        connect_timeout=600,
+        read_timeout=600,
+        retries={'max_attempts': 0}
+    )
+
     async with session.create_client('lambda', region_name=settings.AWS_REGION_NAME,
                                      aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
-                                     aws_access_key_id=settings.AWS_ACCESS_KEY_ID) as client:
+                                     aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+                                     config=config) as client:
 
         response = await client.invoke(
             FunctionName=function_name,
@@ -26,6 +37,9 @@ async def aws_invoke_lambda(function_name, payload, invocation_type="RequestResp
             return res
         except Exception as e:
             return None
+
+
+
 
 
 async def send_request_to_aws(api_url, api_key, body_content):

@@ -560,7 +560,7 @@ async def check_zip(request):
             return HttpResponse('No ZIP URL provided')
 
         user_id = await get_user_id(request.user)
-        res = await aws_invoke_lambda('check-zip2', {'zip_url': zip_url, 'user_id': user_id})
+        res = await aws_invoke_lambda('check-zip2', {'zip_url': zip_url, 'user_id': user_id})        
 
         designs_detected = res['designs_detected']
         listings_to_create = res['listings_to_create']
