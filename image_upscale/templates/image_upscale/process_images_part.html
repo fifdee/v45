@@ -14,7 +14,7 @@
             </div>
 
             <div class="flex flex-wrap w-full">
-                {% if is_authenticated %}<div onclick="show_images_on_server_modal_list('Select images to upscale', ['Image Generator', 'Background Remover'], 'yes',
+                {% if is_authenticated %}<div onclick="show_images_on_server_modal_list('Select images to upscale', ['Image Generator', 'Circular Design', 'Background Remover'], 'yes',
                         '{% url 'image_upscale:perform_action' %}', '{% url 'image_upscale:get_images_from_server_chosen_option' %}', '{% url 'image_upscale:set_images_from_server_chosen_option' %}');"
                      id="show-images-on-server-element"
                      class="w-full md:w-1/2"

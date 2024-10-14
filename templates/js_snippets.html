@@ -246,6 +246,8 @@
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_repeater' 'processed' '0' %}`);
         } else if (value === 'Image Generator'){
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_generator' 'processed' '0' %}`);
+        } else if (value === 'Circular Design'){
+            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'logo' 'processed' '0' %}`);
         } else if (value === 'Crop to common frame size'){
             form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_crop' 'processed' '0' %}`);
         } else if (value === 'Custom static image'){
