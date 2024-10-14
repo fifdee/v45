@@ -78,80 +78,17 @@
 </div>
 
 <script>
-    function resizeAndCompressImagesLogo(files, hash) {
-        function displaySelectedImagesLogo(files, index) {
-            if (index < files.length) {
-                const file = files[index];
-                const reader = new FileReader();
-                reader.onload = function () {
-                    const image = new Image();
-                    image.src = reader.result;
-                    image.onload = function () {
-                        let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(6000, image);
-
-                        const timestamp = new Date().getTime();
-                        const image_base = get_base64_image(image, new_img_w, new_img_h, 0.9)
-                        const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 0.7)
-
-                        const time_taken = new Date().getTime() - timestamp;
-                        console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
-
-                        add_selected_image_to_results(image_base, thumbnail_base, hash,
-                            '{% url 'logo:perform_action' %}')
-
-                        // Process the next image in the queue
-                        displaySelectedImagesLogo(files, index + 1);
-                        if (index === files.length - 1) {
-                            console.log('All images loaded')
-                            hide('base64-loading');
-                        }
-                    };
-                };
-
-                reader.readAsDataURL(file);
-                console.log('Processing image ' + (index + 1) + ' of ' + files.length);
-            }
-        }
-
-        // Start the process with the first image
-        displaySelectedImagesLogo(files, 0);
-        show('base64-loading');
-    }
-
-    function collapseInfoLogo(selectedFiles, hash) {
-        const info_part = document.getElementById('info-part');
-        if (!info_part) {
-            resizeAndCompressImagesLogo(selectedFiles, hash);
-            return;
-        }
-        info_part.style.maxHeight = '0';
-        show('time-taken');
-
-        setTimeout(() => {
-            info_part.hidden = true;
-            resizeAndCompressImagesLogo(selectedFiles, hash);
-        }, 500); // The duration should match the animation duration
-    }
-
-    try {
-        const fileInput = document.querySelector('input[name="images"]');
-        fileInput.addEventListener('change', async (event) => {
-            const selectedFiles = event.target.files;
-            const uniqueIdentifier = await generateUniqueIdentifier();
-            collapseInfoLogo(selectedFiles, uniqueIdentifier);
-        });
-    } catch (e) {
-        console.log(e);
-    }
-</script>
-
-<script>
     try {
         const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
                 mutation.addedNodes.forEach((node) => {
+                    if (node.classList && node.classList.contains('chosen-prompt-form')) {
+                        htmx.process(node);
+                    }
                     if (node.classList && node.classList.contains('chosen-image')) {
                         htmx.process(node);
+
+                
                     }
                 });
             });
@@ -163,4 +100,5 @@
     } catch (e) {
         console.log(e);
     }
+
 </script>

@@ -1,29 +1,111 @@
 {% load extras %}
+{% load static %}
 
-<form class=""
-      id="options-inner" hx-post="{% url 'logo:htmx_options_form' %}" hx-target="#options">
-    {% if not is_authenticated %}
-        {% include 'please_login_form.html' %}
-    {% endif %}
-    {{ options_form.non_field_errors }}
+<div>
+    <form class="" id="options-inner" hx-post="{% url 'logo:htmx_options_form' %}"
+          hx-target="#options"
+          {% if is_authenticated %}hx-swap="none"{% endif %}
+    >
+        {{ options_form.non_field_errors }}
 
-    {% for field in options_form %}
-        <div class="flex flex-wrap place-items-center mt-2">
-            <div>
-                {{ field.label_tag }}
+        <div class="flex flex-wrap">
+            <div class="mt-1 flex flex-wrap place-items-center">
+                <div class="">
+                    {{ options_form.font.label_tag }}
+                </div>
+                <div class="px-3">
+                    {{ options_form.font|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" }}
+                </div>
+
+                <img id="font-preview-img" src="{% static 'font_preview' %}/{{ options_form.font.value }}.webp"
+                                 alt="{{ options_form.font.value }}" class="inline-block max-h-8 mb-2">
             </div>
-            <div class="px-3">
-                {{ field|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+
+            <div class="mt-1 flex flex-wrap place-items-center">
+                <div class="">
+                    {{ options_form.number_results.label_tag }}
+                </div>
+                <div class="px-3">
+                    {{ options_form.number_results|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" }}
+                </div>
             </div>
         </div>
-        <div>
-            <div class="text-red-600">{{ field.errors }}</div>
+
+        <div class="flex flex-wrap w-full">
+            <div class="mt-1 p-2 w-full">
+                {{ options_form.text|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg w-full" }}
+            </div>
         </div>
-    {% endfor %}
-</form>
+    </form>
+
+    <div class="flex flex-wrap w-full">
+        <div class="w-full p-2">
+            <button id="generate-image-button"
+                    onclick="submit_new_form_htmx_prompt('{% url 'logo:perform_action' %}');collapseInfo();"
+                    class="mt-2 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
+            >Generate circular image with given text
+            </button>
+        </div>
+    </div>
+</div>
 
 <script>
-    document.getElementById("options-inner").addEventListener("change", function () {
+    document.getElementById("id_font").addEventListener("change", function() {
+        const fontSelect = document.getElementById("id_font");
+        const fontPreviewImg = document.getElementById("font-preview-img");
+        const selectedFont = fontSelect.value;
+        fontPreviewImg.src = "{% static 'font_preview' %}/" + selectedFont + ".webp";
+        fontPreviewImg.alt = selectedFont;
+    });
+</script>
+
+<script>
+    document.getElementById("id_text").addEventListener("change", function () {
         htmx.trigger("#options-inner", "submit");
     });
+
+    document.getElementById("id_font").addEventListener("change", function () {
+        htmx.trigger("#options-inner", "submit");
+    });
+
+    document.getElementById("id_number_results").addEventListener("change", function () {
+        htmx.trigger("#options-inner", "submit");
+    });
+</script>
+
+<script>
+    async function submit_new_form_htmx_prompt(post_url) {
+        // Get the number of images to generate
+        const numberResults = document.getElementById("id_number_results").value;
+        console.log("Number of images to generate:", numberResults);
+
+        for (let i = 0; i < numberResults; i++) {
+            const promptForm = document.createElement('form');
+            promptForm.classList.add('m-2', 'p-2', 'chosen-prompt-form', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+            promptForm.setAttribute('hx-post', post_url);
+            promptForm.setAttribute('hx-swap', 'outerHTML');
+            promptForm.setAttribute('hx-encoding', 'multipart/form-data');
+
+            const loadingOverlayImg = document.createElement('img');
+            loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+            loadingOverlayImg.alt = 'loading';
+            loadingOverlayImg.classList.add('animate-spin', 'h-44');
+
+            let counter = create_counter();
+            promptForm.appendChild(counter);
+
+            promptForm.appendChild(loadingOverlayImg);
+            document.getElementById('results').appendChild(promptForm);
+
+            const uuidInput = document.createElement('input');
+            uuidInput.setAttribute('type', 'hidden');
+            uuidInput.setAttribute('name', 'uuid');
+            const uniqueIdentifier = await generateUniqueIdentifier();
+            uuidInput.setAttribute('value', uniqueIdentifier);
+
+            promptForm.appendChild(uuidInput);
+
+            htmx.trigger(promptForm, 'submit');
+        }
+    }
 </script>

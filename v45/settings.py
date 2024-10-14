@@ -226,7 +226,7 @@ DATABASES = {
     }
 }
 DATABASES['default'] = DATABASES['debug' if DEBUG else 'production']
-# DATABASES['default'] = DATABASES['production']
+DATABASES['default'] = DATABASES['production']
 
 
 # Password validation
