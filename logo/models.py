@@ -23,7 +23,7 @@ class LogoOptions(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     images_from_server_chosen_option = models.CharField(max_length=100, default='Free to use')
 
-    text = models.CharField(max_length=50, default='WORKING ON MY MEOWSCLES')
+    text = models.CharField(max_length=60, default='WORKING ON MY MEOWSCLES')
     font = models.CharField(max_length=50, default='MartianMono', choices=OPTIONS_FONT)
     number_results = models.CharField(max_length=100, default='1', choices=[('1', '1'), ('2', '2'), ('3', '3'),
                                                                             ('4', '4'), ('5', '5'), ('6', '6'),
