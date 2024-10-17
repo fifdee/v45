@@ -1,1133 +1,1223 @@
 {% load static %}
 
 <script>
-    function show(id) {
-        try {
-            document.getElementById(id).classList.remove('hidden');
-        } catch (e) {
-        }
-    }
-
-    function hide(id) {
-        try {
-            document.getElementById(id).classList.add('hidden');
-        } catch (e) {
-        }
-    }
-
-    function show_class(class_name) {
-        try {
-            const elements = document.getElementsByClassName(class_name);
-            for (let i = 0; i < elements.length; i++) {
-                elements[i].classList.remove('hidden');
-            }
-        } catch (e) {
-        }
-    }
-
-    function hide_class(class_name) {
-        try {
-            const elements = document.getElementsByClassName(class_name);
-            for (let i = 0; i < elements.length; i++) {
-                elements[i].classList.add('hidden');
-            }
-        } catch (e) {
-        }
-    }
-
-    function toggle(id) {
-        try {
-            document.getElementById(id).classList.toggle('hidden');
-        } catch (e) {
-        }
-    }
-
-    function waitForElm(selector) {
-        return new Promise(resolve => {
-            if (document.querySelector(selector)) {
-                return resolve(document.querySelector(selector));
-            }
-
-            const observer = new MutationObserver(mutations => {
-                if (document.querySelector(selector)) {
-                    observer.disconnect();
-                    resolve(document.querySelector(selector));
-                }
-            });
-
-            observer.observe(document.body, {
-                childList: true,
-                subtree: true
-            });
-        });
-    }
-
-    function hide_delayed(id) {
-        setTimeout(function () {
-            document.getElementById(id).classList.add('hidden');
-        }, 150);
-    }
-
-    function max_height_to_none(id) {
-        document.getElementById(id).style.maxHeight = 'none';
-    }
-
-    function remove_content(elementId) {
-        const parentElement = document.getElementById(elementId);
-
-        if (parentElement) {
-            while (parentElement.firstChild) {
-                parentElement.removeChild(parentElement.firstChild);
-            }
-        } else {
-
-        }
-    }
-
-    function abort_htmx(class_name) {
-        let elements = document.getElementsByClassName(class_name);
-        for (let i = 0; i < elements.length; i++) {
-            let element = elements[i];
-            htmx.trigger(element, 'htmx:abort')
-        }
-    }
-
-    function show_images_on_server_modal(main_text, col1_name, col2_name) {
-        remove_content('modal-recent-uploaded');
-        remove_content('modal-recent-free');
-        remove_content('modal-images-free-upload-delete');
-        remove_content('modal-images-on-server-upload-delete');
-
-        document.getElementById('modal-main-text').innerHTML = main_text;
-        document.getElementById('modal-col1-text').innerHTML = col1_name;
-        document.getElementById('modal-col2-text').innerHTML = col2_name;
-        document.getElementById('modal-cols-container').className = 'grid gap-2 grid-cols-2 place-items-center';
-        document.getElementById('modal-cols-images-container').className = 'grid gap-2 grid-cols-2';
-
-        if (col1_name === '') {
-            document.getElementById('modal-col1-container').classList.add('hidden');
-            document.getElementById('modal-cols-container').className = 'flex justify-center'
-            document.getElementById('modal-cols-images-container').className = 'flex justify-center'
-        } else {
-            document.getElementById('modal-col1-container').classList.remove('hidden');
-        }
-
-        if (col2_name === '') {
-            document.getElementById('modal-col2-container').classList.add('hidden');
-            document.getElementById('modal-cols-container').className = 'flex justify-center'
-            document.getElementById('modal-cols-images-container').className = 'flex justify-center'
-        } else {
-            document.getElementById('modal-col2-container').classList.remove('hidden');
-        }
-
-        let dialog = document.getElementById('images-on-server-modal');
-        dialog.showModal();
-    }
-
-    function show_images_on_server_modal_list(main_text, included_in_selection, click_to_process, action_url, get_option_url, set_option_url, max_images_count = 10, persistent = false, section_id = 'chosen-images') {
-        remove_content('modal-recent');
-        remove_content('modal-text');
-        show('loading-spinner-dropdown');
-        document.getElementById('modal-main-text-list').innerHTML = main_text;
-
-        // create form with selection options (included_in_selection) inside #modal-text
-        const form = document.createElement('form');
-        form.id = 'modal-selection-form';
-        form.classList.add('place-items-center', 'load-images-form');
-        form.setAttribute('hx-target', '#modal-recent');
-        form.setAttribute('hx-swap', 'beforeend');
-        form.setAttribute('hx-vals', `{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process":  "${click_to_process}", "perform_action_url": "${action_url}", "max_images_count": "${max_images_count}", "persistent": "${persistent}", "section_id": "${section_id}"}`);
-
-        // create dropdown with options
-        const select = document.createElement('select');
-        select.id = 'modal-selection';
-        select.classList.add('bg-white', 'border-2', 'border-yellow-500', 'rounded-lg', 'p-1', 'm-2', 'hidden');
-        select.setAttribute('name', 'selection');
-
-        for (let i = 0; i < included_in_selection.length; i++) {
-            const option = document.createElement('option');
-            option.value = included_in_selection[i];
-            option.text = included_in_selection[i];
-            select.appendChild(option);
-        }
-
-        form.appendChild(select);
-
-        const csrftoken = getCookie('csrftoken');
-
-        if (get_option_url !== '') {
-            fetch(get_option_url, {
-                method: 'GET',
-                headers: {
-                    'X-CSRFToken': csrftoken,
-                },
-            }).then(response => {
-                if (response.ok) {
-                    return response.json();
-                } else {
-                    throw new Error('Server response was not ok.');
-                }
-            }).then(data => {
-                let saved_option = data['option'];
-                set_form_data(form, saved_option);
-                select.value = saved_option;
-                select.classList.remove('hidden');
-
-                htmx.process(form);
-                htmx.trigger(form, 'submit');
-            }).catch(error => {
-                console.error('There has been a problem with your fetch operation:', error);
-            });
-        } else {
-            set_form_data(form, included_in_selection[0])
-            select.value = included_in_selection[0];
-            select.classList.remove('hidden');
-
-            function invoke_htmx() {
-                htmx.process(form);
-                htmx.trigger(form, 'submit');
-            }
-            setTimeout(invoke_htmx, 100);
-        }
-
-        select.addEventListener('change', function () {
-
-            hide('svg-search-form-container');
-            const search_input = document.getElementById('svg-search-form-input');
-            if (search_input) {
-                search_input.value = '';
-            }
-            const form = document.getElementById('modal-selection-form');
-            set_form_data(form, select.value);
-
-            let formData = new FormData();
-            formData.append('option', `${select.value}`);
-
-            if (set_option_url !== '') {
-                fetch(set_option_url, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRFToken': csrftoken
-                    },
-                    body: formData
-                });
-            }
-
-            // cancel all htmx requests
-            htmx.trigger(form, 'htmx:abort')
-
-            htmx.process(form);
-            htmx.trigger(form, 'submit');
-            remove_content('modal-recent');
-
-            if (select.value !== 'Free to use') {
-                show('loading-spinner-dropdown');
-            }
-        });
-
-        document.getElementById('modal-text').appendChild(form);
-
-        let dialog = document.getElementById('images-on-server-modal-list');
-        dialog.showModal();
-    }
-
-    function set_form_data(form, value) {
-        if (value === 'Free to use') {
-            hide('loading-spinner-dropdown');
-            {#form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'free' '0' %}`);#}
-            form.setAttribute('hx-post', `{% url 'parent:show_svg_search_form' %}`);
-        } else if (value === 'Image Upscale') {
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_upscale' 'processed' '0' %}`);
-        } else if (value === 'Background Remover') {
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'background_remover' 'processed' '0' %}`);
-        } else if (value === 'Seamless Pattern Maker'){
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'processed' '0' %}`);
-        } else if (value === 'Pattern Repeater'){
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_repeater' 'processed' '0' %}`);
-        } else if (value === 'Image Generator'){
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_generator' 'processed' '0' %}`);
-        } else if (value === 'Circular Design'){
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'logo' 'processed' '0' %}`);
-        } else if (value === 'Crop to common frame size'){
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_crop' 'processed' '0' %}`);
-        } else if (value === 'Custom static image'){
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'custom_static_image' '0' %}`);
-        } else if (value === 'Custom PSD file'){
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'psd' '0' %}`);
-        } else if (value === 'built-in PSD files'){
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'psd_builtin' '0' %}`);
-        } else if (value === 'Recently uploaded'){
-            form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'for_sale' '0' %}`);
-        }
-    }
-
-    function close_images_on_server_modal() {
-        try {
-            let dialog = document.getElementById('images-on-server-modal');
-            dialog.close();
-        } catch (e) {
-
-        }
-    }
-
-    function close_images_on_server_modal_list() {
-        try {
-            let dialog = document.getElementById('images-on-server-modal-list');
-            const search_input = document.getElementById('svg-search-form-input');
-            if (search_input) {
-                search_input.value = '';
-            }
-            dialog.close();
-        } catch (e) {
-
-        }
-    }
-
-    function show_base_modal(thumbnail_url, image_url, image_id) {
-        const modal_image = document.getElementById('modal-image');
-        modal_image.src = thumbnail_url;
-        modal_image.setAttribute('data-id', image_id);
-
-        const modal_download = document.getElementById('modal-download');
-        modal_download.href = image_url;
-
-        let dialog = document.getElementById('base-modal');
-        dialog.showModal();
-    }
-
-    function show_full_modal(image_url) {
-        const modal_image = document.getElementById('modal-full-image');
-        modal_image.src = '';
-        modal_image.src = image_url;
-
-        let dialog = document.getElementById('full-modal');
-        dialog.showModal();
-    }
-
-    function close_base_modal() {
-        try {
-            const modal_image = document.getElementById('modal-image');
-            modal_image.src = '';
-
-            const modal_download = document.getElementById('modal-download');
-            modal_download.href = '#';
-
-            const modal_trash_image = document.getElementById('modal-trash-image');
-            modal_trash_image.innerHTML = '';
-
-            const element = document.getElementById('htmx-trash-request');
-            if (element) {
-                htmx.trigger(element, 'htmx:abort')
-            }
-
-            let dialog = document.getElementById('base-modal');
-            dialog.close();
-        } catch (e) {
-
-        }
-    }
-
-    function close_full_modal() {
-        try {
-            const modal_image = document.getElementById('modal-full-image');
-            modal_image.src = '';
-
-            let dialog = document.getElementById('full-modal');
-            dialog.close();
-        } catch (e) {
-
-        }
-    }
-
-    function delete_modal_image_with_thumbnail() {
-        const modal_image = document.getElementById('modal-image');
-        const image_id = modal_image.getAttribute('data-id');
-
-        close_base_modal();
-
-        const modal_image_element = document.getElementById(`image-${image_id}`);
-        modal_image_element.remove();
-    }
-
-    function delete_thumbnail(image_id) {
-        const thumbnail = document.getElementById(image_id);
-        thumbnail.remove();
-    }
-
-    function set_url(url) {
-        if (url === '') {
-            window.history.pushState('main', '', location.origin);
-            document.title = 'v45.org'
-        } else {
-            window.history.pushState('main', '', location.origin + '/' + url + '/');
-
-            try {
-                document.title = 'v45.org - ' + url.replaceAll('-', ' ')
-            } catch (e) {
-                document.title = 'v45.org'
-            }
-        }
-
-        clear_select_images();
-    }
-
-    function clear_select_images() {
-        try {
-            const select_images = document.getElementById('select-images');
-            if (select_images) {
-                select_images.value = '';
-            }
-        } catch (e) {
-
-        }
-    }
-
-    function set_value(id, value) {
-        document.getElementById(id).value = value;
-    }
-
-    function get_new_width_height(max, image) {
-        const maxWidth = max;
-        const maxHeight = max;
-        const aspectRatio = image.width / image.height;
-        let new_img_w, new_img_h, new_thumb_w, new_thumb_h;
-
-        if (image.width > maxWidth || image.height > maxHeight) {
-            if (image.width > image.height) {
-                new_img_w = maxWidth;
-                new_img_h = maxWidth / aspectRatio;
+    // Object to keep track of retry counts for each request
+    const retryCounts = {};
+
+    document.body.addEventListener('htmx:beforeRequest', function(evt) {
+      const xhr = evt.detail.xhr;
+      const targetElement = evt.target;
+      const requestId = targetElement.id || targetElement.dataset.requestId || Math.random(); // Unique identifier for each request
+      const maxRetries = 10; // Maximum retries allowed
+
+      // Initialize the retry count for this request if it doesn't exist
+      if (!retryCounts[requestId]) {
+        retryCounts[requestId] = 0;
+      }
+
+      // Function to retry the request
+      const retryRequest = function() {
+        console.log('inside retryRequest()');
+        retryCounts[requestId]++;
+        if (retryCounts[requestId] <= maxRetries) {
+          setTimeout(function() {
+            if (targetElement.tagName === 'FORM') {
+              htmx.trigger(targetElement, 'submit'); // Retry form submission
             } else {
-                new_img_h = maxHeight;
-                new_img_w = maxHeight * aspectRatio;
+              htmx.trigger(targetElement, evt.detail.triggerName || 'click'); // Retry other events
             }
+          }, 2000); // Retry after 2 seconds
         } else {
-            new_img_w = image.width;
-            new_img_h = image.height;
+          console.error(`Max retries reached for request: ${requestId}`);
+          delete retryCounts[requestId]; // Clean up retry count
         }
+      };
 
-        if (aspectRatio > 1) {
-            new_thumb_w = 512;
-            new_thumb_h = 512 / aspectRatio;
-        } else {
-            new_thumb_h = 512;
-            new_thumb_w = 512 * aspectRatio;
+      // Add a listener for network-level errors (like ERR_CONNECTION_REFUSED)
+      xhr.onerror = function() {
+        console.error("Network error occurred: retrying...");
+        retryRequest(); // Retry if the connection is refused
+      };
+
+      // Add a listener for the response when it comes back
+      xhr.addEventListener('load', function() {
+        if (xhr.status === 502) {
+          console.error("502 Bad Gateway: retrying...");
+          retryRequest(); // Retry on 502 error
         }
-        console.log(new_img_w, new_img_h, new_thumb_w, new_thumb_h)
+      });
 
-        return [new_img_w, new_img_h, new_thumb_w, new_thumb_h]
-    }
-
-    function get_base64_image(image, width, height, quality = 1, format_override = null) {
-        const input_image_extension = image.src.split(';')[0].split('/')[1];
-
-        let format = 'image/jpeg';
-
-        if (input_image_extension === 'png') {
-            format = 'image/png';
-        } else if (input_image_extension === 'webp') {
-            format = 'image/png';
+      // Clean up retry count when request is completed successfully
+      xhr.addEventListener('loadend', function() {
+        if (xhr.status < 400) {
+          delete retryCounts[requestId]; // Reset retry count on successful completion
         }
+      });
+    });
+</script>
 
-        if (format_override !== null) {
-            format = format_override;
-        }
+<script>
+    async function fetchWithRetry(url, options = {}, maxRetries = 10) {
+      let attempts = 0;
 
-        if (!get_base64_image.canvas) {
-            get_base64_image.canvas = document.createElement('canvas');
-        }
-
-        const canvas = get_base64_image.canvas;
-        canvas.width = width;
-        canvas.height = height;
-
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(image, 0, 0, width, height);
-
-        return canvas.toDataURL(format, quality);
-    }
-
-    function add_selected_image_to_recent_uploaded(image_base, thumbnail_base, post_url, id_to_insert) {
-        const chosenImageForm = document.createElement('form');
-        chosenImageForm.classList.add('m-2', 'p-1', 'chosen-image-upload', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-
-        const csrftoken = getCookie('csrftoken');
-        let data = new FormData();
-
-        let image_base_or_url = image_base;
-        if (image_base_or_url.startsWith('data:image')) {
-            const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
-            const image_file = dataURLtoFile(image_base_or_url, 'image' + '.' + image_extension);
-            data.append('image', image_file)
-        } else {
-            data.append('image', image_base_or_url)
-        }
-
-        let thumbnail_base_or_url = thumbnail_base;
-        if (thumbnail_base_or_url.startsWith('data:image')) {
-            const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
-            const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
-            const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + uniq + '.' + thumbnail_extension);
-            data.append('thumbnail', thumbnail_file)
-        } else {
-            data.append('thumbnail', thumbnail_base_or_url)
-        }
-
-        const imgElement = document.createElement('img');
-        imgElement.src = thumbnail_base // You can choose the desired format and quality
-        imgElement.alt = 'image';
-        imgElement.classList.add('static', 'max-h-12', 'z-0');
-
-        chosenImageForm.appendChild(imgElement);
-
-        if (post_url !== undefined) {
-            const loadingOverlay = document.createElement('div');
-            loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
-
-            const loadingOverlayImg = document.createElement('img');
-            loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
-            loadingOverlayImg.alt = 'loading';
-            loadingOverlayImg.classList.add('animate-spin');
-
-            loadingOverlay.appendChild(loadingOverlayImg);
-            chosenImageForm.appendChild(loadingOverlay);
-
-            fetch(post_url, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': csrftoken,
-                },
-                body: data
-            }).then(response => {
-                if (response.ok) {
-                    return response.text();
-                } else {
-                    throw new Error('Server response was not ok.');
-                }
-            }).then(data => {
-                chosenImageForm.outerHTML = data;
-            }).catch(error => {
-                console.error('There has been a problem with your fetch operation:', error);
-            });
-        }
-
-        document.getElementById(id_to_insert).prepend(chosenImageForm);
-    }
-
-    async function add_selected_image_to_results(image_base, thumbnail_base, hash, post_url, results_id= '#results', persistent = false) {
-
-        if (hash === undefined) {
-            hash = await generateUniqueIdentifier();
-        }
-
-        const chosenImageForm = document.createElement('form');
-        chosenImageForm.classList.add('chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500', 'm-2', 'p-2');
-
-        const uploadProgress = document.createElement('div');
-
-        const imgElement = document.createElement('img');
-        imgElement.src = thumbnail_base
-        imgElement.alt = 'image';
-        imgElement.classList.add('static', 'max-h-48', 'z-0');
-
-        chosenImageForm.appendChild(imgElement);
-        chosenImageForm.appendChild(uploadProgress);
-
+      while (attempts < maxRetries) {
         try {
-            document.querySelector(results_id).appendChild(chosenImageForm);
-        } catch (e) {
-            {#  In case someone tries to load many images and goes to another site during loading  #}
+          const response = await fetch(url, options);
+
+          // If response is OK, return the response
+          if (response.ok) {
+            return response; // Successful response
+          }
+
+          // Check for specific HTTP status codes
+          if (response.status === 502) {
+            console.warn("502 Bad Gateway: retrying...");
+          } else {
+            console.error(`Request failed with status: ${response.status}`);
+          }
+
+          // If we reached here, we either hit a 502 or some other error
+        } catch (error) {
+          console.error("Network error occurred: ", error);
+          // Handle network errors (e.g., ERR_CONNECTION_REFUSED)
         }
 
-        if (post_url !== undefined) {
-            let data = new FormData();
-            data.append('uuid', hash)
-            let upload_needed = false;
+        attempts++;
+        console.log(`Attempt ${attempts} failed. Retrying in 2 seconds...`);
+        await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds before retrying
+      }
 
-            let thumbnail_base_or_url = thumbnail_base;
-            if (thumbnail_base_or_url.startsWith('data:image')) {
-                const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
-                const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
-                const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + uniq + '.' + thumbnail_extension);
-
-                await upload_image(thumbnail_file, {'data': data, 'key': 'thumbnail', 'persistent': persistent})
-            } else {
-                data.append('thumbnail', thumbnail_base_or_url)
-            }
-
-            let image_base_or_url = image_base;
-            if (image_base_or_url.startsWith('data:image')) {
-                uploadProgress.innerHTML = 'Uploading';
-                const id = Math.random().toString(36).substring(7);
-                uploadProgress.id = 'upload-progress-' + id
-                uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
-                uploadProgress.style.textAlign = 'center';
-
-                const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
-                const image_file = dataURLtoFile(image_base_or_url, 'image' + '.' + image_extension);
-
-                await upload_image(image_file, {
-                    'data': data,
-                    'key': 'image',
-                    'persistent': persistent,
-                    'el_id_progress': 'upload-progress-' + id,
-                    'to_invoke': fetch_and_return,
-                    'post_url': post_url,
-                    'chosenImageForm': chosenImageForm,
-                    'imgElement': imgElement
-                })
-                upload_needed = true;
-            } else {
-                data.append('image', image_base_or_url)
-            }
-
-            if (!upload_needed) {
-                fetch_and_return(post_url, data, chosenImageForm, imgElement)
-            }
-        }
-    }
-
-    function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon = true, max_images_count = 10, persistent = false, section_id = 'chosen-images', psd = null, layers = null, zip_file = null) {
-        const chosenImages = document.getElementById(section_id);
-        if (chosenImages.childElementCount >= max_images_count) {
-            console.log('max images alert')
-            const alert = document.createElement('div');
-            alert.id = 'max-images-alert';
-            alert.classList.add('m-2', 'p-2', 'zoom-in-animation', 'relative');
-            alert.classList.add('static', 'max-h-24', 'z-0');
-            alert.innerHTML = 'No more images allowed.';
-            hide('create-pattern-button');
-            hide('etsy-uploader-preset');
-            document.getElementById(section_id).appendChild(alert);
-            remove_element_delayed('max-images-alert', 2000)
-
-            toggle_if_chosen();
-
-            return;
-        }
-
-        let uuidInput = document.getElementById('uuid-input');
-        if (uuidInput) {
-            uuidInput.value = hash;
-        } else {
-            uuidInput = document.createElement('input');
-            uuidInput.id = 'uuid-input';
-            uuidInput.setAttribute('type', 'hidden');
-            uuidInput.setAttribute('name', 'uuid');
-            uuidInput.setAttribute('value', hash);
-            document.querySelector('body').appendChild(uuidInput);
-        }
-
-        // count number of child elements inside chosen-images
-        let next_image_id = document.getElementById(section_id).childElementCount + 1;
-        while (document.getElementById(section_id + '-' + next_image_id)) {
-            next_image_id++;
-        }
-
-        const divElement = document.createElement('div');
-        divElement.classList.add('m-2', 'p-2', 'chosen-image', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-        if (section_id === 'chosen-images') {
-            divElement.classList.add('zoom-in-animation');
-        }
-        divElement.id = section_id + '-' + next_image_id;
-        divElement.dataset.thumbnail = ''
-        divElement.dataset.image = ''
-        divElement.dataset.psd = ''
-        divElement.dataset.layers = ''
-        divElement.dataset.thumbnail_name = thumbnail_name
-
-        const imgElement = document.createElement('img');
-        imgElement.src = thumbnail
-        imgElement.alt = 'image';
-        imgElement.classList.add('static', 'max-h-24', 'h-24', 'z-0');
-
-        const uploadProgress = document.createElement('div');
-
-        const overlay = document.createElement('div');
-        {#overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0');#}
-        overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0', 'w-full', 'flex', 'justify-between', 'p-1');
-
-        const zoominOverlayImg = document.createElement('img');
-        zoominOverlayImg.src = '{% static 'images/zoomin.svg' %}';
-        zoominOverlayImg.alt = 'zoom in';
-        zoominOverlayImg.classList.add('max-h-8', 'cursor-pointer');
-        if (section_id === 'chosen-images') {
-            zoominOverlayImg.classList.add('zoom-in-animation');
-        }
-        if (image && image.startsWith('http')) {
-            zoominOverlayImg.setAttribute('onclick', 'show_full_modal("' + image + '")');
-        } else {
-            zoominOverlayImg.classList.add('hidden');
-        }
-
-        const removeOverlayImg = document.createElement('img');
-        removeOverlayImg.src = '{% static 'images/remove.svg' %}';
-        removeOverlayImg.alt = 'remove';
-        removeOverlayImg.classList.add('max-h-8', 'cursor-pointer');
-        if (section_id === 'chosen-images') {
-            removeOverlayImg.classList.add('zoom-in-animation');
-        }
-        removeOverlayImg.setAttribute('onclick', 'remove_input_image("' + section_id + '-' + next_image_id + '")');
-
-        if (!image && !thumbnail) {
-            // upload psd
-            if (psd || zip_file) {
-                divElement.dataset.uploading = 'true';
-                // make imgElement.src white rectangle
-                imgElement.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0MCIgaGVpZ2h0PSIyNDAiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+Cg==';
-                uploadProgress.innerHTML = 'Uploading';
-                const id = Math.random().toString(36).substring(7);
-                uploadProgress.id = 'upload-progress-' + id
-                uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
-                uploadProgress.style.textAlign = 'center';
-
-                const key = zip_file ? 'zip' : 'psd';
-                const post_url = zip_file ? "{% url 'etsy_uploader:check_zip' %}" : "{% url 'etsy_uploader:check_psd' %}";
-                const file = zip_file ? zip_file : psd;
-                console.log('uploading file')
-
-                let data = new FormData();
-                data.append('uuid', hash)
-                upload_image(file, {
-                    'data': data,
-                    'key': key,
-                    'persistent': persistent,
-                    'el_id_progress': 'upload-progress-' + id,
-                    'to_invoke': fetch_and_return,
-                    'remove-button': removeOverlayImg,
-                    'zoomin-button': zoominOverlayImg,
-                    'post_url': post_url,
-                    'chosenImageForm': divElement,
-                    'imgElement': imgElement
-                })
-            }
-        } else {
-            if (image.startsWith('data:image')) {
-                divElement.dataset.uploading = 'true';
-                uploadProgress.innerHTML = 'Uploading';
-                const id = Math.random().toString(36).substring(7);
-                uploadProgress.id = 'upload-progress-' + id
-                uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
-                uploadProgress.style.textAlign = 'center';
-
-                const thumbnail_extension = thumbnail.substring("data:image/".length, thumbnail.indexOf(";base64"));
-                const thumbnail_file = dataURLtoFile(thumbnail, 'thumbnail' + '.' + thumbnail_extension);
-                upload_image(thumbnail_file, {'key': 'thumbnail', 'el': divElement, 'persistent': persistent})
-
-                const image_extension = image.substring("data:image/".length, image.indexOf(";base64"));
-                const image_file = dataURLtoFile(image, 'image' + '.' + image_extension);
-                upload_image(image_file, {
-                    'key': 'image',
-                    'el': divElement,
-                    'persistent': persistent,
-                    'el_id_progress': 'upload-progress-' + id,
-                    'remove-button': removeOverlayImg,
-                    'zoomin-button': zoominOverlayImg
-                })
-            } else {
-                divElement.dataset.thumbnail = thumbnail
-                divElement.dataset.image = image
-                divElement.dataset.psd = psd
-                divElement.dataset.layers = layers
-
-                if (document.getElementById('base64-loading')) {
-                    if (document.getElementById('base64-loading').classList.contains('hidden')) {
-                        if (section_id === 'chosen-images') {
-                            setTimeout(function () {
-                                if (check_if_all_images_are_uploaded()) {
-                                    show('create-pattern-button');
-                                    show('etsy-uploader-preset');
-                                }
-                            }, 250);
-                        }
-                    }
-                }
-            }
-        }
-
-        overlay.appendChild(zoominOverlayImg);
-        overlay.appendChild(removeOverlayImg);
-
-        divElement.appendChild(imgElement);
-        divElement.appendChild(uploadProgress);
-        divElement.appendChild(overlay);
-
-        try {
-            document.getElementById(section_id).appendChild(divElement);
-        } catch (e) {
-            {#  In case someone tries to load many images and goes to another site during loading  #}
-        }
-
-        if (document.getElementById(section_id).childElementCount > 5) {
-            show('warning-part');
-        }
-    }
-
-    function remove_element(id) {
-        const element = document.getElementById(id);
-        if (element) {
-            element.remove();
-        }
-    }
-
-    function remove_element_delayed(id, delay) {
-        setTimeout(function () {
-            remove_element(id);
-            if (check_if_all_images_are_uploaded()) {
-                setTimeout(() => {
-                    show('create-pattern-button');
-                    show('etsy-uploader-preset');
-                }, 350);
-            }
-        }, delay);
-    }
-
-    function remove_input_image(id) {
-        remove_element(id)
-        remove_element('image-input-' + id.split('-')[2])
-        remove_element('thumbnail-input-' + id.split('-')[2])
-
-        const chosenImages = document.getElementById('chosen-images');
-
-        if (chosenImages) {
-            if (chosenImages.childElementCount === 0) {
-                hide('create-pattern-button');
-                hide('etsy-uploader-preset');
-            }
-        }
-    }
-
-    function submit_new_form(post_url, additional_data = null, target_id = 'results') {
-        const chosenImages = document.getElementById('chosen-images');
-        const chosenImagesForm = document.createElement('form');
-        chosenImagesForm.classList.add('m-2', 'p-2', 'chosen-images-form', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
-        // set width to 11rem
-        chosenImagesForm.style.width = '11rem';
-
-        const loadingOverlayImg = document.createElement('img');
-        loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
-        loadingOverlayImg.alt = 'loading';
-        loadingOverlayImg.classList.add('animate-spin', 'h-44');
-
-        let counter = create_counter();
-        chosenImagesForm.appendChild(counter);
-
-        chosenImagesForm.appendChild(loadingOverlayImg);
-        document.getElementById(target_id).appendChild(chosenImagesForm);
-
-        const csrftoken = getCookie('csrftoken');
-        let data = new FormData();
-        data.append('uuid', document.getElementById('uuid-input').value)
-
-        try {
-            for (let i = 0; i < chosenImages.childElementCount; i++) {
-                let image_base_or_url = chosenImages.children[i].dataset.image;
-                if (image_base_or_url.startsWith('data:image')) {
-                    const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
-                    const image_file = dataURLtoFile(image_base_or_url, 'image' + (i + 1) + '.' + image_extension);
-                    data.append('image' + (i + 1), image_file)
-                } else {
-                    data.append('image' + (i + 1), image_base_or_url)
-                }
-
-                let thumbnail_base_or_url = chosenImages.children[i].dataset.thumbnail;
-                if (thumbnail_base_or_url.startsWith('data:image')) {
-                    const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
-                    const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
-                    const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + (i + 1) + uniq + '.' + thumbnail_extension);
-                    data.append('thumbnail' + (i + 1), thumbnail_file)
-                } else {
-                    data.append('thumbnail' + (i + 1), thumbnail_base_or_url)
-                }
-            }
-        } catch (e) {
-
-        }
-
-        if (additional_data !== null) {
-            for (const [key, value] of Object.entries(additional_data)) {
-                data.append(key, value);
-            }
-        }
-
-        fetch(post_url, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': csrftoken,
-            },
-            body: data
-        }).then(response => {
-            if (response.ok) {
-                return response.text();
-            } else {
-                throw new Error('Server response was not ok.');
-            }
-        }).then(data => {
-            chosenImagesForm.outerHTML = data;
-        }).catch(error => {
-            console.error('There has been a problem with your fetch operation:', error);
-        });
-    }
-
-    async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name, max_images_count = 10, persistent = false, section_id = 'chosen-images', psd = null, layers = null) {
-        const uniqueIdentifier = await generateUniqueIdentifier();
-
-        const chosenImages = document.getElementById(section_id);
-        for (let i = 0; i < chosenImages.childElementCount; i++) {
-            if (chosenImages.children[i].dataset.thumbnail_name === thumbnail_name) {
-                remove_input_image(chosenImages.children[i].id);
-                return;
-            }
-        }
-
-        add_selected_image_to_input(image_url, thumbnail_url, thumbnail_name, uniqueIdentifier, false, max_images_count, persistent, section_id, psd, layers);
-    }
-
-    function toggle_if_chosen(section_id = 'chosen-images') {
-        let chosen_images = document.getElementById(section_id);
-
-        if (!chosen_images){
-            return;
-        }
-
-        let chosen_images_thumbnail_names = Array.from(chosen_images.children).map(function (element) {
-            return element.dataset.thumbnail_name;
-        });
-
-        let modal_recent_uploaded = document.getElementById('modal-recent-uploaded');
-        let modal_recent_uploaded_thumbnail_names = Array.from(modal_recent_uploaded.children).map(function (element) {
-            return element.dataset.thumbnail_name;
-        });
-
-        let modal_recent_server = document.getElementById('modal-recent-free');
-        let modal_recent_server_thumbnail_names = Array.from(modal_recent_server.children).map(function (element) {
-            return element.dataset.thumbnail_name;
-        });
-
-        let modal_recent = document.getElementById('modal-recent');
-        let modal_recent_thumbnail_names = Array.from(modal_recent.children).map(function (element) {
-            return element.dataset.thumbnail_name;
-        });
-
-        if (modal_recent_uploaded_thumbnail_names.length > 0) {
-            for (let i = 0; i < modal_recent_uploaded_thumbnail_names.length; i++) {
-                if (chosen_images_thumbnail_names.includes(modal_recent_uploaded_thumbnail_names[i])) {
-                    show('check-' + modal_recent_uploaded_thumbnail_names[i]);
-                } else {
-                    hide('check-' + modal_recent_uploaded_thumbnail_names[i]);
-                }
-            }
-        }
-
-        if (modal_recent_server_thumbnail_names.length > 0) {
-            for (let i = 0; i < modal_recent_server_thumbnail_names.length; i++) {
-                if (chosen_images_thumbnail_names.includes(modal_recent_server_thumbnail_names[i])) {
-                    show('check-' + modal_recent_server_thumbnail_names[i]);
-                } else {
-                    hide('check-' + modal_recent_server_thumbnail_names[i]);
-                }
-            }
-        }
-
-        if (modal_recent_thumbnail_names.length > 0) {
-            for (let i = 0; i < modal_recent_thumbnail_names.length; i++) {
-                if (chosen_images_thumbnail_names.includes(modal_recent_thumbnail_names[i])) {
-                    show('check-' + modal_recent_thumbnail_names[i]);
-                    hide('delete-' + modal_recent_thumbnail_names[i]);
-                    hide('zoomin-' + modal_recent_thumbnail_names[i]);
-                } else {
-                    hide('check-' + modal_recent_thumbnail_names[i]);
-                    show('delete-' + modal_recent_thumbnail_names[i]);
-                    show('zoomin-' + modal_recent_thumbnail_names[i]);
-                }
-            }
-        }
-
-        // if #modal-selection equals to "built-in PSD files" and user is not admin, hide delete buttons
-        if (document.getElementById('modal-selection')) {
-            if (document.getElementById('modal-selection').value === 'built-in PSD files' && '{{ is_admin }}' === 'False') {
-                for (let i = 0; i < modal_recent_thumbnail_names.length; i++) {
-                    hide('delete-' + modal_recent_thumbnail_names[i]);
-                }
-            }
-        }
-    }
-
-    function getBase64Image(img) {
-        if (!getBase64Image.canvas) {
-            getBase64Image.canvas = document.createElement('canvas');
-        }
-
-        getBase64Image.canvas.width = img.width;
-        getBase64Image.canvas.height = img.height;
-        let ctx = getBase64Image.canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0);
-        let dataURL = getBase64Image.canvas.toDataURL("image/png");
-        return dataURL.replace(/^data:image\/?[A-z]*;base64,/);
-    }
-
-    function collapseInfo() {
-        const info_part = document.getElementById('info-part');
-        if (!info_part) {
-            return;
-        }
-        show('time-taken');
-        info_part.style.maxHeight = '0';
-
-        setTimeout(() => {
-            info_part.hidden = true;
-        }, 500); // The duration should match the animation duration
-    }
-
-    function create_counter() {
-        const counter = document.createElement('div');
-        counter.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
-        counter.innerText = '0';
-        let count = 0;
-        setInterval(() => {
-            count++;
-            counter.innerText = count.toString();
-        }, 1000);
-        return counter;
+      throw new Error(`Failed to fetch after ${maxRetries} attempts`); // Throw error if max retries exceeded
     }
 
 
-    function reload() {
-        const url = window.location.href;
-        window.location.href = url;
-        console.log('reloaded');
-    }
+      function show(id) {
+          try {
+              document.getElementById(id).classList.remove('hidden');
+          } catch (e) {
+          }
+      }
 
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                // Does this cookie string begin with the name we want?
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
-        }
-        return cookieValue;
-    }
+      function hide(id) {
+          try {
+              document.getElementById(id).classList.add('hidden');
+          } catch (e) {
+          }
+      }
 
-    function dataURLtoFile(dataurl, filename) {
-        var arr = dataurl.split(','),
-            mime = arr[0].match(/:(.*?);/)[1],
-            bstr = atob(arr[arr.length - 1]),
-            n = bstr.length,
-            u8arr = new Uint8Array(n);
-        while (n--) {
-            u8arr[n] = bstr.charCodeAt(n);
-        }
-        return new File([u8arr], filename, {type: mime});
-    }
+      function show_class(class_name) {
+          try {
+              const elements = document.getElementsByClassName(class_name);
+              for (let i = 0; i < elements.length; i++) {
+                  elements[i].classList.remove('hidden');
+              }
+          } catch (e) {
+          }
+      }
 
-    function addCustomJsonToPreviewImageForm(previewNumber) {
-        const previewForm = document.querySelector('#preview-inner-form-' + previewNumber);
+      function hide_class(class_name) {
+          try {
+              const elements = document.getElementsByClassName(class_name);
+              for (let i = 0; i < elements.length; i++) {
+                  elements[i].classList.add('hidden');
+              }
+          } catch (e) {
+          }
+      }
 
-        // add hidden input "custom_json" to form
-        const customJson = document.createElement('input');
-        customJson.type = 'hidden';
-        // value should consist of list of {'image': data-image, 'thumbnail': data-thumbnail} of div elements inside results-preview-x div
-        const customJsonArray = [];
-        const chosen_divs = document.querySelectorAll('#results-preview-' + previewNumber + ' div');
+      function toggle(id) {
+          try {
+              document.getElementById(id).classList.toggle('hidden');
+          } catch (e) {
+          }
+      }
 
-        for (let i = 0; i < chosen_divs.length; i++) {
-            const chosen_div = chosen_divs[i];
-            // if chosen_div has "chosen-image" class
-            if (chosen_div.classList.contains('chosen-image')) {
-                const val = chosen_div.getAttribute('data-thumbnail');
-                if (val === null || val === undefined || val === '') {
-                    return false;
-                }
+      function waitForElm(selector) {
+          return new Promise(resolve => {
+              if (document.querySelector(selector)) {
+                  return resolve(document.querySelector(selector));
+              }
 
-                // for PSD files: data-psd, data-layers
-                let psd = null;
-                let layers = null;
-                try {
-                    psd = chosen_div.getAttribute('data-psd');
-                    layers = chosen_div.getAttribute('data-layers');
-                } catch (e) {
+              const observer = new MutationObserver(mutations => {
+                  if (document.querySelector(selector)) {
+                      observer.disconnect();
+                      resolve(document.querySelector(selector));
+                  }
+              });
 
-                }
-                // @@@
+              observer.observe(document.body, {
+                  childList: true,
+                  subtree: true
+              });
+          });
+      }
 
-                if (psd !== null && layers !== null) {
-                    customJsonArray.push({
-                        'image': chosen_div.getAttribute('data-image'),
-                        'thumbnail': chosen_div.getAttribute('data-thumbnail'),
-                        'psd': psd,
-                        'layers': layers,
-                    });
-                } else {
-                    customJsonArray.push({
-                        'image': chosen_div.getAttribute('data-image'),
-                        'thumbnail': chosen_div.getAttribute('data-thumbnail'),
-                    });
-                }
-            }
-        }
+      function hide_delayed(id) {
+          setTimeout(function () {
+              document.getElementById(id).classList.add('hidden');
+          }, 150);
+      }
 
-        customJson.value = JSON.stringify(customJsonArray);
+      function max_height_to_none(id) {
+          document.getElementById(id).style.maxHeight = 'none';
+      }
 
-        // remove hidden input "custom_json" from form
-        const prevCustomJson = document.querySelector('input[name="custom_json"]');
-        if (prevCustomJson) {
-            prevCustomJson.remove();
-        }
+      function remove_content(elementId) {
+          const parentElement = document.getElementById(elementId);
 
-        customJson.name = 'custom_json';
-        previewForm.appendChild(customJson);
+          if (parentElement) {
+              while (parentElement.firstChild) {
+                  parentElement.removeChild(parentElement.firstChild);
+              }
+          } else {
 
-        return true;
-    }
+          }
+      }
 
-    function getFilenameFromUrl(url) {
-        // Create a URL object
-        const urlObject = new URL(url);
+      function abort_htmx(class_name) {
+          let elements = document.getElementsByClassName(class_name);
+          for (let i = 0; i < elements.length; i++) {
+              let element = elements[i];
+              htmx.trigger(element, 'htmx:abort')
+          }
+      }
 
-        // Get the pathname from the URL object
-        const pathname = urlObject.pathname;
+      function show_images_on_server_modal(main_text, col1_name, col2_name) {
+          remove_content('modal-recent-uploaded');
+          remove_content('modal-recent-free');
+          remove_content('modal-images-free-upload-delete');
+          remove_content('modal-images-on-server-upload-delete');
 
-        // Extract and return the basename from the pathname
-        return pathname.substring(pathname.lastIndexOf('/') + 1);
-    }
+          document.getElementById('modal-main-text').innerHTML = main_text;
+          document.getElementById('modal-col1-text').innerHTML = col1_name;
+          document.getElementById('modal-col2-text').innerHTML = col2_name;
+          document.getElementById('modal-cols-container').className = 'grid gap-2 grid-cols-2 place-items-center';
+          document.getElementById('modal-cols-images-container').className = 'grid gap-2 grid-cols-2';
 
-    function hideOrShowCreateListingButton() {
-        show('create-listing-button');
-        const presetInnerForm = document.getElementById('preset-inner-form');
+          if (col1_name === '') {
+              document.getElementById('modal-col1-container').classList.add('hidden');
+              document.getElementById('modal-cols-container').className = 'flex justify-center'
+              document.getElementById('modal-cols-images-container').className = 'flex justify-center'
+          } else {
+              document.getElementById('modal-col1-container').classList.remove('hidden');
+          }
 
-        for (let i = 1; i <= 10; i++) {
-            const previewInnerForm = document.getElementById('preview-inner-form-' + i);
-            if (previewInnerForm) {
-                if (presetInnerForm.dataset.error === 'True' || previewInnerForm.dataset.error === 'True') {
-                    hide('create-listing-button');
-                    return;
-                }
-            }
-        }
+          if (col2_name === '') {
+              document.getElementById('modal-col2-container').classList.add('hidden');
+              document.getElementById('modal-cols-container').className = 'flex justify-center'
+              document.getElementById('modal-cols-images-container').className = 'flex justify-center'
+          } else {
+              document.getElementById('modal-col2-container').classList.remove('hidden');
+          }
 
-        for (let i = 1; i <= 10; i++) {
-            let results = document.querySelectorAll(`#results-preview-${i} div`);
-            results.forEach((div) => {
-                const uploading = div.dataset.uploading;
-                if (uploading === 'true') {
-                    hide('create-listing-button');
-                }
-            });
-        }
-    }
+          let dialog = document.getElementById('images-on-server-modal');
+          dialog.showModal();
+      }
 
-    function deactivateElement(elemend_id) {
-        const element = document.getElementById(elemend_id);
-        if (element) {
-            element.style.opacity = '0.5';
-            element.style.pointerEvents = 'none';
-        }
-    }
+      function show_images_on_server_modal_list(main_text, included_in_selection, click_to_process, action_url, get_option_url, set_option_url, max_images_count = 10, persistent = false, section_id = 'chosen-images') {
+          remove_content('modal-recent');
+          remove_content('modal-text');
+          show('loading-spinner-dropdown');
+          document.getElementById('modal-main-text-list').innerHTML = main_text;
+
+          // create form with selection options (included_in_selection) inside #modal-text
+          const form = document.createElement('form');
+          form.id = 'modal-selection-form';
+          form.classList.add('place-items-center', 'load-images-form');
+          form.setAttribute('hx-target', '#modal-recent');
+          form.setAttribute('hx-swap', 'beforeend');
+          form.setAttribute('hx-vals', `{"is_authenticated": {{ is_authenticated|lower }}, "template_to_load": "10_uploaded_images_for_dropdown", "click_to_process":  "${click_to_process}", "perform_action_url": "${action_url}", "max_images_count": "${max_images_count}", "persistent": "${persistent}", "section_id": "${section_id}"}`);
+
+          // create dropdown with options
+          const select = document.createElement('select');
+          select.id = 'modal-selection';
+          select.classList.add('bg-white', 'border-2', 'border-yellow-500', 'rounded-lg', 'p-1', 'm-2', 'hidden');
+          select.setAttribute('name', 'selection');
+
+          for (let i = 0; i < included_in_selection.length; i++) {
+              const option = document.createElement('option');
+              option.value = included_in_selection[i];
+              option.text = included_in_selection[i];
+              select.appendChild(option);
+          }
+
+          form.appendChild(select);
+
+          const csrftoken = getCookie('csrftoken');
+
+          if (get_option_url !== '') {
+              fetchWithRetry(get_option_url, {
+                  method: 'GET',
+                  headers: {
+                      'X-CSRFToken': csrftoken,
+                  },
+              }).then(response => {
+                  if (response.ok) {
+                      return response.json();
+                  } else {
+                      throw new Error('Server response was not ok.');
+                  }
+              }).then(data => {
+                  let saved_option = data['option'];
+                  set_form_data(form, saved_option);
+                  select.value = saved_option;
+                  select.classList.remove('hidden');
+
+                  htmx.process(form);
+                  htmx.trigger(form, 'submit');
+              }).catch(error => {
+                  console.error('There has been a problem with your fetch operation:', error);
+              });
+          } else {
+              set_form_data(form, included_in_selection[0])
+              select.value = included_in_selection[0];
+              select.classList.remove('hidden');
+
+              function invoke_htmx() {
+                  htmx.process(form);
+                  htmx.trigger(form, 'submit');
+              }
+              setTimeout(invoke_htmx, 100);
+          }
+
+          select.addEventListener('change', function () {
+
+              hide('svg-search-form-container');
+              const search_input = document.getElementById('svg-search-form-input');
+              if (search_input) {
+                  search_input.value = '';
+              }
+              const form = document.getElementById('modal-selection-form');
+              set_form_data(form, select.value);
+
+              let formData = new FormData();
+              formData.append('option', `${select.value}`);
+
+              if (set_option_url !== '') {
+                  fetchWithRetry(set_option_url, {
+                      method: 'POST',
+                      headers: {
+                          'X-CSRFToken': csrftoken
+                      },
+                      body: formData
+                  });
+              }
+
+              // cancel all htmx requests
+              htmx.trigger(form, 'htmx:abort')
+
+              htmx.process(form);
+              htmx.trigger(form, 'submit');
+              remove_content('modal-recent');
+
+              if (select.value !== 'Free to use') {
+                  show('loading-spinner-dropdown');
+              }
+          });
+
+          document.getElementById('modal-text').appendChild(form);
+
+          let dialog = document.getElementById('images-on-server-modal-list');
+          dialog.showModal();
+      }
+
+      function set_form_data(form, value) {
+          if (value === 'Free to use') {
+              hide('loading-spinner-dropdown');
+              {#form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'free' '0' %}`);#}
+              form.setAttribute('hx-post', `{% url 'parent:show_svg_search_form' %}`);
+          } else if (value === 'Image Upscale') {
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_upscale' 'processed' '0' %}`);
+          } else if (value === 'Background Remover') {
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'background_remover' 'processed' '0' %}`);
+          } else if (value === 'Seamless Pattern Maker'){
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_maker' 'processed' '0' %}`);
+          } else if (value === 'Pattern Repeater'){
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'pattern_repeater' 'processed' '0' %}`);
+          } else if (value === 'Image Generator'){
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_generator' 'processed' '0' %}`);
+          } else if (value === 'Circular Design'){
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'logo' 'processed' '0' %}`);
+          } else if (value === 'Crop to common frame size'){
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'image_crop' 'processed' '0' %}`);
+          } else if (value === 'Custom static image'){
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'custom_static_image' '0' %}`);
+          } else if (value === 'Custom PSD file'){
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'psd' '0' %}`);
+          } else if (value === 'built-in PSD files'){
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'psd_builtin' '0' %}`);
+          } else if (value === 'Recently uploaded'){
+              form.setAttribute('hx-post', `{% url 'parent:htmx_show_recently_uploaded_or_processed_images' 'etsy_uploader' 'for_sale' '0' %}`);
+          }
+      }
+
+      function close_images_on_server_modal() {
+          try {
+              let dialog = document.getElementById('images-on-server-modal');
+              dialog.close();
+          } catch (e) {
+
+          }
+      }
+
+      function close_images_on_server_modal_list() {
+          try {
+              let dialog = document.getElementById('images-on-server-modal-list');
+              const search_input = document.getElementById('svg-search-form-input');
+              if (search_input) {
+                  search_input.value = '';
+              }
+              dialog.close();
+          } catch (e) {
+
+          }
+      }
+
+      function show_base_modal(thumbnail_url, image_url, image_id) {
+          const modal_image = document.getElementById('modal-image');
+          modal_image.src = thumbnail_url;
+          modal_image.setAttribute('data-id', image_id);
+
+          const modal_download = document.getElementById('modal-download');
+          modal_download.href = image_url;
+
+          let dialog = document.getElementById('base-modal');
+          dialog.showModal();
+      }
+
+      function show_full_modal(image_url) {
+          const modal_image = document.getElementById('modal-full-image');
+          modal_image.src = '';
+          modal_image.src = image_url;
+
+          let dialog = document.getElementById('full-modal');
+          dialog.showModal();
+      }
+
+      function close_base_modal() {
+          try {
+              const modal_image = document.getElementById('modal-image');
+              modal_image.src = '';
+
+              const modal_download = document.getElementById('modal-download');
+              modal_download.href = '#';
+
+              const modal_trash_image = document.getElementById('modal-trash-image');
+              modal_trash_image.innerHTML = '';
+
+              const element = document.getElementById('htmx-trash-request');
+              if (element) {
+                  htmx.trigger(element, 'htmx:abort')
+              }
+
+              let dialog = document.getElementById('base-modal');
+              dialog.close();
+          } catch (e) {
+
+          }
+      }
+
+      function close_full_modal() {
+          try {
+              const modal_image = document.getElementById('modal-full-image');
+              modal_image.src = '';
+
+              let dialog = document.getElementById('full-modal');
+              dialog.close();
+          } catch (e) {
+
+          }
+      }
+
+      function delete_modal_image_with_thumbnail() {
+          const modal_image = document.getElementById('modal-image');
+          const image_id = modal_image.getAttribute('data-id');
+
+          close_base_modal();
+
+          const modal_image_element = document.getElementById(`image-${image_id}`);
+          modal_image_element.remove();
+      }
+
+      function delete_thumbnail(image_id) {
+          const thumbnail = document.getElementById(image_id);
+          thumbnail.remove();
+      }
+
+      function set_url(url) {
+          if (url === '') {
+              window.history.pushState('main', '', location.origin);
+              document.title = 'v45.org'
+          } else {
+              window.history.pushState('main', '', location.origin + '/' + url + '/');
+
+              try {
+                  document.title = 'v45.org - ' + url.replaceAll('-', ' ')
+              } catch (e) {
+                  document.title = 'v45.org'
+              }
+          }
+
+          clear_select_images();
+      }
+
+      function clear_select_images() {
+          try {
+              const select_images = document.getElementById('select-images');
+              if (select_images) {
+                  select_images.value = '';
+              }
+          } catch (e) {
+
+          }
+      }
+
+      function set_value(id, value) {
+          document.getElementById(id).value = value;
+      }
+
+      function get_new_width_height(max, image) {
+          const maxWidth = max;
+          const maxHeight = max;
+          const aspectRatio = image.width / image.height;
+          let new_img_w, new_img_h, new_thumb_w, new_thumb_h;
+
+          if (image.width > maxWidth || image.height > maxHeight) {
+              if (image.width > image.height) {
+                  new_img_w = maxWidth;
+                  new_img_h = maxWidth / aspectRatio;
+              } else {
+                  new_img_h = maxHeight;
+                  new_img_w = maxHeight * aspectRatio;
+              }
+          } else {
+              new_img_w = image.width;
+              new_img_h = image.height;
+          }
+
+          if (aspectRatio > 1) {
+              new_thumb_w = 512;
+              new_thumb_h = 512 / aspectRatio;
+          } else {
+              new_thumb_h = 512;
+              new_thumb_w = 512 * aspectRatio;
+          }
+          console.log(new_img_w, new_img_h, new_thumb_w, new_thumb_h)
+
+          return [new_img_w, new_img_h, new_thumb_w, new_thumb_h]
+      }
+
+      function get_base64_image(image, width, height, quality = 1, format_override = null) {
+          const input_image_extension = image.src.split(';')[0].split('/')[1];
+
+          let format = 'image/jpeg';
+
+          if (input_image_extension === 'png') {
+              format = 'image/png';
+          } else if (input_image_extension === 'webp') {
+              format = 'image/png';
+          }
+
+          if (format_override !== null) {
+              format = format_override;
+          }
+
+          if (!get_base64_image.canvas) {
+              get_base64_image.canvas = document.createElement('canvas');
+          }
+
+          const canvas = get_base64_image.canvas;
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0, width, height);
+
+          return canvas.toDataURL(format, quality);
+      }
+
+      function add_selected_image_to_recent_uploaded(image_base, thumbnail_base, post_url, id_to_insert) {
+          const chosenImageForm = document.createElement('form');
+          chosenImageForm.classList.add('m-2', 'p-1', 'chosen-image-upload', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+
+          const csrftoken = getCookie('csrftoken');
+          let data = new FormData();
+
+          let image_base_or_url = image_base;
+          if (image_base_or_url.startsWith('data:image')) {
+              const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
+              const image_file = dataURLtoFile(image_base_or_url, 'image' + '.' + image_extension);
+              data.append('image', image_file)
+          } else {
+              data.append('image', image_base_or_url)
+          }
+
+          let thumbnail_base_or_url = thumbnail_base;
+          if (thumbnail_base_or_url.startsWith('data:image')) {
+              const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
+              const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
+              const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + uniq + '.' + thumbnail_extension);
+              data.append('thumbnail', thumbnail_file)
+          } else {
+              data.append('thumbnail', thumbnail_base_or_url)
+          }
+
+          const imgElement = document.createElement('img');
+          imgElement.src = thumbnail_base // You can choose the desired format and quality
+          imgElement.alt = 'image';
+          imgElement.classList.add('static', 'max-h-12', 'z-0');
+
+          chosenImageForm.appendChild(imgElement);
+
+          if (post_url !== undefined) {
+              const loadingOverlay = document.createElement('div');
+              loadingOverlay.classList.add('z-10', 'absolute', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+
+              const loadingOverlayImg = document.createElement('img');
+              loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+              loadingOverlayImg.alt = 'loading';
+              loadingOverlayImg.classList.add('animate-spin');
+
+              loadingOverlay.appendChild(loadingOverlayImg);
+              chosenImageForm.appendChild(loadingOverlay);
+
+              fetchWithRetry(post_url, {
+                  method: 'POST',
+                  headers: {
+                      'X-CSRFToken': csrftoken,
+                  },
+                  body: data
+              }).then(response => {
+                  if (response.ok) {
+                      return response.text();
+                  } else {
+                      throw new Error('Server response was not ok.');
+                  }
+              }).then(data => {
+                  chosenImageForm.outerHTML = data;
+              }).catch(error => {
+                  console.error('There has been a problem with your fetch operation:', error);
+              });
+          }
+
+          document.getElementById(id_to_insert).prepend(chosenImageForm);
+      }
+
+      async function add_selected_image_to_results(image_base, thumbnail_base, hash, post_url, results_id= '#results', persistent = false) {
+
+          if (hash === undefined) {
+              hash = await generateUniqueIdentifier();
+          }
+
+          const chosenImageForm = document.createElement('form');
+          chosenImageForm.classList.add('chosen-image', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500', 'm-2', 'p-2');
+
+          const uploadProgress = document.createElement('div');
+
+          const imgElement = document.createElement('img');
+          imgElement.src = thumbnail_base
+          imgElement.alt = 'image';
+          imgElement.classList.add('static', 'max-h-48', 'z-0');
+
+          chosenImageForm.appendChild(imgElement);
+          chosenImageForm.appendChild(uploadProgress);
+
+          try {
+              document.querySelector(results_id).appendChild(chosenImageForm);
+          } catch (e) {
+              {#  In case someone tries to load many images and goes to another site during loading  #}
+          }
+
+          if (post_url !== undefined) {
+              let data = new FormData();
+              data.append('uuid', hash)
+              let upload_needed = false;
+
+              let thumbnail_base_or_url = thumbnail_base;
+              if (thumbnail_base_or_url.startsWith('data:image')) {
+                  const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
+                  const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
+                  const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + uniq + '.' + thumbnail_extension);
+
+                  await upload_image(thumbnail_file, {'data': data, 'key': 'thumbnail', 'persistent': persistent})
+              } else {
+                  data.append('thumbnail', thumbnail_base_or_url)
+              }
+
+              let image_base_or_url = image_base;
+              if (image_base_or_url.startsWith('data:image')) {
+                  uploadProgress.innerHTML = 'Uploading';
+                  const id = Math.random().toString(36).substring(7);
+                  uploadProgress.id = 'upload-progress-' + id
+                  uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+                  uploadProgress.style.textAlign = 'center';
+
+                  const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
+                  const image_file = dataURLtoFile(image_base_or_url, 'image' + '.' + image_extension);
+
+                  await upload_image(image_file, {
+                      'data': data,
+                      'key': 'image',
+                      'persistent': persistent,
+                      'el_id_progress': 'upload-progress-' + id,
+                      'to_invoke': fetch_and_return,
+                      'post_url': post_url,
+                      'chosenImageForm': chosenImageForm,
+                      'imgElement': imgElement
+                  })
+                  upload_needed = true;
+              } else {
+                  data.append('image', image_base_or_url)
+              }
+
+              if (!upload_needed) {
+                  fetch_and_return(post_url, data, chosenImageForm, imgElement)
+              }
+          }
+      }
+
+      function add_selected_image_to_input(image, thumbnail, thumbnail_name, hash, device_icon = true, max_images_count = 10, persistent = false, section_id = 'chosen-images', psd = null, layers = null, zip_file = null) {
+          const chosenImages = document.getElementById(section_id);
+          if (chosenImages.childElementCount >= max_images_count) {
+              console.log('max images alert')
+              const alert = document.createElement('div');
+              alert.id = 'max-images-alert';
+              alert.classList.add('m-2', 'p-2', 'zoom-in-animation', 'relative');
+              alert.classList.add('static', 'max-h-24', 'z-0');
+              alert.innerHTML = 'No more images allowed.';
+              hide('create-pattern-button');
+              hide('etsy-uploader-preset');
+              document.getElementById(section_id).appendChild(alert);
+              remove_element_delayed('max-images-alert', 2000)
+
+              toggle_if_chosen();
+
+              return;
+          }
+
+          let uuidInput = document.getElementById('uuid-input');
+          if (uuidInput) {
+              uuidInput.value = hash;
+          } else {
+              uuidInput = document.createElement('input');
+              uuidInput.id = 'uuid-input';
+              uuidInput.setAttribute('type', 'hidden');
+              uuidInput.setAttribute('name', 'uuid');
+              uuidInput.setAttribute('value', hash);
+              document.querySelector('body').appendChild(uuidInput);
+          }
+
+          // count number of child elements inside chosen-images
+          let next_image_id = document.getElementById(section_id).childElementCount + 1;
+          while (document.getElementById(section_id + '-' + next_image_id)) {
+              next_image_id++;
+          }
+
+          const divElement = document.createElement('div');
+          divElement.classList.add('m-2', 'p-2', 'chosen-image', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+          if (section_id === 'chosen-images') {
+              divElement.classList.add('zoom-in-animation');
+          }
+          divElement.id = section_id + '-' + next_image_id;
+          divElement.dataset.thumbnail = ''
+          divElement.dataset.image = ''
+          divElement.dataset.psd = ''
+          divElement.dataset.layers = ''
+          divElement.dataset.thumbnail_name = thumbnail_name
+
+          const imgElement = document.createElement('img');
+          imgElement.src = thumbnail
+          imgElement.alt = 'image';
+          imgElement.classList.add('static', 'max-h-24', 'h-24', 'z-0');
+
+          const uploadProgress = document.createElement('div');
+
+          const overlay = document.createElement('div');
+          {#overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0');#}
+          overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0', 'w-full', 'flex', 'justify-between', 'p-1');
+
+          const zoominOverlayImg = document.createElement('img');
+          zoominOverlayImg.src = '{% static 'images/zoomin.svg' %}';
+          zoominOverlayImg.alt = 'zoom in';
+          zoominOverlayImg.classList.add('max-h-8', 'cursor-pointer');
+          if (section_id === 'chosen-images') {
+              zoominOverlayImg.classList.add('zoom-in-animation');
+          }
+          if (image && image.startsWith('http')) {
+              zoominOverlayImg.setAttribute('onclick', 'show_full_modal("' + image + '")');
+          } else {
+              zoominOverlayImg.classList.add('hidden');
+          }
+
+          const removeOverlayImg = document.createElement('img');
+          removeOverlayImg.src = '{% static 'images/remove.svg' %}';
+          removeOverlayImg.alt = 'remove';
+          removeOverlayImg.classList.add('max-h-8', 'cursor-pointer');
+          if (section_id === 'chosen-images') {
+              removeOverlayImg.classList.add('zoom-in-animation');
+          }
+          removeOverlayImg.setAttribute('onclick', 'remove_input_image("' + section_id + '-' + next_image_id + '")');
+
+          if (!image && !thumbnail) {
+              // upload psd
+              if (psd || zip_file) {
+                  divElement.dataset.uploading = 'true';
+                  // make imgElement.src white rectangle
+                  imgElement.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0MCIgaGVpZ2h0PSIyNDAiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+Cg==';
+                  uploadProgress.innerHTML = 'Uploading';
+                  const id = Math.random().toString(36).substring(7);
+                  uploadProgress.id = 'upload-progress-' + id
+                  uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+                  uploadProgress.style.textAlign = 'center';
+
+                  const key = zip_file ? 'zip' : 'psd';
+                  const post_url = zip_file ? "{% url 'etsy_uploader:check_zip' %}" : "{% url 'etsy_uploader:check_psd' %}";
+                  const file = zip_file ? zip_file : psd;
+                  console.log('uploading file')
+
+                  let data = new FormData();
+                  data.append('uuid', hash)
+                  upload_image(file, {
+                      'data': data,
+                      'key': key,
+                      'persistent': persistent,
+                      'el_id_progress': 'upload-progress-' + id,
+                      'to_invoke': fetch_and_return,
+                      'remove-button': removeOverlayImg,
+                      'zoomin-button': zoominOverlayImg,
+                      'post_url': post_url,
+                      'chosenImageForm': divElement,
+                      'imgElement': imgElement
+                  })
+              }
+          } else {
+              if (image.startsWith('data:image')) {
+                  divElement.dataset.uploading = 'true';
+                  uploadProgress.innerHTML = 'Uploading';
+                  const id = Math.random().toString(36).substring(7);
+                  uploadProgress.id = 'upload-progress-' + id
+                  uploadProgress.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+                  uploadProgress.style.textAlign = 'center';
+
+                  const thumbnail_extension = thumbnail.substring("data:image/".length, thumbnail.indexOf(";base64"));
+                  const thumbnail_file = dataURLtoFile(thumbnail, 'thumbnail' + '.' + thumbnail_extension);
+                  upload_image(thumbnail_file, {'key': 'thumbnail', 'el': divElement, 'persistent': persistent})
+
+                  const image_extension = image.substring("data:image/".length, image.indexOf(";base64"));
+                  const image_file = dataURLtoFile(image, 'image' + '.' + image_extension);
+                  upload_image(image_file, {
+                      'key': 'image',
+                      'el': divElement,
+                      'persistent': persistent,
+                      'el_id_progress': 'upload-progress-' + id,
+                      'remove-button': removeOverlayImg,
+                      'zoomin-button': zoominOverlayImg
+                  })
+              } else {
+                  divElement.dataset.thumbnail = thumbnail
+                  divElement.dataset.image = image
+                  divElement.dataset.psd = psd
+                  divElement.dataset.layers = layers
+
+                  if (document.getElementById('base64-loading')) {
+                      if (document.getElementById('base64-loading').classList.contains('hidden')) {
+                          if (section_id === 'chosen-images') {
+                              setTimeout(function () {
+                                  if (check_if_all_images_are_uploaded()) {
+                                      show('create-pattern-button');
+                                      show('etsy-uploader-preset');
+                                  }
+                              }, 250);
+                          }
+                      }
+                  }
+              }
+          }
+
+          overlay.appendChild(zoominOverlayImg);
+          overlay.appendChild(removeOverlayImg);
+
+          divElement.appendChild(imgElement);
+          divElement.appendChild(uploadProgress);
+          divElement.appendChild(overlay);
+
+          try {
+              document.getElementById(section_id).appendChild(divElement);
+          } catch (e) {
+              {#  In case someone tries to load many images and goes to another site during loading  #}
+          }
+
+          if (document.getElementById(section_id).childElementCount > 5) {
+              show('warning-part');
+          }
+      }
+
+      function remove_element(id) {
+          const element = document.getElementById(id);
+          if (element) {
+              element.remove();
+          }
+      }
+
+      function remove_element_delayed(id, delay) {
+          setTimeout(function () {
+              remove_element(id);
+              if (check_if_all_images_are_uploaded()) {
+                  setTimeout(() => {
+                      show('create-pattern-button');
+                      show('etsy-uploader-preset');
+                  }, 350);
+              }
+          }, delay);
+      }
+
+      function remove_input_image(id) {
+          remove_element(id)
+          remove_element('image-input-' + id.split('-')[2])
+          remove_element('thumbnail-input-' + id.split('-')[2])
+
+          const chosenImages = document.getElementById('chosen-images');
+
+          if (chosenImages) {
+              if (chosenImages.childElementCount === 0) {
+                  hide('create-pattern-button');
+                  hide('etsy-uploader-preset');
+              }
+          }
+      }
+
+      function submit_new_form(post_url, additional_data = null, target_id = 'results') {
+          const chosenImages = document.getElementById('chosen-images');
+          const chosenImagesForm = document.createElement('form');
+          chosenImagesForm.classList.add('m-2', 'p-2', 'chosen-images-form', 'zoom-in-animation', 'relative', 'rounded-lg', 'border-2', 'border-yellow-500');
+          // set width to 11rem
+          chosenImagesForm.style.width = '11rem';
+
+          const loadingOverlayImg = document.createElement('img');
+          loadingOverlayImg.src = '{% static 'images/loading.svg' %}';
+          loadingOverlayImg.alt = 'loading';
+          loadingOverlayImg.classList.add('animate-spin', 'h-44');
+
+          let counter = create_counter();
+          chosenImagesForm.appendChild(counter);
+
+          chosenImagesForm.appendChild(loadingOverlayImg);
+          document.getElementById(target_id).appendChild(chosenImagesForm);
+
+          const csrftoken = getCookie('csrftoken');
+          let data = new FormData();
+          data.append('uuid', document.getElementById('uuid-input').value)
+
+          try {
+              for (let i = 0; i < chosenImages.childElementCount; i++) {
+                  let image_base_or_url = chosenImages.children[i].dataset.image;
+                  if (image_base_or_url.startsWith('data:image')) {
+                      const image_extension = image_base_or_url.substring("data:image/".length, image_base_or_url.indexOf(";base64"));
+                      const image_file = dataURLtoFile(image_base_or_url, 'image' + (i + 1) + '.' + image_extension);
+                      data.append('image' + (i + 1), image_file)
+                  } else {
+                      data.append('image' + (i + 1), image_base_or_url)
+                  }
+
+                  let thumbnail_base_or_url = chosenImages.children[i].dataset.thumbnail;
+                  if (thumbnail_base_or_url.startsWith('data:image')) {
+                      const thumbnail_extension = thumbnail_base_or_url.substring("data:image/".length, thumbnail_base_or_url.indexOf(";base64"));
+                      const uniq = thumbnail_base_or_url.substring(0, 50).replace(/[^a-zA-Z0-9]/g, '');
+                      const thumbnail_file = dataURLtoFile(thumbnail_base_or_url, 'thumbnail' + (i + 1) + uniq + '.' + thumbnail_extension);
+                      data.append('thumbnail' + (i + 1), thumbnail_file)
+                  } else {
+                      data.append('thumbnail' + (i + 1), thumbnail_base_or_url)
+                  }
+              }
+          } catch (e) {
+
+          }
+
+          if (additional_data !== null) {
+              for (const [key, value] of Object.entries(additional_data)) {
+                  data.append(key, value);
+              }
+          }
+
+          fetchWithRetry(post_url, {
+              method: 'POST',
+              headers: {
+                  'X-CSRFToken': csrftoken,
+              },
+              body: data
+          }).then(response => {
+              if (response.ok) {
+                  return response.text();
+              } else {
+                  throw new Error('Server response was not ok.');
+              }
+          }).then(data => {
+              chosenImagesForm.outerHTML = data;
+          }).catch(error => {
+              console.error('There has been a problem with your fetch operation:', error);
+          });
+      }
+
+      async function check_or_uncheck(image_url, thumbnail_url, thumbnail_name, max_images_count = 10, persistent = false, section_id = 'chosen-images', psd = null, layers = null) {
+          const uniqueIdentifier = await generateUniqueIdentifier();
+
+          const chosenImages = document.getElementById(section_id);
+          for (let i = 0; i < chosenImages.childElementCount; i++) {
+              if (chosenImages.children[i].dataset.thumbnail_name === thumbnail_name) {
+                  remove_input_image(chosenImages.children[i].id);
+                  return;
+              }
+          }
+
+          add_selected_image_to_input(image_url, thumbnail_url, thumbnail_name, uniqueIdentifier, false, max_images_count, persistent, section_id, psd, layers);
+      }
+
+      function toggle_if_chosen(section_id = 'chosen-images') {
+          let chosen_images = document.getElementById(section_id);
+
+          if (!chosen_images){
+              return;
+          }
+
+          let chosen_images_thumbnail_names = Array.from(chosen_images.children).map(function (element) {
+              return element.dataset.thumbnail_name;
+          });
+
+          let modal_recent_uploaded = document.getElementById('modal-recent-uploaded');
+          let modal_recent_uploaded_thumbnail_names = Array.from(modal_recent_uploaded.children).map(function (element) {
+              return element.dataset.thumbnail_name;
+          });
+
+          let modal_recent_server = document.getElementById('modal-recent-free');
+          let modal_recent_server_thumbnail_names = Array.from(modal_recent_server.children).map(function (element) {
+              return element.dataset.thumbnail_name;
+          });
+
+          let modal_recent = document.getElementById('modal-recent');
+          let modal_recent_thumbnail_names = Array.from(modal_recent.children).map(function (element) {
+              return element.dataset.thumbnail_name;
+          });
+
+          if (modal_recent_uploaded_thumbnail_names.length > 0) {
+              for (let i = 0; i < modal_recent_uploaded_thumbnail_names.length; i++) {
+                  if (chosen_images_thumbnail_names.includes(modal_recent_uploaded_thumbnail_names[i])) {
+                      show('check-' + modal_recent_uploaded_thumbnail_names[i]);
+                  } else {
+                      hide('check-' + modal_recent_uploaded_thumbnail_names[i]);
+                  }
+              }
+          }
+
+          if (modal_recent_server_thumbnail_names.length > 0) {
+              for (let i = 0; i < modal_recent_server_thumbnail_names.length; i++) {
+                  if (chosen_images_thumbnail_names.includes(modal_recent_server_thumbnail_names[i])) {
+                      show('check-' + modal_recent_server_thumbnail_names[i]);
+                  } else {
+                      hide('check-' + modal_recent_server_thumbnail_names[i]);
+                  }
+              }
+          }
+
+          if (modal_recent_thumbnail_names.length > 0) {
+              for (let i = 0; i < modal_recent_thumbnail_names.length; i++) {
+                  if (chosen_images_thumbnail_names.includes(modal_recent_thumbnail_names[i])) {
+                      show('check-' + modal_recent_thumbnail_names[i]);
+                      hide('delete-' + modal_recent_thumbnail_names[i]);
+                      hide('zoomin-' + modal_recent_thumbnail_names[i]);
+                  } else {
+                      hide('check-' + modal_recent_thumbnail_names[i]);
+                      show('delete-' + modal_recent_thumbnail_names[i]);
+                      show('zoomin-' + modal_recent_thumbnail_names[i]);
+                  }
+              }
+          }
+
+          // if #modal-selection equals to "built-in PSD files" and user is not admin, hide delete buttons
+          if (document.getElementById('modal-selection')) {
+              if (document.getElementById('modal-selection').value === 'built-in PSD files' && '{{ is_admin }}' === 'False') {
+                  for (let i = 0; i < modal_recent_thumbnail_names.length; i++) {
+                      hide('delete-' + modal_recent_thumbnail_names[i]);
+                  }
+              }
+          }
+      }
+
+      function getBase64Image(img) {
+          if (!getBase64Image.canvas) {
+              getBase64Image.canvas = document.createElement('canvas');
+          }
+
+          getBase64Image.canvas.width = img.width;
+          getBase64Image.canvas.height = img.height;
+          let ctx = getBase64Image.canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          let dataURL = getBase64Image.canvas.toDataURL("image/png");
+          return dataURL.replace(/^data:image\/?[A-z]*;base64,/);
+      }
+
+      function collapseInfo() {
+          const info_part = document.getElementById('info-part');
+          if (!info_part) {
+              return;
+          }
+          show('time-taken');
+          info_part.style.maxHeight = '0';
+
+          setTimeout(() => {
+              info_part.hidden = true;
+          }, 500); // The duration should match the animation duration
+      }
+
+      function create_counter() {
+          const counter = document.createElement('div');
+          counter.classList.add('absolute', 'bg-yellow-500', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+          counter.innerText = '0';
+          let count = 0;
+          setInterval(() => {
+              count++;
+              counter.innerText = count.toString();
+          }, 1000);
+          return counter;
+      }
+
+
+      function reload() {
+          const url = window.location.href;
+          window.location.href = url;
+          console.log('reloaded');
+      }
+
+      function getCookie(name) {
+          let cookieValue = null;
+          if (document.cookie && document.cookie !== '') {
+              const cookies = document.cookie.split(';');
+              for (let i = 0; i < cookies.length; i++) {
+                  const cookie = cookies[i].trim();
+                  // Does this cookie string begin with the name we want?
+                  if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                      cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                      break;
+                  }
+              }
+          }
+          return cookieValue;
+      }
+
+      function dataURLtoFile(dataurl, filename) {
+          var arr = dataurl.split(','),
+              mime = arr[0].match(/:(.*?);/)[1],
+              bstr = atob(arr[arr.length - 1]),
+              n = bstr.length,
+              u8arr = new Uint8Array(n);
+          while (n--) {
+              u8arr[n] = bstr.charCodeAt(n);
+          }
+          return new File([u8arr], filename, {type: mime});
+      }
+
+      function addCustomJsonToPreviewImageForm(previewNumber) {
+          const previewForm = document.querySelector('#preview-inner-form-' + previewNumber);
+
+          // add hidden input "custom_json" to form
+          const customJson = document.createElement('input');
+          customJson.type = 'hidden';
+          // value should consist of list of {'image': data-image, 'thumbnail': data-thumbnail} of div elements inside results-preview-x div
+          const customJsonArray = [];
+          const chosen_divs = document.querySelectorAll('#results-preview-' + previewNumber + ' div');
+
+          for (let i = 0; i < chosen_divs.length; i++) {
+              const chosen_div = chosen_divs[i];
+              // if chosen_div has "chosen-image" class
+              if (chosen_div.classList.contains('chosen-image')) {
+                  const val = chosen_div.getAttribute('data-thumbnail');
+                  if (val === null || val === undefined || val === '') {
+                      return false;
+                  }
+
+                  // for PSD files: data-psd, data-layers
+                  let psd = null;
+                  let layers = null;
+                  try {
+                      psd = chosen_div.getAttribute('data-psd');
+                      layers = chosen_div.getAttribute('data-layers');
+                  } catch (e) {
+
+                  }
+                  // @@@
+
+                  if (psd !== null && layers !== null) {
+                      customJsonArray.push({
+                          'image': chosen_div.getAttribute('data-image'),
+                          'thumbnail': chosen_div.getAttribute('data-thumbnail'),
+                          'psd': psd,
+                          'layers': layers,
+                      });
+                  } else {
+                      customJsonArray.push({
+                          'image': chosen_div.getAttribute('data-image'),
+                          'thumbnail': chosen_div.getAttribute('data-thumbnail'),
+                      });
+                  }
+              }
+          }
+
+          customJson.value = JSON.stringify(customJsonArray);
+
+          // remove hidden input "custom_json" from form
+          const prevCustomJson = document.querySelector('input[name="custom_json"]');
+          if (prevCustomJson) {
+              prevCustomJson.remove();
+          }
+
+          customJson.name = 'custom_json';
+          previewForm.appendChild(customJson);
+
+          return true;
+      }
+
+      function getFilenameFromUrl(url) {
+          // Create a URL object
+          const urlObject = new URL(url);
+
+          // Get the pathname from the URL object
+          const pathname = urlObject.pathname;
+
+          // Extract and return the basename from the pathname
+          return pathname.substring(pathname.lastIndexOf('/') + 1);
+      }
+
+      function hideOrShowCreateListingButton() {
+          show('create-listing-button');
+          const presetInnerForm = document.getElementById('preset-inner-form');
+
+          for (let i = 1; i <= 10; i++) {
+              const previewInnerForm = document.getElementById('preview-inner-form-' + i);
+              if (previewInnerForm) {
+                  if (presetInnerForm.dataset.error === 'True' || previewInnerForm.dataset.error === 'True') {
+                      hide('create-listing-button');
+                      return;
+                  }
+              }
+          }
+
+          for (let i = 1; i <= 10; i++) {
+              let results = document.querySelectorAll(`#results-preview-${i} div`);
+              results.forEach((div) => {
+                  const uploading = div.dataset.uploading;
+                  if (uploading === 'true') {
+                      hide('create-listing-button');
+                  }
+              });
+          }
+      }
+
+      function deactivateElement(elemend_id) {
+          const element = document.getElementById(elemend_id);
+          if (element) {
+              element.style.opacity = '0.5';
+              element.style.pointerEvents = 'none';
+          }
+      }
 
 
 </script>

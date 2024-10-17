@@ -294,12 +294,12 @@ def get_x_recently_uploaded_or_processed_images(request, app_name, type, index):
                 print('type', type)
 
                 input_image_urls = {"input_image_urls": [image_url, thumbnail_url], "retries": 1}
-                resp = async_to_sync(verify_urls)(input_image_urls)
+                resp = async_to_sync(verify_urls)(input_image_urls, quick=True)
                 if 'error' in resp:
                     image_url = generate_private_s3_url(image.image_filename, persistent=True)
                     thumbnail_url = generate_private_s3_url(image.thumbnail_filename, persistent=True)
                     input_image_urls = {"input_image_urls": [image_url, thumbnail_url], "retries": 1}
-                    resp = async_to_sync(verify_urls)(input_image_urls)
+                    resp = async_to_sync(verify_urls)(input_image_urls, quick=True)
 
                     if 'error' in resp:
                         print('deleting image', image.image_filename, image_url, image.additional_json)
@@ -662,7 +662,7 @@ def incompatible_browser(request):
     return render(request, 'browser_not_compatible.html')
 
 
-async def verify_urls(input_image_urls):
+async def verify_urls(input_image_urls, quick=False):
     api_url = 'https://ek1uh52gn1.execute-api.us-east-1.amazonaws.com/default/verify-url'
     api_key = settings.API_KEY_VERIFY_URL
 
@@ -674,6 +674,13 @@ async def verify_urls(input_image_urls):
             waiting_time = 0
             while True:
                 head_file_size = await get_file_size_from_url(url)
+
+                if quick:
+                    if head_file_size:
+                        return {'result': 'ok'}
+                    else:
+                        return {'error': 'no such file'}
+
                 if head_file_size:
                     break
                 else:
