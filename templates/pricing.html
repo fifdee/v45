@@ -1,0 +1,160 @@
+{% load static %}
+
+{% include 'hidden_loading.html' %}
+<div id="app_content_inner" class="">
+    <section class="py-8 bg-white"
+             style="">
+        <div class="container px-4 mx-auto">
+            <div class="max-w-5xl mx-auto">
+                <div class="mb-6 ">
+                    <div>
+                        <h3 class="mb-4 text-2xl md:text-3xl font-bold text-center">Pricing</h3>
+                    </div>
+
+                    <div class="mt-5 text-xl text-coolGray-500 text-center font-medium">Pay as you go. No
+                        subscription. Credits do
+                        not expire.
+                    </div>
+
+                    <div class="md:text-lg text-coolGray-500 font-medium grid gap-2 grid-cols-2 md:grid-cols-4 mt-2 mb-2">
+                        <div class="m-1 p-1 rounded-lg border-2 border-yellow-500 text-center">
+                            <ul class="">
+                                <li>1000 credits pack</li>
+                                <li class="m-3">$ 1.99</li>
+                                <li>
+                                    <a href="https://knv.gumroad.com/l/vxklk?wanted=true&email={{ request.user.email }}"
+                                       target="_blank">&#10132; Get on Gumroad</a></li>
+                                <li class="mt-2"><a
+                                        href="https://toolsforsellers.etsy.com/listing/1663119845/v45org-1000-credits-pack-for-background"
+                                        target="_blank">&#10132; Get on Etsy</a></li>
+                                <li class="mt-2" hx-post=""></li>
+                            </ul>
+                        </div>
+
+                        <div class="m-1 p-1 rounded-lg border-2 border-yellow-500 text-center">
+                            <ul>
+                                <li>2000 credits pack</li>
+                                <li class="text-green-600">10% gratis</li>
+                                <li>total: <span class="text-yellow-500">2200 credits</span></li>
+                                <li class="m-3">$ 3.99</li>
+                                <li>
+                                    <a href="https://knv.gumroad.com/l/ntlwge?wanted=true&email={{ request.user.email }}"
+                                       target="_blank">&#10132; Get on Gumroad</a></li>
+                                <li class="mt-2"><a
+                                        href="https://toolsforsellers.etsy.com/listing/1663126841/v45org-2000-credits-pack-200-gratis-for"
+                                        target="_blank">&#10132; Get on Etsy</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="m-1 p-1 rounded-lg border-2 border-yellow-500 text-center">
+                            <ul>
+                                <li>5000 credits pack</li>
+                                <li class="text-green-600">20% gratis</li>
+                                <li>total: <span class="text-yellow-500">6000 credits</span></li>
+                                <li class="m-3">$ 9.99</li>
+                                <li>
+                                    <a href="https://knv.gumroad.com/l/irxfda?wanted=true&email={{ request.user.email }}"
+                                       target="_blank">&#10132; Get on Gumroad</a></li>
+                                <li class="mt-2"><a
+                                        href="https://toolsforsellers.etsy.com/listing/1648950472/v45org-5000-credits-pack-1000-gratis-for"
+                                        target="_blank">&#10132; Get on Etsy</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="m-1 p-1 rounded-lg border-2 border-yellow-500 text-center">
+                            <ul>
+                                <li>10000 credits pack</li>
+                                <li class="text-green-600">30% gratis</li>
+                                <li>total: <span class="text-yellow-500">13000 credits</span></li>
+                                <li class="m-3">$ 19.99</li>
+                                <li>
+                                    <a href="https://knv.gumroad.com/l/khozq?wanted=true&email={{ request.user.email }}"
+                                       target="_blank">&#10132; Get on Gumroad</a></li>
+                                <li class="mt-2"><a
+                                        href="https://toolsforsellers.etsy.com/listing/1648951308/v45org-10000-credits-pack-3000-gratis"
+                                        target="_blank">&#10132; Get on Etsy</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="text-md text-coolGray-500 text-center">Once you buy credits via Gumroad or Etsy, you
+                        will receive an e-mail with credits pack code.
+                    </div>
+
+                    <table class="mt-5 text-coolGray-500 font-medium" style="border-collapse: collapse; width: 100%;">
+                        <thead>
+                        <tr>
+                            <th class="border-2 border-yellow-500 p-2">App name</th>
+                            <th class="border-2 border-yellow-500 p-2">Credits cost</th>
+                            <th class="border-2 border-yellow-500 p-2">$ cost (smallest credits pack)</th>
+                            <th class="border-2 border-yellow-500 p-2">$ cost (biggest credits pack)</th>
+                            <th class="border-2 border-yellow-500 p-2">Unit</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td class="border-2 border-yellow-500 p-2">Digital Art Listing Creator & Uploader for Etsy</td>
+                            <td class="border-2 border-yellow-500 p-2">25</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.05</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.038</td>
+                            <td class="border-2 border-yellow-500 p-2">per one generated Etsy listing</td>
+                        </tr>
+                        <tr>
+                            <td class="border-2 border-yellow-500 p-2">Image Generator</td>
+                            <td class="border-2 border-yellow-500 p-2">4</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.008</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.0062</td>
+                            <td class="border-2 border-yellow-500 p-2">per one generated image</td>
+                        </tr>
+                        <tr>
+                            <td class="border-2 border-yellow-500 p-2">Circular design with text generator</td>
+                            <td class="border-2 border-yellow-500 p-2">4</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.008</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.0062</td>
+                            <td class="border-2 border-yellow-500 p-2">per one generated design</td>
+                        </tr>
+                        <tr>
+                            <td class="border-2 border-yellow-500 p-2">Background Remover</td>
+                            <td class="border-2 border-yellow-500 p-2">8</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.016</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.012</td>
+                            <td class="border-2 border-yellow-500 p-2">per background removed from one image</td>
+                        </tr>
+                        <tr>
+                            <td class="border-2 border-yellow-500 p-2">Image Upscale & Repair</td>
+                            <td class="border-2 border-yellow-500 p-2">15</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.03</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.023</td>
+                            <td class="border-2 border-yellow-500 p-2">per one upscaled image</td>
+                        </tr>
+                        <tr>
+                            <td class="border-2 border-yellow-500 p-2">Crop to common frame size</td>
+                            <td class="border-2 border-yellow-500 p-2">3</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.006</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.0046</td>
+                            <td class="border-2 border-yellow-500 p-2">per one input image</td>
+                        </tr>
+                        <tr>
+                            <td class="border-2 border-yellow-500 p-2">Seamless Pattern Maker</td>
+                            <td class="border-2 border-yellow-500 p-2">4</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.008</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.0062</td>
+                            <td class="border-2 border-yellow-500 p-2">per one generated pattern</td>
+                        </tr>
+                        <tr>
+                            <td class="border-2 border-yellow-500 p-2">Pattern Repeater</td>
+                            <td class="border-2 border-yellow-500 p-2">2</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.004</td>
+                            <td class="border-2 border-yellow-500 p-2">$0.0031</td>
+                            <td class="border-2 border-yellow-500 p-2">per one repeated pattern</td>
+                        </tr>
+
+
+                        </tbody>
+                    </table>
+
+
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
