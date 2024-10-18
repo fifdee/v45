@@ -4,28 +4,36 @@
     <div class="h-full overflow-hidden bg-white rounded-md">
         <div class="py-0">
             <div class="w-full mx-auto">
-{#                <h3 class="mb-2 text-xl md:text-2xl font-bold">The term 'Etsy' is a trademark of Etsy, Inc. This#}
-{#                    application uses the Etsy API but is not endorsed or certified by Etsy, Inc.</h3>#}
+                {# <h3 class="mb-2 text-xl md:text-2xl font-bold">The term 'Etsy' is a trademark of Etsy, Inc. This#}
+                {# application uses the Etsy API but is not endorsed or certified by Etsy, Inc.</h3>#}
 
                 {% if is_authenticated %}
-                    <div id="shops-selection">
+                <div id="shops-selection">
 
-                    </div>
+                </div>
 
-                    <div id="etsy-content-load" hx-post="{% url 'etsy_uploader:etsy_app_content' %}" hx-trigger="load">
-                        <div class="flex justify-center">
-                            <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
-                        </div>
+                <div id="etsy-content-load" hx-post="{% url 'etsy_uploader:etsy_app_content' %}" hx-trigger="load">
+                    <div class="flex justify-center">
+                        <img class="animate-spin" src="{% static 'images/loading.svg' %}" alt="Loading...">
                     </div>
-                    <div hx-sync="#etsy-content-load:queue" hx-trigger="load"
-                         hx-get="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#shops-selection"></div>
+                </div>
+                <div hx-sync="#etsy-content-load:queue" hx-trigger="load"
+                     hx-get="{% url 'etsy_uploader:htmx_select_shop' %}" hx-target="#shops-selection"></div>
                 {% else %}
-                    <p class="mb-2 text-xl md:text-2xl font-bold text-yellow-600 cursor-pointer"
-                       hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}" hx-target="#app_content">
-                        Please sign up or log in before connecting with your Etsy account.</p>
+                <p class="mb-2 text-xl md:text-2xl font-bold text-yellow-600 cursor-pointer"
+                   hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}" hx-target="#app_content">
+                    Please sign up or log in before connecting with your Etsy account.</p>
 
-                    <p class="mb-2 text-xl md:text-2xl text-coolGray-500">
-                        You will get 250 free credits after connecting Etsy shop.</p>
+                <p class="mb-2 font-medium text-coolGray-500">
+                    You will get 250 free credits after connecting Etsy shop.</p>
+
+                <div class="flex">
+                    <a href="https://www.youtube.com/watch?v=fLu4mbIx0VI" target="_blank">
+                        <img class="mr-2 max-h-8 inline-block"
+                             src="{% static 'images/yt.png' %}"
+                             alt="">
+                        <span class="font-medium text-coolGray-500">Connecting your Etsy shop video tutorial</span></a>
+                </div>
                 {% endif %}
             </div>
         </div>
