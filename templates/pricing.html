@@ -1,6 +1,67 @@
 {% load static %}
 
 {% include 'hidden_loading.html' %}
+
+<style>
+    .unit-switch {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .toggle-label {
+        margin: 0 10px;
+        font-weight: bold;
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+
+    input:checked + .slider {
+        background-color: #4CAF50;
+    }
+
+    input:checked + .slider:before {
+        transform: translateX(26px);
+    }
+
+</style>
+
 <div id="app_content_inner" class="">
     <section class="py-8 bg-white"
              style="">
@@ -80,77 +141,70 @@
                         will receive an e-mail with credits pack code.
                     </div>
 
+                    <div class="unit-switch mt-5">
+                        <label for="unitToggle" class="toggle-label">1 unit</label>
+                        <label class="switch">
+                            <input type="checkbox" id="unitToggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <label for="unitToggle" class="toggle-label">100 units</label>
+                    </div>
+
                     <table class="mt-5 text-coolGray-500 font-medium" style="border-collapse: collapse; width: 100%;">
                         <thead>
                         <tr>
                             <th class="border-2 border-yellow-500 p-2">App name</th>
                             <th class="border-2 border-yellow-500 p-2">Credits cost</th>
-                            <th class="border-2 border-yellow-500 p-2">$ cost (smallest credits pack)</th>
-                            <th class="border-2 border-yellow-500 p-2">$ cost (biggest credits pack)</th>
+                            <th class="border-2 border-yellow-500 p-2">$ cost with smallest credits pack</th>
+                            <th class="border-2 border-yellow-500 p-2">$ cost with biggest credits pack</th>
                             <th class="border-2 border-yellow-500 p-2">Unit</th>
                         </tr>
                         </thead>
-                        <tbody>
-                        <tr>
-                            <td class="border-2 border-yellow-500 p-2">Digital Art Listing Creator & Uploader for Etsy</td>
-                            <td class="border-2 border-yellow-500 p-2">25</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.05</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.038</td>
-                            <td class="border-2 border-yellow-500 p-2">per one generated Etsy listing</td>
-                        </tr>
-                        <tr>
-                            <td class="border-2 border-yellow-500 p-2">Image Generator</td>
-                            <td class="border-2 border-yellow-500 p-2">4</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.008</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.0062</td>
-                            <td class="border-2 border-yellow-500 p-2">per one generated image</td>
-                        </tr>
-                        <tr>
-                            <td class="border-2 border-yellow-500 p-2">Circular design with text generator</td>
-                            <td class="border-2 border-yellow-500 p-2">4</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.008</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.0062</td>
-                            <td class="border-2 border-yellow-500 p-2">per one generated design</td>
-                        </tr>
-                        <tr>
-                            <td class="border-2 border-yellow-500 p-2">Background Remover</td>
-                            <td class="border-2 border-yellow-500 p-2">8</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.016</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.012</td>
-                            <td class="border-2 border-yellow-500 p-2">per background removed from one image</td>
-                        </tr>
-                        <tr>
-                            <td class="border-2 border-yellow-500 p-2">Image Upscale & Repair</td>
-                            <td class="border-2 border-yellow-500 p-2">15</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.03</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.023</td>
-                            <td class="border-2 border-yellow-500 p-2">per one upscaled image</td>
-                        </tr>
-                        <tr>
-                            <td class="border-2 border-yellow-500 p-2">Crop to common frame size</td>
-                            <td class="border-2 border-yellow-500 p-2">3</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.006</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.0046</td>
-                            <td class="border-2 border-yellow-500 p-2">per one input image</td>
-                        </tr>
-                        <tr>
-                            <td class="border-2 border-yellow-500 p-2">Seamless Pattern Maker</td>
-                            <td class="border-2 border-yellow-500 p-2">4</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.008</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.0062</td>
-                            <td class="border-2 border-yellow-500 p-2">per one generated pattern</td>
-                        </tr>
-                        <tr>
-                            <td class="border-2 border-yellow-500 p-2">Pattern Repeater</td>
-                            <td class="border-2 border-yellow-500 p-2">2</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.004</td>
-                            <td class="border-2 border-yellow-500 p-2">$0.0031</td>
-                            <td class="border-2 border-yellow-500 p-2">per one repeated pattern</td>
-                        </tr>
-
-
+                        <tbody id="costTableBody">
+                        <!-- Rows will be updated by JS -->
                         </tbody>
                     </table>
+
+                    <script>
+                        function formatNumber(value) {
+                            return value % 1 === 0 ? value.toFixed(0) : value.toFixed(3).replace(/\.?0+$/, '');
+                        }
+
+                        function updateTable(unit) {
+                            const tbody = document.getElementById('costTableBody');
+                            tbody.innerHTML = '';
+
+                            costData.forEach(item => {
+                                const credits = unit == 100 ? item.credits * 100 : item.credits;
+                                const costSmall = unit == 100 ? formatNumber(item.costSmall * 100) : formatNumber(item.costSmall);
+                                const costBig = unit == 100 ? formatNumber(item.costBig * 100) : formatNumber(item.costBig);
+                                // Change "one" to "100" and add "s" to the unit description for plural
+                                let unitLabel = item.unit;
+                                if (unit == 100) {
+                                    unitLabel = item.unit.replace('one', '100').replace(/(\b\w+\b)$/, '$1s');
+                                }
+
+                                const row = `<tr>
+                                    <td class="border-2 border-yellow-500 p-2">${item.name}</td>
+                                    <td class="border-2 border-yellow-500 p-2">${credits}</td>
+                                    <td class="border-2 border-yellow-500 p-2">$${costSmall}</td>
+                                    <td class="border-2 border-yellow-500 p-2">$${costBig}</td>
+                                    <td class="border-2 border-yellow-500 p-2">${unitLabel}</td>
+                                </tr>`;
+
+                                tbody.innerHTML += row;
+                            });
+                        }
+
+                        document.getElementById('unitToggle').addEventListener('change', function () {
+                            // Use the 'checked' property to determine the unit
+                            const unit = this.checked ? 100 : 1;
+                            updateTable(unit);
+                        });
+
+                        // Initialize table with default unit
+                        updateTable(1);
+                    </script>
 
 
                 </div>
