@@ -13,8 +13,8 @@ async def aws_invoke_lambda(function_name, payload, invocation_type="RequestResp
 
     # Configure the client with a timeout
     config = botocore.config.Config(
-        connect_timeout=600,
-        read_timeout=600,
+        connect_timeout=1200,
+        read_timeout=1200,
         retries={'max_attempts': 0}
     )
 

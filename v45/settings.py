@@ -215,12 +215,6 @@ DATABASES = {
         'PASSWORD': env('PGPASSWORD'),
         'HOST': env('PGHOST'),
         'PORT': env('PGPORT'),
-        "OPTIONS": {
-            "pool": {
-                "min_size": 2,
-                "timeout": 1200,
-            }
-        },
     },
     'debug': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -229,12 +223,6 @@ DATABASES = {
         'PASSWORD': 'dev',
         'HOST': '172.24.3.230',
         'PORT': '5432',
-        "OPTIONS": {
-            "pool": {
-                "min_size": 2,
-                "timeout": 1200,
-            }
-        },
     }
 }
 DATABASES['default'] = DATABASES['debug' if DEBUG else 'production']
