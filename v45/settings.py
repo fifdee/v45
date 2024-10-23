@@ -230,6 +230,12 @@ DATABASES = {
         'PASSWORD': 'dev',
         'HOST': '172.24.3.230',
         'PORT': '5432',
+        "OPTIONS": {
+            "pool": {
+                "min_size": 2,
+                "timeout": 120,
+            }
+        },
     }
 }
 DATABASES['default'] = DATABASES['debug' if DEBUG else 'production']

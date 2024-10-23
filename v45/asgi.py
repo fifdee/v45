@@ -6,9 +6,10 @@ It exposes the ASGI callable as a module-level variable named ``application``.
 For more information on this file, see
 https://docs.djangoproject.com/en/4.2/howto/deployment/asgi/
 """
-
+import asyncio
 import ctypes
 import random
+import sys
 import time
 from threading import Thread
 import psutil
@@ -48,6 +49,9 @@ def get_asgi_application():
     Avoids making django.core.handlers.ASGIHandler a public API, in case the
     internal implementation changes or moves in the future.
     """
+
+    if sys.platform == 'win32':
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
     django.setup(set_prefix=False)
 
