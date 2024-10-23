@@ -215,6 +215,13 @@ DATABASES = {
         'PASSWORD': env('PGPASSWORD'),
         'HOST': env('PGHOST'),
         'PORT': env('PGPORT'),
+        "OPTIONS": {
+            "pool": {
+                "min_size": 2,
+                "max_size": 4,
+                "timeout": 10,
+            }
+        },
     },
     'debug': {
         'ENGINE': 'django.db.backends.postgresql',

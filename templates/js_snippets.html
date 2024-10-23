@@ -5,56 +5,133 @@
     const retryCounts = {};
 
     document.body.addEventListener('htmx:beforeRequest', function(evt) {
-      const xhr = evt.detail.xhr;
-      const targetElement = evt.target;
-      const requestId = targetElement.id || targetElement.dataset.requestId || Math.random(); // Unique identifier for each request
-      const maxRetries = 10; // Maximum retries allowed
+        const xhr = evt.detail.xhr;
+        const targetElement = evt.target;
+        const requestId = targetElement.id || targetElement.dataset.requestId || Math.random(); // Unique identifier for each request
+        const maxRetries = 10; // Maximum retries allowed
 
-      // Initialize the retry count for this request if it doesn't exist
-      if (!retryCounts[requestId]) {
-        retryCounts[requestId] = 0;
-      }
+        // Initialize the retry count for this request if it doesn't exist
+        if (!retryCounts[requestId]) {
+            retryCounts[requestId] = 0;
+        }
 
-      // Function to retry the request
-      const retryRequest = function() {
-        console.log('inside retryRequest()');
-        retryCounts[requestId]++;
-        if (retryCounts[requestId] <= maxRetries) {
-          setTimeout(function() {
-            if (targetElement.tagName === 'FORM') {
-              htmx.trigger(targetElement, 'submit'); // Retry form submission
+        // Function to create a new dummy element with the same HTMX attributes
+        const createDummyElement = () => {
+            const newElement = document.createElement(targetElement.tagName);
+            // Copy relevant attributes from the original element
+            Array.from(targetElement.attributes).forEach(attr => {
+                newElement.setAttribute(attr.name, attr.value);
+            });
+            return newElement;
+        };
+
+        // Function to retry the request
+        const retryRequest = function() {
+            console.log('inside retryRequest()');
+            retryCounts[requestId]++;
+            if (retryCounts[requestId] <= maxRetries) {
+                const dummyElement = createDummyElement(); // Create a new dummy element
+                setTimeout(function() {
+                    document.body.appendChild(dummyElement); // Append it to the DOM
+
+                    if (dummyElement.tagName === 'FORM') {
+                        htmx.trigger(dummyElement, 'submit'); // Retry form submission
+                    } else {
+                        htmx.trigger(dummyElement, evt.detail.triggerName || 'click'); // Retry other events
+                        console.log('Triggered HTMX on dummy element');
+                    }
+
+                    // Optionally remove the dummy element after a short delay
+                    setTimeout(() => {
+                        document.body.removeChild(dummyElement);
+                    }, 1000);
+                }, 2000); // Retry after 2 seconds
             } else {
-              htmx.trigger(targetElement, evt.detail.triggerName || 'click'); // Retry other events
+                console.error(`Max retries reached for request: ${requestId}`);
+                delete retryCounts[requestId]; // Clean up retry count
             }
-          }, 2000); // Retry after 2 seconds
-        } else {
-          console.error(`Max retries reached for request: ${requestId}`);
-          delete retryCounts[requestId]; // Clean up retry count
-        }
-      };
+        };
 
-      // Add a listener for network-level errors (like ERR_CONNECTION_REFUSED)
-      xhr.onerror = function() {
-        console.error("Network error occurred: retrying...");
-        retryRequest(); // Retry if the connection is refused
-      };
+        // Add a listener for network-level errors (like ERR_CONNECTION_REFUSED)
+        xhr.onerror = function() {
+            console.error("Network error occurred: retrying...");
+            retryRequest(); // Retry if the connection is refused
+        };
 
-      // Add a listener for the response when it comes back
-      xhr.addEventListener('load', function() {
-        if (xhr.status === 502) {
-          console.error("502 Bad Gateway: retrying...");
-          retryRequest(); // Retry on 502 error
-        }
-      });
+        // Add a listener for the response when it comes back
+        xhr.addEventListener('load', function() {
+            if (xhr.status === 502) {
+                console.error("502 Bad Gateway: retrying...");
+                retryRequest(); // Retry on 502 error
+            }
+        });
 
-      // Clean up retry count when request is completed successfully
-      xhr.addEventListener('loadend', function() {
-        if (xhr.status < 400) {
-          delete retryCounts[requestId]; // Reset retry count on successful completion
-        }
-      });
+        // Clean up retry count when request is completed successfully
+        xhr.addEventListener('loadend', function() {
+            if (xhr.status < 400) {
+                delete retryCounts[requestId]; // Reset retry count on successful completion
+            }
+        });
     });
 </script>
+
+
+<!--<script>-->
+<!--    // Object to keep track of retry counts for each request-->
+<!--    const retryCounts = {};-->
+
+<!--    document.body.addEventListener('htmx:beforeRequest', function(evt) {-->
+<!--      const xhr = evt.detail.xhr;-->
+<!--      const targetElement = evt.target;-->
+<!--      const requestId = targetElement.id || targetElement.dataset.requestId || Math.random(); // Unique identifier for each request-->
+<!--      const maxRetries = 10; // Maximum retries allowed-->
+
+<!--      // Initialize the retry count for this request if it doesn't exist-->
+<!--      if (!retryCounts[requestId]) {-->
+<!--        retryCounts[requestId] = 0;-->
+<!--      }-->
+
+<!--      // Function to retry the request-->
+<!--      const retryRequest = function() {-->
+<!--        console.log('inside retryRequest()');-->
+<!--        retryCounts[requestId]++;-->
+<!--        if (retryCounts[requestId] <= maxRetries) {-->
+<!--          setTimeout(function() {-->
+<!--            if (targetElement.tagName === 'FORM') {-->
+<!--              htmx.trigger(targetElement, 'submit'); // Retry form submission-->
+<!--            } else {-->
+<!--              htmx.trigger(targetElement, evt.detail.triggerName || 'click'); // Retry other events-->
+<!--              console.log('triggered htmx');-->
+<!--            }-->
+<!--          }, 2000); // Retry after 2 seconds-->
+<!--        } else {-->
+<!--          console.error(`Max retries reached for request: ${requestId}`);-->
+<!--          delete retryCounts[requestId]; // Clean up retry count-->
+<!--        }-->
+<!--      };-->
+
+<!--      // Add a listener for network-level errors (like ERR_CONNECTION_REFUSED)-->
+<!--      xhr.onerror = function() {-->
+<!--        console.error("Network error occurred: retrying...");-->
+<!--        retryRequest(); // Retry if the connection is refused-->
+<!--      };-->
+
+<!--      // Add a listener for the response when it comes back-->
+<!--      xhr.addEventListener('load', function() {-->
+<!--        if (xhr.status === 502) {-->
+<!--          console.error("502 Bad Gateway: retrying...");-->
+<!--          retryRequest(); // Retry on 502 error-->
+<!--        }-->
+<!--      });-->
+
+<!--      // Clean up retry count when request is completed successfully-->
+<!--      xhr.addEventListener('loadend', function() {-->
+<!--        if (xhr.status < 400) {-->
+<!--          delete retryCounts[requestId]; // Reset retry count on successful completion-->
+<!--        }-->
+<!--      });-->
+<!--    });-->
+<!--</script>-->
 
 <script>
     async function fetchWithRetry(url, options = {}, maxRetries = 10) {
