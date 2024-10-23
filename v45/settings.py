@@ -218,8 +218,7 @@ DATABASES = {
         "OPTIONS": {
             "pool": {
                 "min_size": 2,
-                "max_size": 4,
-                "timeout": 10,
+                "timeout": 120,
             }
         },
     },
