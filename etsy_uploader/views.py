@@ -1665,8 +1665,8 @@ async def htmx_get_preview_images(request):
         try:
             thumbnails = await get_images_list_from_post_request(request, name='thumbnail')
             preset_name = request.POST.get('preset_name')
-            api_url = 'https://api.runpod.ai/v2/fqu5i83mwh9y9f/'
-            api_key = settings.RUNPOD_API_SECRET
+            # api_url = 'https://api.runpod.ai/v2/fqu5i83mwh9y9f/'
+            # api_key = settings.RUNPOD_API_SECRET
 
             preset_options_instance = await EtsyPreset.objects.aget(user_profile=await get_user_profile(request.user),
                                                                     name=preset_name)
@@ -1686,8 +1686,12 @@ async def htmx_get_preview_images(request):
                 "options": options,
                 "small": True
             }
-            result = await send_request_to_runpod(api_url, api_key, body_content, prefix=None,
-                                                  result_keys=['preview_image_urls', 'preview_thumbnail_urls'])
+
+            # result = await send_request_to_runpod(api_url, api_key, body_content, prefix=None,
+            #                                       result_keys=['preview_image_urls', 'preview_thumbnail_urls'])
+
+            result = await aws_invoke_lambda("preview-images", body_content)
+
             preview_image_urls = sorted(result['preview_image_urls'])
             preview_thumbnail_urls = sorted(result['preview_thumbnail_urls'])
             result_images = [
