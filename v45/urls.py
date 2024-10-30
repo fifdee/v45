@@ -42,6 +42,7 @@ urlpatterns = [
     path('signup/', signup, name='signup'),
     path('reset-password/', reset_password, name='reset_password'),
     path('send-email-confirmation/', send_email_confirmation, name='send_email_confirmation'),
+    path('qr/', include('qr.urls')),
     path('background-remover/', include('background_remover.urls')),
     path('logo/', include('logo.urls')),
     path('pinterest/', include('pinterest.urls')),

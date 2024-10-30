@@ -34,3 +34,6 @@ class PinterestQueueElement(models.Model):
     board_id = models.CharField(max_length=256)
     preview_image = models.CharField(max_length=2048)  # url
     added_time = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.user.email + ' - ' + self.title

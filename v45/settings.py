@@ -129,6 +129,7 @@ INSTALLED_APPS = [
     'logo.apps.LogoConfig',
     'etsy_shop_name_generator.apps.EtsyShopNameGeneratorConfig',
     'pinterest.apps.PinterestConfig',
+    'qr.apps.QrConfig',
 
     'allauth',
     'allauth.account',

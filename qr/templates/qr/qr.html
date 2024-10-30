@@ -1,0 +1,48 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+{% include 'base_head.html' %}
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="antialiased bg-body text-body font-body">
+
+{% include 'js_snippets.html' %}
+
+<div id="app_content">
+    <section class="py-8 bg-white"
+             style="">
+        <div class="container px-4 mx-auto">
+            <div class="mx-auto">
+                <div class="mb-6 text-center">
+                    {% if not design_name %}
+                        <h3 class="mb-4 text-2xl md:text-3xl font-bold">Designs Gallery</h3>
+                    {% else %}
+                        <h3 class="mb-4 text-2xl md:text-3xl font-bold">Design {{ design_name }}</h3>
+                        <h3 class="mb-4 text-xl md:text-2xl font-bold">{{ design_description }}</h3>
+                        {% if code %}
+                            <p class="text-lg text-coolGray-500 font-medium">You have ... credits for
+                                code: {{ code }}</p>
+                        {% endif %}
+
+                        <div class="grid gap-2 grid-cols-1 lg:grid-cols-2 place-items-center">
+                            <div id="design-form-outer">
+                                {% include 'qr/design_form.html' %}
+                            </div>
+
+                            <div>
+                                Low resolution preview:
+                                <div id="design-preview-outer" class="p-2 border border-2 border-yellow-500 rounded-lg">
+                                    {% include 'qr/design_preview_image.html' %}
+                                </div>
+                            </div>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+</body>
+</html>

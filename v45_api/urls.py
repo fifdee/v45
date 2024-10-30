@@ -3,10 +3,11 @@ from rest_framework import routers
 
 from v45_api.views import CreditsPackViewSet, PaidStorageFileViewSet, ChargeForPaidStorage, GetShopIds, VerifyEmails, \
     UploadedImageViewSet, RemoveQueueElement, AddPinQueueElement, PublishPinsFromQueue, QueueCheck, AddRunpodResult, \
-    GetRunpodResult, GiveBackCredits
+    GetRunpodResult, GiveBackCredits, DesignCreditsViewSet
 
 router = routers.DefaultRouter()
 router.register('credits-pack', CreditsPackViewSet)
+router.register('design-credits', DesignCreditsViewSet)
 router.register('paid-storage-file', PaidStorageFileViewSet)
 router.register('uploaded-image', UploadedImageViewSet)
 

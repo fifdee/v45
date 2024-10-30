@@ -5,7 +5,7 @@ from asgiref.sync import async_to_sync
 from django.core.mail import send_mail
 from django.db.models import Sum
 from django.utils.timezone import now
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 from rest_framework_api_key.permissions import HasAPIKey
@@ -18,7 +18,9 @@ from parent.models import CreditsPack, UserProfile, UploadedImage, User, RunpodR
 from etsy_uploader.models import PaidStorageFile, EtsyToken, BulkUploadQueueElement
 from pinterest.models import PinterestQueueElement, PinterestToken
 from pinterest.views import create_pin
-from .serializers import CreditsPackSerializer, PaidStorageFileSerializer, UploadedImageSerializer
+from qr.models import DesignCredits
+from .serializers import CreditsPackSerializer, PaidStorageFileSerializer, UploadedImageSerializer, \
+    DesignCreditsSerializer
 from .utils import count_size_in_queue_paid_storage
 from .verify_email import _verify_email
 
@@ -45,6 +47,24 @@ class CreditsPackViewSet(ModelViewSet):
     queryset = CreditsPack.objects.all()
     serializer_class = CreditsPackSerializer
     permission_classes = [HasAPIKey]
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            self.perform_create(serializer)
+        except Exception as e:
+            return Response({'error': e}, status=status.HTTP_200_OK)
+        headers = self.get_success_headers(serializer.data)
+
+        return Response(serializer.data, status=status.HTTP_201_CREATED,
+                        headers=headers)
+
+
+class DesignCreditsViewSet(ModelViewSet):
+    queryset = DesignCredits.objects.all()
+    serializer_class = DesignCreditsSerializer
+    permission_classes = [HasAPIKey | IsAdminUser]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -149,33 +169,37 @@ class PublishPinsFromQueue(APIView):
 
             queue_elements = PinterestQueueElement.objects.all()
             for queue_element in queue_elements:
-                if queue_element.added_time < now() - timedelta(days=1):
-                    print(f'queue element too old: {queue_element.added_time}, deleting pin queue element')
-                    queue_elements_to_delete.append(queue_element)
-                    continue
-
-                listing_live = False
-
                 try:
-                    is_active = async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user,
-                                                                 queue_element.shop_id)
-                    if is_active:
-                        listing_live = True
+                    if queue_element.added_time < now() - timedelta(days=10):
+                        print(f'queue element too old: {queue_element.added_time}, deleting pin queue element')
+                        queue_elements_to_delete.append(queue_element)
+                        continue
 
+                    listing_live = False
+
+                    try:
+                        is_active = async_to_sync(is_listing_active)(queue_element.listing_id, queue_element.user,
+                                                                     queue_element.shop_id)
+                        if is_active:
+                            listing_live = True
+
+                    except Exception as e:
+                        # print(f'error checking listing: {e} (probably listing is not available anymore), deleting pin queue element')
+                        queue_elements_to_delete.append(queue_element)
+                        continue
+
+                    if listing_live:
+                        # publish pin to Pinterest
+                        res = async_to_sync(create_pin)(queue_element)
+                        if not res.get('id', None):
+                            print(f'error publishing pin: {res}')
+                        else:
+                            print(f'published pin: {queue_element.listing_link}')
+
+                        queue_element.delete()
                 except Exception as e:
-                    # print(f'error checking listing: {e} (probably listing is not available anymore), deleting pin queue element')
-                    queue_elements_to_delete.append(queue_element)
+                    print(f'error with Pinterest queue_element, {queue_element.title}')
                     continue
-
-                if listing_live:
-                    # publish pin to Pinterest
-                    res = async_to_sync(create_pin)(queue_element)
-                    if not res.get('id', None):
-                        print(f'error publishing pin: {res}')
-                    else:
-                        print(f'published pin: {queue_element.listing_link}')
-
-                    queue_element.delete()
 
             for queue_element in queue_elements_to_delete:
                 queue_element.delete()

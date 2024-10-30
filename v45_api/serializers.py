@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from etsy_uploader.models import PaidStorageFile
 from parent.models import CreditsPack, User, UploadedImage
+from qr.models import DesignCredits, DesignTemplate
 
 
 class UploadedImageSerializer(serializers.Serializer):
@@ -19,7 +20,8 @@ class UploadedImageSerializer(serializers.Serializer):
         app_name = validated_data.get("app_name", None)
         type = validated_data.get("type", None)
 
-        print("user_id", user_id, "image_filename", image_filename, "thumbnail_filename", thumbnail_filename, "app_name", app_name, "type", type)
+        print("user_id", user_id, "image_filename", image_filename, "thumbnail_filename", thumbnail_filename,
+              "app_name", app_name, "type", type)
         return UploadedImage.objects.create(user=User.objects.get(id=int(user_id)), image_filename=image_filename,
                                             thumbnail_filename=thumbnail_filename, app_name=app_name, type=type)
 
@@ -50,6 +52,24 @@ class CreditsPackSerializer(serializers.ModelSerializer):
         else:
             credits_amount = int(credits_amount * gratis_multiplication)
             return CreditsPack.objects.create(credits_amount=credits_amount, buyer_email=buyer_email)
+
+
+class DesignCreditsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DesignCredits
+        fields = ['buyer_email', 'design_template', 'credits_amount']
+
+    def create(self, validated_data):
+        credits_amount = validated_data.get("credits_amount", None)
+        buyer_email = validated_data.get("buyer_email", None)
+        design_template = validated_data.get("design_template", None)
+        design_template = DesignTemplate.objects.get(name=design_template)
+
+        if design_template is None:
+            raise ValidationError("Design template is required.")
+        else:
+            return DesignCredits.objects.create(credits_amount=credits_amount, buyer_email=buyer_email,
+                                                design_template=design_template)
 
 
 class PaidStorageFileSerializer(serializers.Serializer):
