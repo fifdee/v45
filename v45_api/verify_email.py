@@ -129,7 +129,7 @@ async def verify_email_async(emails, timeout=None, verify=True, debug=False):
     return result if len(result) > 1 else result[0]
 
 
-async def network_calls(mx, email, timeout=20):
+async def network_calls(mx, email, timeout=10):
     logger = logging.getLogger('verify_email')
     result = False
     try:
