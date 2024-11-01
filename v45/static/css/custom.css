@@ -796,6 +796,10 @@ video {
   height: 11rem;
 }
 
+.h-48 {
+  height: 12rem;
+}
+
 .h-full {
   height: 100%;
 }
@@ -1459,8 +1463,8 @@ video {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .md\:text-3xl {
-    font-size: 1.875rem;
+  .md\:text-2xl {
+    font-size: 1.5rem;
   }
 
   .md\:text-lg {
@@ -1476,7 +1480,7 @@ video {
   .lg\:-m-3 {
     margin: -0.75rem;
   }
-  
+
   .lg\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1498,6 +1502,10 @@ video {
     font-size: 1.25rem;
   }
 
+  .md\:text-2xl {
+    font-size: 1.5rem;
+  }
+
   .lg\:hover\:bg-coolGray-50:hover {
     --tw-bg-opacity: 1;
     background-color: rgb(247 248 249 / var(--tw-bg-opacity));
@@ -1517,12 +1525,38 @@ video {
     display: none;
   }
 
+  .xl\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .xl\:grid-cols-6 {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .xl\:text-xl {
     font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 1540px) {
+  .xxl\:ml-80 {
+    margin-left: 20rem;
+  }
+
+  .xxl\:flex {
+    display: flex;
+  }
+
+  .xxl\:hidden {
+    display: none;
+  }
+
+  .xxl\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .xxl\:grid-cols-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 

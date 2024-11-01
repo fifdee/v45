@@ -1,18 +1,50 @@
 {% load extras %}
+{% load static %}
 
-<form class=""
+
+<style>
+    form#design-form input {
+        color: #4169E1;
+    }
+
+    form#design-form input:focus {
+        border: none;
+    }
+</style>
+
+<form class="text-xl md:text-2xl font-bold" hx-indicator="#spinner"
       id="design-form" hx-post="{% url 'qr:htmx_design_form' %}" hx-target="#design-preview-outer">
 
     {{ design_form.non_field_errors }}
 
     {% for field in design_form %}
-        <div class="grid gap-2 grid-cols-2 place-items-center mb-2">
+        <div class="grid gap-2 grid-cols-1 lg:grid-cols-2 place-items-center mb-2">
             <div class="">
                 {{ field.label_tag }}
             </div>
-            <div class="px-3">
-                {{ field|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-            </div>
+            {% if field.value == '-' %}
+                <div class="px-3">
+                    <div id="select_logo1_container" class="mx-1 mb-2 border border-2 border-white">
+                        <div class="relative flex flex-col items-center justify-center p-4 md:p-6 text-center">
+                            <p class="mb-1 text-lg font-bold"><span class="">Select image</span></p>
+                            <p class="hidden md:block font-bold">PNG, JPG, WEBP</p>
+                            <input id="select-logo1" class="absolute top-0 left-0 w-full h-full opacity-0"
+                                   name="logo1" accept="image/png, image/jpeg, image/webp" type="file"
+                                   aria-label="Select image">
+                        </div>
+                    </div>
+
+                    <div id="logo1_container">
+
+                    </div>
+
+                    {{ field|add_class:"p-1 hidden" }}
+                </div>
+            {% else %}
+                <div class="px-3">
+                    {{ field|add_class:"p-1" }}
+                </div>
+            {% endif %}
         </div>
         <div>
             <div class="text-red-600">{{ field.errors }}</div>
@@ -24,6 +56,69 @@
 
 <script>
     document.getElementById("design-form").addEventListener("change", function () {
+        console.log("Form changed");
         htmx.trigger("#design-form", "submit");
+    });
+</script>
+
+
+<script>
+    function resizeAndCompressImage(files) {
+
+            const file = files[0];
+            const reader = new FileReader();
+            reader.onload = function () {
+                const image = new Image();
+                image.src = reader.result;
+                image.onload = function () {
+                    let [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(1200, image);
+
+                    const timestamp = new Date().getTime();
+                    const image_base = get_base64_image(image, new_img_w, new_img_h, 0.85)
+                    const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 0.7)
+
+                    const time_taken = new Date().getTime() - timestamp;
+                    console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
+
+                    add_selected_logo(image_base, thumbnail_base, thumbnail_base, 1, 'logo1_container');
+                };
+            };
+            reader.readAsDataURL(file);
+    }
+
+    try {
+        const fileInput = document.querySelector('input[name="logo1"]');
+        fileInput.addEventListener('change', async (event) => {
+            const selectedFiles = event.target.files;
+            resizeAndCompressImage(selectedFiles);
+            hide('select_logo1_container');
+        });
+    } catch (e) {
+        console.log(e);
+    }
+
+
+    const observer = new MutationObserver((mutationsList, observer) => {
+        for (const mutation of mutationsList) {
+            if (mutation.type === 'childList') {
+
+            } else if (mutation.type === 'attributes') {
+                if (mutation.attributeName === 'data-image') {
+                    let dataImageValue = mutation.target.getAttribute('data-image');
+                    let trimmedId = mutation.target.id.split('_container')[0];
+
+                    document.getElementById(`id_${trimmedId}`).value = dataImageValue;
+                    htmx.trigger("#design-form", "submit");
+                }
+            }
+        }
+    });
+
+    const logo1Container = document.getElementById('logo1_container');
+
+    observer.observe(logo1Container, {
+        attributes: true,
+        childList: true,
+        subtree: true
     });
 </script>

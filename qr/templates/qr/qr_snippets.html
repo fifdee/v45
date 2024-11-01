@@ -1,0 +1,87 @@
+{% load static %}
+
+<script>
+    function add_selected_logo(image, thumbnail, thumbnail_name, max_images_count = 1, section_id = 'logo1_container') {
+        const chosenImages = document.getElementById(section_id);
+        if (chosenImages.childElementCount >= max_images_count) {
+            console.log('max images alert')
+            const alert = document.createElement('div');
+            alert.id = 'max-images-alert';
+            alert.classList.add('m-2', 'p-2', 'zoom-in-animation', 'relative');
+            alert.classList.add('static', 'max-h-24', 'z-0');
+            alert.innerHTML = 'No more images allowed.';
+            document.getElementById(section_id).appendChild(alert);
+            remove_element_delayed('max-images-alert', 2000)
+
+            toggle_if_chosen();
+
+            return;
+        }
+
+        // count number of child elements inside chosen-images
+        let next_image_id = document.getElementById(section_id).childElementCount + 1;
+        while (document.getElementById(section_id + '-' + next_image_id)) {
+            next_image_id++;
+        }
+
+        const divElement = document.createElement('div');
+        divElement.classList.add('m-2', 'p-2', 'chosen-image', 'relative');
+        divElement.id = section_id + '-' + next_image_id;
+        divElement.dataset.thumbnail = ''
+        divElement.dataset.image = ''
+        divElement.dataset.thumbnail_name = thumbnail_name
+
+        const imgElement = document.createElement('img');
+        imgElement.src = thumbnail
+        imgElement.alt = 'image';
+        imgElement.classList.add('static', 'max-h-48', 'h-48', 'z-0');
+
+        const uploadProgress = document.createElement('div');
+
+        const overlay = document.createElement('div');
+        overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0', 'w-full', 'flex', 'justify-between', 'p-1');
+
+        const removeOverlayImg = document.createElement('img');
+        removeOverlayImg.src = '{% static 'images/remove2.svg' %}';
+        removeOverlayImg.alt = 'remove';
+        removeOverlayImg.classList.add('max-h-12', 'cursor-pointer');
+        removeOverlayImg.setAttribute('onclick', 'htmx.trigger("#design-form", "submit");show("select_'+section_id+'");remove_input_image("' + section_id + '-' + next_image_id + '")');
+
+        divElement.dataset.uploading = 'true';
+        uploadProgress.innerHTML = 'Uploading';
+        const id = Math.random().toString(36).substring(7);
+        uploadProgress.id = 'upload-progress-' + id
+        uploadProgress.classList.add('absolute', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
+        uploadProgress.style.textAlign = 'center';
+
+        const thumbnail_extension = thumbnail.substring("data:image/".length, thumbnail.indexOf(";base64"));
+        const thumbnail_file = dataURLtoFile(thumbnail, 'thumbnail' + '.' + thumbnail_extension);
+        upload_image(thumbnail_file, {'key': 'thumbnail', 'el': divElement, 'persistent': false})
+
+        const image_extension = image.substring("data:image/".length, image.indexOf(";base64"));
+        const image_file = dataURLtoFile(image, 'image' + '.' + image_extension);
+        upload_image(image_file, {
+            'key': 'image',
+            'el': divElement,
+            'persistent': false,
+            'el_id_progress': 'upload-progress-' + id,
+            'remove-button': removeOverlayImg,
+        })
+
+        overlay.appendChild(removeOverlayImg);
+
+        divElement.appendChild(imgElement);
+        divElement.appendChild(uploadProgress);
+        divElement.appendChild(overlay);
+
+        try {
+            document.getElementById(section_id).appendChild(divElement);
+        } catch (e) {
+            {#  In case someone tries to load many images and goes to another site during loading  #}
+        }
+
+        if (document.getElementById(section_id).childElementCount > 5) {
+            show('warning-part');
+        }
+    }
+</script>
