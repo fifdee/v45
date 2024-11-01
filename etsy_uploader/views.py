@@ -74,6 +74,7 @@ async def proceed_with_queue(request):
         while await BulkUploadQueueElement.objects.filter(user=request.user, status='processing').acount() < 5 and \
                 await BulkUploadQueueElement.objects.filter(user=request.user, status='waiting').acount() > 0:
 
+            print('proceed_with_queue: loop')
             chosen_shop_name = None
             if upload_status.upload_frequency:
                 if upload_status.upload_frequency != 'asap':

@@ -127,7 +127,8 @@ async def check_availability(request):
         await delete_old_queue_objects()
 
         if await CheckShopNameQueue.objects.acount() > 8:
-            time.sleep(1)
+            time.sleep(2)
+            print('check shop name waiting...')
         else:
             try:
                 return await fetch_availability(request, idea)

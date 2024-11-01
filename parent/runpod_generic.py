@@ -64,6 +64,8 @@ async def send_request_to_runpod(api_url, api_key, body_content, prefix, result_
         thumbnail_subfolder = "media"
 
     while True:
+        print('send_request_to_runpod loop')
+
         result = await send_request_to_runpod_inner(api_url + 'status/' + job_id, api_key)
         status = result['status']
         if status != 'IN_QUEUE' and status != 'IN_PROGRESS':

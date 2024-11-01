@@ -673,6 +673,7 @@ async def verify_urls(input_image_urls, quick=False):
         for url in input_image_urls['input_image_urls']:
             waiting_time = 0
             while True:
+                print('verify_urls loop')
                 head_file_size = await get_file_size_from_url(url)
 
                 if quick:

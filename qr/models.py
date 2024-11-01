@@ -1,12 +1,15 @@
+import time
 import uuid
 
 from django.db import models
 
 def generate_short_unique():
     while True:
+        print('generating short unique loop')
         short_unique = str(uuid.uuid4()).replace('-', '')[:8]
         if not DesignCredits.objects.filter(unique_id=short_unique).exists():
             return short_unique
+        time.sleep(1)
 
 
 

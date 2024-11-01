@@ -108,6 +108,7 @@ class TimeTaken(models.Model):
             self, force_insert=False, force_update=False, using=None, update_fields=None
     ):
         while TimeTaken.objects.filter(app_name=self.app_name).count() >= 50:
+            print('deleting old time_taken in model; loop')
             TimeTaken.objects.filter(app_name=self.app_name).order_by('created_at')[0].delete()
 
         super().save(force_insert, force_update, using, update_fields)
