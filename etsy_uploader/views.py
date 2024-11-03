@@ -561,7 +561,7 @@ async def check_zip(request):
             return HttpResponse('No ZIP URL provided')
 
         user_id = await get_user_id(request.user)
-        res = await aws_invoke_lambda('check-zip2', {'zip_url': zip_url, 'user_id': user_id})        
+        res = await aws_invoke_lambda('check-zip2', {'zip_url': zip_url, 'user_id': user_id})
 
         designs_detected = res['designs_detected']
         listings_to_create = res['listings_to_create']
@@ -1146,7 +1146,8 @@ async def htmx_select_shop(request):
 
             connected_shops_form = await sync_to_async(ConnectedShopsForm)(
                 initial={'shops': etsy_tokens, 'chosen': chosen_shop_id})
-            return render(request, "etsy_uploader/etsy_select_shop.html", context={"form": connected_shops_form, "shop_name": chosen_shop_name})
+            return render(request, "etsy_uploader/etsy_select_shop.html",
+                          context={"form": connected_shops_form, "shop_name": chosen_shop_name})
         except EtsyToken.DoesNotExist:
             return HttpResponse('')
 
@@ -1525,7 +1526,11 @@ async def refresh_token_if_old(etsy_token):
                     etsy_token.access_token = server_response['access_token']
                     etsy_token.refresh_token = server_response['refresh_token']
                     etsy_token.token_age = now()
-                    await etsy_token.asave()
+                    await EtsyToken.objects.filter(pk=etsy_token.pk).aupdate(
+                        access_token=etsy_token.access_token,
+                        refresh_token=etsy_token.refresh_token,
+                        token_age=etsy_token.token_age
+                    )
                     return {}
                 except KeyError:
                     try:
@@ -1652,9 +1657,11 @@ async def request_token_with_code(request):
 
 async def is_listing_active(listing_id, user, shop_id):
     user_profile = await get_user_profile(user)
-    etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_id=shop_id)
+    etsy_token = await EtsyToken.objects.exclude(shipping_profiles__isnull=False).aget(user_profile=user_profile,
+                                                                                       shop_id=shop_id)
     await refresh_token_if_old(etsy_token)
-    etsy_token = await EtsyToken.objects.aget(user_profile=user_profile, shop_id=shop_id)
+    etsy_token = await EtsyToken.objects.exclude(shipping_profiles__isnull=False).aget(user_profile=user_profile,
+                                                                                       shop_id=shop_id)
     response = await send_request({}, f'https://openapi.etsy.com/v3/application/listings/{listing_id}', etsy_token)
 
     active = response['state'] == 'active'
@@ -1696,12 +1703,12 @@ async def htmx_get_preview_images(request):
             preview_image_urls = sorted(result['preview_image_urls'])
             preview_thumbnail_urls = sorted(result['preview_thumbnail_urls'])
             result_images = [
-                                {
-                                    'output_thumbnail_url': preview_thumbnail_urls[i],
-                                    'output_image_url': preview_image_urls[i],
-                                    'id': f'processed-{str(uuid.uuid4())[0:8]}',
-                                } for i in range(len(preview_image_urls))
-                            ]
+                {
+                    'output_thumbnail_url': preview_thumbnail_urls[i],
+                    'output_image_url': preview_image_urls[i],
+                    'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                } for i in range(len(preview_image_urls))
+            ]
 
             return render(request, 'etsy_uploader/etsy_preview_images.html', {'result_images': result_images})
         except Exception as e:

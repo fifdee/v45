@@ -3,6 +3,7 @@ start command:
 daphne --bind 0.0.0.0 --port $PORT v45.asgi:application
 
 uvicorn --port $PORT --host 0.0.0.0 --reload v45.asgi:application --limit-max-requests 100
+uvicorn sleep 5 && uvicorn --port $PORT --host 0.0.0.0 --workers 1 --timeout-keep-alive 120 --proxy-headers --lifespan off v45.asgi:application
 
 granian --interface asginl --port $PORT --host 0.0.0.0 v45.asgi:application
 
@@ -11,3 +12,5 @@ hypercorn --bind 0.0.0.0:$PORT --workers 5 --max-requests 50 --max-requests-jitt
 hypercorn --bind 0.0.0.0:$PORT --workers 1 --reload --worker-class uvloop v45.asgi:application
 
 hypercorn --bind 0.0.0.0:$PORT --workers 1 --reload --worker-class asyncio v45.asgi:application
+
+hypercorn --bind [::]:$PORT --workers 1 --keep-alive 120 v45.asgi:application
