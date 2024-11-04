@@ -2,9 +2,12 @@ from django.contrib import admin
 from .models import EtsyToken, EtsyPreset, EtsyUploaderOptions, PaidStorageFile, BulkUploadQueueElement, \
     BulkUploadError, BulkUploadStatus, EtsyPreviewImage
 
+class EtsyPreviewImageAdmin(admin.ModelAdmin):
+    search_fields = ['etsy_preset__name', 'etsy_preset__user_profile__user__email']
+
 admin.site.register(EtsyToken)
 admin.site.register(EtsyPreset)
-admin.site.register(EtsyPreviewImage)
+admin.site.register(EtsyPreviewImage, EtsyPreviewImageAdmin)
 admin.site.register(EtsyUploaderOptions)
 admin.site.register(PaidStorageFile)
 admin.site.register(BulkUploadQueueElement)
