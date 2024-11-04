@@ -181,7 +181,7 @@ class EtsyPreset(models.Model):
     personalization_char_count_max = models.IntegerField(default=50, blank=True, null=True)  # for physical products;
 
     def __str__(self):
-        return self.name
+        return self.user_profile.user.email + ' - ' + self.name
 
 
 class EtsyPreviewImage(models.Model):
@@ -276,4 +276,4 @@ class EtsyPreviewImage(models.Model):
     design_size = models.CharField(max_length=30, default='large', choices=DesignSizeOptions, blank=True)
 
     def __str__(self):
-        return f'{self.etsy_preset.name} preview image, type: {self.type}, number: {self.preview_number}'
+        return f'{self.etsy_preset.user_profile.user.email}, {self.etsy_preset.name} preview image, type: {self.type}, number: {self.preview_number}'
