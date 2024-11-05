@@ -123,7 +123,8 @@ async def get_presigned_url_for_upload(request):
         post_data = json.loads(request.body.decode("utf-8"))
         persistent = post_data.get('persistent', False)
 
-        client = settings.S3_CLIENT_ACCELERATED
+        # client = settings.S3_CLIENT_ACCELERATED
+        client = settings.S3_CLIENT
 
         s3_bucket = settings.AWS_STORAGE_TEMP_BUCKET_NAME
 
