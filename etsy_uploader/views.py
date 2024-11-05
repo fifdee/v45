@@ -1381,32 +1381,33 @@ async def etsy_uploader_content(request):
                         await clear_token(etsy_token)
                         return render(request, "etsy_uploader/etsy_duplicate_shop.html")
 
-                    response = await ask_for_shipping_profiles(etsy_token, shop_id)
-                    if 'error' in response:
-                        return HttpResponse(response['error'])
-
-                    etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
-                    if not etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
-                        return HttpResponse(
-                            'You must have at least one shipping profile in your Etsy shop to create physical product listings. <a href="https://www.etsy.com/your/shops/me/tools/shipping-profiles" target="_blank"><u>Click and create profile.</u></a> Reload this page after setting up the shipping profile.')
-
-                    response = await ask_for_production_partners(etsy_token, shop_id)
-                    if 'error' in response:
-                        return HttpResponse(response['error'])
-
-                    return_policies = await get_return_policies(etsy_token, shop_id)
-                    etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+                    shipping_profile_form = None
                     return_policy_form = None
                     if etsy_token.listing_type == 'physical':
-                        return_policy_form = await sync_to_async(EtsyReturnPolicyForm)(
-                            initial={'return_policies': etsy_token.return_policies,
-                                     'chosen': etsy_token.chosen_return_policy})
+                        response = await ask_for_shipping_profiles(etsy_token, shop_id)
+                        if 'error' in response:
+                            return HttpResponse(response['error'])
 
-                    shipping_profile_form = None
-                    if etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
-                        shipping_profile_form = await sync_to_async(EtsyShippingProfileForm)(
-                            initial={'shipping_profiles': etsy_token.shipping_profiles,
-                                     'chosen': etsy_token.chosen_shipping_profile})
+                        etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+                        if not etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
+                            return HttpResponse(
+                                'You must have at least one shipping profile in your Etsy shop to create physical product listings. <a href="https://www.etsy.com/your/shops/me/tools/shipping-profiles" target="_blank"><u>Click and create profile.</u></a> Reload this page after setting up the shipping profile.')
+
+                        response = await ask_for_production_partners(etsy_token, shop_id)
+                        if 'error' in response:
+                            return HttpResponse(response['error'])
+
+                        return_policies = await get_return_policies(etsy_token, shop_id)
+                        etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+                        if etsy_token.listing_type == 'physical':
+                            return_policy_form = await sync_to_async(EtsyReturnPolicyForm)(
+                                initial={'return_policies': etsy_token.return_policies,
+                                         'chosen': etsy_token.chosen_return_policy})
+
+                        if etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
+                            shipping_profile_form = await sync_to_async(EtsyShippingProfileForm)(
+                                initial={'shipping_profiles': etsy_token.shipping_profiles,
+                                         'chosen': etsy_token.chosen_shipping_profile})
 
                     bonus_credits = await add_credits_if_new_shop_id(user_profile, shop_id)
 
