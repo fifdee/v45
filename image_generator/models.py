@@ -71,7 +71,7 @@ class ImageGeneratorOptions(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     prompt = models.TextField(default="A fashion model in a vibrant red dress, posing against a backdrop of a bustling city street at sunset, with neon lights reflecting on her outfit, capturing a dynamic urban atmosphere.")
     keywords = models.TextField(default="minimalist,abstract,painting")
-    aspect_ratio = models.CharField(max_length=100, choices=[('square', 'square'), ('portrait', 'portrait'), ('landscape', 'landscape')], default='square')
+    aspect_ratio = models.CharField(max_length=100, choices=[('square', 'square'), ('portrait', 'portrait'), ('landscape', 'landscape'), ('circle', 'circle')], default='square')
     remove_background = models.BooleanField(default=False)
     cut_edges = models.BooleanField(default=True)
     number_results = models.CharField(max_length=100, default='1', choices=[('1', '1'), ('2', '2'), ('3', '3'),

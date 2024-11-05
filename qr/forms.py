@@ -6,7 +6,7 @@ from qr.models import DesignTemplate
 class DesignTemplateForm(forms.ModelForm):
     class Meta:
         model = DesignTemplate
-        exclude = ['name', 'description']
+        exclude = ['description']
 
     def __init__(self, *args, **kwargs):
         instance = kwargs.get('instance')
@@ -31,5 +31,5 @@ class DesignTemplateForm(forms.ModelForm):
                     self.fields.pop(field_name)
                 else:
                     # Make fields read-only if their name includes "name", "description", or "label"
-                    if any(keyword in field_name for keyword in ["name", "description"]):
+                    if any(keyword in field_name for keyword in ["description"]):
                         self.fields[field_name].disabled = True

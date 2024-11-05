@@ -62,9 +62,9 @@ async def htmx_design_form(request):
             del post_data[key]
 
         print(post_data)
+
         body = {'preview_only': True}
         body.update(post_data)
-
 
         try:
             t1 = time.time()
