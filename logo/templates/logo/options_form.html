@@ -103,7 +103,22 @@
             const uniqueIdentifier = await generateUniqueIdentifier();
             uuidInput.setAttribute('value', uniqueIdentifier);
 
+            const fontInput = document.createElement('input');
+            fontInput.setAttribute('type', 'hidden');
+            fontInput.setAttribute('name', 'font');
+            const fontSelect = document.getElementById("id_font");
+            const selectedFont = fontSelect.value;
+            fontInput.setAttribute('value', selectedFont);
+
+            const textInput = document.createElement('input');
+            textInput.setAttribute('type', 'hidden');
+            textInput.setAttribute('name', 'text');
+            const textInputValue = document.getElementById("id_text").value;
+            textInput.setAttribute('value', textInputValue);
+
             promptForm.appendChild(uuidInput);
+            promptForm.appendChild(fontInput);
+            promptForm.appendChild(textInput);
 
             htmx.trigger(promptForm, 'submit');
         }

@@ -122,6 +122,12 @@
             }
             
             promptForm.appendChild(uuidInput);
+            
+            const aspectRatioInput = document.createElement('input');
+            aspectRatioInput.setAttribute('type', 'hidden');
+            aspectRatioInput.setAttribute('name', 'aspect_ratio');
+            aspectRatioInput.setAttribute('value', document.getElementById("id_aspect_ratio").value);
+            promptForm.appendChild(aspectRatioInput);
 
             htmx.trigger(promptForm, 'submit');
         }
