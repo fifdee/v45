@@ -1,3 +1,5 @@
+from django.http import HttpResponse
+
 from image_generator.aws_lambda import freepik_gen_aws
 from image_generator.models import ImageGeneratorOptions
 from image_generator.forms import ImageGeneratorOptionsForm
@@ -11,9 +13,14 @@ async def htmx_options_form(request):
 
 
 async def perform_action(request):
-    keywords = True if request.POST.get('keywords', False) == 'true' else False
+    # use_keywords = True if request.POST.get('keywords', False) == 'true' else False
+    # print('keywords:', use_keywords)
 
-    print('keywords:', keywords)
+    prompt = request.POST.get('prompt', None)
+    print('prompt: ', prompt)
+
+    keywords = request.POST.get('keywords', None)
+    print('keywords: ', keywords)
 
     return await perform_action_generic(request, 'image_generator', freepik_gen_aws, ImageGeneratorOptions,
-                                        store_uploaded=False, additional_fields={'keywords': keywords})
+                                        store_uploaded=False, additional_fields={'keywords': keywords, 'prompt': prompt})

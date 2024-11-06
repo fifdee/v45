@@ -41,14 +41,14 @@
     <div class="flex flex-wrap w-full">
         <div class="w-full md:w-1/2 p-2">
             <button id="generate-image-button"
-                    onclick="submit_new_form_htmx_prompt('{% url 'image_generator:perform_action' %}');collapseInfo();"
+                    onclick="submit_new_form_htmx_prompt('{% url 'image_generator:perform_action' %}', false);collapseInfo();"
                     class="mt-2 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
             >Generate image using prompt
             </button>
         </div>
 
         <div class="w-full md:w-1/2 p-2">
-            <button id="generate-image-button"
+            <button id="generate-image-button-keywords"
                     onclick="submit_new_form_htmx_prompt('{% url 'image_generator:perform_action' %}', true);collapseInfo();"
                     class="mt-2 p-4 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm"
             >Generate image using keywords
@@ -70,23 +70,13 @@
         htmx.trigger("#options-inner", "submit");
     });
 
-    //document.getElementById("id_remove_background").addEventListener("change", function () {
-    //    htmx.trigger("#options-inner", "submit");
-    //});
-
     document.getElementById("id_number_results").addEventListener("change", function () {
         htmx.trigger("#options-inner", "submit");
     });
-
-    //if (document.getElementById("id_cut_edges")) {
-    //    document.getElementById("id_cut_edges").addEventListener("change", function () {
-    //        htmx.trigger("#options-inner", "submit");
-    //    });
-    //}
 </script>
 
 <script>
-    async function submit_new_form_htmx_prompt(post_url, keywords = false) {
+    async function submit_new_form_htmx_prompt(post_url, use_keywords) {
         // Get the number of images to generate
         const numberResults = document.getElementById("id_number_results").value;
         console.log("Number of images to generate:", numberResults);
@@ -115,13 +105,22 @@
             const uniqueIdentifier = await generateUniqueIdentifier();
             uuidInput.setAttribute('value', uniqueIdentifier);
 
-            const keywordsInput = document.createElement('input');
-            keywordsInput.setAttribute('type', 'hidden');
-            keywordsInput.setAttribute('name', 'keywords');
-            keywordsInput.setAttribute('value', keywords.toString());
-            promptForm.appendChild(keywordsInput);
-
-
+            if (use_keywords) {
+                const keywordsInput = document.createElement('input');
+                keywordsInput.setAttribute('type', 'hidden');
+                keywordsInput.setAttribute('name', 'keywords');
+                keywordsInput.setAttribute('value', document.getElementById("id_keywords").value);
+                promptForm.appendChild(keywordsInput);
+                {#keywordsInput.setAttribute('value', keywords.toString());#}
+                
+            } else {
+                const promptInput = document.createElement('input');
+                promptInput.setAttribute('type', 'hidden');
+                promptInput.setAttribute('name', 'prompt');
+                promptInput.setAttribute('value', document.getElementById("id_prompt").value);
+                promptForm.appendChild(promptInput);
+            }
+            
             promptForm.appendChild(uuidInput);
 
             htmx.trigger(promptForm, 'submit');

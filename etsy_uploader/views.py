@@ -1533,6 +1533,7 @@ async def refresh_token_if_old(etsy_token):
                     await etsy_token.asave()
                     return {}
                 except KeyError:
+                    # https://github.com/etsy/open-api/discussions/922
                     try:
                         error_description = server_response['error_description']
                     except KeyError:
