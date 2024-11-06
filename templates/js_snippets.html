@@ -952,6 +952,15 @@
 
           }
 
+          // Log the number of 'image' entries in the FormData
+          let imageCount = 0;
+          for (let key of data.keys()) {
+              if (key.startsWith('image')) {
+                  imageCount++;
+              }
+          }
+          console.log('Number of image entries in FormData:', imageCount);
+
           if (additional_data !== null) {
               for (const [key, value] of Object.entries(additional_data)) {
                   data.append(key, value);

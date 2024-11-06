@@ -3,7 +3,7 @@
 <div class="flex flex-wrap w-full">
     <div onclick="show_images_on_server_modal_list('Select images for sale', ['Recently uploaded','Image Generator', 'Circular Design', 'Image Upscale', 'Seamless Pattern Maker', 'Pattern Repeater', 'Crop to common frame size', 'Background Remover'], 'no',
             '{% url 'etsy_uploader:perform_action' %}', '{% url 'etsy_uploader:get_images_from_server_chosen_option' %}', '{% url 'etsy_uploader:set_images_from_server_chosen_option' %}',
-            25);"
+            30);"
          id="show-images-on-server-element-2"
          class="w-full md:w-1/3">
 {#         class="w-full md:w-1/2">#}
@@ -108,7 +108,7 @@
                         console.log('Image size: ' + image_base.length / 1000 + 'KB');
 
                         try {
-                            add_selected_image_to_input(image_base, thumbnail_base, thumbnail_base, hash, true, 25);
+                            add_selected_image_to_input(image_base, thumbnail_base, thumbnail_base, hash, true, 30);
 
                             // Process the next image in the queue
                             displaySelectedImages(files, index + 1);
