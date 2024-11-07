@@ -230,7 +230,7 @@ async def htmx_remove_pinterest(request):
 
 
 async def get_boards(pinterest_token):
-    response = await send_request({}, f'{settings.PINTEREST_API_URL}boards?privacy=PUBLIC', pinterest_token)
+    response = await send_request({}, f'{settings.PINTEREST_API_URL}boards?privacy=ALL', pinterest_token)
     try:
         boards = response['items']
         if not boards:
