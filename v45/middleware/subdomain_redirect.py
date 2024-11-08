@@ -32,6 +32,8 @@ class SubdomainPathRewriteMiddleware:
             # Exclude main domain and common subdomains like 'www'
             if subdomain not in ['www', 'v45']:
                 # Rewrite the request path to include the subdomain
-                request.path_info = f"/{subdomain}{request.path}"
+                if not request.session.get('bypass_rewrite', False):
+                    request.path_info = f"/{subdomain}{request.path}"
+                    request.session['bypass_rewrite'] = True
 
         return self.get_response(request)
