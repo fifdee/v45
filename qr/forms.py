@@ -29,6 +29,8 @@ class DesignTemplateForm(forms.ModelForm):
                         self.fields[base_field_name].label = getattr(instance, field_name)
                     # Remove the label field from the form
                     self.fields.pop(field_name)
+                # elif '_v_' in field_name:
+                #     self.fields.pop(field_name)
                 else:
                     # Make fields read-only if their name includes "name", "description", or "label"
                     if any(keyword in field_name for keyword in ["description"]):

@@ -127,10 +127,12 @@ async def get_presigned_url_for_upload(request):
         client = settings.S3_CLIENT
 
         s3_bucket = settings.AWS_STORAGE_TEMP_BUCKET_NAME
+        # s3_cdn = settings.AWS_STORAGE_TEMP_BUCKET_CDN
 
         filename = uuid.uuid4()
         object_name = f"uploaded_images/{filename}"
         if persistent:
+            # s3_cdn = ''
             s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
             object_name = f"media/{filename}"
             client = settings.S3_CLIENT
@@ -138,7 +140,7 @@ async def get_presigned_url_for_upload(request):
         fields = {"acl": "public-read"}
         conditions = [
             {"acl": "public-read"},
-            {"bucket": s3_bucket},
+            {"bucket": s3_bucket}
         ]
 
         try:
@@ -148,7 +150,10 @@ async def get_presigned_url_for_upload(request):
                                                       Conditions=conditions,
                                                       ExpiresIn=172800)  # URL expiration time in seconds # 2 days
 
+            # response['url'] = s3_cdn
+
             download_url = await sync_to_async(generate_private_s3_url)(filename, persistent=persistent)
+            # download_url = download_url.replace(f"https://{s3_bucket}.s3.amazonaws.com", s3_cdn)
 
             import json
             response['download_url'] = download_url

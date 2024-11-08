@@ -18,7 +18,7 @@
     {{ design_form.non_field_errors }}
 
     {% for field in design_form %}
-        <div class="{% if field.name == 'name' %}hidden{% endif %} grid gap-2 grid-cols-1 lg:grid-cols-2 place-items-center mb-2">
+        <div class="{% if field.name == 'name' or '_v_' in field.name %}hidden{% endif %} grid gap-2 grid-cols-1 lg:grid-cols-2 place-items-center mb-2">
             <div class="">
                 {{ field.label_tag }}
             </div>

@@ -153,6 +153,7 @@ MIDDLEWARE = [
     'django.middleware.gzip.GZipMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'v45.middleware.subdomain_redirect.SubdomainRedirectMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -299,6 +300,7 @@ AWS_REGION_NAME = 'us-east-1'
 AWS_DEFAULT_ACL = None
 AWS_STORAGE_BUCKET_NAME = 'v45'
 AWS_STORAGE_TEMP_BUCKET_NAME = 'image-processing-stuff'
+AWS_STORAGE_TEMP_BUCKET_CDN = 'https://dz9b3t7w166gk.cloudfront.net'
 AWS_STORAGE_PAID_BUCKET_NAME = 'zmcni21hb87al9239jan'
 AWS_S3_CUSTOM_DOMAIN = '%s.s3.amazonaws.com' % AWS_STORAGE_BUCKET_NAME
 AWS_S3_OBJECT_PARAMETERS = {
