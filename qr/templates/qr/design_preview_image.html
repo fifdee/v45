@@ -1,3 +1,6 @@
+{% if admin_info != '' %}
+    {{ admin_info }}
+{% endif %}
 {% if design_preview %}
     <img src="{{ design_preview }}" alt="design image" class="w-full max-h-96">
 {% else %}

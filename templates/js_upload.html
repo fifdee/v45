@@ -132,20 +132,24 @@
                             } else if (args['key'] === 'image') {
                                 args['el'].dataset.image = download_url;
 
+                                if (!args['skip_image_instance']){
                                 // save in db (UploadedImage instance)
-                                fetch('{% url "parent:create_uploaded_image_instance" %}', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'X-CSRFToken': getCookie('csrftoken'),
-                                    },
-                                    body: JSON.stringify({
-                                        'app_name': 'etsy_uploader',
-                                        'type': 'for_sale',
-                                        'image_filename': args['el'].dataset.image,
-                                        'thumbnail_filename': args['el'].dataset.thumbnail,
+                                    fetch('{% url "parent:create_uploaded_image_instance" %}', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRFToken': getCookie('csrftoken'),
+                                        },
+                                        body: JSON.stringify({
+                                            'app_name': 'etsy_uploader',
+                                            'type': 'for_sale',
+                                            'image_filename': args['el'].dataset.image,
+                                            'thumbnail_filename': args['el'].dataset.thumbnail,
+                                        })
                                     })
-                                })
+                                } else {
+                                    console.log('skip_image_instance');
+                                }
 
                             } else if (args['key'] === 'psd') {
                                 args['el'].dataset.psd = download_url;

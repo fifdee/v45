@@ -7,6 +7,7 @@ from django.shortcuts import render, redirect
 from django.templatetags.static import static
 
 from parent.aws_lambda_generic import aws_invoke_lambda, send_request_to_aws
+from parent.views import is_admin
 from qr.forms import DesignTemplateForm
 from qr.models import DesignCredits, DesignTemplate
 
@@ -29,7 +30,8 @@ async def qr_no_code(request, design_name):
 
     return render(request, 'qr/qr.html',
                   context={'design_name': design_name, 'design_description': design.description,
-                           'design_form': design_form, 'design_preview': design_preview})
+                           'design_form': design_form, 'design_preview': design_preview,
+                           'is_admin': await is_admin(request)})
 
 
 async def qr_with_code(request, design_name, code):
@@ -47,24 +49,45 @@ async def qr_with_code(request, design_name, code):
 
         return render(request, 'qr/qr.html',
                       context={'design_name': design_name, 'code': code, 'design_description': design.description,
-                               'design_form': design_form, 'design_preview': design_preview, })
+                               'design_form': design_form, 'design_preview': design_preview,
+                               'is_admin': await is_admin(request)})
 
 
 async def htmx_design_form(request):
     if request.method == 'POST':
         post_data = request.POST.copy()
 
-        # Identify keys associated with file uploads
-        file_keys = [key for key in post_data.keys() if isinstance(post_data[key], File)]
-
-        # Remove file keys from post_data
-        for key in file_keys:
-            del post_data[key]
-
         print(post_data)
 
         body = {'preview_only': True}
         body.update(post_data)
+
+        admin_info = ''
+        if await is_admin(request):
+            try:
+                design_template = await DesignTemplate.objects.aget(name=body['name'][0])
+                texture = '-' if len(body['texture']) in [0, 1] else body['texture'][1]
+                if not texture.startswith('http'):
+                    texture = body['texture'][0]
+                if texture.startswith('http'):
+                    design_template.texture = texture
+                design_template.name = body['name'][0]
+
+                # Iterate over all fields of the model
+                for field in DesignTemplate._meta.fields:
+                    field_name = field.name
+                    # Check if the field name contains "_v_"
+                    if "_v_" in field_name:
+                        # Get the corresponding value from the body if it exists
+                        if field_name in body:
+                            # Update the field with the new value from the body
+                            setattr(design_template, field_name, body[field_name][0])
+
+                await design_template.asave()
+                admin_info = 'admin settings updated'
+            except Exception as e:
+                print(e)
+                admin_info = str(e)
 
         try:
             t1 = time.time()
@@ -83,4 +106,4 @@ async def htmx_design_form(request):
             error = str(e)
 
         return render(request, 'qr/design_preview_image.html',
-                      {"design_preview": design_preview, "error": error})
+                      {"design_preview": design_preview, "error": error, "admin_info": admin_info})
