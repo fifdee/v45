@@ -1,0 +1,296 @@
+{% load extras %}
+{% load static %}
+
+
+<style>
+    .custom-input {
+        @apply bg-slate-900/50 border border-slate-600/50 rounded-lg px-4 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-transparent transition-all duration-200;
+    }
+
+    .custom-label {
+        @apply text-slate-300 font-medium;
+    }
+
+    .upload-zone {
+        @apply relative border-2 border-dashed border-slate-600/50 rounded-lg transition-all duration-200 hover:border-indigo-500/50 cursor-pointer;
+    }
+
+    .upload-zone:hover {
+        @apply bg-slate-800/30;
+    }
+
+    .uploaded-image-preview {
+        @apply mt-4 rounded-lg overflow-hidden;
+    }
+
+    .uploaded-image-preview img {
+        @apply object-contain w-full max-h-48;
+    }
+
+
+    .custom-checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 0.5rem;
+    }
+
+    .custom-checkbox {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.5); /* slate-400/50 */
+        border-radius: 4px;
+        background-color: rgba(15, 23, 42, 0.5); /* slate-900/50 */
+        cursor: pointer;
+        position: relative;
+        transition: all 0.2s;
+    }
+
+    .custom-checkbox:checked {
+        background-color: rgb(99, 102, 241); /* indigo-500 */
+        border-color: transparent;
+    }
+
+    .custom-checkbox:checked::after {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 3px;
+        width: 6px;
+        height: 10px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+
+    .custom-checkbox:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); /* ring-2 ring-indigo-500/50 */
+    }
+
+    .custom-checkbox:hover:not(:disabled) {
+        border-color: rgba(99, 102, 241, 0.5); /* border-indigo-500/50 */
+    }
+
+    .custom-checkbox-label {
+        margin-left: 8px;
+        color: rgb(203, 213, 225); /* text-slate-300 */
+        cursor: pointer;
+        user-select: none;
+    }
+
+    /* Hide the label that's shown above the checkbox since we're moving it next to it */
+    .custom-checkbox-wrapper + label {
+        display: none;
+    }
+</style>
+
+
+<form class="space-y-6" hx-indicator="#spinner"
+      id="design-form" hx-post="{% url 'qr:htmx_design_form' %}" hx-target="#design-preview-outer">
+
+    {{ design_form.non_field_errors }}
+    {% for field in design_form %}
+        <div class="
+
+
+                {% if not is_admin %}{% if field.name == 'name' or field.name == 'texture' or '_v_' in field.name or 'type' in field.name %}hidden{% endif %}{% endif %} space-y-2">
+            <label class="custom-label">{{ field.label }}</label>
+
+            {% if field.value == '-' or 'https://v45.s3' in field.value or 'https://v45.image' in field.value %}
+                <div id="select_{{ field.name }}_container" class="upload-zone"
+                     {% if field.value != '-' %}style="display: none"{% endif %}>
+                    <div class="p-6 text-center">
+                        <p class="text-lg font-medium text-indigo-400 mb-2">Select image</p>
+                        <p class="text-sm text-slate-400">PNG, JPG, WEBP</p>
+                        <input id="select-{{ field.name }}"
+                               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                               name="{{ field.name }}"
+                               accept="image/png, image/jpeg, image/webp"
+                               type="file"
+                               aria-label="Select image">
+                    </div>
+                </div>
+
+                <div id="{{ field.name }}_container" class="uploaded-image-preview">
+                    {% if field.value != '-' %}
+                        <div class="chosen-image-container">
+                            <div class="chosen-image"
+                                 id="{{ field.name }}_container-1"
+                                 data-image="{{ field.value }}"
+                                 onclick="handleExistingImageClick(this)">
+                                <img src="{{ field.value }}" alt="Uploaded image">
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                {{ field|add_class:"hidden" }}
+            {% elif 'font' in field.name %}
+                <div id="font-select-{{ field.name }}"
+                     data-name="{{ field.name }}"
+                     data-value="{{ field.value }}"
+                     class="custom-input w-95-percent">
+                </div>
+            {% elif field|field_type == 'BooleanField' %}
+                <div class="custom-checkbox-wrapper">
+                    {{ field|add_class:"custom-checkbox" }}
+                </div>
+            {% else %}
+                {{ field|add_class:"custom-input w-95-percent" }}
+            {% endif %}
+
+            {% if field.errors %}
+                <div class="text-rose-500 text-sm">{{ field.errors }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    {% include 'qr/qr_shapes.html' %}
+
+    {% include 'qr/color_palette.html' %}
+</form>
+
+<script>
+    function handleExistingImageClick(element) {
+        const containerId = element.id.split('-')[0];
+        const fileInput = document.querySelector(`#select-${containerId.split('_')[0]}`);
+
+        if (fileInput) {
+            // Store the original onchange handler
+            const originalOnChange = fileInput.onchange;
+
+            // Set up new onchange handler
+            fileInput.onchange = function (event) {
+                if (event.target.files && event.target.files.length > 0) {
+                    // Only remove the old image if a new file was selected
+                    htmx.trigger("#design-form", "submit");
+                    element.closest('.chosen-image-container').remove();
+
+                    // Call the original onchange handler
+                    if (originalOnChange) {
+                        originalOnChange.call(this, event);
+                    }
+                }
+                // Reset to original onchange handler
+                fileInput.onchange = originalOnChange;
+            };
+
+            fileInput.click();
+        }
+    }
+</script>
+
+<script>
+    function resizeAndCompressImage(files, max_size, container_name, persistent) {
+        if (!files || !files[0]) return;
+
+        const file = files[0];
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+            const image = new Image();
+            image.onload = function () {
+                const [new_img_w, new_img_h, new_thumb_w, new_thumb_h] = get_new_width_height(max_size, image);
+
+                const image_base = get_base64_image(image, new_img_w, new_img_h, 0.85);
+                const thumbnail_base = get_base64_image(image, new_thumb_w, new_thumb_h, 0.7);
+
+                qr_add_selected_image(image_base, thumbnail_base, thumbnail_base, 1, container_name, persistent);
+            };
+            image.src = e.target.result;
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+    // Set up file input listeners
+    document.addEventListener('DOMContentLoaded', function () {
+        const setupFileInput = (inputName, maxSize) => {
+            const input = document.querySelector(`input[name="${inputName}"]`);
+            if (input) {
+                input.addEventListener('change', (event) => {
+                    const selectedFiles = event.target.files;
+                    resizeAndCompressImage(selectedFiles, maxSize, `${inputName}_container`, inputName === 'texture');
+                    hide(`select_${inputName}_container`);
+                });
+            }
+        };
+
+        // Setup each file input
+        setupFileInput('logo1', 1200);
+        setupFileInput('logo2', 1200);
+        setupFileInput('texture', 4000);
+    });
+
+    // Form change handler
+    document.getElementById("design-form").addEventListener("change", function () {
+        htmx.trigger("#design-form", "submit");
+    });
+
+    // Set up mutation observer for image updates
+    const setupObserver = () => {
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'attributes' && mutation.attributeName === 'data-image') {
+                    const container = mutation.target;
+                    const trimmedId = container.id.split('_container')[0];
+                    const input = document.getElementById(`id_${trimmedId}`);
+                    if (input) {
+                        input.value = container.getAttribute('data-image');
+                        htmx.trigger("#design-form", "submit");
+                    }
+                }
+            });
+        });
+
+        ['logo1', 'logo2', 'texture'].forEach(name => {
+            const container = document.getElementById(`${name}_container`);
+            if (container) {
+                observer.observe(container, {
+                    attributes: true,
+                    childList: true,
+                    subtree: true
+                });
+            }
+        });
+    };
+
+    setupObserver();
+</script>
+
+<script>
+    // Prevent form submission on Enter key and handle it manually
+    document.getElementById("design-form").addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            htmx.trigger("#design-form", "submit");
+        }
+    });
+
+    // The rest of your existing JavaScript remains the same
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Convert Django font choices to JavaScript array
+        const fontChoices = [
+            {% for value, label in design_form.text1_font.field.choices %}
+                ["{{ value }}", "{{ label }}"],
+            {% endfor %}
+        ];
+
+        // Initialize font selects
+        document.querySelectorAll('[id^="font-select-"]').forEach(element => {
+            new FontSelect(element, {
+                fonts: fontChoices,
+                value: element.dataset.value,
+                onChange: (value) => {
+                    // Trigger form submission when font changes
+                    htmx.trigger("#design-form", "submit");
+                }
+            });
+        });
+    });
+</script>

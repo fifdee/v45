@@ -1,8 +1,113 @@
+<style>
+    /* Image handling */
+    .object-contain {
+        object-fit: contain;
+    }
+
+    .max-w-full {
+        max-width: 100%;
+    }
+
+    /* Optional: Add a background to make the image area more visible */
+    .flex {
+        display: flex;
+    }
+
+    .justify-center {
+        justify-content: center;
+    }
+
+    .items-center {
+        align-items: center;
+    }
+</style>
+
+<style>
+.download-btn {
+    position: relative;
+    padding: 0.75rem 2.5rem;
+    font-weight: 600;
+    border-radius: 0.75rem;
+    background-color: rgb(15 23 42 / 0.8);
+    color: rgb(241 245 249);
+    backdrop-filter: blur(4px);
+    transition: all 0.3s ease;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.download-btn::before {
+    content: '';
+    position: absolute;
+    top: -4px;    /* Increased from -2px */
+    left: -4px;   /* Increased from -2px */
+    right: -4px;  /* Increased from -2px */
+    bottom: -4px; /* Increased from -2px */
+    background: linear-gradient(
+        45deg,
+        #818cf8,
+        #c084fc,
+        #818cf8,
+        #c084fc
+    );
+    background-size: 400% 400%;
+    z-index: -1;
+    animation: gradientBorder 3s ease alternate infinite;
+    border-radius: 0.95rem;  /* Slightly increased to account for thicker border */
+}
+
+.download-btn::after {
+    content: '';
+    position: absolute;
+    inset: 4px;  /* Increased from 2px to match thicker border */
+    background-color: rgb(15 23 42 / 0.95);
+    border-radius: 0.6rem;
+    z-index: -1;
+}
+
+.download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -10px rgb(129 140 248 / 0.5);
+}
+
+.download-btn:active {
+    transform: translateY(0px);
+}
+
+@keyframes gradientBorder {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+</style>
+
 {% if admin_info != '' %}
-    {{ admin_info }}
+    <div class="text-slate-300 mb-4">{{ admin_info }}</div>
 {% endif %}
+
 {% if design_preview %}
-    <img src="{{ design_preview }}" alt="design image" class="w-full max-h-96">
+    <div class="flex justify-center items-center">
+        <img src="{{ design_preview }}"
+             alt="QR Code Design Preview"
+             class="object-contain max-w-full rounded-lg shadow-xl"
+             style="max-height: 40rem;">
+    </div>
 {% else %}
-    {{ error }}
+    <div class="text-rose-500">{{ error }}</div>
 {% endif %}
+
+<div class="" style="margin-top: 0.5rem;">
+    <div class="text-slate-300 mb-4">
+        <strong>Note:</strong> final image will not be watermarked and will have 300 DPI.
+    </div>
+</div>
+
+<button class="download-btn font-body antialiased text-lg">
+    Generate 300 DPI image (1 credit)
+</button>

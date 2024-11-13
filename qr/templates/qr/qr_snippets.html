@@ -7,56 +7,84 @@
             console.log('max images alert')
             const alert = document.createElement('div');
             alert.id = 'max-images-alert';
-            alert.classList.add('m-2', 'p-2', 'zoom-in-animation', 'relative');
-            alert.classList.add('static', 'max-h-24', 'z-0');
-            alert.innerHTML = 'No more images allowed.';
+            alert.classList.add('max-images-alert', 'mb-4');
+            alert.innerHTML = 'Maximum number of images reached';
             document.getElementById(section_id).appendChild(alert);
             remove_element_delayed('max-images-alert', 2000)
 
             toggle_if_chosen();
-
             return;
         }
 
-        // count number of child elements inside chosen-images
         let next_image_id = document.getElementById(section_id).childElementCount + 1;
         while (document.getElementById(section_id + '-' + next_image_id)) {
             next_image_id++;
         }
 
+        // Create wrapper for centering
+        const wrapperDiv = document.createElement('div');
+        wrapperDiv.classList.add('chosen-image-container');
+
         const divElement = document.createElement('div');
-        divElement.classList.add('m-2', 'p-2', 'chosen-image', 'relative');
+        divElement.classList.add('chosen-image');
         divElement.id = section_id + '-' + next_image_id;
-        divElement.dataset.thumbnail = ''
-        divElement.dataset.image = ''
-        divElement.dataset.thumbnail_name = thumbnail_name
+        divElement.dataset.thumbnail = '';
+        divElement.dataset.image = '';
+        divElement.dataset.thumbnail_name = thumbnail_name;
+
+        // Modified click handler to wait for new file selection
+        divElement.onclick = function () {
+            const fileInput = document.querySelector(`#select-${section_id.split('_')[0]}`);
+            if (fileInput) {
+                // Store the original onchange handler
+                const originalOnChange = fileInput.onchange;
+
+                // Set up new onchange handler
+                fileInput.onchange = function (event) {
+                    if (event.target.files && event.target.files.length > 0) {
+                        // Only remove the old image if a new file was selected
+                        htmx.trigger("#design-form", "submit");
+                        wrapperDiv.remove();
+
+                        // Call the original onchange handler
+                        if (originalOnChange) {
+                            originalOnChange.call(this, event);
+                        }
+                    }
+                    // Reset to original onchange handler
+                    fileInput.onchange = originalOnChange;
+                };
+
+                fileInput.click();
+            }
+        };
 
         const imgElement = document.createElement('img');
-        imgElement.src = thumbnail
-        imgElement.alt = 'image';
-        imgElement.classList.add('static', 'max-h-48', 'z-0');
+        imgElement.src = thumbnail;
+        imgElement.alt = 'Uploaded image';
 
         const uploadProgress = document.createElement('div');
-
-        const overlay = document.createElement('div');
-        overlay.classList.add('z-10', 'absolute', 'top-0', 'right-0', 'w-full', 'flex', 'justify-between', 'p-1');
-
-        const removeOverlayImg = document.createElement('img');
-        removeOverlayImg.src = '{% static 'images/remove2.svg' %}';
-        removeOverlayImg.alt = 'remove';
-        removeOverlayImg.classList.add('max-h-12', 'cursor-pointer');
-        removeOverlayImg.setAttribute('onclick', 'htmx.trigger("#design-form", "submit");show("select_'+section_id+'");remove_input_image("' + section_id + '-' + next_image_id + '")');
+        uploadProgress.classList.add('upload-progress');
+        uploadProgress.innerHTML = 'Uploading...';
+        const id = Math.random().toString(36).substring(7);
+        uploadProgress.id = 'upload-progress-' + id;
 
         divElement.dataset.uploading = 'true';
-        uploadProgress.innerHTML = 'Uploading';
-        const id = Math.random().toString(36).substring(7);
-        uploadProgress.id = 'upload-progress-' + id
-        uploadProgress.classList.add('absolute', 'text-white', 'p-2', 'rounded-lg', 'top-1/2', 'left-1/2', 'transform', '-translate-x-1/2', '-translate-y-1/2');
-        uploadProgress.style.textAlign = 'center';
 
         const thumbnail_extension = thumbnail.substring("data:image/".length, thumbnail.indexOf(";base64"));
         const thumbnail_file = dataURLtoFile(thumbnail, 'thumbnail' + '.' + thumbnail_extension);
-        upload_image(thumbnail_file, {'key': 'thumbnail', 'el': divElement, 'persistent': persistent})
+        upload_image(thumbnail_file, {
+            'key': 'thumbnail',
+            'el': divElement,
+            'persistent': persistent,
+            'onSuccess': () => {
+                // Handle successful thumbnail upload
+                const selectContainer = document.getElementById('select_' + section_id);
+                if (selectContainer) {
+                    selectContainer.style.display = 'none';
+                }
+            }
+        });
 
         const image_extension = image.substring("data:image/".length, image.indexOf(";base64"));
         const image_file = dataURLtoFile(image, 'image' + '.' + image_extension);
@@ -66,23 +94,53 @@
             'persistent': persistent,
             'skip_image_instance': true,
             'el_id_progress': 'upload-progress-' + id,
-            'remove-button': removeOverlayImg,
-        })
-
-        overlay.appendChild(removeOverlayImg);
+            'onSuccess': () => {
+                // Handle successful image upload
+                const progressEl = document.getElementById('upload-progress-' + id);
+                if (progressEl) {
+                    progressEl.remove();
+                }
+            }
+        });
 
         divElement.appendChild(imgElement);
         divElement.appendChild(uploadProgress);
-        divElement.appendChild(overlay);
+        wrapperDiv.appendChild(divElement);
 
         try {
-            document.getElementById(section_id).appendChild(divElement);
+            // Clear existing content before adding new image
+            document.getElementById(section_id).innerHTML = '';
+            document.getElementById(section_id).appendChild(wrapperDiv);
+            const selectContainer = document.getElementById('select_' + section_id);
+            if (selectContainer) {
+                selectContainer.style.display = 'none';
+            }
         } catch (e) {
-            {#  In case someone tries to load many images and goes to another site during loading  #}
+            // Handle case when user navigates away during upload
+            console.error('Error adding image:', e);
         }
 
         if (document.getElementById(section_id).childElementCount > 5) {
             show('warning-part');
+        }
+    }
+
+    // Helper function for delayed element removal
+    function remove_element_delayed(elementId, delay) {
+        setTimeout(() => {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.classList.add('fade-out');
+                setTimeout(() => element.remove(), 200);
+            }
+        }, delay);
+    }
+
+    // Helper function to show element
+    function show(elementId) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.style.display = 'block';
         }
     }
 </script>

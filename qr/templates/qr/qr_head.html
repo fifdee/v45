@@ -1,0 +1,68 @@
+{% load static %}
+
+<head>
+    <title>Qr Code Designs</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="google-site-verification" content="r_P23MQ67V7Zv0bTr4eohwkx-d9KU0vNfcgvGjolEEY" />
+    <meta name="p:domain_verify" content="0711fbda17bed2d34522696d51b0ea53"/>
+    <meta name="Description" content="Create personalized QR codes for your business or personal use.">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon.ico' %}">
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{% static 'css/qr.css' %}">
+    <script src="https://unpkg.com/bowser@2.11.0" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+    <script defer>
+        function checkBrowserCompatibility() {
+            try {
+                var browser = bowser.getParser(window.navigator.userAgent);
+                var browserName = browser.getBrowserName();
+                var browserVersion = browser.getBrowserVersion();
+
+                console.log('The current browser name is "' + browserName + '"');
+                console.log('The current browser version is "' + browserVersion + '"');
+
+                if (browserName === 'Internet Explorer') {
+                    window.location.href = '/incompatible-browser/';
+                    return;
+                }
+
+                var minimumVersions = {
+                    'chrome': 80,                      // Chrome 80 was released in February 2020
+                    'firefox': 98,                     // Firefox 98 was released in March 2022
+                    'microsoft edge': 80,                        // Edge 80 was released in February 2020
+                    'opera': 67,                       // Opera 67 was released in January 2020
+                    'yandex browser': 21.2,                     // Yandex 21.2 was released in February 2022
+                    'safari': 16,                    // Safari 16 was released in October 2021
+                    'samsung internet': 8,             // Samsung Internet 8 was released in January 2021
+                    'uc': 15,                          // UC 15 was released in January 2021
+                    'firefox mobile': 98,              // Firefox Mobile 98 was released in March 2022
+                    'chrome mobile': 80,               // Chrome Mobile 80 was released in February 2020
+                    'safari mobile': 16,              // Safari Mobile 16 was released in October 2021
+                    'brave': 1.34,
+                    'vivaldi': 6.0,
+                };
+
+                var alias = browser.getBrowserName().toLowerCase();
+                var version = parseFloat(browserVersion);
+                var minimumVersion = minimumVersions[alias];
+
+                if (minimumVersion && version < minimumVersion) {
+                    console.warn('Browser version is below minimum required:', browserName + ' ' + browserVersion);
+                    window.location.href = '/incompatible-browser/';
+                } else {
+                    console.log('Browser is compatible:', browserName + ' ' + browserVersion);
+                }
+            } catch (e) {
+                console.error('Error checking browser compatibility:', e);
+                window.location.href = '/incompatible-browser/';
+            }
+        }
+    </script>
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+    <script src="https://js.sentry-cdn.com/cdc6ae14cc0d76bc4246906bbc2eff00.min.js" crossorigin="anonymous"></script>
+</head>

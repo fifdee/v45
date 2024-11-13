@@ -1,8 +1,10 @@
+import json
 import time
 
 from django.conf import settings
 from django.core.files import File
-from django.http import HttpResponse
+from django.core.serializers.json import DjangoJSONEncoder
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 from django.templatetags.static import static
 

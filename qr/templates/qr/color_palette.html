@@ -1,0 +1,121 @@
+<style>
+    /* Color Palette Section */
+    .grid-cols-5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .gap-1 {
+        gap: 0.25rem;
+    }
+
+    .color-combo-btn {
+        position: relative;
+        transition-property: all;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 150ms;
+        font-weight: 700;
+        font-size: 1.5rem;
+        {#box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);#}
+    }
+
+    .color-combo-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    .color-combo-btn:active {
+        transform: scale(0.95);
+    }
+
+    .ring-2 {
+        --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+        --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+        box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+    }
+
+    .ring-indigo-500 {
+        --tw-ring-color: rgb(99 102 241);
+    }
+
+    .hover\:opacity-90:hover {
+        opacity: 0.9;
+    }
+
+    .transition-opacity {
+        transition-property: opacity;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 150ms;
+    }
+
+    /* Additional utility classes */
+    .mt-8 {
+        margin-top: 2rem;
+    }
+
+    .block {
+        display: block;
+    }
+</style>
+
+<!-- Color palette section -->
+<!-- Color palette section -->
+<div class="mt-8">
+    <label class="custom-label mb-4 block">Color Combinations</label>
+    <div class="" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center;">
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #FFFFFF; color: #000000;" data-text="#000000" data-bg="#FFFFFF">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #000000; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#000000">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA; color: #212529;" data-text="#212529" data-bg="#F8F9FA">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #212529; color: #F8F9FA;" data-text="#F8F9FA" data-bg="#212529">A</button>
+
+        <!-- Modern color combinations -->
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #4F46E5; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#4F46E5">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #34d399; color: #052e16;" data-text="#052e16" data-bg="#34d399">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #6d28d9; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#6d28d9">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #fde047; color: #020617;" data-text="#020617" data-bg="#fde047">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #e11d48; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#e11d48">A</button>
+
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #1d4ed8; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#1d4ed8">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #fdba74; color: #020617;" data-text="#020617" data-bg="#fdba74">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #0d9488; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#0d9488">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #67e8f9; color: #020617;" data-text="#020617" data-bg="#67e8f9">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #c026d3; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#c026d3">A</button>
+
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #db2777; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#db2777">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #bef264; color: #020617;" data-text="#020617" data-bg="#bef264">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #b91c1c; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#b91c1c">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #fcd34d; color: #020617;" data-text="#020617" data-bg="#fcd34d">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #7e22ce; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#7e22ce">A</button>
+
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #0369a1; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#0369a1">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #86efac; color: #020617;" data-text="#020617" data-bg="#86efac">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #334155; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#334155">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #c4b5fd; color: #020617;" data-text="#020617" data-bg="#c4b5fd">A</button>
+        <button type="button" class="color-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #404040; color: #FFFFFF;" data-text="#FFFFFF" data-bg="#404040">A</button>
+    </div>
+</div>
+
+<!-- Add hidden inputs for the colors -->
+<input type="hidden" name="obj_color" value="#000000" id="id_obj_color" class="custom-input">
+<input type="hidden" name="bg_color" value="#ffffff" id="id_bg_color" class="custom-input">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add click handlers to all color combination buttons
+        document.querySelectorAll('.color-combo-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Update hidden inputs
+                document.getElementById('id_obj_color').value = this.dataset.text;
+                document.getElementById('id_bg_color').value = this.dataset.bg;
+
+                // Update visual state
+                document.querySelectorAll('.color-combo-btn').forEach(btn => {
+                    btn.style.boxShadow = '';
+                });
+                this.style.boxShadow = '0 0 0 2px rgb(99 102 241)';
+
+                // Trigger form submission
+                htmx.trigger("#design-form", "submit");
+            });
+        });
+    });
+</script>

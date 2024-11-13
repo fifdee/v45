@@ -1,59 +1,56 @@
 {% load static %}
 
-<style>
-    body {
-        background-color: #4169E1;
-        color: #FFFFFF;
-    }
-</style>
-
 <!DOCTYPE html>
 <html lang="en">
-{% include 'base_head.html' %}
-<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="antialiased font-body">
+{% include 'qr/qr_head.html' %}
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+      class="antialiased font-body bg-gradient-to-br from-slate-900 to-slate-800 text-slate-100 min-h-screen">
 
 {% include 'js_snippets.html' %}
 {% include 'js_upload.html' %}
 {% include 'qr/qr_snippets.html' %}
+{% include 'qr/custom_font_selector.html' %}
 
-<div id="app_content">
-    <section class="py-8"
-             style="">
-        <div class="container px-4 mx-auto">
-            <div class="mx-auto">
-                <div class="mb-6 text-center">
-                    {% if not design_name %}
-                        <h3 class="mb-4 font-bold" style="font-size: 2.5rem;">QR Code Designs Gallery</h3>
-                    {% else %}
-                        <h3 class="mb-4 font-bold" style="font-size: 2.5rem;">QR Code Design {{ design_name }}</h3>
-                        <h3 class="mb-4 font-bold" style="font-size: 1.75rem;">{{ design_description }}</h3>
-                        {% if code %}
-                            <p class="text-lg text-coolGray-500 font-medium">You have ... credits for
-                                code: {{ code }}</p>
-                        {% endif %}
+<div id="app_content" class="min-h-screen">
+    <section class="py-4 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-12 text-center">
+                {% if not design_name %}
+                    <h1 class="text-5xl font-bold mb-6 bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
+                        QR Code Designs Gallery
+                    </h1>
+                {% else %}
+                    <h1 class="text-4xl font-bold mb-4 bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
+                        QR Code Design {{ design_name }}
+                    </h1>
+                    <p class="text-2xl text-slate-300 mb-6">{{ design_description }}</p>
+                    {% if code %}
+                        <div class="inline-flex items-center px-4 py-2 rounded-full bg-indigo-600/20 border border-indigo-500/30">
+                            <span class="text-indigo-300">Credits available for code: {{ code }}</span>
+                        </div>
+                    {% endif %}
 
-                        <div class="grid gap-2 grid-cols-1 xxl:grid-cols-2 place-items-center">
-                            <div id="design-form-outer">
-                                {% include 'qr/design_form.html' %}
+                    <div class="mt-12 grid gap-8 lg:grid-cols-2 items-start">
+                        <div id="design-form-outer"
+                             class="bg-slate-800/50 rounded-xl p-6 backdrop-blur-sm border border-slate-700/50">
+                            {% include 'qr/design_form_2.html' %}
+                        </div>
+
+                        <div class="space-y-6">
+                            <div id="design-preview-outer"
+                                 class="bg-slate-800/50 rounded-xl p-6 backdrop-blur-sm border border-slate-700/50">
+                                {% include 'qr/design_preview_image.html' %}
                             </div>
 
-                            <div>
-                                <div id="design-preview-outer" class="p-2">
-{#                                    {% include 'qr/design_preview_image.html' %}#}
-                                </div>
-
-                                <div id="spinner" class="htmx-indicator">
-                                    <div class="flex justify-center">
-                                        <img class="animate-spin" src="{% static 'images/loading2.svg' %}"
-                                             alt="Loading...">
-                                    </div>
+                            <div id="spinner" class="htmx-indicator">
+                                <div class="flex justify-center">
+                                    <img class="animate-spin w-12 h-12" src="{% static 'images/loading2.svg' %}"
+                                         alt="Loading...">
                                 </div>
                             </div>
                         </div>
-
-                    {% endif %}
-
-                </div>
+                    </div>
+                {% endif %}
             </div>
         </div>
     </section>

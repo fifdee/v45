@@ -29,9 +29,21 @@ class DesignTemplateForm(forms.ModelForm):
                         self.fields[base_field_name].label = getattr(instance, field_name)
                     # Remove the label field from the form
                     self.fields.pop(field_name)
-                # elif '_v_' in field_name:
-                #     self.fields.pop(field_name)
                 else:
                     # Make fields read-only if their name includes "name", "description", or "label"
                     if any(keyword in field_name for keyword in ["description"]):
                         self.fields[field_name].disabled = True
+
+            for field_name in list(self.fields):
+                if field_name.endswith('_font'):
+                    # Get the base field name, e.g., "text1" from "text1_font"
+                    base_field_name = field_name[:-5]  # Remove "_font"
+                    self.fields[field_name].label = self.fields[base_field_name].label + ' font'
+
+                elif field_name.endswith('_change_color'):
+                    base_field_name = field_name[:-13]
+                    if not self.fields.get(base_field_name):
+                        self.fields.pop(field_name)
+                    else:
+                        self.fields[field_name].label = 'Change logo color to match text and qr code color'
+

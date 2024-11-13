@@ -12,3 +12,8 @@ def add_class(field, class_name):
         # print('field:', field)
         # print('class_name:', class_name)
         return field
+
+
+@register.filter
+def field_type(field):
+    return field.field.__class__.__name__
