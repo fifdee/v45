@@ -26,11 +26,11 @@
                     <p class="text-2xl text-slate-300 mb-6">{{ design_description }}</p>
                     {% if code %}
                         <div class="inline-flex items-center px-4 py-2 rounded-full bg-indigo-600/20 border border-indigo-500/30">
-                            <span class="text-indigo-300">Credits available for code: {{ code }}</span>
+                            <span class="text-indigo-300">Credits available: <span id="credits-amount">{{ credits }}</span> (Code: {{ code }})</span>
                         </div>
                     {% endif %}
 
-                    <div class="mt-12 grid gap-8 lg:grid-cols-2 items-start">
+                    <div class="grid gap-8 lg:grid-cols-2 items-start" style="margin-top: 1.5rem;">
                         <div id="design-form-outer"
                              class="bg-slate-800/50 rounded-xl p-6 backdrop-blur-sm border border-slate-700/50">
                             {% include 'qr/design_form_2.html' %}
@@ -40,13 +40,6 @@
                             <div id="design-preview-outer"
                                  class="bg-slate-800/50 rounded-xl p-6 backdrop-blur-sm border border-slate-700/50">
                                 {% include 'qr/design_preview_image.html' %}
-                            </div>
-
-                            <div id="spinner" class="htmx-indicator">
-                                <div class="flex justify-center">
-                                    <img class="animate-spin w-12 h-12" src="{% static 'images/loading2.svg' %}"
-                                         alt="Loading...">
-                                </div>
                             </div>
                         </div>
                     </div>

@@ -1,12 +1,16 @@
 import json
 import time
 
+from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.core.files import File
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 from django.templatetags.static import static
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_http_methods
 
 from parent.aws_lambda_generic import aws_invoke_lambda, send_request_to_aws
 from parent.views import is_admin
@@ -52,16 +56,14 @@ async def qr_with_code(request, design_name, code):
         return render(request, 'qr/qr.html',
                       context={'design_name': design_name, 'code': code, 'design_description': design.description,
                                'design_form': design_form, 'design_preview': design_preview,
+                               'credits': design_credits.credits_amount,
                                'is_admin': await is_admin(request)})
 
 
 async def htmx_design_form(request):
     if request.method == 'POST':
         post_data = request.POST.copy()
-
-        print(post_data)
-
-        body = {'preview_only': True}
+        body = {'preview_only': post_data.get('preview_only', 'true')}
         body.update(post_data)
 
         admin_info = ''
@@ -107,5 +109,51 @@ async def htmx_design_form(request):
             design_preview = None
             error = str(e)
 
+        credits_amount = await DesignCredits.objects.aget(unique_id=body['credits_code'][0])
+
         return render(request, 'qr/design_preview_image.html',
-                      {"design_preview": design_preview, "error": error, "admin_info": admin_info})
+                      {"design_preview": design_preview, "error": error, "admin_info": admin_info,
+                       "credits": credits_amount})
+
+
+@sync_to_async
+def lower_credits(code, value):
+    with transaction.atomic():
+        design_credits = DesignCredits.objects.select_for_update().get(unique_id=code)
+        design_credits.credits_amount -= value
+        design_credits.save()
+
+
+@ensure_csrf_cookie
+@require_http_methods(["POST"])
+async def download_high_res_qr(request):
+    try:
+        # Get form data
+        post_data = request.POST.copy()
+        body = {}
+        body.update(post_data)
+
+        code = body['credits_code'][0]
+        design_credits = await DesignCredits.objects.aget(unique_id=code)
+        if design_credits.credits_amount < 1:
+            raise Exception("Not enough credits")
+
+        await lower_credits(code, 1)
+
+        endpoint = 'https://t7pezf89bh.execute-api.us-east-1.amazonaws.com/default/qr-designs-preview'
+        key = settings.API_KEY_QR_DESIGNS_PREVIEW
+
+        result = await send_request_to_aws(endpoint, key, body)
+
+        return JsonResponse({
+            'success': True,
+            'url': result['image_urls'][0],
+            'credits': design_credits.credits_amount - 1
+        })
+
+    except Exception as e:
+        print(f"Download error: {e}")
+        return JsonResponse({
+            'success': False,
+            'error': str(e)
+        }, status=500)

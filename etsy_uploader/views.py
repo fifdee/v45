@@ -1177,14 +1177,20 @@ async def htmx_add_shop(request):
 
         user_profile = await get_user_profile(request.user)
 
-        current_bound_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
-        current_bound_token.chosen_in_user_profile = None
-        await current_bound_token.asave()
+        try:
+            current_bound_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+            current_bound_token.chosen_in_user_profile = None
+            await current_bound_token.asave()
+        except Exception as e:
+            print('htmx_add_shop couldnt get current_bound_token', e)
 
         etsy_token = await EtsyToken.objects.acreate(user_profile=user_profile)
-        user_profile.chosen_etsytoken = etsy_token
-        await user_profile.asave()
-        await etsy_token.asave()
+        try:
+            user_profile.chosen_etsytoken = etsy_token
+            await user_profile.asave()
+            await etsy_token.asave()
+        except Exception as e:
+            print('htmx_add_shop couldnt save etsy_token', e)
 
         return render(request, "etsy_uploader/etsy_token_reload.html")
 
@@ -1195,10 +1201,14 @@ async def htmx_remove_shop(request):
             return HttpResponse("You must be logged in.")
 
         user_profile = await get_user_profile(request.user)
-        current_bound_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
-        current_bound_token.chosen_in_user_profile = None
-        await current_bound_token.asave()
-        await current_bound_token.adelete()
+
+        try:
+            current_bound_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+            current_bound_token.chosen_in_user_profile = None
+            await current_bound_token.asave()
+            await current_bound_token.adelete()
+        except Exception as e:
+            print('htmx_remove_shop couldnt get current_bound_token', e)
 
         if await EtsyToken.objects.filter(user_profile=user_profile).acount() > 0:
             etsy_token = await EtsyToken.objects.filter(user_profile=user_profile).afirst()

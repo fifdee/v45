@@ -1,3 +1,5 @@
+{% load static %}
+
 <style>
     /* Image handling */
     .object-contain {
@@ -8,95 +10,166 @@
         max-width: 100%;
     }
 
-    /* Optional: Add a background to make the image area more visible */
-    .flex {
-        display: flex;
-    }
-
-    .justify-center {
+    /* Container for image and spinner */
+    .preview-container {
+        position: relative;
+        display: inline-flex;
         justify-content: center;
-    }
-
-    .items-center {
         align-items: center;
     }
+
+    /* Preview spinner overlay */
+    .spinner-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 10;
+    }
+
+    .spinner-overlay img {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    /* Image wrapper to maintain centering */
+    .image-wrapper {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    /* Download button styles */
+    .download-btn {
+        position: relative;
+        padding: 0.75rem 2.5rem;
+        font-weight: 600;
+        border-radius: 0.75rem;
+        background-color: rgb(15 23 42 / 0.8);
+        color: rgb(241 245 249);
+        backdrop-filter: blur(4px);
+        transition: all 0.3s ease;
+        z-index: 1;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 200px;
+    }
+
+    .download-btn::before {
+        content: '';
+        position: absolute;
+        top: -4px;
+        left: -4px;
+        right: -4px;
+        bottom: -4px;
+        background: linear-gradient(
+                45deg,
+                #818cf8,
+                #c084fc,
+                #818cf8,
+                #c084fc
+        );
+        background-size: 400% 400%;
+        z-index: -1;
+        animation: gradientBorder 2s ease alternate infinite;
+        border-radius: 0.95rem;
+    }
+
+    .download-btn::after {
+        content: '';
+        position: absolute;
+        inset: 4px;
+        background-color: rgb(15 23 42 / 0.95);
+        border-radius: 0.6rem;
+        z-index: -1;
+    }
+
+    .download-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -10px rgb(129 140 248 / 0.5);
+    }
+
+    .download-btn:active {
+        transform: translateY(0px);
+    }
+
+    .download-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Download button spinner */
+    .download-btn .spinner {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .download-btn.loading .spinner {
+        display: block;
+        animation: button-spin 1s linear infinite;
+    }
+
+    .download-btn.loading span {
+        visibility: hidden;
+    }
+
+    @keyframes gradientBorder {
+        0% {
+            background-position: 0% 50%;
+        }
+        50% {
+            background-position: 100% 50%;
+        }
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    @keyframes button-spin {
+        from {
+            transform: translate(-50%, -50%) rotate(0deg);
+        }
+        to {
+            transform: translate(-50%, -50%) rotate(360deg);
+        }
+    }
 </style>
 
-<style>
-.download-btn {
-    position: relative;
-    padding: 0.75rem 2.5rem;
-    font-weight: 600;
-    border-radius: 0.75rem;
-    background-color: rgb(15 23 42 / 0.8);
-    color: rgb(241 245 249);
-    backdrop-filter: blur(4px);
-    transition: all 0.3s ease;
-    z-index: 1;
-    overflow: hidden;
-}
-
-.download-btn::before {
-    content: '';
-    position: absolute;
-    top: -4px;    /* Increased from -2px */
-    left: -4px;   /* Increased from -2px */
-    right: -4px;  /* Increased from -2px */
-    bottom: -4px; /* Increased from -2px */
-    background: linear-gradient(
-        45deg,
-        #818cf8,
-        #c084fc,
-        #818cf8,
-        #c084fc
-    );
-    background-size: 400% 400%;
-    z-index: -1;
-    animation: gradientBorder 3s ease alternate infinite;
-    border-radius: 0.95rem;  /* Slightly increased to account for thicker border */
-}
-
-.download-btn::after {
-    content: '';
-    position: absolute;
-    inset: 4px;  /* Increased from 2px to match thicker border */
-    background-color: rgb(15 23 42 / 0.95);
-    border-radius: 0.6rem;
-    z-index: -1;
-}
-
-.download-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px -10px rgb(129 140 248 / 0.5);
-}
-
-.download-btn:active {
-    transform: translateY(0px);
-}
-
-@keyframes gradientBorder {
-    0% {
-        background-position: 0% 50%;
-    }
-    50% {
-        background-position: 100% 50%;
-    }
-    100% {
-        background-position: 0% 50%;
-    }
-}
-</style>
+{% load static %}
 
 {% if admin_info != '' %}
     <div class="text-slate-300 mb-4">{{ admin_info }}</div>
 {% endif %}
 
 {% if design_preview %}
-    <div class="flex justify-center items-center">
-        <img src="{{ design_preview }}"
-             alt="QR Code Design Preview"
-             class="object-contain max-w-full rounded-lg shadow-xl"
-             style="max-height: 40rem;">
+    <div class="image-wrapper">
+        <div class="preview-container">
+            <img src="{{ design_preview }}"
+                 alt="QR Code Design Preview"
+                 class="object-contain max-w-full rounded-lg shadow-xl"
+                 style="max-height: 40rem;">
+
+            <div id="spinner" class="spinner-overlay htmx-indicator">
+                <img class="animate-spin" src="{% static 'images/loading2.svg' %}"
+                     alt="Loading...">
+            </div>
+        </div>
     </div>
 {% else %}
     <div class="text-rose-500">{{ error }}</div>
@@ -108,6 +181,132 @@
     </div>
 </div>
 
-<button class="download-btn font-body antialiased text-lg">
-    Generate 300 DPI image (1 credit)
+<div id="download-section">
+    {% if credits and credits > 0 %}
+        <button class="download-btn font-body antialiased text-lg" onclick="handleDownload(this)"
+                data-form-id="design-form">
+            <span>Download now (1 credit)</span>
+            <div class="spinner"></div>
+        </button>
+    {% else %}
+        <div class="" style="margin-top: 0.5rem;">
+            <div class="text-slate-300 mb-4">
+                <strong>Note 2:</strong> You need 1 credit to download the final image.
+            </div>
+        </div>
+
+        <button class="download-btn font-body antialiased text-lg">
+            <span>Get credits on Etsy</span>
+        </button>
+
+        <button class="download-btn font-body antialiased text-lg">
+            <span>Get credits on Gumroad</span>
+        </button>
+    {% endif %}
+</div>
+
+<button class="download-btn font-body antialiased text-lg" style="margin-top: 1.5rem;">
+    <span>Get physical product with your custom design</span>
 </button>
+
+<script>
+    function updateDownloadSection(credits) {
+        const creditsAmount = document.getElementById('credits-amount');
+        if (creditsAmount) {
+            creditsAmount.innerText = credits;
+        }
+
+        const downloadSection = document.getElementById('download-section');
+        if (credits < 1) {
+            downloadSection.innerHTML = `
+                <div class="" style="margin-top: 0.5rem;">
+                    <div class="text-slate-300 mb-4">
+                        <strong>Note 2:</strong> You need 1 credit to download the final image.
+                    </div>
+                </div>
+
+                <button class="download-btn font-body antialiased text-lg">
+                    <span>Get credits on Etsy</span>
+                </button>
+
+                <button class="download-btn font-body antialiased text-lg">
+                    <span>Get credits on Gumroad</span>
+                </button>
+            `;
+        }
+    }
+
+    async function handleDownload(button) {
+        button.disabled = true;
+        button.classList.add('loading');
+
+        try {
+            const form = document.getElementById(button.dataset.formId);
+            const formData = new FormData(form);
+
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            const csrftoken = getCookie('csrftoken');
+
+            const response = await fetch('{% url "qr:download_high_res_qr" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrftoken,
+                },
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) {
+                const text = await response.text();
+                console.error('Response text:', text);
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.error || 'Download failed');
+            }
+
+            if (data.url) {
+                const link = document.createElement('a');
+                link.href = data.url;
+                link.download = 'qr-design.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                // Update UI based on remaining credits
+                if (data.credits !== undefined) {
+                    console.log('Credits:', data.credits);
+                    updateDownloadSection(data.credits);
+                }
+            } else {
+                throw new Error('No download URL received');
+            }
+        } catch (error) {
+            console.error('Download failed:', error);
+            alert('Download failed: ' + error.message);
+        } finally {
+            setTimeout(() => {
+                button.disabled = false;
+                button.classList.remove('loading');
+            }, 1300);
+        }
+    }
+</script>

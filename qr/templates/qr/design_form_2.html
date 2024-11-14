@@ -102,7 +102,7 @@
             {% if field.value == '-' or 'https://v45.s3' in field.value or 'https://v45.image' in field.value %}
                 <div id="select_{{ field.name }}_container" class="upload-zone"
                      {% if field.value != '-' %}style="display: none"{% endif %}>
-                    <div class="p-6 text-center">
+                    <div class="text-center">
                         <p class="text-lg font-medium text-indigo-400 mb-2">Select image</p>
                         <p class="text-sm text-slate-400">PNG, JPG, WEBP</p>
                         <input id="select-{{ field.name }}"
@@ -121,7 +121,7 @@
                                  id="{{ field.name }}_container-1"
                                  data-image="{{ field.value }}"
                                  onclick="handleExistingImageClick(this)">
-                                <img src="{{ field.value }}" alt="Uploaded image">
+                                <img src="{{ field.value }}" alt="Uploaded image" style="max-height: 100px;">
                             </div>
                         </div>
                     {% endif %}
@@ -150,6 +150,8 @@
     {% include 'qr/qr_shapes.html' %}
 
     {% include 'qr/color_palette.html' %}
+
+    <input type="hidden" name="credits_code" value="{{ code }}" id="id_credits_code" class="custom-input">
 </form>
 
 <script>

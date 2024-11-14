@@ -145,7 +145,7 @@ class FontSelect {
         </svg>`;
 
         // Changed order: text first, then image
-        buttonContent.appendChild(this.buttonText);
+        {#buttonContent.appendChild(this.buttonText);#}
         buttonContent.appendChild(this.previewImg);
         this.button.appendChild(buttonContent);
         this.button.insertAdjacentHTML('beforeend', chevron);
@@ -183,9 +183,8 @@ class FontSelect {
             img.alt = `${label} preview`;
             img.loading = 'lazy';
 
-            // Changed order: text first, then image
-            option.appendChild(text);
             option.appendChild(img);
+            option.appendChild(text);
             this.dropdown.appendChild(option);
         });
     }
