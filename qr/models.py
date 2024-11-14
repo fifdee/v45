@@ -145,10 +145,10 @@ class Design(DesignTemplate):
 
 class DesignCredits(models.Model):
     buyer_email = models.EmailField()
-    design_template = models.ForeignKey(DesignTemplate, on_delete=models.CASCADE)
+    design_template_name = models.CharField(max_length=100)
     unique_id = models.CharField(max_length=255, default=generate_short_unique)
     credits_amount = models.IntegerField(default=3)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.buyer_email} {self.design_template} {self.unique_id}"
+        return f"{self.buyer_email} {self.design_template_name} {self.unique_id}"

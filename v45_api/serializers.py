@@ -57,19 +57,35 @@ class CreditsPackSerializer(serializers.ModelSerializer):
 class DesignCreditsSerializer(serializers.ModelSerializer):
     class Meta:
         model = DesignCredits
-        fields = ['buyer_email', 'design_template', 'credits_amount']
+        fields = ['buyer_email', 'design_template_name', 'credits_amount', 'unique_id']
 
     def create(self, validated_data):
         credits_amount = validated_data.get("credits_amount", None)
         buyer_email = validated_data.get("buyer_email", None)
-        design_template = validated_data.get("design_template", None)
-        design_template = DesignTemplate.objects.get(name=design_template)
+        design_template_name = str(validated_data.get("design_template_name", None))
 
-        if design_template is None:
-            raise ValidationError("Design template is required.")
-        else:
-            return DesignCredits.objects.create(credits_amount=credits_amount, buyer_email=buyer_email,
-                                                design_template=design_template)
+        print('DesignCreditsSerializer:')
+        print('credits_amount', credits_amount)
+        print('buyer_email', buyer_email)
+        print('design_template_name', design_template_name)
+
+        try:
+            design_template = DesignTemplate.objects.get(name=design_template_name)
+        except DesignTemplate.DoesNotExist:
+            raise serializers.ValidationError({
+                "design_template": f"Design template '{design_template_name}' does not exist."
+            })
+
+        if not design_template:
+            raise serializers.ValidationError({
+                "design_template": "Design template is required."
+            })
+
+        return DesignCredits.objects.create(
+            credits_amount=int(credits_amount),
+            buyer_email=buyer_email,
+            design_template_name=design_template_name
+        )
 
 
 class PaidStorageFileSerializer(serializers.Serializer):

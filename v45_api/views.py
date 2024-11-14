@@ -9,7 +9,7 @@ from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 from rest_framework_api_key.permissions import HasAPIKey
-from rest_framework import authentication, status
+from rest_framework import authentication, status, serializers
 from rest_framework.views import APIView
 
 from mailing_admin.models import EmailMailing
@@ -46,7 +46,7 @@ class UploadedImageViewSet(ModelViewSet):
 class CreditsPackViewSet(ModelViewSet):
     queryset = CreditsPack.objects.all()
     serializer_class = CreditsPackSerializer
-    permission_classes = [HasAPIKey]
+    permission_classes = [HasAPIKey | IsAdminUser]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -68,15 +68,25 @@ class DesignCreditsViewSet(ModelViewSet):
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
         try:
+            serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
+            headers = self.get_success_headers(serializer.data)
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED,
+                headers=headers
+            )
+        except serializers.ValidationError as e:
+            return Response(
+                {'error': str(e.detail)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         except Exception as e:
-            return Response({'error': e}, status=status.HTTP_200_OK)
-        headers = self.get_success_headers(serializer.data)
-
-        return Response(serializer.data, status=status.HTTP_201_CREATED,
-                        headers=headers)
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 class RemoveQueueElement(APIView):
