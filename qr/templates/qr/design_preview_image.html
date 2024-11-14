@@ -1,16 +1,9 @@
 {% load static %}
 
 <style>
-    /* Image handling */
-    .object-contain {
-        object-fit: contain;
-    }
-
-    .max-w-full {
-        max-width: 100%;
-    }
-
-    /* Container for image and spinner */
+    .object-contain { object-fit: contain; }
+    .max-w-full { max-width: 100%; }
+    
     .preview-container {
         position: relative;
         display: inline-flex;
@@ -18,7 +11,6 @@
         align-items: center;
     }
 
-    /* Preview spinner overlay */
     .spinner-overlay {
         position: absolute;
         top: 0;
@@ -37,14 +29,12 @@
         height: 3rem;
     }
 
-    /* Image wrapper to maintain centering */
     .image-wrapper {
         display: flex;
         justify-content: center;
         width: 100%;
     }
 
-    /* Download button styles */
     .download-btn {
         position: relative;
         padding: 0.75rem 2.5rem;
@@ -106,7 +96,6 @@
         transform: none;
     }
 
-    /* Download button spinner */
     .download-btn .spinner {
         display: none;
         width: 20px;
@@ -130,28 +119,16 @@
     }
 
     @keyframes gradientBorder {
-        0% {
-            background-position: 0% 50%;
-        }
-        50% {
-            background-position: 100% 50%;
-        }
-        100% {
-            background-position: 0% 50%;
-        }
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
     }
 
     @keyframes button-spin {
-        from {
-            transform: translate(-50%, -50%) rotate(0deg);
-        }
-        to {
-            transform: translate(-50%, -50%) rotate(360deg);
-        }
+        from { transform: translate(-50%, -50%) rotate(0deg); }
+        to { transform: translate(-50%, -50%) rotate(360deg); }
     }
 </style>
-
-{% load static %}
 
 {% if admin_info != '' %}
     <div class="text-slate-300 mb-4">{{ admin_info }}</div>
@@ -166,8 +143,7 @@
                  style="max-height: 40rem;">
 
             <div id="spinner" class="spinner-overlay htmx-indicator">
-                <img class="animate-spin" src="{% static 'images/loading2.svg' %}"
-                     alt="Loading...">
+                <img class="animate-spin" src="{% static 'images/loading2.svg' %}" alt="Loading...">
             </div>
         </div>
     </div>
@@ -181,132 +157,211 @@
     </div>
 </div>
 
-<div id="download-section">
+<button class="download-btn font-body antialiased text-lg" onclick="handlePhysicalProduct(this)" data-form-id="design-form">
+    <span>Get physical product with your custom design</span>
+    <div class="spinner"></div>
+</button>
+
+<div id="download-section" style="margin-top: 1.5rem;">
     {% if credits and credits > 0 %}
-        <button class="download-btn font-body antialiased text-lg" onclick="handleDownload(this)"
-                data-form-id="design-form">
-            <span>Download now (1 credit)</span>
+        <button class="download-btn font-body antialiased text-lg" onclick="handleImageDownload(this)" data-form-id="design-form">
+            <span>Download PNG image (1 credit)</span>
             <div class="spinner"></div>
         </button>
     {% else %}
         <div class="" style="margin-top: 0.5rem;">
-            <div class="text-slate-300 mb-4">
+            <div class="text-slate-300">
                 <strong>Note 2:</strong> You need 1 credit to download the final image.
             </div>
         </div>
 
-        <button class="download-btn font-body antialiased text-lg">
+        <a href="{{ etsy_link }}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none; margin-top: 0.5rem;">
             <span>Get credits on Etsy</span>
-        </button>
+        </a>
 
-        <button class="download-btn font-body antialiased text-lg">
+        <a href="{{ gumroad_link }}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none; margin-top: 0.5rem;">
             <span>Get credits on Gumroad</span>
-        </button>
+        </a>
     {% endif %}
 </div>
 
-<button class="download-btn font-body antialiased text-lg" style="margin-top: 1.5rem;">
-    <span>Get physical product with your custom design</span>
-</button>
-
 <script>
-    function updateDownloadSection(credits) {
-        const creditsAmount = document.getElementById('credits-amount');
-        if (creditsAmount) {
-            creditsAmount.innerText = credits;
-        }
-
-        const downloadSection = document.getElementById('download-section');
-        if (credits < 1) {
-            downloadSection.innerHTML = `
-                <div class="" style="margin-top: 0.5rem;">
-                    <div class="text-slate-300 mb-4">
-                        <strong>Note 2:</strong> You need 1 credit to download the final image.
-                    </div>
-                </div>
-
-                <button class="download-btn font-body antialiased text-lg">
-                    <span>Get credits on Etsy</span>
-                </button>
-
-                <button class="download-btn font-body antialiased text-lg">
-                    <span>Get credits on Gumroad</span>
-                </button>
-            `;
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
         }
     }
+    return cookieValue;
+}
 
-    async function handleDownload(button) {
-        button.disabled = true;
-        button.classList.add('loading');
+function handleDownload(url, isPhysicalProduct = false) {
+    if (isPhysicalProduct) {
+        const productLink = document.createElement('a');
+        productLink.href = url;
+        productLink.target = '_blank';
+        productLink.textContent = 'Click here to view product';
+        productLink.className = 'download-btn font-body antialiased text-lg';
+        productLink.style.textDecoration = 'none';
+        productLink.style.marginTop = '0.5rem';
+        document.getElementById('download-section').appendChild(productLink);
+        return;
+    }
+    
+    try {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'qr-design.png';
+        link.click();
+    } catch (e) {
+        const downloadLink = document.createElement('a');
+        downloadLink.href = url;
+        downloadLink.download = 'qr-design.png';
+        downloadLink.textContent = 'Click here to download';
+        downloadLink.className = 'download-btn font-body antialiased text-lg';
+        downloadLink.style.textDecoration = 'none';
+        downloadLink.style.marginTop = '0.5rem';
+        document.getElementById('download-section').appendChild(downloadLink);
+    }
+}
 
-        try {
-            const form = document.getElementById(button.dataset.formId);
-            const formData = new FormData(form);
+function updateDownloadSection(credits) {
+    const creditsAmount = document.getElementById('credits-amount');
+    if (creditsAmount) {
+        creditsAmount.innerText = credits;
+    }
 
-            function getCookie(name) {
-                let cookieValue = null;
-                if (document.cookie && document.cookie !== '') {
-                    const cookies = document.cookie.split(';');
-                    for (let i = 0; i < cookies.length; i++) {
-                        const cookie = cookies[i].trim();
-                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                            break;
-                        }
-                    }
+    const downloadSection = document.getElementById('download-section');
+    if (credits < 1) {
+        const etsyLink = "{{ etsy_link }}";
+        const gumroadLink = "{{ gumroad_link }}";
+
+        downloadSection.innerHTML = `
+            <div class="" style="margin-top: 0.5rem;">
+                <div class="text-slate-300 mb-4">
+                    <strong>Note 2:</strong> You need 1 credit to download the final image.
+                </div>
+            </div>
+
+            <a href="${etsyLink}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none;">
+                <span>Get credits on Etsy</span>
+            </a>
+
+            <a href="${gumroadLink}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none;">
+                <span>Get credits on Gumroad</span>
+            </a>
+        `;
+    }
+}
+
+function handlePhysicalProduct(button) {
+    button.disabled = true;
+    button.classList.add('loading');
+
+    try {
+        const form = document.getElementById('design-form');
+        const formData = new FormData(form);
+        const csrftoken = getCookie('csrftoken');
+
+        fetch('{% url "qr:download_high_res_qr" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrftoken,
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                throw new Error(data.error || 'Failed to get product link');
+            }
+
+            if (data.zazzle_links && data.zazzle_links.length > 0) {
+                const opened = window.open(data.zazzle_links[0], '_blank');
+                
+                if (!opened) {
+                    handleDownload(data.zazzle_links[0], true);
                 }
-                return cookieValue;
+            } else {
+                throw new Error('No product links received');
             }
+        })
+        .catch(error => {
+            console.error('Failed:', error);
+            alert('Failed: ' + error.message);
+        })
+        .finally(() => {
+            setTimeout(() => {
+                button.disabled = false;
+                button.classList.remove('loading');
+            }, 1300);
+        });
 
-            const csrftoken = getCookie('csrftoken');
+    } catch (error) {
+        console.error('Failed:', error);
+        alert('Failed: ' + error.message);
+        button.disabled = false;
+        button.classList.remove('loading');
+    }
+}
 
-            const response = await fetch('{% url "qr:download_high_res_qr" %}', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRFToken': csrftoken,
-                },
-                credentials: 'same-origin'
-            });
+function handleImageDownload(button) {
+    button.disabled = true;
+    button.classList.add('loading');
 
-            if (!response.ok) {
-                const text = await response.text();
-                console.error('Response text:', text);
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
+    try {
+        const form = document.getElementById('design-form');
+        const formData = new FormData(form);
+        const csrftoken = getCookie('csrftoken');
 
-            const data = await response.json();
-
+        fetch('{% url "qr:download_high_res_qr" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrftoken,
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
             if (!data.success) {
                 throw new Error(data.error || 'Download failed');
             }
 
             if (data.url) {
-                const link = document.createElement('a');
-                link.href = data.url;
-                link.download = 'qr-design.png';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-
-                // Update UI based on remaining credits
+                handleDownload(data.url, false);
                 if (data.credits !== undefined) {
-                    console.log('Credits:', data.credits);
                     updateDownloadSection(data.credits);
                 }
             } else {
                 throw new Error('No download URL received');
             }
-        } catch (error) {
+        })
+        .catch(error => {
             console.error('Download failed:', error);
             alert('Download failed: ' + error.message);
-        } finally {
+        })
+        .finally(() => {
             setTimeout(() => {
                 button.disabled = false;
                 button.classList.remove('loading');
             }, 1300);
-        }
+        });
+
+    } catch (error) {
+        console.error('Download failed:', error);
+        alert('Download failed: ' + error.message);
+        button.disabled = false;
+        button.classList.remove('loading');
     }
+}
 </script>

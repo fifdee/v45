@@ -37,7 +37,9 @@ async def qr_no_code(request, design_name):
     return render(request, 'qr/qr.html',
                   context={'design_name': design_name, 'design_description': design.description,
                            'design_form': design_form, 'design_preview': design_preview,
-                           'is_admin': await is_admin(request)})
+                           'is_admin': await is_admin(request),
+                           'etsy_link': design.etsy_link, 'zazzle_ids': design.zazzle_ids,
+                           'gumroad_link': design.gumroad_link})
 
 
 async def qr_with_code(request, design_name, code):
@@ -57,7 +59,10 @@ async def qr_with_code(request, design_name, code):
                       context={'design_name': design_name, 'code': code, 'design_description': design.description,
                                'design_form': design_form, 'design_preview': design_preview,
                                'credits': design_credits.credits_amount,
-                               'is_admin': await is_admin(request)})
+                               'is_admin': await is_admin(request),
+                               'etsy_link': design.etsy_link, 'zazzle_ids': design.zazzle_ids,
+                               'gumroad_link': design.gumroad_link
+                               })
 
 
 async def htmx_design_form(request):
@@ -66,10 +71,11 @@ async def htmx_design_form(request):
         body = {'preview_only': post_data.get('preview_only', 'true')}
         body.update(post_data)
 
+        design_template = await DesignTemplate.objects.aget(name=body['name'][0])
+
         admin_info = ''
         if await is_admin(request):
             try:
-                design_template = await DesignTemplate.objects.aget(name=body['name'][0])
                 texture = '-' if len(body['texture']) in [0, 1] else body['texture'][1]
                 if not texture.startswith('http'):
                     texture = body['texture'][0]
@@ -110,13 +116,16 @@ async def htmx_design_form(request):
             error = str(e)
 
         try:
-            credits_amount = await DesignCredits.objects.aget(unique_id=body['credits_code'][0])
+            credits = await DesignCredits.objects.aget(unique_id=body['credits_code'][0])
+            credits_amount = credits.credits_amount
         except Exception as e:
+            print(e)
             credits_amount = 0
 
         return render(request, 'qr/design_preview_image.html',
                       {"design_preview": design_preview, "error": error, "admin_info": admin_info,
-                       "credits": credits_amount})
+                       "credits": credits_amount, 'etsy_link': design_template.etsy_link,
+                       'zazzle_ids': design_template.zazzle_ids, 'gumroad_link': design_template.gumroad_link})
 
 
 @sync_to_async
@@ -148,9 +157,13 @@ async def download_high_res_qr(request):
 
         result = await send_request_to_aws(endpoint, key, body)
 
+        print('high res url: ', result['image_urls'][0])
+        print('zazzle links: ', result['zazzle_links'])
+
         return JsonResponse({
             'success': True,
             'url': result['image_urls'][0],
+            'zazzle_links': result['zazzle_links'],
             'credits': design_credits.credits_amount - 1
         })
 

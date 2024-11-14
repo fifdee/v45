@@ -6,7 +6,7 @@ from qr.models import DesignTemplate
 class DesignTemplateForm(forms.ModelForm):
     class Meta:
         model = DesignTemplate
-        exclude = ['description']
+        exclude = ['description', 'etsy_link', 'gumroad_link', 'zazzle_ids']
 
     def __init__(self, *args, **kwargs):
         instance = kwargs.get('instance')

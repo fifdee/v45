@@ -131,6 +131,9 @@ class DesignTemplate(models.Model):
     logo2_v_x = models.IntegerField(blank=True, null=True)
     logo2_v_y = models.IntegerField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    etsy_link = models.URLField(blank=True, null=True)
+    gumroad_link = models.URLField(blank=True, null=True)
+    zazzle_ids = models.CharField(blank=True, null=True, max_length=1000)
 
     def __str__(self):
         return f"{self.name} {self.description}"
