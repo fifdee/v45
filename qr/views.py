@@ -109,7 +109,10 @@ async def htmx_design_form(request):
             design_preview = None
             error = str(e)
 
-        credits_amount = await DesignCredits.objects.aget(unique_id=body['credits_code'][0])
+        try:
+            credits_amount = await DesignCredits.objects.aget(unique_id=body['credits_code'][0])
+        except Exception as e:
+            credits_amount = 0
 
         return render(request, 'qr/design_preview_image.html',
                       {"design_preview": design_preview, "error": error, "admin_info": admin_info,
