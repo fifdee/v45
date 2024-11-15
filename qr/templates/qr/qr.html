@@ -51,3 +51,29 @@
 
 </body>
 </html>
+
+
+<script>
+    window.qrDesignState = {
+        isProcessing: false
+    };
+
+    function setProcessingState(processing) {
+        window.qrDesignState.isProcessing = processing;
+        const buttons = document.querySelectorAll('.download-btn');
+        buttons.forEach(button => {
+            if (button.tagName === 'BUTTON') {
+                button.disabled = processing;
+            }
+        });
+    }
+
+    // Listen to HTMX events
+    document.body.addEventListener('htmx:beforeRequest', function(evt) {
+        setProcessingState(true);
+    });
+
+    document.body.addEventListener('htmx:afterRequest', function(evt) {
+        setProcessingState(false);
+    });
+</script>

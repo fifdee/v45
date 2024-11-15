@@ -9,35 +9,35 @@
     }
 
     .shape-circle {
-        width: min(70%, 70%);  /* Use min to maintain aspect ratio */
-        aspect-ratio: 1;  /* Force 1:1 aspect ratio */
+        width: min(70%, 70%); /* Use min to maintain aspect ratio */
+        aspect-ratio: 1; /* Force 1:1 aspect ratio */
         border-radius: 50%;
         background-color: currentColor;
     }
 
     .shape-square {
-        width: min(70%, 70%);  /* Use min to maintain aspect ratio */
-        aspect-ratio: 1;  /* Force 1:1 aspect ratio */
+        width: min(70%, 70%); /* Use min to maintain aspect ratio */
+        aspect-ratio: 1; /* Force 1:1 aspect ratio */
         background-color: currentColor;
     }
 
     .shape-diamond {
-        width: min(70%, 70%);  /* Use min to maintain aspect ratio */
-        aspect-ratio: 1;  /* Force 1:1 aspect ratio */
+        width: min(70%, 70%); /* Use min to maintain aspect ratio */
+        aspect-ratio: 1; /* Force 1:1 aspect ratio */
         background-color: currentColor;
         transform: rotate(45deg);
     }
 
     .shape-hexagon {
-        width: min(70%, 70%);  /* Use min to maintain aspect ratio */
-        aspect-ratio: 1;  /* Force 1:1 aspect ratio */
+        width: min(70%, 70%); /* Use min to maintain aspect ratio */
+        aspect-ratio: 1; /* Force 1:1 aspect ratio */
         background-color: currentColor;
         clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
     }
 
     .shape-star {
-        width: min(70%, 70%);  /* Use min to maintain aspect ratio */
-        aspect-ratio: 1;  /* Force 1:1 aspect ratio */
+        width: min(70%, 70%); /* Use min to maintain aspect ratio */
+        aspect-ratio: 1; /* Force 1:1 aspect ratio */
         background-color: currentColor;
         clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
     }
@@ -81,81 +81,103 @@
 </style>
 
 <!-- Module Shape selector section -->
-<div class="mt-8">
-    <label class="custom-label mb-4 block">QR codes interior shapes</label>
-    <div class="" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center;">
-        <button type="button" class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA;" data-shape="circle">
-            <div class="shape-preview">
-                <div class="shape-circle" style="color: #212529;"></div>
-            </div>
-        </button>
+<div class="" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2rem;">
+    <div class="">
+        <label class="custom-label mb-4 block">QR codes interior shapes</label>
+        <div class="" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center;">
+            <button type="button"
+                    class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+                    style="background-color: #F8F9FA;" data-shape="circle">
+                <div class="shape-preview">
+                    <div class="shape-circle" style="color: #212529;"></div>
+                </div>
+            </button>
 
-        <button type="button" class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA;" data-shape="square">
-            <div class="shape-preview">
-                <div class="shape-square" style="color: #212529;"></div>
-            </div>
-        </button>
+            <button type="button"
+                    class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+                    style="background-color: #F8F9FA;" data-shape="square">
+                <div class="shape-preview">
+                    <div class="shape-square" style="color: #212529;"></div>
+                </div>
+            </button>
 
-        <button type="button" class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA;" data-shape="diamond">
-            <div class="shape-preview">
-                <div class="shape-diamond" style="color: #212529;"></div>
-            </div>
-        </button>
+            <button type="button"
+                    class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+                    style="background-color: #F8F9FA;" data-shape="diamond">
+                <div class="shape-preview">
+                    <div class="shape-diamond" style="color: #212529;"></div>
+                </div>
+            </button>
 
-        <button type="button" class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA;" data-shape="hexagon">
-            <div class="shape-preview">
-                <div class="shape-hexagon" style="color: #212529;"></div>
-            </div>
-        </button>
+            <button type="button"
+                    class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+                    style="background-color: #F8F9FA;" data-shape="hexagon">
+                <div class="shape-preview">
+                    <div class="shape-hexagon" style="color: #212529;"></div>
+                </div>
+            </button>
 
-        <button type="button" class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA;" data-shape="star">
-            <div class="shape-preview">
-                <div class="shape-star" style="color: #212529;"></div>
-            </div>
-        </button>
+            <button type="button"
+                    class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+                    style="background-color: #F8F9FA;" data-shape="star">
+                <div class="shape-preview">
+                    <div class="shape-star" style="color: #212529;"></div>
+                </div>
+            </button>
+        </div>
     </div>
-</div>
 
-<!-- Finder Pattern Shape selector section -->
-<div class="mt-8">
-    <label class="custom-label mb-4 block">QR codes big shapes</label>
-    <div class="" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center;">
-        <!-- Same buttons as above but with different data attribute -->
-        <button type="button" class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA;" data-finder-shape="circle">
-            <div class="shape-preview">
-                <div class="shape-circle" style="color: #212529;"></div>
-            </div>
-        </button>
+    <!-- Finder Pattern Shape selector section -->
+    <div class="">
+        <label class="custom-label mb-4 block">QR codes big shapes</label>
+        <div class="" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center;">
+            <!-- Same buttons as above but with different data attribute -->
+            <button type="button"
+                    class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+                    style="background-color: #F8F9FA;" data-finder-shape="circle">
+                <div class="shape-preview">
+                    <div class="shape-circle" style="color: #212529;"></div>
+                </div>
+            </button>
 
-        <button type="button" class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA;" data-finder-shape="square">
-            <div class="shape-preview">
-                <div class="shape-square" style="color: #212529;"></div>
-            </div>
-        </button>
+            <button type="button"
+                    class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+                    style="background-color: #F8F9FA;" data-finder-shape="square">
+                <div class="shape-preview">
+                    <div class="shape-square" style="color: #212529;"></div>
+                </div>
+            </button>
 
-        <button type="button" class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA;" data-finder-shape="diamond">
-            <div class="shape-preview">
-                <div class="shape-diamond" style="color: #212529;"></div>
-            </div>
-        </button>
+            <button type="button"
+                    class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+                    style="background-color: #F8F9FA;" data-finder-shape="diamond">
+                <div class="shape-preview">
+                    <div class="shape-diamond" style="color: #212529;"></div>
+                </div>
+            </button>
 
-        <button type="button" class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #F8F9FA;" data-finder-shape="hexagon">
-            <div class="shape-preview">
-                <div class="shape-hexagon" style="color: #212529;"></div>
-            </div>
-        </button>
+            <button type="button"
+                    class="shape-combo-btn h-12 w-12 rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity"
+                    style="background-color: #F8F9FA;" data-finder-shape="hexagon">
+                <div class="shape-preview">
+                    <div class="shape-hexagon" style="color: #212529;"></div>
+                </div>
+            </button>
+        </div>
     </div>
 </div>
 
 <!-- Add hidden inputs for the shapes -->
-<input type="hidden" name="module_shape" value="circle" id="id_module_shape" class="custom-input">
-<input type="hidden" name="finder_pattern_shape" value="circle" id="id_finder_pattern_shape" class="custom-input">
+<input type="hidden" id="id_module_shape" name="module_shape"
+       value="{{ design_form.module_shape.value|default:'square' }}">
+<input type="hidden" id="id_finder_pattern_shape" name="finder_pattern_shape"
+       value="{{ design_form.finder_pattern_shape.value|default:'square' }}">
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Add click handlers to module shape buttons
         document.querySelectorAll('[data-shape]').forEach(button => {
-            button.addEventListener('click', function() {
+            button.addEventListener('click', function () {
                 // Update hidden input
                 document.getElementById('id_module_shape').value = this.dataset.shape;
 
@@ -172,7 +194,7 @@
 
         // Add click handlers to finder pattern shape buttons
         document.querySelectorAll('[data-finder-shape]').forEach(button => {
-            button.addEventListener('click', function() {
+            button.addEventListener('click', function () {
                 // Update hidden input
                 document.getElementById('id_finder_pattern_shape').value = this.dataset.finderShape;
 

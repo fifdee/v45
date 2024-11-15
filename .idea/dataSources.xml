@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="db_v45@172.30.56.61" uuid="16c01d1f-67d2-4018-9321-d76869c3464b">
+    <data-source source="LOCAL" name="db_v45@172.24.3.230" uuid="16c01d1f-67d2-4018-9321-d76869c3464b">
       <driver-ref>postgresql</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>org.postgresql.Driver</jdbc-driver>
-      <jdbc-url>jdbc:postgresql://172.30.56.61:5432/db_v45</jdbc-url>
+      <jdbc-url>jdbc:postgresql://172.24.3.230:5432/db_v45</jdbc-url>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
     <data-source source="LOCAL" name="Django debug" uuid="f49a2662-985d-4ea6-8801-45633e477168">

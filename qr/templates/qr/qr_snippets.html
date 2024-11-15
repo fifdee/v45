@@ -2,6 +2,8 @@
 
 <script>
     function qr_add_selected_image(image, thumbnail, thumbnail_name, max_images_count = 1, section_id = 'logo1_container', persistent) {
+        console.log('persistent: ', persistent);
+
         const chosenImages = document.getElementById(section_id);
         if (chosenImages.childElementCount >= max_images_count) {
             console.log('max images alert')

@@ -119,7 +119,6 @@ async def htmx_design_form(request):
             credits = await DesignCredits.objects.aget(unique_id=body['credits_code'][0])
             credits_amount = credits.credits_amount
         except Exception as e:
-            print(e)
             credits_amount = 0
 
         return render(request, 'qr/design_preview_image.html',
@@ -144,30 +143,51 @@ async def download_high_res_qr(request):
         post_data = request.POST.copy()
         body = {}
         body.update(post_data)
-
         code = body['credits_code'][0]
-        design_credits = await DesignCredits.objects.aget(unique_id=code)
-        if design_credits.credits_amount < 1:
-            raise Exception("Not enough credits")
 
-        await lower_credits(code, 1)
+        try:
+            physical = body['physical'][0]
+        except KeyError:
+            physical = None
+
+        if not physical:
+            design_credits = await DesignCredits.objects.aget(unique_id=code)
+            if design_credits.credits_amount < 1:
+                raise Exception("Not enough credits")
+
+            await lower_credits(code, 1)
 
         endpoint = 'https://t7pezf89bh.execute-api.us-east-1.amazonaws.com/default/qr-designs-preview'
         key = settings.API_KEY_QR_DESIGNS_PREVIEW
 
         result = await send_request_to_aws(endpoint, key, body)
 
-        print('high res url: ', result['image_urls'][0])
-        print('zazzle links: ', result['zazzle_links'])
+        url = result['image_urls'][0] if not physical else None
+        zazzle_links = result['zazzle_links']
+
+        if code:
+            design_credits = await DesignCredits.objects.aget(unique_id=code)
+            credits = design_credits.credits_amount
+        else:
+            credits = 0
+
+        print('high res url: ', url)
+        print('zazzle links: ', zazzle_links)
 
         return JsonResponse({
             'success': True,
-            'url': result['image_urls'][0],
-            'zazzle_links': result['zazzle_links'],
-            'credits': design_credits.credits_amount - 1
+            'url': url,
+            'zazzle_links': zazzle_links,
+            'credits': credits
         })
 
     except Exception as e:
+        if not request.POST.get('physical'):
+            # return credits
+            code = request.POST['credits_code'][0]
+            await lower_credits(code, -1) # results in +1
+
+
         print(f"Download error: {e}")
         return JsonResponse({
             'success': False,

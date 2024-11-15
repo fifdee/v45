@@ -123,19 +123,21 @@ async def get_presigned_url_for_upload(request):
         post_data = json.loads(request.body.decode("utf-8"))
         persistent = post_data.get('persistent', False)
 
-        # client = settings.S3_CLIENT_ACCELERATED
+        print('upload post_data', post_data)
+
         client = settings.S3_CLIENT
 
         s3_bucket = settings.AWS_STORAGE_TEMP_BUCKET_NAME
-        # s3_cdn = settings.AWS_STORAGE_TEMP_BUCKET_CDN
 
         filename = uuid.uuid4()
         object_name = f"uploaded_images/{filename}"
         if persistent:
-            # s3_cdn = ''
             s3_bucket = settings.AWS_STORAGE_BUCKET_NAME
             object_name = f"media/{filename}"
             client = settings.S3_CLIENT
+
+        if persistent == 'static':
+            s3_bucket = 'fifdee-static'
 
         fields = {"acl": "public-read"}
         conditions = [
@@ -150,10 +152,10 @@ async def get_presigned_url_for_upload(request):
                                                       Conditions=conditions,
                                                       ExpiresIn=172800)  # URL expiration time in seconds # 2 days
 
-            # response['url'] = s3_cdn
-
-            download_url = await sync_to_async(generate_private_s3_url)(filename, persistent=persistent)
-            # download_url = download_url.replace(f"https://{s3_bucket}.s3.amazonaws.com", s3_cdn)
+            if persistent == 'static':
+                download_url = f"https://{s3_bucket}.s3.amazonaws.com/{object_name}"
+            else:
+                download_url = await sync_to_async(generate_private_s3_url)(filename, persistent=persistent)
 
             import json
             response['download_url'] = download_url

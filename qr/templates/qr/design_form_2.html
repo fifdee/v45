@@ -32,7 +32,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-top: 0.5rem;
+        margin-top: -1.5rem;
     }
 
     .custom-checkbox {
@@ -88,18 +88,19 @@
 </style>
 
 
-<form class="space-y-6" hx-indicator="#spinner"
+<form class="space-y-6" hx-indicator="#spinner" hx-cancel="*"
       id="design-form" hx-post="{% url 'qr:htmx_design_form' %}" hx-target="#design-preview-outer">
 
     {{ design_form.non_field_errors }}
     {% for field in design_form %}
         <div class="
-
-
                 {% if not is_admin %}{% if field.name == 'name' or field.name == 'texture' or '_v_' in field.name or 'type' in field.name %}hidden{% endif %}{% endif %} space-y-2">
-            <label class="custom-label">{{ field.label }}</label>
 
-            {% if field.value == '-' or 'https://v45.s3' in field.value or 'https://v45.image' in field.value %}
+            {% if not 'shape' in field.label and not 'color' in field.label %}
+                <label class="custom-label">{{ field.label }}</label>
+            {% endif %}
+
+            {% if field.value == '-' or 'https://fifdee' in field.value or 'https://v45.image' in field.value %}
                 <div id="select_{{ field.name }}_container" class="upload-zone"
                      {% if field.value != '-' %}style="display: none"{% endif %}>
                     <div class="text-center">
@@ -135,8 +136,11 @@
                 </div>
             {% elif field|field_type == 'BooleanField' %}
                 <div class="custom-checkbox-wrapper">
+                    {{ field.label }}
                     {{ field|add_class:"custom-checkbox" }}
                 </div>
+            {% elif 'shape' in field.name or 'bg_color' in field.name or 'obj_color' in field.name %}
+
             {% else %}
                 {{ field|add_class:"custom-input w-95-percent" }}
             {% endif %}
@@ -216,7 +220,11 @@
             if (input) {
                 input.addEventListener('change', (event) => {
                     const selectedFiles = event.target.files;
-                    resizeAndCompressImage(selectedFiles, maxSize, `${inputName}_container`, inputName === 'texture');
+                    let persistent = false;
+                    if (inputName === 'texture') {
+                        persistent = 'static';
+                    }
+                    resizeAndCompressImage(selectedFiles, maxSize, `${inputName}_container`, persistent);
                     hide(`select_${inputName}_container`);
                 });
             }
@@ -226,6 +234,8 @@
         setupFileInput('logo1', 1200);
         setupFileInput('logo2', 1200);
         setupFileInput('texture', 4000);
+        setupFileInput('qr_code1_image', 600);
+        setupFileInput('qr_code2_image', 600);
     });
 
     // Form change handler
@@ -249,7 +259,7 @@
             });
         });
 
-        ['logo1', 'logo2', 'texture'].forEach(name => {
+        ['logo1', 'logo2', 'texture', 'qr_code1_image', 'qr_code2_image'].forEach(name => {
             const container = document.getElementById(`${name}_container`);
             if (container) {
                 observer.observe(container, {
@@ -296,5 +306,22 @@
                 }
             });
         });
+    });
+
+    // Add this to your existing script section:
+    document.body.addEventListener('htmx:beforeRequest', function (evt) {
+        document.getElementById('spinner').classList.add('htmx-indicator');
+    });
+
+    document.body.addEventListener('htmx:afterRequest', function (evt) {
+        // Only remove spinner if this is not an aborted request
+        if (!evt.detail.aborted) {
+            document.getElementById('spinner').classList.remove('htmx-indicator');
+        }
+    });
+
+    document.body.addEventListener('htmx:abort', function (evt) {
+        // Don't remove spinner on abort since a new request is coming
+        evt.preventDefault();
     });
 </script>

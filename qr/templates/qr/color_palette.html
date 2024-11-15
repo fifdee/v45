@@ -95,8 +95,8 @@
 </div>
 
 <!-- Add hidden inputs for the colors -->
-<input type="hidden" name="obj_color" value="#000000" id="id_obj_color" class="custom-input">
-<input type="hidden" name="bg_color" value="#ffffff" id="id_bg_color" class="custom-input">
+<input type="hidden" name="obj_color" value="{{ design_form.obj_color.value|default:'#000000' }}" id="id_obj_color" class="custom-input">
+<input type="hidden" name="bg_color" value="{{ design_form.bg_color.value|default:'#ffffff' }}" id="id_bg_color" class="custom-input">
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
