@@ -32,7 +32,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-top: -1.5rem;
+        margin-top: -1.25rem;
     }
 
     .custom-checkbox {
@@ -94,6 +94,10 @@
     {{ design_form.non_field_errors }}
     {% for field in design_form %}
         <div class="
+
+
+
+
                 {% if not is_admin %}{% if field.name == 'name' or field.name == 'texture' or '_v_' in field.name or 'type' in field.name %}hidden{% endif %}{% endif %} space-y-2">
 
             {% if not 'shape' in field.label and not 'color' in field.label %}
@@ -111,6 +115,7 @@
                                name="{{ field.name }}"
                                accept="image/png, image/jpeg, image/webp"
                                type="file"
+                               style="cursor: pointer;"
                                aria-label="Select image">
                     </div>
                 </div>
@@ -121,8 +126,14 @@
                             <div class="chosen-image"
                                  id="{{ field.name }}_container-1"
                                  data-image="{{ field.value }}"
+                                 style="position: relative"
                                  onclick="handleExistingImageClick(this)">
-                                <img src="{{ field.value }}" alt="Uploaded image" style="max-height: 100px;">
+                                <img src="{{ field.value }}" alt="Uploaded image" style="">
+                                <button class="remove-image-btn"
+                                        onclick="handleImageRemove(this.parentElement)"
+                                        style="position: absolute; right: 5px; top: 5px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; z-index: 10;">
+                                    ×
+                                </button>
                             </div>
                         </div>
                     {% endif %}
@@ -161,9 +172,34 @@
 </form>
 
 <script>
+    function handleImageRemove(element) {
+        event.stopPropagation();
+
+        // Get field name from element ID
+        const fieldName = element.id.split('_container')[0];
+        const input = document.getElementById(`id_${fieldName}`);
+
+        if (input) {
+            input.value = '-';
+
+            // Show the select container
+            const selectContainer = document.getElementById(`select_${fieldName}_container`);
+            if (selectContainer) {
+                selectContainer.style.display = 'block';
+            }
+
+            // Remove the image container
+            element.closest('.chosen-image-container').remove();
+
+            // Update form
+            htmx.trigger("#design-form", "submit");
+        }
+    }
+
+
     function handleExistingImageClick(element) {
         const containerId = element.id.split('-')[0];
-        const fileInput = document.querySelector(`#select-${containerId.split('_')[0]}`);
+        const fileInput = document.querySelector(`#select-${containerId.substring(0, containerId.lastIndexOf('_'))}`);
 
         if (fileInput) {
             // Store the original onchange handler

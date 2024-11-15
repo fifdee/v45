@@ -45,7 +45,7 @@ class DesignTemplateForm(forms.ModelForm):
                     if not self.fields.get(base_field_name):
                         self.fields.pop(field_name)
                     else:
-                        self.fields[field_name].label = 'Change image color to match text color'
+                        self.fields[field_name].label = 'Set image color same as text color (transparent images only)'
 
                 elif field_name.endswith('_image'):
                     base_field_name = field_name[:-6]

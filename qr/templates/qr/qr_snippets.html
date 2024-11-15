@@ -34,26 +34,50 @@
         divElement.dataset.image = '';
         divElement.dataset.thumbnail_name = thumbnail_name;
 
+        // Add remove button
+        const removeButton = document.createElement('button');
+        removeButton.classList.add('remove-image-btn');
+        removeButton.innerHTML = '×';
+        removeButton.style.cssText = 'position: absolute; right: 5px; top: 5px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; z-index: 10;';
+
+        removeButton.onclick = function (e) {
+            e.stopPropagation(); // Prevent triggering the parent's click event
+
+            // Reset the hidden input value to '-'
+            const fieldName = section_id.substring(0, section_id.lastIndexOf('_'));
+            const input = document.getElementById(`id_${fieldName}`);
+            if (input) {
+                input.value = '-';
+            }
+
+            // Show the select container
+            const selectContainer = document.getElementById('select_' + section_id);
+            if (selectContainer) {
+                selectContainer.style.display = 'block';
+            }
+
+            // Remove the image container
+            wrapperDiv.remove();
+
+            // Trigger form update
+            htmx.trigger("#design-form", "submit");
+        };
+
         // Modified click handler to wait for new file selection
         divElement.onclick = function () {
-            const fileInput = document.querySelector(`#select-${section_id.split('_')[0]}`);
+            const fileInput = document.querySelector(`#select-${section_id.substring(0, section_id.lastIndexOf('_'))}`);
             if (fileInput) {
-                // Store the original onchange handler
                 const originalOnChange = fileInput.onchange;
 
-                // Set up new onchange handler
                 fileInput.onchange = function (event) {
                     if (event.target.files && event.target.files.length > 0) {
-                        // Only remove the old image if a new file was selected
                         htmx.trigger("#design-form", "submit");
                         wrapperDiv.remove();
 
-                        // Call the original onchange handler
                         if (originalOnChange) {
                             originalOnChange.call(this, event);
                         }
                     }
-                    // Reset to original onchange handler
                     fileInput.onchange = originalOnChange;
                 };
 
@@ -80,7 +104,6 @@
             'el': divElement,
             'persistent': persistent,
             'onSuccess': () => {
-                // Handle successful thumbnail upload
                 const selectContainer = document.getElementById('select_' + section_id);
                 if (selectContainer) {
                     selectContainer.style.display = 'none';
@@ -97,7 +120,6 @@
             'skip_image_instance': true,
             'el_id_progress': 'upload-progress-' + id,
             'onSuccess': () => {
-                // Handle successful image upload
                 const progressEl = document.getElementById('upload-progress-' + id);
                 if (progressEl) {
                     progressEl.remove();
@@ -107,10 +129,10 @@
 
         divElement.appendChild(imgElement);
         divElement.appendChild(uploadProgress);
+        divElement.appendChild(removeButton); // Add the remove button
         wrapperDiv.appendChild(divElement);
 
         try {
-            // Clear existing content before adding new image
             document.getElementById(section_id).innerHTML = '';
             document.getElementById(section_id).appendChild(wrapperDiv);
             const selectContainer = document.getElementById('select_' + section_id);
@@ -118,7 +140,6 @@
                 selectContainer.style.display = 'none';
             }
         } catch (e) {
-            // Handle case when user navigates away during upload
             console.error('Error adding image:', e);
         }
 
