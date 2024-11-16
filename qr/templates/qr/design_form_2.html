@@ -85,6 +85,7 @@
     .custom-checkbox-wrapper + label {
         display: none;
     }
+
 </style>
 
 
@@ -94,70 +95,71 @@
     {{ design_form.non_field_errors }}
     {% for field in design_form %}
         <div class="
-
-
-
-
                 {% if not is_admin %}{% if field.name == 'name' or field.name == 'texture' or '_v_' in field.name or 'type' in field.name %}hidden{% endif %}{% endif %} space-y-2">
 
             {% if not 'shape' in field.label and not 'color' in field.label %}
                 <label class="custom-label">{{ field.label }}</label>
             {% endif %}
 
-            {% if field.value == '-' or 'https://fifdee' in field.value or 'https://v45.image' in field.value %}
-                <div id="select_{{ field.name }}_container" class="upload-zone"
-                     {% if field.value != '-' %}style="display: none"{% endif %}>
-                    <div class="text-center">
-                        <p class="text-lg font-medium text-indigo-400 mb-2">Select image</p>
-                        <p class="text-sm text-slate-400">PNG, JPG, WEBP</p>
-                        <input id="select-{{ field.name }}"
-                               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                               name="{{ field.name }}"
-                               accept="image/png, image/jpeg, image/webp"
-                               type="file"
-                               style="cursor: pointer;"
-                               aria-label="Select image">
-                    </div>
-                </div>
-
-                <div id="{{ field.name }}_container" class="uploaded-image-preview">
-                    {% if field.value != '-' %}
-                        <div class="chosen-image-container">
-                            <div class="chosen-image"
-                                 id="{{ field.name }}_container-1"
-                                 data-image="{{ field.value }}"
-                                 style="position: relative"
-                                 onclick="handleExistingImageClick(this)">
-                                <img src="{{ field.value }}" alt="Uploaded image" style="">
-                                <button class="remove-image-btn"
-                                        onclick="handleImageRemove(this.parentElement)"
-                                        style="position: absolute; right: 5px; top: 5px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; z-index: 10;">
-                                    ×
-                                </button>
-                            </div>
-                        </div>
-                    {% endif %}
-                </div>
-                {{ field|add_class:"hidden" }}
-            {% elif 'font' in field.name %}
-                <div id="font-select-{{ field.name }}"
-                     data-name="{{ field.name }}"
-                     data-value="{{ field.value }}"
-                     class="custom-input w-95-percent">
-                </div>
-            {% elif field|field_type == 'BooleanField' %}
-                <div class="custom-checkbox-wrapper">
-                    {{ field.label }}
-                    {{ field|add_class:"custom-checkbox" }}
-                </div>
-            {% elif 'shape' in field.name or 'bg_color' in field.name or 'obj_color' in field.name %}
-
+            {% if field.field.widget.custom_select_html|default:'' %}
+                {{ field.field.widget.custom_select_html|safe }}
             {% else %}
-                {{ field|add_class:"custom-input w-95-percent" }}
-            {% endif %}
 
-            {% if field.errors %}
-                <div class="text-rose-500 text-sm">{{ field.errors }}</div>
+                {% if field.value == '-' or 'https://fifdee' in field.value or 'https://v45.image' in field.value %}
+                    <div id="select_{{ field.name }}_container" class="upload-zone"
+                         {% if field.value != '-' %}style="display: none"{% endif %}>
+                        <div class="text-center">
+                            <p class="text-lg font-medium text-indigo-400 mb-2">Select image</p>
+                            <p class="text-sm text-slate-400">PNG, JPG, WEBP</p>
+                            <input id="select-{{ field.name }}"
+                                   class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                   name="{{ field.name }}"
+                                   accept="image/png, image/jpeg, image/webp"
+                                   type="file"
+                                   style="cursor: pointer;"
+                                   aria-label="Select image">
+                        </div>
+                    </div>
+
+                    <div id="{{ field.name }}_container" class="uploaded-image-preview">
+                        {% if field.value != '-' %}
+                            <div class="chosen-image-container">
+                                <div class="chosen-image"
+                                     id="{{ field.name }}_container-1"
+                                     data-image="{{ field.value }}"
+                                     style="position: relative; max-height:5rem;"
+                                     onclick="handleExistingImageClick(this)">
+                                    <img src="{{ field.value }}" alt="Uploaded image" style="">
+                                    <button class="remove-image-btn"
+                                            onclick="handleImageRemove(this.parentElement)"
+                                            style="position: absolute; right: 5px; top: 5px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; z-index: 10;">
+                                        ×
+                                    </button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {{ field|add_class:"hidden" }}
+                {% elif 'font' in field.name %}
+                    <div id="font-select-{{ field.name }}"
+                         data-name="{{ field.name }}"
+                         data-value="{{ field.value }}"
+                         class="custom-input w-95-percent">
+                    </div>
+                {% elif field|field_type == 'BooleanField' %}
+                    <div class="custom-checkbox-wrapper">
+                        {{ field.label }}
+                        {{ field|add_class:"custom-checkbox" }}
+                    </div>
+                {% elif 'shape' in field.name or 'bg_color' in field.name or 'obj_color' in field.name %}
+
+                {% else %}
+                    {{ field|add_class:"custom-input w-95-percent" }}
+                {% endif %}
+
+                {% if field.errors %}
+                    <div class="text-rose-500 text-sm">{{ field.errors }}</div>
+                {% endif %}
             {% endif %}
         </div>
     {% endfor %}
@@ -346,18 +348,54 @@
 
     // Add this to your existing script section:
     document.body.addEventListener('htmx:beforeRequest', function (evt) {
-        document.getElementById('spinner').classList.add('htmx-indicator');
-    });
+        document.getElementById('spinner').classList.add('htmx-indicator');});
 
     document.body.addEventListener('htmx:afterRequest', function (evt) {
         // Only remove spinner if this is not an aborted request
         if (!evt.detail.aborted) {
             document.getElementById('spinner').classList.remove('htmx-indicator');
-        }
-    });
+        }});
 
     document.body.addEventListener('htmx:abort', function (evt) {
         // Don't remove spinner on abort since a new request is coming
-        evt.preventDefault();
+        evt.preventDefault();});
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.select-container').forEach(container => {
+            const button = container.querySelector('.select-button');
+            const dropdown = container.querySelector('.select-dropdown');
+            const input = container.querySelector('input[type="hidden"]');
+            const buttonText = button.querySelector('span');
+            const chevron = button.querySelector('.chevron-icon');
+
+            button.addEventListener('click', () => {
+                const isOpen = dropdown.classList.contains('active');
+                if (isOpen) {
+                    dropdown.classList.remove('active');
+                    chevron.classList.remove('active');
+                } else {
+                    dropdown.classList.add('active');
+                    chevron.classList.add('active');
+                }
+            });
+
+            dropdown.querySelectorAll('.select-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    const value = option.dataset.value;
+                    input.value = value;
+                    buttonText.textContent = value;
+                    dropdown.classList.remove('active');
+                    chevron.classList.remove('active');
+                    htmx.trigger("#design-form", "submit");
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!container.contains(e.target)) {
+                    dropdown.classList.remove('active');
+                    chevron.classList.remove('active');
+                }
+            });
+        });
     });
 </script>

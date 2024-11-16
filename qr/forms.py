@@ -17,6 +17,44 @@ class DesignTemplateForm(forms.ModelForm):
             non_none_fields = [field.name for field in instance._meta.fields if
                                getattr(instance, field.name) is not None]
 
+            # Check for dynamic drop-down key-values
+            for field_name in list(self.fields):
+                field_value = getattr(instance, field_name, None)
+                if isinstance(field_value, str) and field_value.startswith('[') and field_value.endswith(']'):
+                    # Extract options from the string
+                    options_str = field_value[1:-1]  # Remove brackets
+                    choices = [opt.strip() for opt in options_str.split(',')]
+
+                    # Create the HTML for our custom select
+                    custom_select_html = f'''
+                                    <div class="select-container">
+                                        <button type="button" class="select-button">
+                                            <div class="select-button-content">
+                                                <span>{choices[0]}</span>
+                                            </div>
+                                            <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </button>
+                                        <div class="select-dropdown">
+                                            {''.join(f'<div class="select-option" data-value="{choice}">{choice}</div>' for choice in choices)}
+                                        </div>
+                                        <input type="hidden" name="{field_name}" value="{choices[0]}">
+                                    </div>
+                                '''
+
+                    # Replace the field with our custom widget
+                    self.fields[field_name] = forms.CharField(
+                        required=False,
+                        widget=forms.TextInput(attrs={
+                            'type': 'hidden',
+                            'value': choices[0],
+                        })
+                    )
+
+                    # Store the custom HTML to be rendered in the template
+                    self.fields[field_name].widget.custom_select_html = custom_select_html
+
             # Remove fields ending in '_label' and set their values as labels for related fields
             for field_name in list(self.fields):
                 if field_name not in non_none_fields:
@@ -54,3 +92,17 @@ class DesignTemplateForm(forms.ModelForm):
                     else:
                         self.fields[field_name].label = 'Image inside QR code'
 
+                elif field_name.endswith('_v_align'):
+                    base_field_name = field_name[:-8]
+                    if not self.fields.get(base_field_name):
+                        self.fields.pop(field_name)
+
+                elif field_name.endswith('_v_justify'):
+                    base_field_name = field_name[:-10]
+                    if not self.fields.get(base_field_name):
+                        self.fields.pop(field_name)
+
+                elif field_name.endswith('_v_type'):
+                    base_field_name = field_name[:-7]
+                    if not self.fields.get(base_field_name):
+                        self.fields.pop(field_name)

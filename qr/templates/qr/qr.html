@@ -1,57 +1,175 @@
-{% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 {% include 'qr/qr_head.html' %}
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-      class="antialiased font-body bg-gradient-to-br from-slate-900 to-slate-800 text-slate-100 min-h-screen">
+      class="antialiased font-body bg-gradient-to-br from-slate-900 to-slate-800 text-slate-100">
 
 {% include 'js_snippets.html' %}
 {% include 'js_upload.html' %}
 {% include 'qr/qr_snippets.html' %}
 {% include 'qr/custom_font_selector.html' %}
+{% include 'qr/custom_dropdown.html' %}
 
 <div id="app_content" class="min-h-screen">
-    <section class="py-4 px-4">
-        <div class="max-w-7xl mx-auto">
-            <div class="mb-12 text-center">
-                {% if not design_name %}
-                    <h1 class="text-5xl font-bold mb-6 bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
-                        QR Code Designs Gallery
-                    </h1>
-                {% else %}
-                    <h1 class="text-4xl font-bold mb-4 bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
-                        QR Code Design {{ design_name }}
-                    </h1>
-                    <p class="text-2xl text-slate-300 mb-6">{{ design_description }}</p>
-                    {% if code %}
-                        <div class="inline-flex items-center px-4 py-2 rounded-full bg-indigo-600/20 border border-indigo-500/30">
-                            <span class="text-indigo-300">Credits available: <span id="credits-amount">{{ credits }}</span> (Code: {{ code }})</span>
-                        </div>
-                    {% endif %}
+    {% if not design_name %}
+        <section class="py-4 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h1 class="text-5xl font-bold mb-6 text-center bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
+                    QR Code Designs Gallery
+                </h1>
+            </div>
+        </section>
+    {% else %}
+        <div class="h-screen overflow-y-auto lg:overflow-hidden">
+            <!-- Content wrapper -->
+            <div class="min-h-screen lg:h-screen lg:grid lg:grid-cols-2">
+                <!-- Left Column - Preview -->
+                <div class="min-h-[50vh] lg:h-full bg-slate-900/50 flex items-center justify-center">
+                    <div class="">
+                        <div style="max-height: 10rem;">
+                            <div class="flex justify-center">
+                                <h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
+                                    QR Code Design {{ design_name }}
+                                </h1>
+                            </div>
 
-                    <div class="grid gap-8 lg:grid-cols-2 items-start" style="margin-top: 1.5rem;">
-                        <div id="design-form-outer"
-                             class="bg-slate-800/50 rounded-xl p-6 backdrop-blur-sm border border-slate-700/50">
-                            {% include 'qr/design_form_2.html' %}
+                            <div class="flex justify-center">
+                                {% if code %}
+                                    <div class="inline-flex items-center px-4 py-2 mb-6 rounded-full bg-indigo-600/20 border border-indigo-500/30">
+                                <span class="text-indigo-300">Credits available: <span
+                                        id="credits-amount">{{ credits }}</span> (Code: {{ code }})</span>
+                                    </div>
+                                {% endif %}
+                            </div>
                         </div>
 
-                        <div class="space-y-6">
+                        <div class="flex justify-center">
                             <div id="design-preview-outer"
-                                 class="bg-slate-800/50 rounded-xl p-6 backdrop-blur-sm border border-slate-700/50">
+                                 class="bg-slate-800/50 rounded-xl p-6 backdrop-blur-sm border border-slate-700/50 w-full max-w-xl">
                                 {% include 'qr/design_preview_image.html' %}
                             </div>
                         </div>
                     </div>
-                {% endif %}
+                </div>
+
+                <!-- Right Column - Form -->
+                <div class="p-4 lg:h-full lg:overflow-y-auto">
+                    <div class="max-w-2xl mx-auto">
+                        <div class="flex justify-center">
+                            <p class="text-center text-2xl text-slate-300 mb-6">{{ design_description }}</p>
+                        </div>
+
+                        <div id="design-form-outer"
+                             class="bg-slate-800/50 rounded-xl p-6 backdrop-blur-sm border border-slate-700/50">
+                            {% include 'qr/design_form_2.html' %}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-    </section>
+    {% endif %}
 </div>
 
-</body>
-</html>
+<style>
+    /* Scrollbar styling */
+    .overflow-y-auto {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(156, 163, 175, 0.3) transparent;
+    }
 
+    .overflow-y-auto::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .overflow-y-auto::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .overflow-y-auto::-webkit-scrollbar-thumb {
+        background-color: rgba(156, 163, 175, 0.3);
+        border-radius: 4px;
+    }
+
+    /* Base styles */
+    .h-screen {
+        height: 100vh;
+    }
+
+    .h-full {
+        height: 100%;
+    }
+
+    .min-h-screen {
+        min-height: 100vh;
+    }
+
+    .min-h-\[50vh\] {
+        min-height: 50vh;
+    }
+
+    /* Layout controls */
+    .overflow-hidden {
+        overflow: hidden;
+    }
+
+    .overflow-y-auto {
+        overflow-y: auto;
+    }
+
+    /* Width controls */
+    .w-full {
+        width: 100%;
+    }
+
+    .max-w-2xl {
+        max-width: 42rem;
+    }
+
+    .max-w-xl {
+        max-width: 36rem;
+    }
+
+    /* Background colors */
+    .bg-slate-900\/50 {
+        background-color: rgb(15 23 42 / 0.5);
+    }
+
+    /* Flexbox */
+    .flex {
+        display: flex;
+    }
+
+    .justify-center {
+        justify-content: center;
+    }
+
+    /* Large screen styles (lg: 1024px and up) */
+    @media (min-width: 1024px) {
+        .lg\:grid {
+            display: grid;
+        }
+
+        .lg\:grid-cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .lg\:h-screen {
+            height: 100vh;
+        }
+
+        .lg\:h-full {
+            height: 100%;
+        }
+
+        .lg\:overflow-hidden {
+            overflow: hidden;
+        }
+
+        .lg\:overflow-y-auto {
+            overflow-y: auto;
+        }
+    }
+</style>
 
 <script>
     window.qrDesignState = {
@@ -68,12 +186,14 @@
         });
     }
 
-    // Listen to HTMX events
-    document.body.addEventListener('htmx:beforeRequest', function(evt) {
+    document.body.addEventListener('htmx:beforeRequest', function (evt) {
         setProcessingState(true);
     });
 
-    document.body.addEventListener('htmx:afterRequest', function(evt) {
+    document.body.addEventListener('htmx:afterRequest', function (evt) {
         setProcessingState(false);
     });
 </script>
+
+</body>
+</html>

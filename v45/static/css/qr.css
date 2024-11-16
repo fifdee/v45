@@ -372,6 +372,12 @@
     }
 }
 
+@media (min-width: 1280px) {
+    .xl\:grid-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .chosen-image-container {
     display: flex;
     justify-content: center;
@@ -384,6 +390,7 @@
     position: relative;
     width: 200px;
     height: 150px;
+    max-height: 5rem;
     background-color: rgba(30, 41, 59, 0.4);
     border-radius: 0.5rem;
     backdrop-filter: blur(4px);

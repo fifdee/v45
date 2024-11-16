@@ -143,11 +143,13 @@
             transform: translate(-50%, -50%) rotate(360deg);
         }
     }
-</style>
 
-{% if admin_info != '' %}
-    <div class="text-slate-300 mb-4">{{ admin_info }}</div>
-{% endif %}
+    @media (min-width: 1280px) {
+        .xl\:grid-cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+</style>
 
 {% if design_preview %}
     <div class="image-wrapper">
@@ -155,7 +157,7 @@
             <img src="{{ design_preview }}"
                  alt="QR Code Design Preview"
                  class="object-contain max-w-full rounded-lg shadow-xl"
-                 style="max-height: 40rem;">
+                 style="max-height: 35rem;">
 
             <div id="spinner" class="spinner-overlay htmx-indicator">
                 <img class="animate-spin" src="{% static 'images/loading2.svg' %}" alt="Loading...">
@@ -166,41 +168,43 @@
     <div class="text-rose-500">{{ error }}</div>
 {% endif %}
 
-<div class="" style="margin-top: 0.5rem;">
+<div class="flex justify-center" style="margin-top: 0.5rem;">
     <div class="text-slate-300 mb-4">
         <strong>Note:</strong> final image will not be watermarked and will have 300 DPI.
     </div>
 </div>
 
-<div class="download-btn font-body antialiased text-lg" onclick="handlePhysicalProduct(this)"
-        data-form-id="design-form" style="cursor:pointer;">
+<div class="flex justify-center download-btn font-body antialiased text-lg" onclick="handlePhysicalProduct(this)"
+     data-form-id="design-form" style="cursor:pointer;">
     <span>Generate physical product listing (free)</span>
     <div class="spinner"></div>
 </div>
 
 <div id="download-section" style="margin-top: 1.5rem;">
     {% if credits and credits > 0 %}
-        <div class="download-btn font-body antialiased text-lg" onclick="handleImageDownload(this)"
-                data-form-id="design-form" style="cursor:pointer;">
+        <div class="flex justify-center download-btn font-body antialiased text-lg" onclick="handleImageDownload(this)"
+             data-form-id="design-form" style="cursor:pointer;">
             <span>Generate 300 DPI PNG image (1 credit)</span>
             <div class="spinner"></div>
         </div>
     {% else %}
-        <div class="" style="margin-top: 0.5rem;">
+        <div class="flex justify-center" style="margin-top: 0.5rem;">
             <div class="text-slate-300">
                 <strong>Note 2:</strong> You need 1 credit to download 300 DPI image.
             </div>
         </div>
 
-        <a href="{{ etsy_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
-           style="text-decoration: none; margin-top: 0.5rem;">
-            <span>Get credits on Etsy</span>
-        </a>
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
+            <a href="{{ etsy_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
+               style="text-decoration: none; margin-top: 0.25rem;">
+                <span>Get credits on Etsy</span>
+            </a>
 
-        <a href="{{ gumroad_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
-           style="text-decoration: none; margin-top: 0.5rem;">
-            <span>Get credits on Gumroad</span>
-        </a>
+            <a href="{{ gumroad_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
+               style="text-decoration: none; margin-top: 0.1rem;">
+                <span>Get credits on Gumroad</span>
+            </a>
+        </div>
     {% endif %}
 </div>
 
@@ -238,13 +242,15 @@
                </div>
            </div>
 
-           <a href="${etsyLink}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none;">
-               <span>Get credits on Etsy</span>
-           </a>
+           <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
+               <a href="${etsyLink}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none; margin-top: 0.25rem;">
+                   <span>Get credits on Etsy</span>
+               </a>
 
-           <a href="${gumroadLink}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none;">
-               <span>Get credits on Gumroad</span>
-           </a>
+               <a href="${gumroadLink}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none; margin-top: 0.1rem;">
+                   <span>Get credits on Gumroad</span>
+               </a>
+           </div>
        `;
         }
     }
@@ -252,7 +258,7 @@
     function replaceButtonWithLink(button, url, text, isPhysicalProduct) {
         const link = document.createElement('a');
         link.href = url;
-        link.className = 'download-btn font-body antialiased text-lg';
+        link.className = 'flex justify-center download-btn font-body antialiased text-lg';
         link.style.textDecoration = 'none';
 
         if (isPhysicalProduct) {

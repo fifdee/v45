@@ -14,6 +14,16 @@ def generate_short_unique():
 
 
 class DesignTemplate(models.Model):
+    qrcode_types = {
+        ("basic", "basic"),
+        ("paypal", "paypal"),
+        ("venmo", "venmo"),
+        ("cashapp", "cashapp"),
+        ("kofi", "kofi"),
+        ("buymeacoffee", "buymeacoffee"),
+        ("wifi", "wifi"),
+    }
+
     font_choices = {
         ("YatraOne", "YatraOne"),
         ("Yomogi", "Yomogi"),
@@ -39,6 +49,18 @@ class DesignTemplate(models.Model):
         ("Roboto", "Roboto"),
     }
 
+    justify_options = {
+        ('center', 'center'),
+        ('left', 'left'),
+        ('right', 'right'),
+    }
+
+    align_options = {
+        ('center', 'center'),
+        ('top', 'top'),
+        ('bottom', 'bottom'),
+    }
+
     name = models.CharField(max_length=100)
     description = models.TextField()
     texture = models.CharField(max_length=1000, default='-')
@@ -49,6 +71,8 @@ class DesignTemplate(models.Model):
     text1_v_h = models.IntegerField(blank=True, null=True)
     text1_v_x = models.IntegerField(blank=True, null=True)
     text1_v_y = models.IntegerField(blank=True, null=True)
+    text1_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    text1_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     text2 = models.CharField(max_length=100, blank=True, null=True)
     text2_font = models.CharField(max_length=100, choices=sorted(font_choices), blank=True, null=True)
     text2_label = models.CharField(max_length=100, blank=True, null=True)
@@ -56,6 +80,8 @@ class DesignTemplate(models.Model):
     text2_v_h = models.IntegerField(blank=True, null=True)
     text2_v_x = models.IntegerField(blank=True, null=True)
     text2_v_y = models.IntegerField(blank=True, null=True)
+    text2_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    text2_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     text3 = models.CharField(max_length=100, blank=True, null=True)
     text3_font = models.CharField(max_length=100, choices=sorted(font_choices), blank=True, null=True)
     text3_label = models.CharField(max_length=100, blank=True, null=True)
@@ -63,6 +89,8 @@ class DesignTemplate(models.Model):
     text3_v_h = models.IntegerField(blank=True, null=True)
     text3_v_x = models.IntegerField(blank=True, null=True)
     text3_v_y = models.IntegerField(blank=True, null=True)
+    text3_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    text3_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     text4 = models.CharField(max_length=100, blank=True, null=True)
     text4_font = models.CharField(max_length=100, choices=sorted(font_choices), blank=True, null=True)
     text4_label = models.CharField(max_length=100, blank=True, null=True)
@@ -70,6 +98,8 @@ class DesignTemplate(models.Model):
     text4_v_h = models.IntegerField(blank=True, null=True)
     text4_v_x = models.IntegerField(blank=True, null=True)
     text4_v_y = models.IntegerField(blank=True, null=True)
+    text4_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    text4_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     text5 = models.CharField(max_length=100, blank=True, null=True)
     text5_font = models.CharField(max_length=100, choices=sorted(font_choices), blank=True, null=True)
     text5_label = models.CharField(max_length=100, blank=True, null=True)
@@ -77,51 +107,59 @@ class DesignTemplate(models.Model):
     text5_v_h = models.IntegerField(blank=True, null=True)
     text5_v_x = models.IntegerField(blank=True, null=True)
     text5_v_y = models.IntegerField(blank=True, null=True)
+    text5_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    text5_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     qr_code1 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code1_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code1_extra_1 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code1_extra_1_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code1_extra_2 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code1_extra_2_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code1_extra_3 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code1_extra_3_label = models.CharField(max_length=100, blank=True, null=True)
     qr_code1_image = models.CharField(max_length=1000, blank=True, null=True)
     qr_code1_image_change_color = models.BooleanField(default=False)
-    qr_code1_label = models.CharField(max_length=100, blank=True, null=True)
-    qr_code1_v_type = models.CharField(max_length=100, blank=True, null=True)
-    qr_code1b = models.CharField(max_length=100, blank=True, null=True)
-    qr_code1b_label = models.CharField(max_length=100, blank=True, null=True)
-    qr_code1c = models.CharField(max_length=100, blank=True, null=True)
-    qr_code1c_label = models.CharField(max_length=100, blank=True, null=True)
-    qr_code1d = models.CharField(max_length=100, blank=True, null=True)
-    qr_code1d_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code1_v_type = models.CharField(max_length=100, default='basic', choices=qrcode_types)
     qr_code1_v_w = models.IntegerField(blank=True, null=True)
     qr_code1_v_h = models.IntegerField(blank=True, null=True)
     qr_code1_v_x = models.IntegerField(blank=True, null=True)
     qr_code1_v_y = models.IntegerField(blank=True, null=True)
+    qr_code1_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    qr_code1_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     qr_code2 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code2_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code2_extra_1 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code2_extra_1_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code2_extra_2 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code2_extra_2_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code2_extra_3 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code2_extra_3_label = models.CharField(max_length=100, blank=True, null=True)
     qr_code2_image = models.CharField(max_length=1000, blank=True, null=True)
     qr_code2_image_change_color = models.BooleanField(default=False)
-    qr_code2_label = models.CharField(max_length=100, blank=True, null=True)
-    qr_code2_v_type = models.CharField(max_length=100, blank=True, null=True)
-    qr_code2b = models.CharField(max_length=100, blank=True, null=True)
-    qr_code2b_label = models.CharField(max_length=100, blank=True, null=True)
-    qr_code2c = models.CharField(max_length=100, blank=True, null=True)
-    qr_code2c_label = models.CharField(max_length=100, blank=True, null=True)
-    qr_code2d = models.CharField(max_length=100, blank=True, null=True)
-    qr_code2d_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code2_v_type = models.CharField(max_length=100, default='basic', choices=qrcode_types)
     qr_code2_v_w = models.IntegerField(blank=True, null=True)
     qr_code2_v_h = models.IntegerField(blank=True, null=True)
     qr_code2_v_x = models.IntegerField(blank=True, null=True)
     qr_code2_v_y = models.IntegerField(blank=True, null=True)
+    qr_code2_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    qr_code2_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     qr_code3 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code3_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code3_extra_1 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code3_extra_1_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code3_extra_2 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code3_extra_2_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code3_extra_3 = models.CharField(max_length=100, blank=True, null=True)
+    qr_code3_extra_3_label = models.CharField(max_length=100, blank=True, null=True)
     qr_code3_image = models.CharField(max_length=1000, blank=True, null=True)
     qr_code3_image_change_color = models.BooleanField(default=False)
-    qr_code3_label = models.CharField(max_length=100, blank=True, null=True)
-    qr_code3_v_type = models.CharField(max_length=100, blank=True, null=True)
-    qr_code3b = models.CharField(max_length=100, blank=True, null=True)
-    qr_code3b_label = models.CharField(max_length=100, blank=True, null=True)
-    qr_code3c = models.CharField(max_length=100, blank=True, null=True)
-    qr_code3c_label = models.CharField(max_length=100, blank=True, null=True)
-    qr_code3d = models.CharField(max_length=100, blank=True, null=True)
-    qr_code3d_label = models.CharField(max_length=100, blank=True, null=True)
+    qr_code3_v_type = models.CharField(max_length=100, default='basic', choices=qrcode_types)
     qr_code3_v_w = models.IntegerField(blank=True, null=True)
     qr_code3_v_h = models.IntegerField(blank=True, null=True)
     qr_code3_v_x = models.IntegerField(blank=True, null=True)
     qr_code3_v_y = models.IntegerField(blank=True, null=True)
+    qr_code3_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    qr_code3_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     logo1 = models.CharField(max_length=1000, blank=True, null=True)
     logo1_change_color = models.BooleanField(default=False)
     logo1_label = models.CharField(max_length=100, blank=True, null=True)
@@ -129,6 +167,8 @@ class DesignTemplate(models.Model):
     logo1_v_h = models.IntegerField(blank=True, null=True)
     logo1_v_x = models.IntegerField(blank=True, null=True)
     logo1_v_y = models.IntegerField(blank=True, null=True)
+    logo1_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    logo1_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     logo2 = models.CharField(max_length=1000, blank=True, null=True)
     logo2_change_color = models.BooleanField(default=False)
     logo2_label = models.CharField(max_length=100, blank=True, null=True)
@@ -136,6 +176,8 @@ class DesignTemplate(models.Model):
     logo2_v_h = models.IntegerField(blank=True, null=True)
     logo2_v_x = models.IntegerField(blank=True, null=True)
     logo2_v_y = models.IntegerField(blank=True, null=True)
+    logo2_v_justify = models.CharField(max_length=100, default='center', choices=justify_options)
+    logo2_v_align = models.CharField(max_length=100, default='center', choices=align_options)
 
     module_shape = models.CharField(max_length=20, default='square')
     finder_pattern_shape = models.CharField(max_length=20, default='square')
