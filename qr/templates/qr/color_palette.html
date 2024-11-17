@@ -94,6 +94,50 @@
     </div>
 </div>
 
+<!-- New custom color picker section -->
+<div class="mt-8">
+    <label class="custom-label mb-4 block text-center">Custom Colors</label>
+    <div style="display: flex; justify-content: center; align-items: center; gap: 2rem; margin-top: 1rem;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+            <label class="text-sm">Text Color</label>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="padding: 3px; border-radius: 8px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); position: relative;">
+                    <input
+                        type="color"
+                        id="custom-text-color"
+                        value="#000000"
+                        style="height: 40px; width: 80px; border: none; border-radius: 6px; cursor: pointer; padding: 0;">
+                </div>
+                <span id="text-color-value" class="text-sm" style="font-family: monospace;">#000000</span>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+            <label class="text-sm">Background Color</label>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="padding: 3px; border-radius: 8px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); position: relative;">
+                    <input
+                        type="color"
+                        id="custom-bg-color"
+                        value="#FFFFFF"
+                        style="height: 40px; width: 80px; border: none; border-radius: 6px; cursor: pointer; padding: 0;">
+                </div>
+                <span id="bg-color-value" class="text-sm" style="font-family: monospace;">#FFFFFF</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live preview -->
+    <div style="display: flex; justify-content: center; margin-top: 1rem;">
+        <div
+            id="custom-color-preview"
+            class="rounded-lg flex items-center justify-center"
+            style="height: 48px; width: 48px; background-color: #FFFFFF; color: #000000; font-weight: bold; font-size: 1.5rem;">
+            A
+        </div>
+    </div>
+</div>
+
 <!-- Add hidden inputs for the colors -->
 <input type="hidden" name="obj_color" value="{{ design_form.obj_color.value|default:'#000000' }}" id="id_obj_color" class="custom-input">
 <input type="hidden" name="bg_color" value="{{ design_form.bg_color.value|default:'#ffffff' }}" id="id_bg_color" class="custom-input">
@@ -118,4 +162,121 @@
             });
         });
     });
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Elements
+    const textColorInput = document.getElementById('custom-text-color');
+    const bgColorInput = document.getElementById('custom-bg-color');
+    const textColorValue = document.getElementById('text-color-value');
+    const bgColorValue = document.getElementById('bg-color-value');
+    const colorPreview = document.getElementById('custom-color-preview');
+    const objColorHidden = document.getElementById('id_obj_color');
+    const bgColorHidden = document.getElementById('id_bg_color');
+
+    let isPickingColor = false;
+
+    // Function to update hidden inputs and trigger form submission
+    function updateColors(textColor, bgColor, shouldTriggerSubmit = true) {
+        objColorHidden.value = textColor;
+        bgColorHidden.value = bgColor;
+        if (shouldTriggerSubmit) {
+            htmx.trigger("#design-form", "submit");
+        }
+    }
+
+    // Function to clear selection style from all preset buttons
+    function clearPresetSelection() {
+        document.querySelectorAll('.color-combo-btn').forEach(btn => {
+            btn.style.boxShadow = '';
+        });
+    }
+
+    // Update preview and text without submitting
+    function updatePreview(input, isTextColor) {
+        const color = input.value;
+        if (isTextColor) {
+            textColorValue.textContent = color.toUpperCase();
+            colorPreview.style.color = color;
+        } else {
+            bgColorValue.textContent = color.toUpperCase();
+            colorPreview.style.backgroundColor = color;
+        }
+        clearPresetSelection();
+    }
+
+    // Custom color picker handlers
+    textColorInput.addEventListener('input', function(e) {
+        updatePreview(this, true);
+        // Update hidden input without submitting
+        updateColors(this.value, bgColorInput.value, false);
+    });
+
+    bgColorInput.addEventListener('input', function(e) {
+        updatePreview(this, false);
+        // Update hidden input without submitting
+        updateColors(textColorInput.value, this.value, false);
+    });
+
+    // Mouse/Touch events for color inputs
+    ['mousedown', 'touchstart'].forEach(event => {
+        textColorInput.addEventListener(event, () => isPickingColor = true);
+        bgColorInput.addEventListener(event, () => isPickingColor = true);
+    });
+
+    // Handle end of color picking
+    ['mouseup', 'touchend'].forEach(event => {
+        document.addEventListener(event, () => {
+            if (isPickingColor) {
+                isPickingColor = false;
+                // Only trigger form submission when color picking ends
+                htmx.trigger("#design-form", "submit");
+            }
+        });
+    });
+
+    // Handle losing focus (for better touch device support)
+    ['change', 'blur'].forEach(event => {
+        textColorInput.addEventListener(event, function() {
+            if (isPickingColor) {
+                isPickingColor = false;
+                htmx.trigger("#design-form", "submit");
+            }
+        });
+        bgColorInput.addEventListener(event, function() {
+            if (isPickingColor) {
+                isPickingColor = false;
+                htmx.trigger("#design-form", "submit");
+            }
+        });
+    });
+
+    // Preset color combination handlers
+    document.querySelectorAll('.color-combo-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const textColor = this.dataset.text;
+            const bgColor = this.dataset.bg;
+
+            // Update hidden inputs and form
+            updateColors(textColor, bgColor, true);
+
+            // Update custom color pickers to match selection
+            textColorInput.value = textColor;
+            bgColorInput.value = bgColor;
+            textColorValue.textContent = textColor.toUpperCase();
+            bgColorValue.textContent = bgColor.toUpperCase();
+            colorPreview.style.color = textColor;
+            colorPreview.style.backgroundColor = bgColor;
+
+            // Update visual state
+            clearPresetSelection();
+            this.style.boxShadow = '0 0 0 2px rgb(99 102 241)';
+        });
+    });
+
+    // Initialize preview with default values
+    colorPreview.style.color = textColorInput.value;
+    colorPreview.style.backgroundColor = bgColorInput.value;
+});
 </script>
