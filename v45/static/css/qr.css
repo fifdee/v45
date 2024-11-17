@@ -112,7 +112,8 @@
 }
 
 .to-slate-800 {
-    --tw-gradient-to: #1e293b;
+    /*--tw-gradient-to: #1e293b;*/
+    --tw-gradient-to: #0f172a;
 }
 
 .bg-slate-800\/50 {

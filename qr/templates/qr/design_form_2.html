@@ -92,9 +92,14 @@
 <form class="space-y-6" hx-indicator="#spinner" hx-cancel="*"
       id="design-form" hx-post="{% url 'qr:htmx_design_form' %}" hx-target="#design-preview-outer">
 
+    <h1 class="text-center text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
+        🢃 Customize below 🢃
+    </h1>
+
     {{ design_form.non_field_errors }}
     {% for field in design_form %}
-        <div class="
+        <div class="text-center
+
                 {% if not is_admin %}{% if field.name == 'name' or field.name == 'texture' or '_v_' in field.name or 'type' in field.name %}hidden{% endif %}{% endif %} space-y-2">
 
             {% if not 'shape' in field.label and not 'color' in field.label %}
@@ -154,7 +159,7 @@
                 {% elif 'shape' in field.name or 'bg_color' in field.name or 'obj_color' in field.name %}
 
                 {% else %}
-                    {{ field|add_class:"custom-input w-95-percent" }}
+                    {{ field|add_class:"custom-input w-95-percent text-center text-lg" }}
                 {% endif %}
 
                 {% if field.errors %}
@@ -348,17 +353,20 @@
 
     // Add this to your existing script section:
     document.body.addEventListener('htmx:beforeRequest', function (evt) {
-        document.getElementById('spinner').classList.add('htmx-indicator');});
+        document.getElementById('spinner').classList.add('htmx-indicator');
+    });
 
     document.body.addEventListener('htmx:afterRequest', function (evt) {
         // Only remove spinner if this is not an aborted request
         if (!evt.detail.aborted) {
             document.getElementById('spinner').classList.remove('htmx-indicator');
-        }});
+        }
+    });
 
     document.body.addEventListener('htmx:abort', function (evt) {
         // Don't remove spinner on abort since a new request is coming
-        evt.preventDefault();});
+        evt.preventDefault();
+    });
 
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.select-container').forEach(container => {

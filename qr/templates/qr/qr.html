@@ -17,6 +17,13 @@
                 <h1 class="text-5xl font-bold mb-6 text-center bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
                     QR Code Designs Gallery
                 </h1>
+
+                <div id="gallery-items">
+                    <div hx-post="{% url 'qr:htmx_show_gallery_items' 0 %}"
+                         hx-target="#gallery-items"
+                         hx-trigger="load"
+                         hx-swap="beforeend"></div>
+                </div>
             </div>
         </section>
     {% else %}
@@ -31,6 +38,10 @@
                                 <h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
                                     QR Code Design {{ design_name }}
                                 </h1>
+                                <span class="text-lg font-bold bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text"
+                                style="align-content: center; margin-left: 3rem;">
+                                    <a href="{% url 'qr:qr_home' %}" style="text-decoration: none;" class="bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">more designs  🢅</a>
+                                </span>
                             </div>
 
                             <div class="flex justify-center">
@@ -92,7 +103,7 @@
 
     /* Base styles */
     .h-screen {
-        height: 100vh;
+        height: 98vh;
     }
 
     .h-full {
@@ -100,7 +111,7 @@
     }
 
     .min-h-screen {
-        min-height: 100vh;
+        min-height: 98vh;
     }
 
     .min-h-\[50vh\] {
@@ -168,6 +179,11 @@
         .lg\:overflow-y-auto {
             overflow-y: auto;
         }
+    }
+
+    .to-slate-800 {
+        /*--tw-gradient-to: #1e293b;*/
+        --tw-gradient-to: #0f172a;
     }
 </style>
 

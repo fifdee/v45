@@ -1,4 +1,5 @@
 import json
+import threading
 import time
 
 from asgiref.sync import sync_to_async
@@ -19,9 +20,42 @@ from qr.models import DesignCredits, DesignTemplate
 
 
 # Create your views here.
+@sync_to_async
+def get_x_gallery_items(request, index):
+    designs = DesignTemplate.objects.filter().order_by('-created_at')[int(index):int(index) + 10]
+
+    output = []
+    for design in designs:
+        if not 'draft' in design.name:
+            output.append({'name': design.name,
+                           'description': design.description,
+                           'id': design.id,
+                           'image': static(f'designs/{design.name}.jpg'),
+                           })
+
+    return output
+
+
+async def htmx_show_gallery_items(request, index):
+    if request.method == 'POST':
+        print(f'htmx_show_gallery_items')
+        try:
+            gallery_items = await get_x_gallery_items(request, index)
+
+            context = {
+                'gallery_items': gallery_items,
+                f'gallery_item_index': int(index) + len(gallery_items),
+            }
+
+            return render(request, f'qr/x_gallery_items.html',
+                          context=context)
+        except Exception as e:
+            print(e)
+            return HttpResponse('No more gallery items')
+
+
 async def qr_home(request):
     if request.method == 'GET':
-        ...
         return render(request, 'qr/qr.html', context={})
 
 
@@ -185,8 +219,7 @@ async def download_high_res_qr(request):
         if not request.POST.get('physical'):
             # return credits
             code = request.POST['credits_code'][0]
-            await lower_credits(code, -1) # results in +1
-
+            await lower_credits(code, -1)  # results in +1
 
         print(f"Download error: {e}")
         return JsonResponse({
