@@ -35,6 +35,14 @@ def get_x_gallery_items(request, index):
 
     return output
 
+@sync_to_async
+def set_session_item(request, key, value):
+    request.session[key] = value
+
+@sync_to_async
+def get_session_item(request, key):
+    return request.session.get(key)
+
 
 async def htmx_show_gallery_items(request, index):
     if request.method == 'POST':
@@ -60,6 +68,9 @@ async def qr_home(request):
 
 
 async def qr_no_code(request, design_name):
+    if await get_session_item(request, 'code'):
+        return redirect('qr:qr_with_code', design_name=design_name, code=await get_session_item(request, 'code'))
+
     try:
         design = await DesignTemplate.objects.aget(name=design_name)
     except DesignTemplate.DoesNotExist:
@@ -81,6 +92,8 @@ async def qr_with_code(request, design_name, code):
         try:
             design = await DesignTemplate.objects.aget(name=design_name)
             design_credits = await DesignCredits.objects.aget(unique_id=code)
+            if design_credits.credits_amount > 0:
+                await set_session_item(request, 'code', code)
         except DesignCredits.DoesNotExist:
             return redirect('qr:qr_no_code', design_name=design_name)
         except DesignTemplate.DoesNotExist:

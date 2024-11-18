@@ -213,7 +213,11 @@
             }
 
             // Remove the image container
-            element.closest('.chosen-image-container').remove();
+            try {
+                element.closest('.chosen-image-container').remove();
+            } catch {
+
+            }
 
             // Update form
             htmx.trigger("#design-form", "submit");
@@ -234,7 +238,12 @@
                 if (event.target.files && event.target.files.length > 0) {
                     // Only remove the old image if a new file was selected
                     htmx.trigger("#design-form", "submit");
-                    element.closest('.chosen-image-container').remove();
+
+                    try {
+                        element.closest('.chosen-image-container').remove();
+                    } catch {
+
+                    }
 
                     // Call the original onchange handler
                     if (originalOnChange) {
