@@ -74,7 +74,6 @@ class DesignTemplateForm(forms.ModelForm):
 
             for field_name in list(self.fields):
                 if field_name.endswith('_font'):
-                    # Get the base field name, e.g., "text1" from "text1_font"
                     base_field_name = field_name[:-5]  # Remove "_font"
                     if not self.fields.get(base_field_name):
                         self.fields.pop(field_name)
@@ -94,6 +93,13 @@ class DesignTemplateForm(forms.ModelForm):
                         self.fields.pop(field_name)
                     else:
                         self.fields[field_name].label = 'Image inside QR code'
+
+                elif field_name.endswith('_payment_provider'):
+                    base_field_name = field_name[:-17]
+                    qr_type = self.initial.get(f'{base_field_name}_v_type')
+                    print('qr_type', qr_type)
+                    if not self.fields.get(base_field_name) or qr_type != 'pay':
+                        self.fields.pop(field_name)
 
                 elif field_name.endswith('_v_align'):
                     base_field_name = field_name[:-8]

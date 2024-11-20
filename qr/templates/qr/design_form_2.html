@@ -168,10 +168,6 @@
                          class="custom-input w-95-percent">
                     </div>
                 {% elif field|field_type == 'BooleanField' %}
-                    {#                    <div class="custom-checkbox-wrapper">#}
-                    {#                        {{ field.label }}#}
-                    {#                        {{ field|add_class:"custom-checkbox" }}#}
-                    {#                    </div>#}
                     <div class="custom-checkbox-wrapper">
                         {{ field.label }}
                         <input type="hidden" name="{{ field.name }}" value="off">

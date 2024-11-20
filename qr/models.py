@@ -16,12 +16,16 @@ def generate_short_unique():
 class DesignTemplate(models.Model):
     qrcode_types = {
         ("basic", "basic"),
-        ("paypal", "paypal"),
-        ("venmo", "venmo"),
-        ("cashapp", "cashapp"),
-        ("kofi", "kofi"),
-        ("buymeacoffee", "buymeacoffee"),
+        ("pay", "pay"),
         ("wifi", "wifi"),
+    }
+
+    qrcode_payment_provider = {
+        ("paypal", "Paypal"),
+        ("venmo", "Venmo"),
+        ("cashapp", "Cash App"),
+        ("kofi", "Ko-Fi"),
+        ("buymeacoffee", "Buy me a coffee"),
     }
 
     font_choices = {
@@ -112,6 +116,7 @@ class DesignTemplate(models.Model):
     text5_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     qrcode1 = models.CharField(max_length=100, blank=True, null=True)
     qrcode1_label = models.CharField(max_length=100, blank=True, null=True)
+    qrcode1_payment_provider = models.CharField(max_length=100, default='venmo', choices=qrcode_payment_provider)
     qrcode1_extra_1 = models.CharField(max_length=100, blank=True, null=True)
     qrcode1_extra_1_label = models.CharField(max_length=100, blank=True, null=True)
     qrcode1_extra_2 = models.CharField(max_length=100, blank=True, null=True)
@@ -129,6 +134,7 @@ class DesignTemplate(models.Model):
     qrcode1_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     qrcode2 = models.CharField(max_length=100, blank=True, null=True)
     qrcode2_label = models.CharField(max_length=100, blank=True, null=True)
+    qrcode2_payment_provider = models.CharField(max_length=100, default='venmo', choices=qrcode_payment_provider)
     qrcode2_extra_1 = models.CharField(max_length=100, blank=True, null=True)
     qrcode2_extra_1_label = models.CharField(max_length=100, blank=True, null=True)
     qrcode2_extra_2 = models.CharField(max_length=100, blank=True, null=True)
@@ -146,6 +152,7 @@ class DesignTemplate(models.Model):
     qrcode2_v_align = models.CharField(max_length=100, default='center', choices=align_options)
     qrcode3 = models.CharField(max_length=100, blank=True, null=True)
     qrcode3_label = models.CharField(max_length=100, blank=True, null=True)
+    qrcode3_payment_provider = models.CharField(max_length=100, default='venmo', choices=qrcode_payment_provider)
     qrcode3_extra_1 = models.CharField(max_length=100, blank=True, null=True)
     qrcode3_extra_1_label = models.CharField(max_length=100, blank=True, null=True)
     qrcode3_extra_2 = models.CharField(max_length=100, blank=True, null=True)

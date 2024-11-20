@@ -19,6 +19,8 @@
                     QR Code Designs Gallery
                 </h1>
 
+                {% include 'qr/search_bar.html' %}
+
                 <div id="gallery-items">
                     <div hx-post="{% url 'qr:htmx_show_gallery_items' 0 %}"
                          hx-target="#gallery-items"

@@ -74,6 +74,17 @@ Please note that this is a digital product; no physical items will be shipped.""
             'publish_immediately': False,
             'one_image_for_video': False,
         }
+    elif preset_name == 'qrcode':
+        return {
+            'name': preset_name,
+            'description': """placeholder description for qrcode - modify""",
+            'keywords': 'qr code,qrcode,personalized,custom',
+            'price': 1.50,
+            'taxonomy_id': '1304',
+            'should_auto_renew': True,
+            'when_made': f'2020_{datetime.datetime.now().year}',
+            'publish_immediately': False,
+        }
     elif preset_name == 't-shirt':
         return {
             'name': preset_name,
@@ -477,6 +488,18 @@ async def create_preview_image_defaults(preset):
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='tshirt_mockup',
                                                watermark=False)
+    elif preset.name == 'qrcode':
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='image', watermark=False),
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='image', watermark=False),
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image', watermark=False),
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=4, type='image', watermark=False),
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=5, type='image', watermark=False),
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=6, type='image', watermark=False),
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=7, type='image', watermark=False),
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=8, type='image', watermark=False),
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=9, type='image', watermark=False),
+        await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='image', watermark=False),
+
 
     elif preset.name == 't-shirt':
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='tshirt_mockup',
