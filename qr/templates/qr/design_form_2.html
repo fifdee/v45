@@ -115,9 +115,8 @@
     {% for field in design_form %}
         <div class="text-center
 
-
-
-                {% if not is_admin %}{% if field.name == 'name' or field.name == 'texture' or '_v_' in field.name or 'type' in field.name %}hidden{% endif %}{% endif %} space-y-2">
+                {% if not is_admin %}{% if field.name == 'name' or field.name == 'texture' or field.name == 'thumbnail' or '_v_' in field.name or 'type' in field.name %}hidden{% endif %}{% endif %} space-y-2"
+        >
 
             {% if not 'shape' in field.label and not 'color' in field.label %}
                 <label class="custom-label">{{ field.label }}</label>
@@ -169,8 +168,13 @@
                          class="custom-input w-95-percent">
                     </div>
                 {% elif field|field_type == 'BooleanField' %}
+                    {#                    <div class="custom-checkbox-wrapper">#}
+                    {#                        {{ field.label }}#}
+                    {#                        {{ field|add_class:"custom-checkbox" }}#}
+                    {#                    </div>#}
                     <div class="custom-checkbox-wrapper">
                         {{ field.label }}
+                        <input type="hidden" name="{{ field.name }}" value="off">
                         {{ field|add_class:"custom-checkbox" }}
                     </div>
                 {% elif 'shape' in field.name or 'bg_color' in field.name or 'obj_color' in field.name %}
@@ -290,7 +294,12 @@
                 input.addEventListener('change', (event) => {
                     const selectedFiles = event.target.files;
                     let persistent = false;
-                    if (inputName === 'texture') {
+                    let is_admin = "{{ is_admin }}".toLowerCase()
+                    if (is_admin === 'true') {
+                        persistent = 'static';
+                    }
+
+                    if (inputName === 'texture' || inputName === 'thumbnail') {
                         persistent = 'static';
                     }
                     resizeAndCompressImage(selectedFiles, maxSize, `${inputName}_container`, persistent);
@@ -303,8 +312,9 @@
         setupFileInput('logo1', 1200);
         setupFileInput('logo2', 1200);
         setupFileInput('texture', 4000);
-        setupFileInput('qr_code1_image', 600);
-        setupFileInput('qr_code2_image', 600);
+        setupFileInput('thumbnail', 768);
+        setupFileInput('qrcode1_image', 600);
+        setupFileInput('qrcode2_image', 600);
     });
 
     // Form change handler
@@ -328,7 +338,7 @@
             });
         });
 
-        ['logo1', 'logo2', 'texture', 'qr_code1_image', 'qr_code2_image'].forEach(name => {
+        ['logo1', 'logo2', 'texture', 'thumbnail', 'qrcode1_image', 'qrcode2_image'].forEach(name => {
             const container = document.getElementById(`${name}_container`);
             if (container) {
                 observer.observe(container, {
@@ -351,8 +361,6 @@
             htmx.trigger("#design-form", "submit");
         }
     });
-
-    // The rest of your existing JavaScript remains the same
 </script>
 
 <script>
@@ -375,23 +383,6 @@
                 }
             });
         });
-    });
-
-    // Add this to your existing script section:
-    document.body.addEventListener('htmx:beforeRequest', function (evt) {
-        document.getElementById('spinner').classList.add('htmx-indicator');
-    });
-
-    document.body.addEventListener('htmx:afterRequest', function (evt) {
-        // Only remove spinner if this is not an aborted request
-        if (!evt.detail.aborted) {
-            document.getElementById('spinner').classList.remove('htmx-indicator');
-        }
-    });
-
-    document.body.addEventListener('htmx:abort', function (evt) {
-        // Don't remove spinner on abort since a new request is coming
-        evt.preventDefault();
     });
 
     document.addEventListener('DOMContentLoaded', function () {

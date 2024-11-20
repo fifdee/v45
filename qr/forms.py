@@ -76,7 +76,10 @@ class DesignTemplateForm(forms.ModelForm):
                 if field_name.endswith('_font'):
                     # Get the base field name, e.g., "text1" from "text1_font"
                     base_field_name = field_name[:-5]  # Remove "_font"
-                    self.fields[field_name].label = self.fields[base_field_name].label + ' font'
+                    if not self.fields.get(base_field_name):
+                        self.fields.pop(field_name)
+                    else:
+                        self.fields[field_name].label = self.fields[base_field_name].label + ' font'
 
                 elif field_name.endswith('_change_color'):
                     base_field_name = field_name[:-13]
@@ -106,3 +109,13 @@ class DesignTemplateForm(forms.ModelForm):
                     base_field_name = field_name[:-7]
                     if not self.fields.get(base_field_name):
                         self.fields.pop(field_name)
+
+
+class DesignTemplateAdminForm(forms.ModelForm):
+    class Meta:
+        model = DesignTemplate
+        exclude = []
+
+    def __init__(self, *args, **kwargs):
+        instance = kwargs.get('instance')
+        super().__init__(*args, **kwargs)

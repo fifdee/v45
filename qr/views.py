@@ -4,9 +4,11 @@ import time
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
+
 from django.core.files import File
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db import transaction
+from django.db import transaction, models
+from django.forms import fields
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 from django.templatetags.static import static
@@ -15,29 +17,34 @@ from django.views.decorators.http import require_http_methods
 
 from parent.aws_lambda_generic import aws_invoke_lambda, send_request_to_aws
 from parent.views import is_admin
-from qr.forms import DesignTemplateForm
+from qr.forms import DesignTemplateForm, DesignTemplateAdminForm
 from qr.models import DesignCredits, DesignTemplate
 
 
 # Create your views here.
 @sync_to_async
 def get_x_gallery_items(request, index):
-    designs = DesignTemplate.objects.filter().order_by('-created_at')[int(index):int(index) + 10]
+    # First filter out drafts in the query itself
+    designs = DesignTemplate.objects.exclude(
+        name__icontains='draft'
+    ).order_by('-created_at')[int(index):int(index) + 10]
 
     output = []
     for design in designs:
-        if not 'draft' in design.name:
-            output.append({'name': design.name,
-                           'description': design.description,
-                           'id': design.id,
-                           'image': static(f'designs/{design.name}.jpg'),
-                           })
+        output.append({
+            'name': design.name,
+            'description': design.description,
+            'id': design.id,
+            'image': design.thumbnail,
+        })
 
     return output
+
 
 @sync_to_async
 def set_session_item(request, key, value):
     request.session[key] = value
+
 
 @sync_to_async
 def get_session_item(request, key):
@@ -72,16 +79,18 @@ async def qr_no_code(request, design_name):
         return redirect('qr:qr_with_code', design_name=design_name, code=await get_session_item(request, 'code'))
 
     try:
-        design = await DesignTemplate.objects.aget(name=design_name)
+        design = await DesignTemplate.objects.filter(name=design_name).afirst()
     except DesignTemplate.DoesNotExist:
         return redirect('qr:qr_home')
 
-    design_form = DesignTemplateForm(instance=design)
-    design_preview = static(f'designs/{design_name}.jpg')
+    if await is_admin(request):
+        design_form = DesignTemplateAdminForm(instance=design)
+    else:
+        design_form = DesignTemplateForm(instance=design)
 
     return render(request, 'qr/qr.html',
                   context={'design_name': design_name, 'design_description': design.description,
-                           'design_form': design_form, 'design_preview': design_preview,
+                           'design_form': design_form, 'design_preview': design.thumbnail,
                            'is_admin': await is_admin(request),
                            'etsy_link': design.etsy_link, 'zazzle_ids': design.zazzle_ids,
                            'gumroad_link': design.gumroad_link})
@@ -90,7 +99,7 @@ async def qr_no_code(request, design_name):
 async def qr_with_code(request, design_name, code):
     if request.method == 'GET':
         try:
-            design = await DesignTemplate.objects.aget(name=design_name)
+            design = await DesignTemplate.objects.filter(name=design_name).afirst()
             design_credits = await DesignCredits.objects.aget(unique_id=code)
             if design_credits.credits_amount > 0:
                 await set_session_item(request, 'code', code)
@@ -99,12 +108,14 @@ async def qr_with_code(request, design_name, code):
         except DesignTemplate.DoesNotExist:
             return redirect('qr:qr_home')
 
-        design_form = DesignTemplateForm(instance=design)
-        design_preview = static(f'designs/{design_name}.jpg')
+        if await is_admin(request):
+            design_form = DesignTemplateAdminForm(instance=design)
+        else:
+            design_form = DesignTemplateForm(instance=design)
 
         return render(request, 'qr/qr.html',
                       context={'design_name': design_name, 'code': code, 'design_description': design.description,
-                               'design_form': design_form, 'design_preview': design_preview,
+                               'design_form': design_form, 'design_preview': design.thumbnail,
                                'credits': design_credits.credits_amount,
                                'is_admin': await is_admin(request),
                                'etsy_link': design.etsy_link, 'zazzle_ids': design.zazzle_ids,
@@ -112,38 +123,88 @@ async def qr_with_code(request, design_name, code):
                                })
 
 
+async def update_url_field(field_value, fallback_index=0):
+    """Helper function to handle URL field updates with fallback logic."""
+    if not field_value or field_value[0] == '-':
+        return '-'
+
+    # Try secondary index first, fall back to primary index
+    value = field_value[1] if len(field_value) > 1 else field_value[fallback_index]
+
+    # If secondary value isn't a URL, use primary value
+    if not value.startswith('http'):
+        value = field_value[fallback_index]
+
+    return value if value.startswith('http') else None
+
+
+def convert_value_by_field_type(field, value):
+    """Convert value based on field type."""
+    if isinstance(field, models.BooleanField):
+        print(field, value)
+        if 'on' in value:
+            return True
+        return False
+
+    if isinstance(value, list) and 'on' in value:
+        return True
+
+    return value[0] if isinstance(value, list) else value
+
+
 async def htmx_design_form(request):
     if request.method == 'POST':
         post_data = request.POST.copy()
         body = {'preview_only': post_data.get('preview_only', 'true')}
         body.update(post_data)
+        for key, value in body.items():
+            if 'on' in value and 'off' in value:
+                body[key] = 'on'
 
-        design_template = await DesignTemplate.objects.aget(name=body['name'][0])
+        design_template = await DesignTemplate.objects.filter(name=body['name'][0]).afirst()
 
         admin_info = ''
-        if await is_admin(request):
-            try:
-                texture = '-' if len(body['texture']) in [0, 1] else body['texture'][1]
-                if not texture.startswith('http'):
-                    texture = body['texture'][0]
-                if texture.startswith('http'):
-                    design_template.texture = texture
-                design_template.name = body['name'][0]
 
-                # Iterate over all fields of the model
-                for field in DesignTemplate._meta.fields:
+        if await is_admin(request):
+            keys_to_remove = []
+            for key, value in body.items():
+                if isinstance(value, list):
+                    if not value or value[0] == '':
+                        keys_to_remove.append(key)
+
+                    try:
+                        basename = key.split('_')[0]
+                        if basename in keys_to_remove:
+                            keys_to_remove.append(key)
+                    except:
+                        ...
+
+            # Remove the keys after iteration
+            for key in keys_to_remove:
+                try:
+                    body.pop(key)
+                except:
+                    ...
+
+            try:
+                # Handle all fields in a single loop
+                for field in design_template._meta.fields:
                     field_name = field.name
-                    # Check if the field name contains "_v_"
-                    if "_v_" in field_name:
-                        # Get the corresponding value from the body if it exists
-                        if field_name in body:
-                            # Update the field with the new value from the body
-                            setattr(design_template, field_name, body[field_name][0])
+                    if field_name in body:
+                        if field_name in ['texture',
+                                          'thumbnail'] or ('image' in field_name and not 'change_color' in field_name) or field_name == 'logo1' or field_name == 'logo2':
+                            value = await update_url_field(body[field_name])
+                            if value is not None:
+                                setattr(design_template, field_name, value)
+                        else:
+                            value = convert_value_by_field_type(field, body[field_name])
+                            setattr(design_template, field_name, value)
 
                 await design_template.asave()
+
                 admin_info = 'admin settings updated'
             except Exception as e:
-                print(e)
+                print(f"Error updating design template: {e}")
                 admin_info = str(e)
 
         try:
@@ -191,6 +252,12 @@ async def download_high_res_qr(request):
         body = {}
         body.update(post_data)
         code = body['credits_code'][0]
+
+        for key, value in body.items():
+            if 'on' in value and 'off' in value:
+                body[key] = 'on'
+
+        print(body)
 
         try:
             physical = body['physical'][0]

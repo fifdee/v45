@@ -57,6 +57,12 @@
         min-width: 200px;
     }
 
+    .download-btn.disabled {
+        pointer-events: none;
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
     .download-btn::before {
         content: '';
         position: absolute;
@@ -151,6 +157,7 @@
     }
 </style>
 
+{{ admin_info }}
 {% if design_preview %}
     <div class="image-wrapper">
         <div class="preview-container">
@@ -188,22 +195,29 @@
             <div class="spinner"></div>
         </div>
     {% else %}
-        <div class="flex justify-center" style="margin-top: 0.5rem;">
-            <div class="text-slate-300">
-                <strong>Note 2:</strong> You need 1 credit to download 300 DPI image.
+        {% if etsy_link or gumroad_link %}
+            <div class="flex justify-center" style="margin-top: 0.5rem;">
+                <div class="text-slate-300">
+                    <strong>Note 2:</strong> You need 1 credit to download 300 DPI image.
+                </div>
             </div>
-        </div>
+        {% endif %}
 
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
-            <a href="{{ etsy_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
-               style="text-decoration: none; margin-top: 0.25rem;">
-                <span>Get credits on Etsy</span>
-            </a>
+        {#        <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">#}
+        <div class="" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap;">
+            {% if etsy_link %}
+                <a href="{{ etsy_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
+                   style="text-decoration: none; margin-top: 0.25rem;">
+                    <span>Get credits on Etsy</span>
+                </a>
+            {% endif %}
 
-            <a href="{{ gumroad_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
-               style="text-decoration: none; margin-top: 0.1rem;">
-                <span>Get credits on Gumroad</span>
-            </a>
+            {% if gumroad_link %}
+                <a href="{{ gumroad_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
+                   style="text-decoration: none; margin-top: 0.1rem;">
+                    <span>Get credits on Gumroad</span>
+                </a>
+            {% endif %}
         </div>
     {% endif %}
 </div>

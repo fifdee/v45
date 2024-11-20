@@ -30,6 +30,7 @@
         background: rgba(15, 23, 42, 0.6);
         z-index: -1;
         border-radius: 1.1rem;
+
     }
 
     .gallery-image-wrapper {
@@ -52,7 +53,7 @@
         border-radius: 0.75rem;
     }
 
-    .gallery-image:hover {
+    .gallery-item:hover .gallery-image {
         transform: scale(1.05);
     }
 
@@ -61,7 +62,6 @@
         color: #f1f5f9;
         text-align: center;
         font-size: 0.9rem;
-        border-top: 1px solid rgba(129, 140, 248, 0.2);
         background: rgba(15, 23, 42, 0.95);
     }
 
@@ -91,13 +91,21 @@
     }
 
     @keyframes gradientBorder {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
+        0% {
+            background-position: 0% 50%;
+        }
+        50% {
+            background-position: 100% 50%;
+        }
+        100% {
+            background-position: 0% 50%;
+        }
     }
 
     @keyframes spin {
-        to { transform: rotate(360deg); }
+        to {
+            transform: rotate(360deg);
+        }
     }
 
     .fade-in {
@@ -105,42 +113,49 @@
     }
 
     @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 </style>
 
 <div class="gallery-grid">
     {% for gallery_item in gallery_items %}
-        <div class="gallery-item fade-in" id="gallery-item-{{ gallery_item.id }}">
-            <div class="gallery-image-wrapper">
-                <a href="/qr/{{ gallery_item.name }}">
+        <a href="/qr/{{ gallery_item.name }}" itemprop="contentUrl">
+            <div class="gallery-item fade-in" id="gallery-item-{{ gallery_item.id }}">
+                <div class="gallery-image-wrapper" itemscope itemtype="https://schema.org/Barcode">
                     <img
-                        class="gallery-image"
-                        src="{{ gallery_item.image }}"
-                        alt="{{ gallery_item.description }}"
-                        loading="lazy"
+                            class="gallery-image"
+                            src="{{ gallery_item.image }}"
+                            alt="{{ gallery_item.description }}"
+                            loading="lazy"
+                            itemprop="thumbnailUrl"
                     >
-                </a>
-            </div>
-            {% if gallery_item.description %}
-                <div class="gallery-description">
-                    {{ gallery_item.description }}
                 </div>
-            {% endif %}
-        </div>
+                <meta itemprop="name" content="{{ gallery_item.name }}">
+                {% if gallery_item.description %}
+                    <div class="gallery-description">
+                        <span itemprop="description">{{ gallery_item.description }}</span>
+                    </div>
+                {% endif %}
+                <meta itemprop="uploadDate" content="{{ gallery_item.created_at|date:"c" }}">
+                <meta itemprop="encodingFormat" content="image/jpeg">
 
-        {% if forloop.first %}
-            <div class="loading-indicator htmx-indicator">
-                <div class="loading-spinner"></div>
+                {% if forloop.first %}
+                    <div hx-post="{% url 'qr:htmx_show_gallery_items' gallery_item_index %}"
+                         hx-target="#gallery-items"
+                         hx-trigger="revealed"
+                         hx-swap="beforeend"
+                         hx-indicator=".loading-indicator">
+                    </div>
+                {% endif %}
             </div>
-            <div hx-post="{% url 'qr:htmx_show_gallery_items' gallery_item_index %}"
-                 hx-target="#gallery-items"
-                 hx-trigger="revealed"
-                 hx-swap="beforeend"
-                 hx-indicator=".loading-indicator">
-            </div>
-        {% endif %}
+        </a>
     {% empty %}
         <div class="gallery-empty">
             No more designs available

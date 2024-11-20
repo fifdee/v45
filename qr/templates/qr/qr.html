@@ -14,7 +14,8 @@
     {% if not design_name %}
         <section class="py-4 px-4">
             <div class="max-w-7xl mx-auto">
-                <h1 class="text-5xl font-bold mb-6 text-center bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
+                <h1 class="text-5xl font-bold mb-6 text-center bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text"
+                    style="padding: 1rem;">
                     QR Code Designs Gallery
                 </h1>
 
@@ -35,12 +36,14 @@
                     <div class="">
                         <div style="max-height: 10rem;">
                             <div class="flex justify-center">
-                                <h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
+                                <h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text"
+                                    style="padding-bottom: 0.5rem;">
                                     QR Code Design {{ design_name }}
                                 </h1>
                                 <span class="text-lg font-bold bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text"
-                                style="align-content: center; margin-left: 3rem;">
-                                    <a href="{% url 'qr:qr_home' %}" style="text-decoration: none;" class="bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">more designs >>></a>
+                                      style="align-content: center; margin-left: 3rem;">
+                                    <a href="{% url 'qr:qr_home' %}" style="text-decoration: none;"
+                                       class="bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">more designs >>></a>
                                 </span>
                             </div>
 
@@ -196,8 +199,12 @@
         window.qrDesignState.isProcessing = processing;
         const buttons = document.querySelectorAll('.download-btn');
         buttons.forEach(button => {
-            if (button.tagName === 'BUTTON') {
-                button.disabled = processing;
+            if (button.tagName === 'DIV') {
+                if (processing) {
+                    button.classList.add('disabled');
+                } else {
+                    button.classList.remove('disabled');
+                }
             }
         });
     }

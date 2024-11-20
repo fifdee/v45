@@ -249,6 +249,96 @@ class EtsyPreviewImage(models.Model):
         ('large', 'large'),
     ]
 
+    HoodieColorOptions = {
+        ('white', 'white'),
+        ('black', 'black'),
+        ('blue', 'blue'),
+        ('gray', 'gray'),
+        ('green', 'green'),
+        ('orange', 'orange'),
+        ('pink', 'pink'),
+        ('red', 'red'),
+        ('sky blue', 'sky blue'),
+        ('yellow', 'yellow'),
+    }
+
+    SweatshirtColorOptions = {
+        ('white', 'white'),
+        ('black', 'black'),
+        ('blue', 'blue'),
+        ('gray', 'gray'),
+        ('green', 'green'),
+        ('orange', 'orange'),
+        ('pink', 'pink'),
+        ('red', 'red'),
+        ('sky blue', 'sky blue'),
+        ('yellow', 'yellow'),
+        ('indigo', 'indigo'),
+        ('mint', 'mint'),
+        ('sand', 'sand'),
+    }
+
+    TshirtColorOptions = {
+        ('white', 'white'),
+        ('black', 'black'),
+        ('blue', 'blue'),
+        ('gray', 'gray'),
+        ('green', 'green'),
+        ('orange', 'orange'),
+        ('pink', 'pink'),
+        ('red', 'red'),
+        ('sky blue', 'sky blue'),
+        ('yellow', 'yellow'),
+        ('beige', 'beige'),
+        ('brown', 'brown'),
+        ('charcoal', 'charcoal'),
+        ('french navy', 'french navy'),
+        ('heather grey', 'heather grey'),
+    }
+
+    TshirtwomanColorOptions = {
+        ('white', 'white'),
+        ('black', 'black'),
+        ('blue', 'blue'),
+        ('gray', 'gray'),
+        ('green', 'green'),
+        ('orange', 'orange'),
+        ('pink', 'pink'),
+        ('red', 'red'),
+        ('sky blue', 'sky blue'),
+        ('yellow', 'yellow'),
+        ('beige', 'beige'),
+        ('brown', 'brown'),
+        ('charcoal', 'charcoal'),
+        ('french navy', 'french navy'),
+        ('heather grey', 'heather grey'),
+    }
+
+    TshirtboyColorOptions = {
+        ('white', 'white'),
+        ('black', 'black'),
+        ('blue', 'blue'),
+        ('gray', 'gray'),
+        ('green', 'green'),
+        ('orange', 'orange'),
+        ('pink', 'pink'),
+        ('red', 'red'),
+        ('yellow', 'yellow'),
+    }
+
+    TshirtgirlColorOptions = {
+        ('white', 'white'),
+        ('black', 'black'),
+        ('blue', 'blue'),
+        ('gray', 'gray'),
+        ('green', 'green'),
+        ('orange', 'orange'),
+        ('pink', 'pink'),
+        ('red', 'red'),
+        ('yellow', 'yellow'),
+    }
+
+
     etsy_preset = models.ForeignKey(EtsyPreset, on_delete=models.CASCADE, related_name='preview_image')
     preview_number = models.IntegerField(default=1)
     type = models.CharField(max_length=30, choices=Types,
@@ -269,6 +359,13 @@ class EtsyPreviewImage(models.Model):
     background_transparency = models.FloatField(default=0.5,
                                                 validators=[MinValueValidator(0.0), MaxValueValidator(0.9)])
     bg_col_tumbler_wallart = models.CharField(max_length=7, default='#ffffff', blank=True, null=True)
+
+    hoodie_color = models.CharField(max_length=50, default='white', blank=True, null=True, choices=HoodieColorOptions)
+    sweatshirt_color = models.CharField(max_length=50, default='white', blank=True, null=True, choices=SweatshirtColorOptions)
+    tshirt_color = models.CharField(max_length=50, default='white', blank=True, null=True, choices=TshirtColorOptions)
+    tshirtwoman_color = models.CharField(max_length=50, default='white', blank=True, null=True, choices=TshirtwomanColorOptions)
+    tshirtgirl_color = models.CharField(max_length=50, default='white', blank=True, null=True, choices=TshirtgirlColorOptions)
+    tshirtboy_color = models.CharField(max_length=50, default='white', blank=True, null=True, choices=TshirtboyColorOptions)
 
     custom_json = models.JSONField(blank=True,
                                    null=True)  # for custom images or PSD files (json string with list of image, thumnbail, psd filenames)

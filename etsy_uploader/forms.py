@@ -208,7 +208,8 @@ class EtsyPreviewImageForm(forms.ModelForm):
                   'line_1_font_name', 'line_2_text',
                   'line_2_font_name', 'line_3_text', 'line_3_font_name', 'font_color', 'background_color',
                   'background_transparency', 'custom_json', 'repeat_same_image', 'bg_col_tumbler_wallart',
-                  'design_size', 'vertical_alignment']
+                  'design_size', 'vertical_alignment', 'hoodie_color', 'sweatshirt_color', 'tshirt_color',
+                  'tshirtwoman_color', 'tshirtboy_color', 'tshirtgirl_color']
         labels = {
             'type': 'Type of preview image',
             'watermark': 'Add watermark',
@@ -227,6 +228,12 @@ class EtsyPreviewImageForm(forms.ModelForm):
             'design_size': 'Design size',
             'vertical_alignment': 'Vertical alignment (part of the mockup where text will be placed)',
             'repeat_same_image': 'Repeat same image: select if you want to use only one image for all smart layers found in the PSD file (if there is only one smart layer, this option does not change anything).',
+            'hoodie_color': 'Hoodie color',
+            'sweatshirt_color': 'Sweatshirt color',
+            'tshirt_color': 'T-shirt color',
+            'tshirtwoman_color': 'T-shirt for women color',
+            'tshirtboycolor': 'T-shirt for boys color',
+            'tshirtgirlcolor': 'T-shirt for girls color',
         }
 
         widgets = {
