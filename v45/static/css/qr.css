@@ -241,7 +241,7 @@
 }
 
 .from-indigo-400 {
-    --tw-gradient-from: #818cf8;
+        --tw-gradient-from: #818cf8;
     --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(129 140 248 / 0));
 }
 

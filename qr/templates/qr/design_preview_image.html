@@ -191,14 +191,14 @@
     {% if credits and credits > 0 %}
         <div class="flex justify-center download-btn font-body antialiased text-lg" onclick="handleImageDownload(this)"
              data-form-id="design-form" style="cursor:pointer;">
-            <span>Generate 300 DPI PNG image (1 credit)</span>
+            <span>Generate 300 DPI image (1 credit)</span>
             <div class="spinner"></div>
         </div>
     {% else %}
         {% if etsy_link or gumroad_link %}
             <div class="flex justify-center" style="margin-top: 0.5rem;">
                 <div class="text-slate-300">
-                    <strong>Note 2:</strong> You need 1 credit to download 300 DPI image.
+                    <strong>Note 2:</strong> You need 1 credit to generate 300 DPI image.
                 </div>
             </div>
         {% endif %}
