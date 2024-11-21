@@ -182,13 +182,13 @@ async def qr_home(request):
 
 
 async def qr_no_code(request, design_name):
-    if await get_session_item(request, 'code'):
-        return redirect('qr:qr_with_code', design_name=design_name, code=await get_session_item(request, 'code'))
-
     try:
         design = await DesignTemplate.objects.filter(name=design_name).afirst()
     except DesignTemplate.DoesNotExist:
         return redirect('qr:qr_home')
+
+    if await get_session_item(request, 'code'):
+        return redirect('qr:qr_with_code', design_name=design_name, code=await get_session_item(request, 'code'))
 
     if await is_admin(request):
         design_form = DesignTemplateAdminForm(instance=design)
@@ -213,6 +213,9 @@ async def qr_with_code(request, design_name, code):
         except DesignCredits.DoesNotExist:
             return redirect('qr:qr_no_code', design_name=design_name)
         except DesignTemplate.DoesNotExist:
+            return redirect('qr:qr_home')
+
+        if not design:
             return redirect('qr:qr_home')
 
         if await is_admin(request):
