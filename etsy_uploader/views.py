@@ -821,7 +821,7 @@ async def htmx_preset_form(request):
                 if not invalid:
                     for char in preset_form.cleaned_data['title']:
                         if not char.isalnum() and char not in ['.', '?', ',', ';', '!', ':', '-', "'", '™', '©', '%',
-                                                               '&',
+                                                               '&', '[', ']',
                                                                '+', '®'] and char != ' ':
                             invalid = True
                             preset_form.add_error('title', f"Invalid character in title ({char})")
