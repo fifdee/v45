@@ -311,6 +311,7 @@
         setupFileInput('thumbnail', 768);
         setupFileInput('qrcode1_image', 600);
         setupFileInput('qrcode2_image', 600);
+        setupFileInput('qrcode3_image', 600);
     });
 
     // Form change handler
@@ -334,7 +335,7 @@
             });
         });
 
-        ['logo1', 'logo2', 'texture', 'thumbnail', 'qrcode1_image', 'qrcode2_image'].forEach(name => {
+        ['logo1', 'logo2', 'texture', 'thumbnail', 'qrcode1_image', 'qrcode2_image', 'qrcode3_image'].forEach(name => {
             const container = document.getElementById(`${name}_container`);
             if (container) {
                 observer.observe(container, {
