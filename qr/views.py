@@ -134,7 +134,7 @@ def get_x_gallery_items(request, index):
     # First filter out drafts in the query itself
     designs = DesignTemplate.objects.exclude(
         name__icontains='draft'
-    ).order_by('-created_at')[int(index):int(index) + 10]
+    ).order_by('-created_at')[int(index):int(index) + 18]
 
     output = []
     for design in designs:
