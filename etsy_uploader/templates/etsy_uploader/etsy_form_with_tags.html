@@ -300,7 +300,7 @@
                 <details id="advanced_details" class="mt-2" {% if open == 'open' %}open{% endif %}>
                     <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Advanced settings - additional credits cost
                     </summary>
-                    <span class="text-red-600">Keep in mind that when you select option(s) below, total images size in Megabytes (MB) will increase. In case upscaling or cropping fails, listing will not be created.</span>
+                    <span class="text-red-600">Keep in mind that when you select option(s) below, total images size in Megabytes (MB) will increase. In case upscaling fails, listing will not be created.</span>
                     <div class="mx-4">
                         <div class="flex flex-wrap place-items-center mt-2">
                             <div>
@@ -314,17 +314,17 @@
                             <div class="text-red-600">{{ form.upscale.errors }}</div>
                         </div>
 
-                        <div class="flex flex-wrap place-items-center mt-2">
-                            <div>
-                                {{ form.crop.label_tag }}
-                            </div>
-                            <div class="px-3">
-                                {{ form.crop|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
-                            </div>
-                        </div>
-                        <div>
-                            <div class="text-red-600">{{ form.crop.errors }}</div>
-                        </div>
+{#                        <div class="flex flex-wrap place-items-center mt-2">#}
+{#                            <div>#}
+{#                                {{ form.crop.label_tag }}#}
+{#                            </div>#}
+{#                            <div class="px-3">#}
+{#                                {{ form.crop|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}#}
+{#                            </div>#}
+{#                        </div>#}
+{#                        <div>#}
+{#                            <div class="text-red-600">{{ form.crop.errors }}</div>#}
+{#                        </div>#}
                     </div>
                 </details>
             </div>
