@@ -1,109 +1,6 @@
 {% load extras %}
 {% load static %}
 
-
-<style>
-    .custom-input {
-        @apply bg-slate-900/50 border border-slate-600/50 rounded-lg px-4 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-transparent transition-all duration-200;
-    }
-
-    .custom-label {
-        @apply text-slate-300 font-medium;
-    }
-
-    .upload-zone {
-        @apply relative border-2 border-dashed border-slate-600/50 rounded-lg transition-all duration-200 hover:border-indigo-500/50 cursor-pointer;
-    }
-
-    .upload-zone:hover {
-        @apply bg-slate-800/30;
-    }
-
-    .uploaded-image-preview {
-        @apply mt-4 rounded-lg overflow-hidden;
-    }
-
-    .uploaded-image-preview img {
-        @apply object-contain w-full max-h-48;
-    }
-
-
-    .custom-checkbox-wrapper {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-top: -1.25rem;
-    }
-
-    .custom-checkbox {
-        appearance: none;
-        -webkit-appearance: none;
-        width: 20px;
-        height: 20px;
-        border: 1px solid rgba(148, 163, 184, 0.5); /* slate-400/50 */
-        border-radius: 4px;
-        background-color: rgba(15, 23, 42, 0.5); /* slate-900/50 */
-        cursor: pointer;
-        position: relative;
-        transition: all 0.2s;
-    }
-
-    .custom-checkbox:checked {
-        background-color: rgb(99, 102, 241); /* indigo-500 */
-        border-color: transparent;
-    }
-
-    .custom-checkbox:checked::after {
-        content: "";
-        position: absolute;
-        left: 6px;
-        top: 3px;
-        width: 6px;
-        height: 10px;
-        border: solid white;
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg);
-    }
-
-    .custom-checkbox:focus {
-        outline: none;
-        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); /* ring-2 ring-indigo-500/50 */
-    }
-
-    .custom-checkbox:hover:not(:disabled) {
-        border-color: rgba(99, 102, 241, 0.5); /* border-indigo-500/50 */
-    }
-
-    .custom-checkbox-label {
-        margin-left: 8px;
-        color: rgb(203, 213, 225); /* text-slate-300 */
-        cursor: pointer;
-        user-select: none;
-    }
-
-    /* Hide the label that's shown above the checkbox since we're moving it next to it */
-    .custom-checkbox-wrapper + label {
-        display: none;
-    }
-
-    .zoom-in-animation {
-        animation: zoomIn 1s ease;
-    }
-
-    @keyframes zoomIn {
-        from {
-            transform: scale(0);
-            opacity: 0;
-        }
-
-        to {
-            transform: scale(1);
-            opacity: 1;
-        }
-    }
-</style>
-
-
 <form class="space-y-6" hx-indicator="#spinner"
       id="design-form" hx-post="{% url 'qr:htmx_design_form' %}" hx-target="#design-preview-outer">
 
@@ -130,7 +27,7 @@
                     <div id="select_{{ field.name }}_container" class="upload-zone"
                          {% if field.value != '-' %}style="display: none"{% endif %}>
                         <div class="text-center">
-                            <p class="text-lg font-medium text-indigo-400 mb-2">Select image</p>
+                            <p class="text-lg font-medium mb-2">Select image</p>
                             <p class="text-sm text-slate-400">PNG, JPG, WEBP</p>
                             <input id="select-{{ field.name }}"
                                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"

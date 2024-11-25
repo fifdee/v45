@@ -1,113 +1,5 @@
 <!-- templates/qr/search_bar.html -->
 
-<style>
-    /* Container styles */
-    .search-container {
-        margin-bottom: 2rem;  /* mb-8 */
-        padding: 0 1rem;
-    }
-
-    /* Max width wrapper */
-    .search-container .max-w-md {
-        max-width: 28rem;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    /* Position relative wrapper for input and indicator */
-    .search-container .relative {
-        position: relative;
-        width: 100%;
-    }
-
-    /* Input field styling */
-    .search-container input {
-        width: 100%;
-        padding: 0.5rem 1rem;  /* px-4 py-2 */
-        color: #f1f5f9;  /* text-slate-100 */
-        background-color: rgba(30, 41, 59, 0.5);  /* bg-slate-800/50 */
-        border: 1px solid rgba(51, 65, 85, 0.5);  /* border border-slate-700/50 */
-        border-radius: 0.5rem;  /* rounded-lg */
-        backdrop-filter: blur(8px);
-        transition: all 0.2s ease;
-    }
-
-    /* Placeholder styling */
-    .search-container input::placeholder {
-        color: #94a3b8;  /* placeholder-slate-400 */
-    }
-
-    /* Focus states */
-    .search-container input:focus {
-        outline: none;
-        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5);  /* focus:ring-2 focus:ring-indigo-500/50 */
-        border-color: rgba(99, 102, 241, 0.5);
-    }
-
-    /* Loading indicator container */
-    .search-container .search-indicator {
-        position: absolute;
-        right: 0.75rem;  /* right-3 */
-        top: 50%;
-        transform: translateY(-50%);
-        opacity: 0;
-        transition: opacity 0.2s ease;
-    }
-
-    /* Loading spinner */
-    .search-container .search-indicator div {
-        width: 1.25rem;  /* w-5 */
-        height: 1.25rem;  /* h-5 */
-        border: 2px solid rgba(99, 102, 241, 0.5);  /* border-2 border-indigo-500/50 */
-        border-top-color: transparent;  /* border-t-transparent */
-        border-radius: 9999px;  /* rounded-full */
-        animation: spin 1s linear infinite;
-    }
-
-    /* Show indicator during HTMX request */
-    .htmx-request .search-indicator {
-        opacity: 1;
-    }
-
-    /* Spinner animation */
-    @keyframes spin {
-        from {
-            transform: rotate(0deg);
-        }
-        to {
-            transform: rotate(360deg);
-        }
-    }
-
-    /* Hover effects */
-    .search-container input:hover {
-        background-color: rgba(30, 41, 59, 0.7);
-        border-color: rgba(99, 102, 241, 0.3);
-    }
-
-    /* Active state */
-    .search-container input:active {
-        background-color: rgba(30, 41, 59, 0.8);
-    }
-
-    /* Disabled state */
-    .search-container input:disabled {
-        opacity: 0.7;
-        cursor: not-allowed;
-    }
-
-    /* Media queries for responsive design */
-    @media (max-width: 640px) {
-        .search-container {
-            padding: 0 0.5rem;
-        }
-
-        .search-container input {
-            font-size: 0.875rem;
-        }
-    }
-</style>
-
 <div class="search-container mb-8">
     <div class="max-w-md mx-auto">
         <div class="relative">
@@ -115,18 +7,52 @@
                 type="text"
                 name="search"
                 placeholder="Search designs..."
-                class="w-full px-4 py-2 bg-slate-800/50 border border-slate-700/50 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2"
                 hx-post="{% url 'qr:htmx_search_gallery' %}"
                 hx-trigger="input changed delay:500ms, search"
                 hx-target="#gallery-items"
                 hx-indicator=".search-indicator"
             >
             <div class="search-indicator absolute right-3 top-1/2 transform -translate-y-1/2 opacity-0">
-                <div class="w-5 h-5 border-2 border-indigo-500/50 border-t-transparent rounded-full animate-spin"></div>
+                <div class="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin"></div>
             </div>
         </div>
     </div>
     <style>
+        /* Boho theme colors */
+        :root {
+            --color-cream: #fff8f4;
+            --color-dusty-rose: #ebb0a3;
+            --color-warm-brown: #7d5a5a;
+            --color-light-pink: #fff5f3;
+        }
+
+        .search-container input {
+            background-color: white;
+            color: var(--color-warm-brown);
+            border: 2px solid rgba(235, 176, 163, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .search-container input::placeholder {
+            color: rgba(125, 90, 90, 0.5);  /* Lighter warm brown for placeholder */
+        }
+
+        .search-container input:focus {
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(235, 176, 163, 0.2);
+            border-color: rgba(235, 176, 163, 0.8);
+        }
+
+        .search-container input:hover {
+            border-color: rgba(235, 176, 163, 0.5);
+        }
+
+        .search-indicator div {
+            border-color: rgba(235, 176, 163, 0.5);
+            border-top-color: transparent;
+        }
+
         .htmx-request .search-indicator {
             opacity: 1;
         }

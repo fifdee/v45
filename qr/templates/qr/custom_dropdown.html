@@ -1,92 +1,3 @@
-<style>
-    .select-container {
-        position: relative;
-        width: 100%;
-    }
-
-    .select-button {
-        width: 100%;
-        background: rgba(15, 23, 42, 0.5);
-        border: 1px solid rgba(71, 85, 105, 0.5);
-        border-radius: 0.5rem;
-        padding: 0.75rem 1rem;
-        color: rgb(241, 245, 249);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .select-button:hover {
-        border-color: rgba(99, 102, 241, 0.5);
-    }
-
-    .select-button:focus {
-        outline: none;
-        ring: 2px solid rgba(99, 102, 241, 0.5);
-    }
-
-    .select-button-content {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        flex-grow: 1;
-    }
-
-    .select-dropdown {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        margin-top: 0.25rem;
-        background: rgb(15, 23, 42);
-        border: 1px solid rgba(71, 85, 105, 0.5);
-        border-radius: 0.5rem;
-        max-height: 24rem;
-        overflow-y: auto;
-        z-index: 50;
-        display: none;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    }
-
-    .select-dropdown.active {
-        display: block;
-    }
-
-    .select-option {
-        width: 94%;
-        padding: 0.75rem 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: rgb(241, 245, 249);
-        cursor: pointer;
-        transition: background-color 0.2s;
-    }
-
-    .select-option:hover {
-        background: rgba(30, 41, 59, 0.8);
-    }
-
-    .select-option.selected {
-        background: rgba(99, 102, 241, 0.2);
-    }
-
-    .chevron-icon {
-        width: 1.25rem;
-        height: 1.25rem;
-        transition: transform 0.2s;
-        flex-shrink: 0;
-        margin-left: 0.5rem;
-    }
-
-    .chevron-icon.active {
-        transform: rotate(180deg);
-    }
-</style>
-
 <script>
     class CustomSelect {
         constructor(element, options) {
@@ -95,6 +6,13 @@
             this.onChange = options.onChange;
             this.value = options.value || this.choices[0][0];
             this.fieldName = element.name;
+
+            // Boho theme colors
+            this.colors = {
+                cream: 'rgba(255, 248, 244, 0.9)',
+                dustyRose: 'rgba(235, 176, 163, 0.8)',
+                warmBrown: '#7d5a5a'
+            };
 
             this.init();
         }
@@ -105,23 +23,23 @@
 
             this.button = document.createElement('button');
             this.button.type = 'button';
-            this.button.className = 'select-button';
+            this.button.className = 'select-button bg-cream border border-dusty-rose/30 hover:border-dusty-rose/60 transition-all duration-200';
 
             const buttonContent = document.createElement('div');
-            buttonContent.className = 'select-button-content';
+            buttonContent.className = 'select-button-content text-warm-brown';
 
             this.buttonText = document.createElement('span');
             buttonContent.appendChild(this.buttonText);
 
-            const chevron = `<svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-        </svg>`;
+            const chevron = `<svg class="chevron-icon" fill="none" stroke="#7d5a5a" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>`;
 
             this.button.appendChild(buttonContent);
             this.button.insertAdjacentHTML('beforeend', chevron);
 
             this.dropdown = document.createElement('div');
-            this.dropdown.className = 'select-dropdown';
+            this.dropdown.className = 'select-dropdown bg-cream border border-dusty-rose/30 shadow-lg';
 
             this.input = document.createElement('input');
             this.input.type = 'hidden';
@@ -131,16 +49,57 @@
             this.container.appendChild(this.dropdown);
             this.container.appendChild(this.input);
 
+            // Apply boho styles
+            this.applyBohoStyles();
+
             this.element.parentNode.replaceChild(this.container, this.element);
             this.populateDropdown();
             this.setValue(this.value);
             this.addEventListeners();
         }
 
+        applyBohoStyles() {
+            // Add styles dynamically
+            const styles = document.createElement('style');
+            styles.textContent = `
+                .select-button {
+                    background-color: ${this.colors.cream};
+                    border: 2px solid ${this.colors.dustyRose};
+                    color: ${this.colors.warmBrown};
+                    transition: all 0.3s ease;
+                }
+
+                .select-button:hover {
+                    border-color: ${this.colors.dustyRose};
+                    box-shadow: 0 4px 12px rgba(235, 176, 163, 0.1);
+                }
+
+                .select-dropdown {
+                    background-color: ${this.colors.cream};
+                    border: 2px solid ${this.colors.dustyRose};
+                    box-shadow: 0 4px 16px rgba(235, 176, 163, 0.15);
+                }
+
+                .select-option {
+                    color: ${this.colors.warmBrown};
+                    transition: all 0.2s ease;
+                }
+
+                .select-option:hover {
+                    background-color: rgba(235, 176, 163, 0.1);
+                }
+
+                .select-option.selected {
+                    background-color: rgba(235, 176, 163, 0.2);
+                }
+            `;
+            document.head.appendChild(styles);
+        }
+
         populateDropdown() {
             this.choices.forEach(([value, label]) => {
                 const option = document.createElement('div');
-                option.className = 'select-option';
+                option.className = 'select-option hover:bg-dusty-rose/10 transition-all duration-200';
                 option.dataset.value = value;
                 option.textContent = label;
                 this.dropdown.appendChild(option);
@@ -162,9 +121,7 @@
         }
 
         addEventListeners() {
-            this.button.addEventListener('click', () => {
-                this.toggle();
-            });
+            this.button.addEventListener('click', () => this.toggle());
 
             this.dropdown.addEventListener('click', (e) => {
                 const option = e.target.closest('.select-option');
@@ -178,12 +135,14 @@
                 }
             });
 
+            // Close dropdown when clicking outside
             document.addEventListener('click', (e) => {
                 if (!this.container.contains(e.target)) {
                     this.close();
                 }
             });
 
+            // Keyboard navigation
             this.container.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     this.close();

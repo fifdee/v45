@@ -1,118 +1,5 @@
 {% load static %}
 
-<style>
-    .font-select-container {
-        position: relative;
-        width: 100%;
-    }
-
-    .font-select-button {
-        width: 100%;
-        background: rgba(15, 23, 42, 0.5);
-        border: 1px solid rgba(71, 85, 105, 0.5);
-        border-radius: 0.5rem;
-        padding: 0.75rem 1rem;
-        color: rgb(241, 245, 249);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .font-select-button:hover {
-        border-color: rgba(99, 102, 241, 0.5);
-    }
-
-    .font-select-button:focus {
-        outline: none;
-        ring: 2px solid rgba(99, 102, 241, 0.5);
-    }
-
-    .font-select-button-content {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        flex-grow: 1;  /* Allow content to take available space */
-    }
-
-    .font-preview-img {
-        max-height: 3rem;
-        width: auto;  /* Let width adjust based on aspect ratio */
-        object-fit: contain;
-    }
-
-    .font-select-dropdown {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        margin-top: 0.25rem;
-        background: rgb(30, 41, 59);
-        border: 1px solid rgba(71, 85, 105, 0.5);
-        border-radius: 0.5rem;
-        max-height: 24rem;
-        overflow-y: auto;
-        z-index: 50;
-        display: none;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    }
-
-    .font-select-dropdown.active {
-        display: block;
-    }
-
-    .font-option {
-        width: 100%;
-        padding: 0.75rem 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        color: rgb(241, 245, 249);
-        cursor: pointer;
-        transition: background-color 0.2s;
-    }
-
-    .font-option:hover {
-        background: rgba(51, 65, 85, 0.5);
-    }
-
-    .font-option.selected {
-        background: rgba(99, 102, 241, 0.2);
-    }
-
-    .font-option img {
-        max-height: 4rem;
-        width: auto;  /* Let width adjust based on aspect ratio */
-        object-fit: contain;
-    }
-
-    .chevron-icon {
-        width: 1.25rem;
-        height: 1.25rem;
-        transition: transform 0.2s;
-        flex-shrink: 0;
-        margin-left: 0.5rem;  /* Add space between content and chevron */
-    }
-
-    .chevron-icon.active {
-        transform: rotate(180deg);
-    }
-
-    /* Add text styles */
-    .font-option span {
-        font-size: 1.1rem;
-        min-width: 8rem;  /* Ensure consistent spacing for font names */
-    }
-
-    .font-select-button-content span {
-        font-size: 1.1rem;
-        min-width: 8rem;  /* Ensure consistent spacing for font names */
-    }
-</style>
-
 <script>
 class FontSelect {
     constructor(element, options) {
@@ -120,6 +7,15 @@ class FontSelect {
         this.fonts = options.fonts;
         this.onChange = options.onChange;
         this.value = options.value || this.fonts[0][0];
+
+        // Boho theme colors
+        this.colors = {
+            cream: 'rgba(255, 248, 244, 0.9)',
+            dustyRose: 'rgba(235, 176, 163, 0.8)',
+            dustyRoseLight: 'rgba(235, 176, 163, 0.2)',
+            dustyRoseMedium: 'rgba(235, 176, 163, 0.5)',
+            warmBrown: '#7d5a5a'
+        };
 
         this.init();
     }
@@ -130,30 +26,24 @@ class FontSelect {
 
         this.button = document.createElement('button');
         this.button.type = 'button';
-        this.button.className = 'font-select-button';
+        this.button.className = 'font-select-button bg-cream border-2 border-dusty-rose/30 hover:border-dusty-rose/60 transition-all duration-200';
 
         const buttonContent = document.createElement('div');
         buttonContent.className = 'font-select-button-content';
 
-        // Create button text first
-        this.buttonText = document.createElement('span');
-
-        // Create preview image second
         this.previewImg = document.createElement('img');
         this.previewImg.className = 'font-preview-img';
 
-        const chevron = `<svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        const chevron = `<svg class="chevron-icon" fill="none" stroke="${this.colors.warmBrown}" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
         </svg>`;
 
-        // Changed order: text first, then image
-        {#buttonContent.appendChild(this.buttonText);#}
         buttonContent.appendChild(this.previewImg);
         this.button.appendChild(buttonContent);
         this.button.insertAdjacentHTML('beforeend', chevron);
 
         this.dropdown = document.createElement('div');
-        this.dropdown.className = 'font-select-dropdown';
+        this.dropdown.className = 'font-select-dropdown bg-cream border border-dusty-rose/30 shadow-lg';
 
         this.input = document.createElement('input');
         this.input.type = 'hidden';
@@ -163,27 +53,78 @@ class FontSelect {
         this.container.appendChild(this.dropdown);
         this.container.appendChild(this.input);
 
+        // Apply boho styles
+        this.applyBohoStyles();
+
         this.element.replaceWith(this.container);
         this.populateDropdown();
         this.setValue(this.value);
         this.addEventListeners();
     }
 
+    applyBohoStyles() {
+        const styles = document.createElement('style');
+        styles.textContent = `
+            .font-select-button {
+                background-color: ${this.colors.cream};
+                border: 2px solid ${this.colors.dustyRoseMedium};
+                color: ${this.colors.warmBrown};
+                transition: all 0.3s ease;
+            }
+
+            .font-select-button:hover {
+                border-color: ${this.colors.dustyRose};
+                box-shadow: 0 4px 12px rgba(235, 176, 163, 0.1);
+            }
+
+            .font-select-dropdown {
+                background-color: ${this.colors.cream};
+                border: 2px solid ${this.colors.dustyRoseMedium};
+                box-shadow: 0 4px 16px rgba(235, 176, 163, 0.15);
+            }
+
+            .font-option {
+                color: ${this.colors.warmBrown};
+                transition: all 0.2s ease;
+                border: 2px solid transparent;
+            }
+
+            .font-option span {
+                color: ${this.colors.warmBrown};
+            }
+
+            .font-option:hover {
+                background-color: ${this.colors.dustyRoseLight};
+                border-color: ${this.colors.dustyRoseMedium};
+            }
+
+            .font-option.selected {
+                background-color: ${this.colors.dustyRoseLight};
+                border-color: ${this.colors.dustyRose};
+            }
+
+            .font-preview-img {
+                padding: 4px;
+            }
+        `;
+        document.head.appendChild(styles);
+    }
+
     populateDropdown() {
         this.fonts.forEach(([value, label]) => {
             const option = document.createElement('div');
-            option.className = 'font-option';
+            option.className = 'font-option hover:bg-dusty-rose/10 transition-all duration-200';
             option.dataset.value = value;
 
-            // Create text first
-            const text = document.createElement('span');
-            text.textContent = label;
-
-            // Create image second
             const img = document.createElement('img');
             img.src = `{% static 'qr_font_preview' %}/${value}.webp`;
             img.alt = `${label} preview`;
             img.loading = 'lazy';
+            img.className = 'font-preview-img';
+
+            const text = document.createElement('span');
+            text.textContent = label;
+            text.className = 'text-warm-brown';
 
             option.appendChild(img);
             option.appendChild(text);
@@ -197,7 +138,6 @@ class FontSelect {
 
         const font = this.fonts.find(([v]) => v === value);
         if (font) {
-            this.buttonText.textContent = font[1];
             this.previewImg.src = `{% static 'qr_font_preview' %}/${value}.webp`;
             this.previewImg.alt = `${font[1]} preview`;
         }
@@ -208,9 +148,7 @@ class FontSelect {
     }
 
     addEventListeners() {
-        this.button.addEventListener('click', () => {
-            this.toggle();
-        });
+        this.button.addEventListener('click', () => this.toggle());
 
         this.dropdown.addEventListener('click', (e) => {
             const option = e.target.closest('.font-option');
