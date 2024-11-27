@@ -85,6 +85,28 @@ Please note that this is a digital product; no physical items will be shipped.""
             'when_made': f'2020_{datetime.datetime.now().year}',
             'publish_immediately': False,
         }
+    elif preset_name == 'qrcode_square':
+        return {
+            'name': preset_name,
+            'description': """placeholder description for qrcode square - modify""",
+            'keywords': 'qr code,qrcode sticker,personalized,custom',
+            'price': 1.50,
+            'taxonomy_id': '1304',
+            'should_auto_renew': True,
+            'when_made': f'2020_{datetime.datetime.now().year}',
+            'publish_immediately': False,
+        }
+    elif preset_name == 'qrcode_landscape':
+        return {
+            'name': preset_name,
+            'description': """placeholder description for qrcode landscape - modify""",
+            'keywords': 'qr code,qrcode,personalized,custom',
+            'price': 1.50,
+            'taxonomy_id': '1304',
+            'should_auto_renew': True,
+            'when_made': f'2020_{datetime.datetime.now().year}',
+            'publish_immediately': False,
+        }
     elif preset_name == 't-shirt':
         return {
             'name': preset_name,
@@ -488,7 +510,7 @@ async def create_preview_image_defaults(preset):
                                                watermark=False)
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=10, type='tshirt_mockup',
                                                watermark=False)
-    elif preset.name == 'qrcode':
+    elif 'qrcode' in preset.name:
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='image', watermark=False),
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=2, type='image', watermark=False),
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=3, type='image', watermark=False),
