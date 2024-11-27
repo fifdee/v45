@@ -321,6 +321,15 @@
                 }
             }
         });
+
+        const spinner_preview = document.getElementById('spinner-preview');
+        if (spinner_preview) {
+            if (processing) {
+                spinner_preview.style.display = 'inherit';
+            } else {
+                spinner_preview.style.display = 'none';
+            }
+        }
     }
 
     document.body.addEventListener('htmx:beforeRequest', function (evt) {

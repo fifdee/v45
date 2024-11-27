@@ -1,5 +1,20 @@
 {% load static %}
 
+<style>
+    .download-btn .spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #7d5a5a;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+</style>
+
 {{ admin_info }}
 {% if design_preview %}
     <div class="image-wrapper">
@@ -9,7 +24,8 @@
                  class="object-contain max-w-full rounded-lg shadow-xl"
                  style="max-height: 35rem;">
 
-            <div id="spinner" class="spinner-overlay htmx-indicator">
+{#            <div id="spinner" class="spinner-overlay htmx-indicator">#}
+            <div id="spinner-preview" class="spinner-overlay" style="display: none;">
                 <img class="animate-spin" src="{% static 'images/loading2.svg' %}" alt="Loading...">
             </div>
         </div>

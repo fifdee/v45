@@ -50,7 +50,7 @@ class UserProfile(models.Model):
     credits = models.IntegerField(default=0)
 
     def __str__(self):
-        return f'{self.user.username} - {self.credits} credits'
+        return f'{self.user.username} - {self.credits} credits - {self.user.email}'
 
 
 class CreditsPack(models.Model):  # create automatically via API call (Etsy / Gumroad sale)

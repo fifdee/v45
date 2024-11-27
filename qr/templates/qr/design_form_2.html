@@ -1,7 +1,7 @@
 {% load extras %}
 {% load static %}
 
-<form class="space-y-6" hx-indicator="#spinner"
+<form class="space-y-6" hx-sync="closest form:replace"
       id="design-form" hx-post="{% url 'qr:htmx_design_form' %}" hx-target="#design-preview-outer">
 
     <h1 class="zoom-in-animation text-center text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 text-transparent bg-clip-text">
@@ -317,4 +317,135 @@
             });
         });
     });
+</script>
+
+<script>
+
+function handleQrCodeTypeChange(qrTypeSelect) {
+    // Get base field name and find elements
+    const qrFieldName = qrTypeSelect.name.replace('_v_type', '');
+    const qrField = document.querySelector(`input[name="${qrFieldName}"]`);
+    const qrFieldContainer = qrField?.closest('.text-center');
+    const qrLabelContainer = document.querySelector(`input[name="${qrFieldName}_label"]`)?.closest('.text-center');
+
+    if (!qrFieldContainer) return;
+
+    if (qrTypeSelect.value === 'google') {
+        // Hide both QR field and label containers
+        qrFieldContainer.style.display = 'none';
+        if (qrLabelContainer) qrLabelContainer.style.display = 'none';
+
+        // Create or update place selector
+        let placeSelector = document.getElementById(`${qrFieldName}-place-selector`);
+        let selectedBusinessDisplay = document.getElementById(`${qrFieldName}-business-display`);
+
+        if (!placeSelector && !selectedBusinessDisplay) {
+            // Create initial place selector
+            placeSelector = document.createElement('div');
+            placeSelector.id = `${qrFieldName}-place-selector`;
+            placeSelector.className = 'text-center space-y-2';
+            placeSelector.innerHTML = `
+                <label class="custom-label">Search for your business</label>
+                <input type="text" class="custom-input w-95-percent text-center text-lg"
+                       placeholder="Enter business name or address">
+            `;
+            qrFieldContainer.parentNode.insertBefore(placeSelector, qrFieldContainer);
+
+            // Create business display (initially hidden)
+            selectedBusinessDisplay = document.createElement('div');
+            selectedBusinessDisplay.id = `${qrFieldName}-business-display`;
+            selectedBusinessDisplay.className = 'text-center space-y-2 hidden';
+            selectedBusinessDisplay.innerHTML = `
+                <div class="space-y-2">
+                    <label class="custom-label">Selected Business</label>
+                    <div class="font-medium text-lg selected-name"></div>
+                    <div class="" onclick="changeBusinessSelection('${qrFieldName}')">
+                        <span style="border: 2px solid #7d5a5a; border-radius: 8px; padding: 3px;">Change business</span
+                    </div>
+                </div>
+            `;
+            qrFieldContainer.parentNode.insertBefore(selectedBusinessDisplay, qrFieldContainer);
+
+            // Initialize autocomplete
+            const input = placeSelector.querySelector('input');
+            const autocomplete = new google.maps.places.Autocomplete(input, {
+                fields: ['place_id', 'name']
+            });
+
+            autocomplete.addListener('place_changed', () => {
+                const place = autocomplete.getPlace();
+
+                if (place.place_id) {
+                    const reviewLink = `https://search.google.com/local/writereview?placeid=${place.place_id}`;
+
+                    // Set the review link in the hidden QR field
+                    qrField.value = reviewLink;
+
+                    // Update and show the business display
+                    selectedBusinessDisplay.querySelector('.selected-name').textContent = place.name;
+                    placeSelector.style.display = 'none';
+                    selectedBusinessDisplay.classList.remove('hidden');
+
+                    // Trigger form update
+                    htmx.trigger("#design-form", "submit");
+                }
+            });
+        }
+    } else {
+        // For non-google types, remove google-specific elements
+        const placeSelector = document.getElementById(`${qrFieldName}-place-selector`);
+        const selectedBusinessDisplay = document.getElementById(`${qrFieldName}-business-display`);
+
+        if (placeSelector) placeSelector.remove();
+        if (selectedBusinessDisplay) selectedBusinessDisplay.remove();
+
+        // Show original fields for non-google types
+        qrFieldContainer.style.display = 'block';
+        if (qrLabelContainer) qrLabelContainer.style.display = 'block';
+    }
+}
+
+// Function to change business selection
+function changeBusinessSelection(qrFieldName) {
+    const placeSelector = document.getElementById(`${qrFieldName}-place-selector`);
+    const selectedBusinessDisplay = document.getElementById(`${qrFieldName}-business-display`);
+
+    if (placeSelector && selectedBusinessDisplay) {
+        placeSelector.style.display = 'block';
+        selectedBusinessDisplay.classList.add('hidden');
+        placeSelector.querySelector('input').value = ''; // Clear the input
+        placeSelector.querySelector('input').focus(); // Focus the input
+    }
+}
+
+// The DOMContentLoaded event listener remains the same
+document.addEventListener('DOMContentLoaded', () => {
+    const qrTypeSelectors = document.querySelectorAll('select[name$="_v_type"]');
+    const hasGoogleType = Array.from(qrTypeSelectors).some(select => select.value === 'google');
+    const initializeSelectors = () => {
+        qrTypeSelectors.forEach(select => {
+            select.addEventListener('change', (e) => {
+                handleQrCodeTypeChange(e.target);
+            });
+
+            if (select.value === 'google') {
+                handleQrCodeTypeChange(select);
+            }
+        });
+    };
+
+    if (!window.google) {
+        const script = document.createElement('script');
+        script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyAJb23o5kGXOcgB8Y9U-D1TFaDAjW-1muA&libraries=places';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+            initializeSelectors();
+        };
+        document.head.appendChild(script);
+    } else {
+        initializeSelectors();
+    }
+});
+
 </script>

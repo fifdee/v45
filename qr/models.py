@@ -18,6 +18,7 @@ class DesignTemplate(models.Model):
         ("basic", "basic"),
         ("pay", "pay"),
         ("wifi", "wifi"),
+        ("google", "google"),
     }
 
     qrcode_payment_provider = {
