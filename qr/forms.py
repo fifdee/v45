@@ -125,3 +125,12 @@ class DesignTemplateAdminForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         instance = kwargs.get('instance')
         super().__init__(*args, **kwargs)
+
+        if instance:
+            # Filter out fields that are None in the instance
+            non_none_fields = [field.name for field in instance._meta.fields if
+                               getattr(instance, field.name) is not None]
+
+            for field_name in list(self.fields):
+                if field_name not in non_none_fields:
+                    self.fields.pop(field_name)
