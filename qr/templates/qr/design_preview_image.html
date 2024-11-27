@@ -22,9 +22,8 @@
             <img src="{{ design_preview }}"
                  alt="QR Code Design Preview"
                  class="object-contain max-w-full rounded-lg shadow-xl"
-                 style="max-height: 35rem;">
+                 style="max-height: 33rem;">
 
-{#            <div id="spinner" class="spinner-overlay htmx-indicator">#}
             <div id="spinner-preview" class="spinner-overlay" style="display: none;">
                 <img class="animate-spin" src="{% static 'images/loading2.svg' %}" alt="Loading...">
             </div>
@@ -42,39 +41,30 @@
 
 <div class="flex justify-center download-btn font-body antialiased text-lg" onclick="handlePhysicalProduct(this)"
      data-form-id="design-form" style="cursor:pointer;">
-    <span>Generate physical product listing (free)</span>
+    <span>Generate physical product listing</span>
     <div class="spinner"></div>
 </div>
 
 <div id="download-section" style="margin-top: 1.5rem;">
-    {% if credits and credits > 0 %}
+    {% if credits and credits > 0 and unlocked_designs and design_name in unlocked_designs %}
         <div class="flex justify-center download-btn font-body antialiased text-lg" onclick="handleImageDownload(this)"
              data-form-id="design-form" style="cursor:pointer;">
-            <span>Generate 300 DPI image (cost: 1 credit, {{ credits }} available)</span>
+            <span>Generate & download high quality image</span>
             <div class="spinner"></div>
         </div>
     {% else %}
-        {% if etsy_link or gumroad_link %}
-            <div class="flex justify-center" style="margin-top: 0.5rem;">
-                <div class="text-slate-300">
-                    <strong>Note 2:</strong> You need 1 credit to generate 300 DPI image.
-                </div>
-            </div>
-        {% endif %}
-
-        {#        <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">#}
         <div class="" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap;">
             {% if etsy_link %}
                 <a href="{{ etsy_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
                    style="text-decoration: none; margin-top: 0.25rem;">
-                    <span>Get credits on Etsy</span>
+                    <span>Unlock design to download</span>
                 </a>
             {% endif %}
 
             {% if gumroad_link %}
                 <a href="{{ gumroad_link }}" target="_blank" class="download-btn font-body antialiased text-lg"
                    style="text-decoration: none; margin-top: 0.1rem;">
-                    <span>Get credits on Gumroad</span>
+                    <span>Unlock design to download</span>
                 </a>
             {% endif %}
         </div>
@@ -109,19 +99,13 @@
             const gumroadLink = "{{ gumroad_link }}";
 
             downloadSection.innerHTML = `
-           <div class="" style="margin-top: 0.5rem;">
-               <div class="text-slate-300 mb-4">
-                   <strong>Note 2:</strong> You need 1 credit to download 300 DPI image.
-               </div>
-           </div>
-
            <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
                <a href="${etsyLink}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none; margin-top: 0.25rem;">
-                   <span>Get credits on Etsy</span>
+                   <span>Unlock design to download</span>
                </a>
 
                <a href="${gumroadLink}" target="_blank" class="download-btn font-body antialiased text-lg" style="text-decoration: none; margin-top: 0.1rem;">
-                   <span>Get credits on Gumroad</span>
+                   <span>Unlock design to download</span>
                </a>
            </div>
        `;
@@ -229,7 +213,7 @@
                         link.href = data.url;
                         link.download = 'qr-design.png';
                         link.click();
-                        replaceButtonWithLink(button, data.url, 'Download generated PNG image (free)', false);
+                        replaceButtonWithLink(button, data.url, 'Download generated image', false);
 
                         if (data.credits !== undefined) {
                             updateDownloadSection(data.credits);

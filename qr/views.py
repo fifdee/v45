@@ -9,7 +9,7 @@ from django.core.exceptions import FieldDoesNotExist
 from django.core.files import File
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction, models
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.forms import fields
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
@@ -190,6 +190,8 @@ async def qr_no_code(request, design_name):
     if await get_session_item(request, 'code'):
         return redirect('qr:qr_with_code', design_name=design_name, code=await get_session_item(request, 'code'))
 
+    print(f'QR: visiting design {design_name}, no code')
+
     if await is_admin(request):
         design_form = DesignTemplateAdminForm(instance=design)
     else:
@@ -210,6 +212,17 @@ async def qr_with_code(request, design_name, code):
             design_credits = await DesignCredits.objects.aget(unique_id=code)
             if design_credits.credits_amount > 0:
                 await set_session_item(request, 'code', code)
+
+            unlocked_designs = await sync_to_async(list)(
+                DesignCredits.objects.filter(buyer_email=design_credits.buyer_email).values_list('design_template_name', flat=True)
+            )
+            print('unlocked_designs', unlocked_designs)
+
+            def get_credits_amount():
+                return DesignCredits.objects.filter(buyer_email=design_credits.buyer_email).aggregate(
+                    total_credits=Sum('credits_amount'))['total_credits']
+            credits_amount = await sync_to_async(get_credits_amount)()
+
         except DesignCredits.DoesNotExist:
             return redirect('qr:qr_no_code', design_name=design_name)
         except DesignTemplate.DoesNotExist:
@@ -217,6 +230,8 @@ async def qr_with_code(request, design_name, code):
 
         if not design:
             return redirect('qr:qr_home')
+
+        print(f'QR: visiting design {design_name}, {design_credits.buyer_email}')
 
         if await is_admin(request):
             design_form = DesignTemplateAdminForm(instance=design)
@@ -226,7 +241,8 @@ async def qr_with_code(request, design_name, code):
         return render(request, 'qr/qr.html',
                       context={'design_name': design_name, 'code': code, 'design_description': design.description,
                                'design_form': design_form, 'design_preview': design.thumbnail,
-                               'credits': design_credits.credits_amount,
+                               'credits': credits_amount,
+                               'unlocked_designs': unlocked_designs,
                                'is_admin': await is_admin(request),
                                'etsy_link': design.etsy_link, 'zazzle_ids': design.zazzle_ids,
                                'gumroad_link': design.gumroad_link
@@ -336,14 +352,26 @@ async def htmx_design_form(request):
 
         try:
             credits = await DesignCredits.objects.aget(unique_id=body['credits_code'][0])
-            credits_amount = credits.credits_amount
+            def get_credits_amount():
+                return DesignCredits.objects.filter(buyer_email=credits.buyer_email).aggregate(
+                    total_credits=Sum('credits_amount'))['total_credits']
+            credits_amount = await sync_to_async(get_credits_amount)()
+            # credits_amount = credits.credits_amount
+
+            unlocked_designs = await sync_to_async(list)(
+                DesignCredits.objects.filter(buyer_email=credits.buyer_email).values_list(
+                    'design_template_name', flat=True)
+            )
+            print('unlocked_designs', unlocked_designs)
         except Exception as e:
             credits_amount = 0
+            unlocked_designs = []
 
         return render(request, 'qr/design_preview_image.html',
                       {"design_preview": design_preview, "error": error, "admin_info": admin_info,
-                       "credits": credits_amount, 'etsy_link': design_template.etsy_link,
-                       'zazzle_ids': design_template.zazzle_ids, 'gumroad_link': design_template.gumroad_link})
+                       "credits": credits_amount, 'etsy_link': design_template.etsy_link, 'unlocked_designs': unlocked_designs,
+                       'zazzle_ids': design_template.zazzle_ids, 'gumroad_link': design_template.gumroad_link,
+                       'design_name': design_template.name})
 
 
 @sync_to_async
@@ -380,7 +408,13 @@ async def download_high_res_qr(request):
 
         if not physical:
             design_credits = await DesignCredits.objects.aget(unique_id=code)
-            if design_credits.credits_amount < 1:
+
+            def get_credits_amount():
+                return DesignCredits.objects.filter(buyer_email=design_credits.buyer_email).aggregate(
+                    total_credits=Sum('credits_amount'))['total_credits']
+            credits_amount = await sync_to_async(get_credits_amount)()
+
+            if credits_amount < 1:
                 raise Exception("Not enough credits")
 
             await lower_credits(code, 1)
@@ -401,9 +435,14 @@ async def download_high_res_qr(request):
 
         if code:
             design_credits = await DesignCredits.objects.aget(unique_id=code)
-            credits = design_credits.credits_amount
+
+            def get_credits_amount():
+                return DesignCredits.objects.filter(buyer_email=design_credits.buyer_email).aggregate(
+                    total_credits=Sum('credits_amount'))['total_credits']
+
+            credits_amount = await sync_to_async(get_credits_amount)()
         else:
-            credits = 0
+            credits_amount = 0
 
         print('high res url: ', url)
         print('zazzle links: ', zazzle_links)
@@ -412,7 +451,7 @@ async def download_high_res_qr(request):
             'success': True,
             'url': url,
             'zazzle_links': zazzle_links,
-            'credits': credits
+            'credits': credits_amount
         })
 
     except Exception as e:

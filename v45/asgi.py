@@ -39,7 +39,7 @@ def trim_loop() -> None:
             continue
 
         ret = trim_memory()
-        print("trim memory result: ", ret)
+        # print("trim memory result: ", ret)
 
 
 def get_asgi_application():
