@@ -5,11 +5,14 @@ from .models import EtsyToken, EtsyPreset, EtsyUploaderOptions, PaidStorageFile,
 class EtsyPreviewImageAdmin(admin.ModelAdmin):
     search_fields = ['etsy_preset__name', 'etsy_preset__user_profile__user__email']
 
+class EtsyPresetAdmin(admin.ModelAdmin):
+    search_fields = ['user_profile__user__email', 'user_profile__user__username', 'name']
+
 class EtsyTokenAdmin(admin.ModelAdmin):
     search_fields = ['user_profile__user__email', 'user_profile__user__username', 'shop_id', 'shop_name']
 
 admin.site.register(EtsyToken, EtsyTokenAdmin)
-admin.site.register(EtsyPreset)
+admin.site.register(EtsyPreset, EtsyPresetAdmin)
 admin.site.register(EtsyPreviewImage, EtsyPreviewImageAdmin)
 admin.site.register(EtsyUploaderOptions)
 admin.site.register(PaidStorageFile)
