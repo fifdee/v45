@@ -1,4 +1,4 @@
-from background_remover.aws_lambda import remove_background_aws
+from background_remover.aws_lambda import aws_remove_background
 from background_remover.runpod import background_remover_runpod
 from background_remover.forms import BackgroundRemoverOptionsForm
 from background_remover.models import BackgroundRemoverOptions
@@ -13,7 +13,7 @@ async def htmx_options_form(request):
 
 
 async def perform_action(request):
-    return await perform_action_generic(request, 'background_remover', background_remover_runpod,
+    return await perform_action_generic(request, 'background_remover', aws_remove_background,
                                         BackgroundRemoverOptions, store_uploaded=False)
 
 

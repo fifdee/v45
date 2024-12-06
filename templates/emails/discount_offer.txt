@@ -1,0 +1,24 @@
+Special Offer Just for You!
+===========================
+
+Hi {{ user.first_name|default:"there" }},
+
+I'm excited to offer you an exclusive discount as one of our valued customers!
+
+-----------------------------
+30% OFF FOR ALL CREDITS PACKS
+-----------------------------
+
+To claim your special offer, visit:
+{{ discount_link }}
+
+This exclusive offer is valid until {{ valid_until }}. Don't miss out on these savings!
+
+If you have any questions, feel free to reply to this email.
+
+Best regards,
+Kamil
+v45.org
+
+---
+This email was sent to {{ user.email }}. If you don't want to receive these emails in the future, please reply to this email saying: CANCEL

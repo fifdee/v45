@@ -1,0 +1,70 @@
+<!-- templates/emails/discount_offer.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #f8f9fa;
+        }
+        .discount-box {
+            background-color: #f8f9fa;
+            border: 2px solid #007bff;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #666666;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Special Offer Just for You!</h1>
+    </div>
+
+    <p>Hi {{ user.first_name|default:"there" }},</p>
+
+    <p>We're excited to offer you an exclusive discount as one of our valued customers!</p>
+
+    <div class="discount-box">
+        <h2>30% off for all credits packs</h2>
+        <p>Click the button below to access your special offer:</p>
+        <a href="{{ discount_link }}" class="button">Claim Your Discount</a>
+    </div>
+
+    <p>This exclusive offer is valid until {{ valid_until }}. Don't miss out on these savings!</p>
+
+    <p>If you have any questions, feel free to reply to this email.</p>
+
+    <p>Best regards,<br>Kamil<br>v45.org</p>
+
+    <div class="footer">
+        <p>This email was sent to {{ user.email }}. If you don't want to receive these emails in the future, please reply to this email saying: CANCEL</p>
+    </div>
+</body>
+</html>
