@@ -1,6 +1,5 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from allauth.account.models import EmailAddress
-from allauth.exceptions import ImmediateHttpResponse
 from django.shortcuts import render
 
 
