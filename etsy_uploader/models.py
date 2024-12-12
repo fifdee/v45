@@ -82,7 +82,7 @@ class PaidStorageFile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f'{self.user.email} - {self.listing_url}'
+        return f'{self.user.email} - {self.listing_url} - {self.filename} - {self.archive_password}'
 
     def delete(self, using=None, keep_parents=False):
         from parent.utility_functions import delete_from_aws_paid_storage

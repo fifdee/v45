@@ -344,6 +344,7 @@ LOGIN_REDIRECT_URL = 'reload_profile'
 LOGOUT_REDIRECT_URL = 'reload'
 ACCOUNT_AUTHENTICATION_METHOD = 'email'
 ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = 'optional'
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_SIGNUP_PASSWORD_ENTER_TWICE = False
@@ -351,6 +352,11 @@ ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
 ACCOUNT_LOGIN_ON_PASSWORD_RESET = True
 ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
+
+SOCIALACCOUNT_ADAPTER = "parent.adapters.CustomSocialAccountAdapter"
+SOCIALACCOUNT_EMAIL_REQUIRED = True
+SOCIALACCOUNT_AUTO_SIGNUP = True  # Keep automatic signup for new accounts
+SOCIALACCOUNT_EMAIL_VERIFICATION = 'optional'  # Match your ACCOUNT_EMAIL_VERIFICATION setting
 
 ACCOUNT_FORMS = {
     "signup": "parent.forms.CustomSignupForm",
@@ -372,3 +378,23 @@ if not DEBUG:
 SITE_ID = 1
 MAX_IMAGES_PER_USER = 250
 CSRF_FAILURE_VIEW = 'parent.views.csrf_failure'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': 'INFO',
+        },
+        'hypercorn.error': {
+            'handlers': ['console'],
+            'level': 'INFO',
+        },
+    },
+}
