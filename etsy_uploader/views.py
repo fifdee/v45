@@ -260,7 +260,7 @@ async def proceed_next_from_queue(request, queue_element_id):
             return 'ok'
         preset_options_instance = EtsyPreset.objects.get(id=preset_options_instance_id)
 
-        body_for_description = {"input_image_urls": images[:1], "resize": True}
+        body_for_description = {"input_image_urls": images, "resize": True, "preset_name": preset_options_instance.name}
         description_result = async_to_sync(etsy_uploader_get_description2_aws)(body_for_description)
         if 'error' in description_result or 'description' not in description_result:
             description_result = async_to_sync(etsy_uploader_get_description2_aws)(body_for_description)
@@ -1264,6 +1264,7 @@ async def prepare_tags(request):
             {
                 "input_image_urls": uploaded_urls_thumbnails,
                 "resize": False,
+                "preset_name": preset_name,
             })
 
         file_size_info = etsy_uploader_size_check({"input_image_urls": uploaded_urls})
@@ -1277,6 +1278,7 @@ async def prepare_tags(request):
                 {
                     "input_image_urls": uploaded_urls_thumbnails,
                     "resize": False,
+                    "preset_name": preset_name,
                 })
 
             if 'error' in result:
