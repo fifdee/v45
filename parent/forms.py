@@ -16,9 +16,9 @@ class CustomSignupForm(SignupForm):
         if sys.platform == "win32":
             asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-        verified = async_to_sync(_verify_email)(email, timeout=10, verify=True)
-        if not verified:
-            raise ValidationError("Provided e-mail address was not valid.")
+        # verified = async_to_sync(_verify_email)(email, timeout=10, verify=True)
+        # if not verified:
+        #     raise ValidationError("Provided e-mail address was not valid.")
 
         return email
 
