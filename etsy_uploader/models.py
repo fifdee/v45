@@ -177,6 +177,8 @@ class EtsyPreset(models.Model):
     upscale = models.BooleanField(default=False)
     crop = models.BooleanField(default=False)
 
+    no_preview_images = models.BooleanField(default=False)
+
     personalization_instructions = models.CharField(max_length=200, blank=True, null=True)  # for physical products;
     personalization_char_count_max = models.IntegerField(default=50, blank=True, null=True)  # for physical products;
 

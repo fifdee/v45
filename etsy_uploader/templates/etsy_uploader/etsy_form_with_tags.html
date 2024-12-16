@@ -298,9 +298,9 @@
                 </div>
 
                 <details id="advanced_details" class="mt-2" {% if open == 'open' %}open{% endif %}>
-                    <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Advanced settings - additional credits cost
+                    <summary class="cursor-pointer text-md md:text-lg font-medium text-coolGray-500">Advanced settings - affect credits cost
                     </summary>
-                    <span class="text-red-600">Keep in mind that when you select option(s) below, total images size in Megabytes (MB) will increase. In case upscaling fails, listing will not be created.</span>
+                    <span class="text-red-600">Keep in mind that when you use upscale, total images size in Megabytes (MB) will increase. In case upscaling fails, listing will not be created.</span>
                     <div class="mx-4">
                         <div class="flex flex-wrap place-items-center mt-2">
                             <div>
@@ -325,6 +325,18 @@
 {#                        <div>#}
 {#                            <div class="text-red-600">{{ form.crop.errors }}</div>#}
 {#                        </div>#}
+                        
+                        <div class="flex flex-wrap place-items-center mt-2">
+                            <div>
+                                {{ form.no_preview_images.label_tag }}
+                            </div>
+                            <div class="px-3">
+                                {{ form.no_preview_images|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-red-600">{{ form.no_preview_images.errors }}</div>
+                        </div>
                     </div>
                 </details>
             </div>

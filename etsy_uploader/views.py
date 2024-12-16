@@ -224,9 +224,6 @@ async def proceed_next_from_queue(request, queue_element_id):
     usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
     app_cost = usage_cost.cost + 10 * len(psd_mockups)
 
-    if no_banner:
-        app_cost += 5
-
     if preset_options_instance.upscale:
         upscale_cost_instance = await UsageCost.objects.aget(name='image_upscale')
         app_cost = app_cost + upscale_cost_instance.cost * len(images)
@@ -240,6 +237,13 @@ async def proceed_next_from_queue(request, queue_element_id):
         crop_model_instance, created = await ImageCropOptions.objects.aget_or_create(user=request.user)
         crop_options = await get_model_instance_fields_with_values(crop_model_instance)
         additional_fields['crop_options'] = crop_options
+
+    if preset_options_instance.no_preview_images:  # 10 credits less
+        app_cost = app_cost - 10
+        additional_fields['no_preview_images'] = True
+
+    if no_banner and not preset_options_instance.no_preview_images:
+        app_cost += 5
 
     if await get_current_credits_of_user(request.user) < app_cost:
         print('not enough credits to continue')
@@ -727,9 +731,6 @@ async def perform_action(request):
     usage_cost = await UsageCost.objects.aget(name='etsy_uploader')
     app_cost = usage_cost.cost + 10 * len(psd_mockups)
 
-    if no_banner:
-        app_cost += 5
-
     if preset_options_instance.upscale:
         upscale_cost_instance = await UsageCost.objects.aget(name='image_upscale')
         app_cost = app_cost + upscale_cost_instance.cost * len(images)
@@ -743,6 +744,13 @@ async def perform_action(request):
         crop_model_instance, created = await ImageCropOptions.objects.aget_or_create(user=request.user)
         crop_options = await get_model_instance_fields_with_values(crop_model_instance)
         additional_fields['crop_options'] = crop_options
+
+    if preset_options_instance.no_preview_images:  # 10 credits less
+        app_cost = app_cost - 10
+        additional_fields['no_preview_images'] = True
+
+    if no_banner and not preset_options_instance.no_preview_images:
+        app_cost += 5
 
     additional_fields['app_cost'] = app_cost
 

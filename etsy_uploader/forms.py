@@ -100,7 +100,7 @@ class EtsyPresetForm(forms.ModelForm):
         fields = ['name', 'title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
                   'tag11', 'tag12', 'tag13', 'keywords', 'description', 'price', 'should_auto_renew',
                   'publish_immediately', 'one_image_for_video', 'short_description', 'quantity', 'swap_descriptions',
-                  'made_with_ai', 'made_with_ai_notice', 'upscale', 'crop']
+                  'made_with_ai', 'made_with_ai_notice', 'upscale', 'crop', 'no_preview_images']
         labels = {
             'name': 'Chosen preset:',
             'title': 'Title',
@@ -131,6 +131,7 @@ class EtsyPresetForm(forms.ModelForm):
             'made_with_ai_notice': 'Text that will be added to the end of the description if the "Made with AI" box is checked.',
             'upscale': 'Upscale input image(s) x4: settings & credits cost same as using Image Upscale & Repair',
             'crop': 'Crop input image(s): settings & credits cost same as using Crop to common frame size',
+            'no_preview_images': 'Do not create preview images & video. Lowers listing creation cost by 10 credits. When selected, preview images options will not take any effect. Your listing will always be saved as draft. Pinterest pin will not be created.',
         }
         widgets = {
             'title': forms.Textarea(attrs={'rows': 2}),
@@ -181,7 +182,7 @@ class EtsyBulkUploadPresetForm(forms.ModelForm):
         model = EtsyPreset
         fields = ['name', 'keywords', 'description', 'price', 'should_auto_renew',
                   'publish_immediately', 'one_image_for_video', 'quantity', 'swap_descriptions', 'made_with_ai',
-                  'made_with_ai_notice', 'upscale', 'crop']
+                  'made_with_ai_notice', 'upscale', 'crop', 'no_preview_images']
         labels = {
             'name': 'Chosen preset:',
             'description': 'Description',
@@ -195,6 +196,7 @@ class EtsyBulkUploadPresetForm(forms.ModelForm):
             'made_with_ai_notice': 'Text that will be added to the end of the description if the "Made with AI" box is checked.',
             'upscale': 'Upscale input image(s) x4: settings & credits cost same as using Image Upscale & Repair',
             'crop': 'Crop input image(s): settings & credits cost same as using Crop to common frame size',
+            'no_preview_images': 'Do not create preview images & video. Lowers listing creation cost by 10 credits. When selected, preview images options will not take any effect. Your listing will always be saved as draft. Pinterest pin will not be created.',
         }
         widgets = {
             'name': forms.TextInput(attrs={'readonly': 'readonly'}),
