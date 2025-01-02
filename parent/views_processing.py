@@ -167,11 +167,17 @@ async def process_authenticated(request, aws_lambda_or_runpod_function, app_mode
     if not additional_fields:
         additional_fields = {}
 
-    user = await User.objects.aget(
-        id=additional_fields.get('user_id') if additional_fields.get('user_id') else request.user.id)
+    @sync_to_async
+    def get_user():
+        user = User.objects.get(
+            id=additional_fields.get('user_id') if additional_fields.get('user_id') else request.user.id)
+        return user
+
+    user = await get_user()
+
     if request:
         request.user = user
-    print('user inside process_authenticated', user)
+    print('user inside process_authenticated', user.username)
 
     if await get_current_credits_of_user(user) < app_cost:
         print('not enough credits')
