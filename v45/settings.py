@@ -358,9 +358,9 @@ SOCIALACCOUNT_EMAIL_REQUIRED = True
 SOCIALACCOUNT_AUTO_SIGNUP = True  # Keep automatic signup for new accounts
 SOCIALACCOUNT_EMAIL_VERIFICATION = 'optional'  # Match your ACCOUNT_EMAIL_VERIFICATION setting
 
-ACCOUNT_FORMS = {
-    "signup": "parent.forms.CustomSignupForm",
-}
+# ACCOUNT_FORMS = {
+#     "signup": "parent.forms.CustomSignupForm",
+# }
 
 if not DEBUG:
     ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'

@@ -26,6 +26,9 @@ class User(AbstractUser):
         except UserProfile.DoesNotExist:
             UserProfile.objects.create(user=self)
 
+    def __str__(self):
+        return self.username + ' - ' + self.email + ' - ' + str(self.userprofile.credits)
+
 
 class UsageCost(models.Model):
     name = models.CharField(max_length=255)

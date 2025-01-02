@@ -47,12 +47,12 @@
                         </button>
 
                         <p class="text-center">
-                            <span class="text-xs font-medium">Already have an account?</span>
+                            <span class=" font-medium">Already have an account?</span>
                             <a onclick="hide('app_content_inner');show('loading');set_url('login')"
                                hx-post="{% url 'parent:load_template' 'generic' 'account>login' %}"
                                hx-target="#app_content"
                                hx-vals='{"get_social_login_url": "yes" }'
-                               class="inline-block text-xs font-medium text-yellow-500 hover:text-yellow-600 hover:underline"
+                               class="inline-block font-medium text-yellow-500 hover:text-yellow-600 hover:underline"
                                href="#">Log In</a>
                         </p>
                     </form>

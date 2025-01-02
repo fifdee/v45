@@ -39,7 +39,7 @@
                             <a onclick="hide('app_content_inner');show('loading');set_url('reset-password')"
                                hx-get="{% url 'account_reset_password' %}"
                                hx-target="#app_content"
-                               class="inline-block text-xs font-medium text-yellow-500 hover:text-yellow-600"
+                               class="inline-block font-medium text-yellow-500 hover:text-yellow-600"
                                href="#">Forgot your password?
                             </a>
                         </div>
@@ -55,12 +55,12 @@
                     </button>
 
                     <p class="text-center">
-                        <span class="text-xs font-medium">Need an account?</span>
+                        <span class="font-medium">Need an account?</span>
                         <a onclick="hide('app_content_inner');show('loading');set_url('signup')"
                            hx-post="{% url 'parent:load_template' 'generic' 'account>signup' %}"
                            hx-target="#app_content"
                            hx-vals='{"get_social_login_url": "yes" }'
-                           class="inline-block text-xs font-medium text-yellow-500 hover:text-yellow-600 hover:underline"
+                           class="inline-block font-medium text-yellow-500 hover:text-yellow-600 hover:underline"
                            href="#">Sign Up</a>
                     </p>
                 </form>
