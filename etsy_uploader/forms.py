@@ -211,7 +211,7 @@ class EtsyPreviewImageForm(forms.ModelForm):
                   'line_2_font_name', 'line_3_text', 'line_3_font_name', 'font_color', 'background_color',
                   'background_transparency', 'custom_json', 'repeat_same_image', 'bg_col_tumbler_wallart',
                   'design_size', 'vertical_alignment', 'hoodie_color', 'sweatshirt_color', 'tshirt_color',
-                  'tshirtwoman_color', 'tshirtboy_color', 'tshirtgirl_color']
+                  'tshirtwoman_color', 'tshirtboy_color', 'tshirtgirl_color', 'ar_diff_limit']
         labels = {
             'type': 'Type of preview image',
             'watermark': 'Add watermark',
@@ -236,6 +236,7 @@ class EtsyPreviewImageForm(forms.ModelForm):
             'tshirtwoman_color': 'T-shirt for women color',
             'tshirtboycolor': 'T-shirt for boys color',
             'tshirtgirlcolor': 'T-shirt for girls color',
+            'ar_diff_limit': 'Allowed aspect ratio difference between your image aspect ratio and aspect ratio of the frame inside mockup. Lower value is more strict, but reduces number of possible mockups. In extreme situations low value can lead to preview image not being created at all (depending on your image aspect ratio). Choose between 1 and 10.'
         }
 
         widgets = {
@@ -246,4 +247,5 @@ class EtsyPreviewImageForm(forms.ModelForm):
             'background_color': forms.TextInput(attrs={'type': 'color'}),
             'bg_col_tumbler_wallart': forms.TextInput(attrs={'type': 'color'}),
             # 'background_transparency': forms.NumberInput(attrs={'step': '0.1'}),
+            'ar_diff_limit': forms.NumberInput(attrs={'step': '1', 'value': 5}),
         }

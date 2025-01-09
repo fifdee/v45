@@ -9,189 +9,197 @@
 
         <div>
             {% if preview_form.type.value == 'custom_image' %}
-                <div class="text-base text-coolGray-500">Custom static image is not dependent on your images selected for sale. You can use, for example, an infographic containing your shop name, contact information, reminder that listing is digital, etc.
-                    If you select more than one image, only one will be randomly chosen from your selection for this preview image.</div>
+                <div class="text-base text-coolGray-500">Custom static image is not dependent on your images selected
+                    for sale. You can use, for example, an infographic containing your shop name, contact information,
+                    reminder that listing is digital, etc.
+                    If you select more than one image, only one will be randomly chosen from your selection for this
+                    preview image.
+                </div>
 
-            <div class="mt-2 flex flex-wrap w-full">
-                <div onclick="show_images_on_server_modal_list('Select static image for preview image', ['Custom static image'], 'no',
-                        '', '', '', 20, true, 'results-preview-{{ preview_form.preview_number.value }}');"
-                     id="show-images-on-server-element-{{ preview_form.preview_number.value }}"
-                     class="w-full md:w-1/2"
-                >
-                    <div class="">
-                        <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
-                            <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
-                                <p class="mb-1 text-md xl:text-lg text-coolGray-800 font-medium">
-                                    <span class="">Select from </span>
-                                    <span class="text-yellow-600 inline-block">uploaded </span>
-                                    <span class="">images </span>
-                                    <span class="text-yellow-600 inline-block"><img
-                                            class="max-h-8 inline-block"
-                                            alt="server"
-                                            src="{% static 'images/cloud.svg' %}"></span>
-                                </p>
+                <div class="mt-2 flex flex-wrap w-full">
+                    <div onclick="show_images_on_server_modal_list('Select static image for preview image', ['Custom static image'], 'no',
+                            '', '', '', 20, true, 'results-preview-{{ preview_form.preview_number.value }}');"
+                         id="show-images-on-server-element-{{ preview_form.preview_number.value }}"
+                         class="w-full md:w-1/2"
+                    >
+                        <div class="">
+                            <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                                <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
+                                    <p class="mb-1 text-md xl:text-lg text-coolGray-800 font-medium">
+                                        <span class="">Select from </span>
+                                        <span class="text-yellow-600 inline-block">uploaded </span>
+                                        <span class="">images </span>
+                                        <span class="text-yellow-600 inline-block"><img
+                                                class="max-h-8 inline-block"
+                                                alt="server"
+                                                src="{% static 'images/cloud.svg' %}"></span>
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div onclick="set_value('select-image-preview-{{ preview_form.preview_number.value }}', '')"
-                     class="w-full md:w-1/2" id="select-image-preview-container-{{ preview_form.preview_number.value }}">
-                    <div class="">
-                        <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
-                            <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
-                                <p class="mb-1 text-md xl:text-lg text-coolGray-800 font-medium">
-                                    <span class="">Select image</span>
-                                    <span class="text-yellow-600 inline-block">from device <img
-                                            class="max-h-8 inline-block"
-                                            alt="device"
-                                            src="{% static 'images/device.svg' %}">
+                    <div onclick="set_value('select-image-preview-{{ preview_form.preview_number.value }}', '')"
+                         class="w-full md:w-1/2"
+                         id="select-image-preview-container-{{ preview_form.preview_number.value }}">
+                        <div class="">
+                            <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                                <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
+                                    <p class="mb-1 text-md xl:text-lg text-coolGray-800 font-medium">
+                                        <span class="">Select image</span>
+                                        <span class="text-yellow-600 inline-block">from device <img
+                                                class="max-h-8 inline-block"
+                                                alt="device"
+                                                src="{% static 'images/device.svg' %}">
                                     </span>
-                                </p>
+                                    </p>
 
-                                <input id="select-image-preview-{{ preview_form.preview_number.value }}"
-                                       class="absolute top-0 left-0 w-full h-full opacity-0"
-                                       name="select-image-preview-{{ preview_form.preview_number.value }}"
-                                       accept="image/png, image/jpeg, image/gif, image/webp"
-                                       type="file"
-                                       aria-label="Select image"
-                                >
+                                    <input id="select-image-preview-{{ preview_form.preview_number.value }}"
+                                           class="absolute top-0 left-0 w-full h-full opacity-0"
+                                           name="select-image-preview-{{ preview_form.preview_number.value }}"
+                                           accept="image/png, image/jpeg, image/gif, image/webp"
+                                           type="file"
+                                           aria-label="Select image"
+                                    >
+                                </div>
+
                             </div>
-
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div id="results-preview-{{ preview_form.preview_number.value }}"
+                <div id="results-preview-{{ preview_form.preview_number.value }}"
                      class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
                             place-items-center">
-            </div>
+                </div>
 
-            <script>
-                // go through preview_form.custom_json.value list and add images to input accordingly (add_selected_image_to_input)
-                function loadImagesFromInput(){
-                    const previewNumber = '{{ preview_form.preview_number.value }}';
+                <script>
+                    // go through preview_form.custom_json.value list and add images to input accordingly (add_selected_image_to_input)
+                    function loadImagesFromInput() {
+                        const previewNumber = '{{ preview_form.preview_number.value }}';
 
-                    try{
-                        const customJson = JSON.parse('{{ preview_form.custom_json.value|escapejs }}');
-                        for (let i = 0; i < customJson.length; i++) {
-                            const imageUrl = customJson[i]['image'];
-                            const thumbnailUrl = customJson[i]['thumbnail'];
-                            add_selected_image_to_input(imageUrl, thumbnailUrl, getFilenameFromUrl(thumbnailUrl), null, false, 20, true, 'results-preview-' + previewNumber);
+                        try {
+                            const customJson = JSON.parse('{{ preview_form.custom_json.value|escapejs }}');
+                            for (let i = 0; i < customJson.length; i++) {
+                                const imageUrl = customJson[i]['image'];
+                                const thumbnailUrl = customJson[i]['thumbnail'];
+                                add_selected_image_to_input(imageUrl, thumbnailUrl, getFilenameFromUrl(thumbnailUrl), null, false, 20, true, 'results-preview-' + previewNumber);
+                            }
+                        } catch (e) {
+
                         }
-                    } catch (e) {
-
                     }
-                }
-                loadImagesFromInput();
-            </script>
 
-            <script>
-                try {
-                    const fileInput = document.querySelector('input[name="select-image-preview-{{ preview_form.preview_number.value }}"]');
-                    fileInput.addEventListener('change', async (event) => {
-                        const selectedFiles = event.target.files;
-                        const uniqueIdentifier = await generateUniqueIdentifier();
+                    loadImagesFromInput();
+                </script>
 
-                        deactivateElement('show-images-on-server-element-{{ preview_form.preview_number.value }}');
-                        deactivateElement('select-image-preview-container-{{ preview_form.preview_number.value }}');
-                        deactivateElement('preview-inner-form-{{ preview_form.preview_number.value }}');
+                <script>
+                    try {
+                        const fileInput = document.querySelector('input[name="select-image-preview-{{ preview_form.preview_number.value }}"]');
+                        fileInput.addEventListener('change', async (event) => {
+                            const selectedFiles = event.target.files;
+                            const uniqueIdentifier = await generateUniqueIdentifier();
 
-                        resizeAndCompressPreviewImages(selectedFiles, uniqueIdentifier, '{{ preview_form.preview_number.value }}');
-                    });
-                } catch (e) {
-                    console.log(e);
-                }
-            </script>
+                            deactivateElement('show-images-on-server-element-{{ preview_form.preview_number.value }}');
+                            deactivateElement('select-image-preview-container-{{ preview_form.preview_number.value }}');
+                            deactivateElement('preview-inner-form-{{ preview_form.preview_number.value }}');
 
-            <script>
-                try {
-                    const observer = new MutationObserver((mutations) => {
-                        mutations.forEach((mutation) => {
-                            console.log('change detected')
-                            // if img.src starts with data:image, invoke func()
-                            const images = document.querySelectorAll('#results-preview-{{ preview_form.preview_number.value }} img');
-                            images.forEach((image) => {
-                                if (image.src.startsWith('data:image')) {
-                                    image.addEventListener('load', () => {
-                                        // check if image src is data:image
-                                        if (image.src.startsWith('data:image')){
-                                            if (image.parentElement.getAttribute('data-uploaded') !== 'true') {
-                                                async function create_instance() {
-                                                    const post_url = '{% url 'parent:perform_save_to_db_only' 'etsy_uploader' 'custom_static_image' %}';
-                                                    const parentDiv = image.parentElement;
-                                                    const imageUrl = parentDiv.getAttribute('data-image');
-                                                    const thumbnailUrl = parentDiv.getAttribute('data-thumbnail');
+                            resizeAndCompressPreviewImages(selectedFiles, uniqueIdentifier, '{{ preview_form.preview_number.value }}');
+                        });
+                    } catch (e) {
+                        console.log(e);
+                    }
+                </script>
 
-                                                    if (!imageUrl || !thumbnailUrl) {
-                                                        return false;
-                                                    }
+                <script>
+                    try {
+                        const observer = new MutationObserver((mutations) => {
+                            mutations.forEach((mutation) => {
+                                console.log('change detected')
+                                // if img.src starts with data:image, invoke func()
+                                const images = document.querySelectorAll('#results-preview-{{ preview_form.preview_number.value }} img');
+                                images.forEach((image) => {
+                                    if (image.src.startsWith('data:image')) {
+                                        image.addEventListener('load', () => {
+                                            // check if image src is data:image
+                                            if (image.src.startsWith('data:image')) {
+                                                if (image.parentElement.getAttribute('data-uploaded') !== 'true') {
+                                                    async function create_instance() {
+                                                        const post_url = '{% url 'parent:perform_save_to_db_only' 'etsy_uploader' 'custom_static_image' %}';
+                                                        const parentDiv = image.parentElement;
+                                                        const imageUrl = parentDiv.getAttribute('data-image');
+                                                        const thumbnailUrl = parentDiv.getAttribute('data-thumbnail');
 
-                                                    const csrftoken = getCookie('csrftoken');
-                                                    let data = new FormData();
-                                                    data.append('image1', imageUrl);
-                                                    data.append('thumbnail1', thumbnailUrl);
-
-                                                    try {
-                                                        const response = await fetch(post_url, {
-                                                            method: 'POST',
-                                                            headers: {
-                                                                'X-CSRFToken': csrftoken,
-                                                            },
-                                                            body: data
-                                                        });
-
-                                                        if (response.ok) {
-                                                            image.parentElement.setAttribute('data-uploaded', 'true');
-                                                            function f() {
-                                                                if (addCustomJsonToPreviewImageForm({{ preview_form.preview_number.value }}) === true) {
-                                                                    submitPreviewInnerForm({{ preview_form.preview_number.value }});
-                                                                }
-                                                            }
-                                                            setTimeout(f, 200);
-                                                            return true;
-                                                        } else {
+                                                        if (!imageUrl || !thumbnailUrl) {
                                                             return false;
                                                         }
-                                                    } catch (error) {
-                                                        console.error('There has been a problem with your fetch operation:', error);
-                                                        return false;
+
+                                                        const csrftoken = getCookie('csrftoken');
+                                                        let data = new FormData();
+                                                        data.append('image1', imageUrl);
+                                                        data.append('thumbnail1', thumbnailUrl);
+
+                                                        try {
+                                                            const response = await fetch(post_url, {
+                                                                method: 'POST',
+                                                                headers: {
+                                                                    'X-CSRFToken': csrftoken,
+                                                                },
+                                                                body: data
+                                                            });
+
+                                                            if (response.ok) {
+                                                                image.parentElement.setAttribute('data-uploaded', 'true');
+
+                                                                function f() {
+                                                                    if (addCustomJsonToPreviewImageForm({{ preview_form.preview_number.value }}) === true) {
+                                                                        submitPreviewInnerForm({{ preview_form.preview_number.value }});
+                                                                    }
+                                                                }
+
+                                                                setTimeout(f, 200);
+                                                                return true;
+                                                            } else {
+                                                                return false;
+                                                            }
+                                                        } catch (error) {
+                                                            console.error('There has been a problem with your fetch operation:', error);
+                                                            return false;
+                                                        }
                                                     }
+
+                                                    async function tryCreateInstance() {
+                                                        let tries = 0;
+                                                        let interval = setInterval(async () => {
+                                                            if (await create_instance()) {
+                                                                clearInterval(interval);
+                                                            }
+                                                            tries++;
+                                                            if (tries > 5) {
+                                                                clearInterval(interval);
+                                                            }
+                                                        }, 1000);
+                                                    }
+
+                                                    tryCreateInstance();
                                                 }
 
-                                                async function tryCreateInstance() {
-                                                    let tries = 0;
-                                                    let interval = setInterval(async () => {
-                                                        if (await create_instance()) {
-                                                            clearInterval(interval);
-                                                        }
-                                                        tries++;
-                                                        if (tries > 5) {
-                                                            clearInterval(interval);
-                                                        }
-                                                    }, 1000);
-                                                }
-
-                                                tryCreateInstance();
                                             }
+                                        });
+                                    }
+                                });
 
-                                        }
-                                    });
+                                if (addCustomJsonToPreviewImageForm({{ preview_form.preview_number.value }}) === true) {
+                                    submitPreviewInnerForm({{ preview_form.preview_number.value }});
                                 }
                             });
-
-                            if (addCustomJsonToPreviewImageForm({{ preview_form.preview_number.value }}) === true) {
-                                submitPreviewInnerForm({{ preview_form.preview_number.value }});
-                            }
                         });
-                    });
-                    const target = document.querySelector('#results-preview-{{ preview_form.preview_number.value }}');
-                    observer.observe(target, {childList: true});
-                } catch (e) {
-                    console.log(e);
-                }
-            </script>
+                        const target = document.querySelector('#results-preview-{{ preview_form.preview_number.value }}');
+                        observer.observe(target, {childList: true});
+                    } catch (e) {
+                        console.log(e);
+                    }
+                </script>
 
             {% endif %}
         </div>
@@ -199,248 +207,278 @@
         <div>
             {% if preview_form.type.value == 'psd' %}
                 <div class="text-base text-coolGray-500"><span class="text-yellow-600">Premium option. Preview image based on PSD file costs additional 10 credits.</span>
-                    If you select more than one PSD file, only one will be randomly chosen from your selection to generate mockup for this preview image.
-                    You can download free PSD mockups from <a href="https://www.mockups-design.com/" target="_blank" class="text-yellow-600 underline">mockups-design.com</a>.
-                    To edit and prepare PSD files before uploading here, you can use <a href="https://www.photopea.com/" target="_blank" class="text-yellow-600 underline">photopea.com</a> online editor which is a free alternative to Photoshop.
+                    If you select more than one PSD file, only one will be randomly chosen from your selection to
+                    generate mockup for this preview image.
+                    You can download free PSD mockups from <a href="https://www.mockups-design.com/" target="_blank"
+                                                              class="text-yellow-600 underline">mockups-design.com</a>.
+                    To edit and prepare PSD files before uploading here, you can use <a href="https://www.photopea.com/"
+                                                                                        target="_blank"
+                                                                                        class="text-yellow-600 underline">photopea.com</a>
+                    online editor which is a free alternative to Photoshop.
                     Sometimes PSD mockups contain optimization layer which should be simply removed before uploading.
-                    PSD file must contain at least one smart layer object which will be automatically replaced with your image selected for sale.
-                    If PSD file contains more than one smart layer, your other images selected for sale will be used to replace those smart layers.
-                    There is no guarantee that all PSD files with smart layers will work. Make sure to remove or rasterize text layers (in Photopea right click on layer -> rasterize) before uploading.
-                    After uploading PSD file, you must wait up to 30 seconds to see if the file is supported. Verifying PSD file does not consume additional credits.
+                    PSD file must contain at least one smart layer object which will be automatically replaced with your
+                    image selected for sale.
+                    If PSD file contains more than one smart layer, your other images selected for sale will be used to
+                    replace those smart layers.
+                    There is no guarantee that all PSD files with smart layers will work. Make sure to remove or
+                    rasterize text layers (in Photopea right click on layer -> rasterize) before uploading.
+                    After uploading PSD file, you must wait up to 30 seconds to see if the file is supported. Verifying
+                    PSD file does not consume additional credits.
                 </div>
 
-            <div class="mt-2 flex flex-wrap w-full">
-                <div onclick="show_images_on_server_modal_list('Select PSD file to generate preview image', ['Custom PSD file', 'built-in PSD files'], 'no',
-                        '', '', '', 20, true, 'results-preview-{{ preview_form.preview_number.value }}');"
-                     id="show-psd-on-server-element-{{ preview_form.preview_number.value }}"
-                     class="w-full md:w-1/2"
-                >
-                    <div class="">
-                        <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
-                            <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
-                                <p class="mb-1 text-md xl:text-lg text-coolGray-800 font-medium">
-                                    <span class="">Select from </span>
-                                    <span class="text-yellow-600 inline-block">uploaded </span>
-                                    <span class="">PSD</span>
-                                    <span class="text-yellow-600 inline-block"><img
-                                            class="max-h-8 inline-block"
-                                            alt="server"
-                                            src="{% static 'images/cloud.svg' %}"></span>
-                                </p>
+                <div class="mt-2 flex flex-wrap w-full">
+                    <div onclick="show_images_on_server_modal_list('Select PSD file to generate preview image', ['Custom PSD file', 'built-in PSD files'], 'no',
+                            '', '', '', 20, true, 'results-preview-{{ preview_form.preview_number.value }}');"
+                         id="show-psd-on-server-element-{{ preview_form.preview_number.value }}"
+                         class="w-full md:w-1/2"
+                    >
+                        <div class="">
+                            <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                                <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
+                                    <p class="mb-1 text-md xl:text-lg text-coolGray-800 font-medium">
+                                        <span class="">Select from </span>
+                                        <span class="text-yellow-600 inline-block">uploaded </span>
+                                        <span class="">PSD</span>
+                                        <span class="text-yellow-600 inline-block"><img
+                                                class="max-h-8 inline-block"
+                                                alt="server"
+                                                src="{% static 'images/cloud.svg' %}"></span>
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div onclick="set_value('select-psd-preview-{{ preview_form.preview_number.value }}', '')"
-                     class="w-full md:w-1/2" id="select-psd-preview-container-{{ preview_form.preview_number.value }}">
-                    <div class="">
-                        <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
-                            <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
-                                <p class="mb-1 text-md xl:text-lg text-coolGray-800 font-medium">
-                                    <span class="">Select PSD mockup</span>
-                                    <span class="text-yellow-600 inline-block">from device <img
-                                            class="max-h-8 inline-block"
-                                            alt="device"
-                                            src="{% static 'images/device.svg' %}">
+                    <div onclick="set_value('select-psd-preview-{{ preview_form.preview_number.value }}', '')"
+                         class="w-full md:w-1/2"
+                         id="select-psd-preview-container-{{ preview_form.preview_number.value }}">
+                        <div class="">
+                            <div class="lg:hover:bg-coolGray-50 border-2 border-yellow-500 rounded-lg mx-1 mb-2">
+                                <div class="relative flex flex-col items-center justify-center p-4 text-center text-yellow-500 focus-within:border-yellow-500">
+                                    <p class="mb-1 text-md xl:text-lg text-coolGray-800 font-medium">
+                                        <span class="">Select PSD mockup</span>
+                                        <span class="text-yellow-600 inline-block">from device <img
+                                                class="max-h-8 inline-block"
+                                                alt="device"
+                                                src="{% static 'images/device.svg' %}">
                                     </span>
-                                </p>
+                                    </p>
 
-                                <input id="select-psd-preview-{{ preview_form.preview_number.value }}"
-                                       class="absolute top-0 left-0 w-full h-full opacity-0"
-                                       name="select-psd-preview-{{ preview_form.preview_number.value }}"
-                                       accept=".psd"
-                                       type="file"
-                                       aria-label="Select PSD mockup"
-                                >
+                                    <input id="select-psd-preview-{{ preview_form.preview_number.value }}"
+                                           class="absolute top-0 left-0 w-full h-full opacity-0"
+                                           name="select-psd-preview-{{ preview_form.preview_number.value }}"
+                                           accept=".psd"
+                                           type="file"
+                                           aria-label="Select PSD mockup"
+                                    >
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div id="results-preview-{{ preview_form.preview_number.value }}"
+                <div id="results-preview-{{ preview_form.preview_number.value }}"
                      class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
                             place-items-center">
-            </div>
+                </div>
 
-            <script>
-                // go through preview_form.custom_json.value list and add images to input accordingly (add_selected_image_to_input)
-                function loadPSDFromInput(){
-                    const previewNumber = '{{ preview_form.preview_number.value }}';
+                <script>
+                    // go through preview_form.custom_json.value list and add images to input accordingly (add_selected_image_to_input)
+                    function loadPSDFromInput() {
+                        const previewNumber = '{{ preview_form.preview_number.value }}';
 
-                    try{
-                        const customJson = JSON.parse('{{ preview_form.custom_json.value|escapejs }}');
-                        for (let i = 0; i < customJson.length; i++) {
-                            const imageUrl = customJson[i]['image'];
-                            const thumbnailUrl = customJson[i]['thumbnail'];
+                        try {
+                            const customJson = JSON.parse('{{ preview_form.custom_json.value|escapejs }}');
+                            for (let i = 0; i < customJson.length; i++) {
+                                const imageUrl = customJson[i]['image'];
+                                const thumbnailUrl = customJson[i]['thumbnail'];
 
-                            let psdUrl = null;
-                            let layers = null;
-                            try {
-                                psdUrl = customJson[i]['psd'];
-                                layers = customJson[i]['layers'];
-                            } catch (e) {
+                                let psdUrl = null;
+                                let layers = null;
+                                try {
+                                    psdUrl = customJson[i]['psd'];
+                                    layers = customJson[i]['layers'];
+                                } catch (e) {
 
-                            }
-
-                            add_selected_image_to_input(imageUrl, thumbnailUrl, getFilenameFromUrl(thumbnailUrl), null, false, 20, true, 'results-preview-' + previewNumber, psdUrl, layers);
-                        }
-                    } catch (e) {
-
-                    }
-                }
-                loadPSDFromInput();
-            </script>
-
-            <script>
-                try {
-                    const fileInput = document.querySelector('input[name="select-psd-preview-{{ preview_form.preview_number.value }}"]');
-                    fileInput.addEventListener('change', async (event) => {
-                        const selectedFiles = event.target.files;
-                        const uniqueIdentifier = await generateUniqueIdentifier();
-
-                        deactivateElement('show-psd-on-server-element-{{ preview_form.preview_number.value }}');
-                        deactivateElement('select-psd-preview-container-{{ preview_form.preview_number.value }}');
-                        deactivateElement('preview-inner-form-{{ preview_form.preview_number.value }}');
-
-                        add_selected_image_to_input(null, null, null, uniqueIdentifier, false, 20, false, 'results-preview-{{ preview_form.preview_number.value }}', selectedFiles[0], null);
-                    });
-                } catch (e) {
-                    console.log(e);
-                }
-            </script>
-
-            <script>
-                try {
-                    const observer = new MutationObserver((mutations) => {
-                        mutations.forEach((mutation) => {
-                            console.log('change detected')
-                            const divs = document.querySelectorAll('#results-preview-{{ preview_form.preview_number.value }} div');
-                            divs.forEach((div) => {
-                                const toremove = div.getAttribute('data-toremove');
-                                if (toremove === 'true') {
-                                    setTimeout(function () {
-                                        console.log(`Removing ${div.id}`);
-                                        remove_element(div.id);
-                                    }, 500);
-
-                                    setTimeout(function () {
-                                        alert('Selected file is not supported. Fix or select another PSD file. If your PSD file contains text layers, rasterize them before uploading (in Photopea right click on text layer -> rasterize).');
-                                    }, 150);
                                 }
-                            });
 
-                            // if img.src starts with data:image, invoke func()
-                            const images = document.querySelectorAll('#results-preview-{{ preview_form.preview_number.value }} img');
-                            images.forEach((image) => {
-                                if (image.src.startsWith('data:image')) {
-                                    image.addEventListener('load', () => {
-                                        // check if image src is data:image
-                                        if (image.src.startsWith('data:image')){
-                                            if (image.parentElement.getAttribute('data-uploaded') !== 'true') {
-                                                async function create_instance() {
-                                                    const post_url = '{% url 'parent:perform_save_to_db_only' 'etsy_uploader' 'psd' %}';
-                                                    const parentDiv = image.parentElement;
-                                                    const imageUrl = parentDiv.getAttribute('data-image');
-                                                    const thumbnailUrl = parentDiv.getAttribute('data-thumbnail');
-                                                    const psdUrl = parentDiv.getAttribute('data-psd');
-                                                    const layers = parentDiv.getAttribute('data-layers');
+                                add_selected_image_to_input(imageUrl, thumbnailUrl, getFilenameFromUrl(thumbnailUrl), null, false, 20, true, 'results-preview-' + previewNumber, psdUrl, layers);
+                            }
+                        } catch (e) {
 
-                                                    if (!imageUrl || !thumbnailUrl || !psdUrl || !layers) {
-                                                        return false;
-                                                    }
+                        }
+                    }
 
-                                                    const csrftoken = getCookie('csrftoken');
-                                                    let data = new FormData();
-                                                    data.append('image', imageUrl);
-                                                    data.append('thumbnail', thumbnailUrl);
-                                                    data.append('psd', psdUrl);
-                                                    data.append('layers', layers);
+                    loadPSDFromInput();
+                </script>
 
-                                                    try {
-                                                        const response = await fetch(post_url, {
-                                                            method: 'POST',
-                                                            headers: {
-                                                                'X-CSRFToken': csrftoken,
-                                                            },
-                                                            body: data
-                                                        });
+                <script>
+                    try {
+                        const fileInput = document.querySelector('input[name="select-psd-preview-{{ preview_form.preview_number.value }}"]');
+                        fileInput.addEventListener('change', async (event) => {
+                            const selectedFiles = event.target.files;
+                            const uniqueIdentifier = await generateUniqueIdentifier();
 
-                                                        if (response.ok) {
-                                                            image.parentElement.setAttribute('data-uploaded', 'true');
-                                                            function f() {
-                                                                if (addCustomJsonToPreviewImageForm({{ preview_form.preview_number.value }}) === true) {
-                                                                    submitPreviewInnerForm({{ preview_form.preview_number.value }});
-                                                                }
-                                                            }
-                                                            setTimeout(f, 200);
-                                                            return true;
-                                                        } else {
+                            deactivateElement('show-psd-on-server-element-{{ preview_form.preview_number.value }}');
+                            deactivateElement('select-psd-preview-container-{{ preview_form.preview_number.value }}');
+                            deactivateElement('preview-inner-form-{{ preview_form.preview_number.value }}');
+
+                            add_selected_image_to_input(null, null, null, uniqueIdentifier, false, 20, false, 'results-preview-{{ preview_form.preview_number.value }}', selectedFiles[0], null);
+                        });
+                    } catch (e) {
+                        console.log(e);
+                    }
+                </script>
+
+                <script>
+                    try {
+                        const observer = new MutationObserver((mutations) => {
+                            mutations.forEach((mutation) => {
+                                console.log('change detected')
+                                const divs = document.querySelectorAll('#results-preview-{{ preview_form.preview_number.value }} div');
+                                divs.forEach((div) => {
+                                    const toremove = div.getAttribute('data-toremove');
+                                    if (toremove === 'true') {
+                                        setTimeout(function () {
+                                            console.log(`Removing ${div.id}`);
+                                            remove_element(div.id);
+                                        }, 500);
+
+                                        setTimeout(function () {
+                                            alert('Selected file is not supported. Fix or select another PSD file. If your PSD file contains text layers, rasterize them before uploading (in Photopea right click on text layer -> rasterize).');
+                                        }, 150);
+                                    }
+                                });
+
+                                // if img.src starts with data:image, invoke func()
+                                const images = document.querySelectorAll('#results-preview-{{ preview_form.preview_number.value }} img');
+                                images.forEach((image) => {
+                                    if (image.src.startsWith('data:image')) {
+                                        image.addEventListener('load', () => {
+                                            // check if image src is data:image
+                                            if (image.src.startsWith('data:image')) {
+                                                if (image.parentElement.getAttribute('data-uploaded') !== 'true') {
+                                                    async function create_instance() {
+                                                        const post_url = '{% url 'parent:perform_save_to_db_only' 'etsy_uploader' 'psd' %}';
+                                                        const parentDiv = image.parentElement;
+                                                        const imageUrl = parentDiv.getAttribute('data-image');
+                                                        const thumbnailUrl = parentDiv.getAttribute('data-thumbnail');
+                                                        const psdUrl = parentDiv.getAttribute('data-psd');
+                                                        const layers = parentDiv.getAttribute('data-layers');
+
+                                                        if (!imageUrl || !thumbnailUrl || !psdUrl || !layers) {
                                                             return false;
                                                         }
-                                                    } catch (error) {
-                                                        console.error('There has been a problem with your fetch operation:', error);
-                                                        return false;
+
+                                                        const csrftoken = getCookie('csrftoken');
+                                                        let data = new FormData();
+                                                        data.append('image', imageUrl);
+                                                        data.append('thumbnail', thumbnailUrl);
+                                                        data.append('psd', psdUrl);
+                                                        data.append('layers', layers);
+
+                                                        try {
+                                                            const response = await fetch(post_url, {
+                                                                method: 'POST',
+                                                                headers: {
+                                                                    'X-CSRFToken': csrftoken,
+                                                                },
+                                                                body: data
+                                                            });
+
+                                                            if (response.ok) {
+                                                                image.parentElement.setAttribute('data-uploaded', 'true');
+
+                                                                function f() {
+                                                                    if (addCustomJsonToPreviewImageForm({{ preview_form.preview_number.value }}) === true) {
+                                                                        submitPreviewInnerForm({{ preview_form.preview_number.value }});
+                                                                    }
+                                                                }
+
+                                                                setTimeout(f, 200);
+                                                                return true;
+                                                            } else {
+                                                                return false;
+                                                            }
+                                                        } catch (error) {
+                                                            console.error('There has been a problem with your fetch operation:', error);
+                                                            return false;
+                                                        }
                                                     }
+
+                                                    async function tryCreateInstance() {
+                                                        let tries = 0;
+                                                        let interval = setInterval(async () => {
+                                                            if (await create_instance()) {
+                                                                clearInterval(interval);
+                                                            }
+                                                            tries++;
+                                                            if (tries > 5) {
+                                                                clearInterval(interval);
+                                                            }
+                                                        }, 1000);
+                                                    }
+
+                                                    tryCreateInstance();
                                                 }
 
-                                                async function tryCreateInstance() {
-                                                    let tries = 0;
-                                                    let interval = setInterval(async () => {
-                                                        if (await create_instance()) {
-                                                            clearInterval(interval);
-                                                        }
-                                                        tries++;
-                                                        if (tries > 5) {
-                                                            clearInterval(interval);
-                                                        }
-                                                    }, 1000);
-                                                }
-
-                                                tryCreateInstance();
                                             }
+                                        });
+                                    }
+                                });
 
-                                        }
-                                    });
+                                if (addCustomJsonToPreviewImageForm({{ preview_form.preview_number.value }}) === true) {
+                                    submitPreviewInnerForm({{ preview_form.preview_number.value }});
                                 }
                             });
-
-                            if (addCustomJsonToPreviewImageForm({{ preview_form.preview_number.value }}) === true) {
-                                submitPreviewInnerForm({{ preview_form.preview_number.value }});
-                            }
                         });
-                    });
-                    const target = document.querySelector('#results-preview-{{ preview_form.preview_number.value }}');
-                    observer.observe(target, {childList: true});
-                } catch (e) {
-                    console.log(e);
-                }
-            </script>
+                        const target = document.querySelector('#results-preview-{{ preview_form.preview_number.value }}');
+                        observer.observe(target, {childList: true});
+                    } catch (e) {
+                        console.log(e);
+                    }
+                </script>
 
             {% endif %}
         </div>
 
         {% if preview_form.type.value == 'image' %}
-                <div class="text-base text-coolGray-500">One of your images selected for sale will be a preview image.</div>
+            <div class="text-base text-coolGray-500">One of your images selected for sale will be a preview image.</div>
         {% elif preview_form.type.value == 'collage_squares' %}
-                <div class="text-base text-coolGray-500">All your images selected for sale will create a collage. Each image in the collage will be cropped to be a square.</div>
+            <div class="text-base text-coolGray-500">All your images selected for sale will create a collage. Each image
+                in the collage will be cropped to be a square.
+            </div>
         {% elif preview_form.type.value == 'collage_rectangles' %}
-                <div class="text-base text-coolGray-500">Up to 8 images selected for sale will create a digital paper collage. Use only with seamless patterns.</div>
+            <div class="text-base text-coolGray-500">Up to 8 images selected for sale will create a digital paper
+                collage. Use only with seamless patterns.
+            </div>
         {% elif preview_form.type.value == 'wallart_mockup' %}
-                <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a wall art mockup. Random selection of mockup from almost 200 wall art mockups.</div>
+            <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a wall
+                art mockup. Random selection of mockup from almost 200 wall art mockups.
+            </div>
         {% elif preview_form.type.value == 'collage_ar' %}
-                <div class="text-base text-coolGray-500">All your images selected for sale will create a collage. Each image in collage will include aspect ratio information. Useful when selling wall art image with various aspect ratio variations.</div>
+            <div class="text-base text-coolGray-500">All your images selected for sale will create a collage. Each image
+                in collage will include aspect ratio information. Useful when selling wall art image with various aspect
+                ratio variations.
+            </div>
         {% elif preview_form.type.value == 'tumbler_mockup' %}
-                <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a tumbler wrap mockup.</div>
+            <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a
+                tumbler wrap mockup.
+            </div>
         {% elif preview_form.type.value == 'collage_original' %}
-                <div class="text-base text-coolGray-500">All your images selected for sale will create a collage.</div>
+            <div class="text-base text-coolGray-500">All your images selected for sale will create a collage.</div>
         {% elif preview_form.type.value == 'tshirt_mockup' %}
-                <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a t-shirt mockup.</div>
+            <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a
+                t-shirt mockup.
+            </div>
         {% elif preview_form.type.value == 'tshirt_collage' %}
-            <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a collage of t-shirts in 9 different colors.</div>
+            <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a
+                collage of t-shirts in 9 different colors.
+            </div>
         {% elif preview_form.type.value == 'mug_mockup' %}
-                <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a mug mockup.</div>
+            <div class="text-base text-coolGray-500">One of your images selected for sale will be used to create a mug
+                mockup.
+            </div>
         {% endif %}
 
         <form data-error="{{ preview_error }}"
@@ -455,7 +493,8 @@
 
             <input type="hidden" name="etsy_preset" value="{{ preview_form.etsy_preset.value }}">
             <input type="hidden" name="preview_number" value="{{ preview_form.preview_number.value }}">
-            <input id="text-open-input-{{ preview_form.preview_number.value }}" type="hidden" name="text_open" value="{{ text_open }}">
+            <input id="text-open-input-{{ preview_form.preview_number.value }}" type="hidden" name="text_open"
+                   value="{{ text_open }}">
 
             <div class="flex flex-wrap place-items-center w-full">
                 {{ preview_form.type.label_tag }}
@@ -485,6 +524,16 @@
                 </div>
             {% endif %}
         
+            <div class="flex flex-wrap place-items-center w-full {% if preview_form.type.value == 'wallart_mockup' %} {% else %}hidden{% endif %}">
+                {{ preview_form.ar_diff_limit.label_tag }}
+                <span>
+                        {{ preview_form.ar_diff_limit|add_class:"bg-white p-1 mx-1 border border-2 border-yellow-500 rounded-lg" }}
+                </span>
+                <div>
+                    <div class="text-red-600">{{ preview_form.ar_diff_limit.errors }}</div>
+                </div>
+            </div>
+
             {% if preview_form.type.value == 'hoodie_mockup' %}
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.hoodie_color.label_tag }}
@@ -493,7 +542,7 @@
                     </span>
                 </div>
             {% endif %}
-        
+
             {% if preview_form.type.value == 'sweatshirt_mockup' %}
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.sweatshirt_color.label_tag }}
@@ -502,7 +551,7 @@
                     </span>
                 </div>
             {% endif %}
-        
+
             {% if preview_form.type.value == 'tshirt_mockup' %}
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.tshirt_color.label_tag }}
@@ -511,7 +560,7 @@
                     </span>
                 </div>
             {% endif %}
-        
+
             {% if preview_form.type.value == 'tshirt_woman_mockup' %}
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.tshirtwoman_color.label_tag }}
@@ -520,7 +569,7 @@
                     </span>
                 </div>
             {% endif %}
-        
+
             {% if preview_form.type.value == 'tshirt_boy_mockup' %}
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.tshirtboy_color.label_tag }}
@@ -529,7 +578,7 @@
                     </span>
                 </div>
             {% endif %}
-        
+
             {% if preview_form.type.value == 'tshirt_girl_mockup' %}
                 <div class="flex flex-wrap place-items-center w-full">
                     {{ preview_form.tshirtgirl_color.label_tag }}
@@ -580,7 +629,8 @@
                 <div class="text-red-600">{{ preview_form.shop_icon.errors }}</div>
             </div>
 
-            <details id="text-overlay-{{ preview_form.preview_number.value }}" class="mt-1" {% if text_open %}open{% endif %}>
+            <details id="text-overlay-{{ preview_form.preview_number.value }}" class="mt-1"
+                     {% if text_open %}open{% endif %}>
                 <summary class="cursor-pointer">Text overlay</summary>
 
                 <div class="mt-1">

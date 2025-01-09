@@ -374,5 +374,7 @@ class EtsyPreviewImage(models.Model):
     repeat_same_image = models.BooleanField(default=False)  # for PSD smart layers if more than one
     design_size = models.CharField(max_length=30, default='large', choices=DesignSizeOptions, blank=True)
 
+    ar_diff_limit = models.IntegerField(default=5, validators=[MinValueValidator(1), MaxValueValidator(10)])
+
     def __str__(self):
         return f'{self.etsy_preset.user_profile.user.email}, {self.etsy_preset.name} preview image, type: {self.type}, number: {self.preview_number}'
