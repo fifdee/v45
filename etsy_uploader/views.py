@@ -25,7 +25,7 @@ from parent.aws_lambda_generic import send_request_to_aws, aws_invoke_lambda
 from parent.models import UsageCost, UserProfile, UploadedImage, AdminSetting, User
 from parent.runpod_generic import send_request_to_runpod
 from parent.utility_functions import base64_image_verified, get_images_list_from_post_request, verify_images, \
-    get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url
+    get_model_instance_fields_with_values, print_memory_allocation, get_filename_from_url, set_session_item
 from parent.views import get_user_profile, specific_page, is_authenticated, \
     set_images_from_server_chosen_option_generic, get_images_from_server_chosen_option_generic, is_admin, \
     get_current_credits_of_user, generate_private_s3_url, get_user_id, get_user_email
@@ -1378,6 +1378,22 @@ async def clear_token(etsy_token):
     await etsy_token.asave()
 
 
+async def clear_session_images(request):
+    """
+    Concurrently clear all image and thumbnail session items.
+
+    Args:
+        request: The request object containing the session
+    """
+    # Create tasks for clearing images and thumbnails
+    tasks = []
+    for i in range(50):
+        tasks.append(set_session_item(request, f'image{i}', None))
+        tasks.append(set_session_item(request, f'thumbnail{i}', None))
+
+    # Run all tasks concurrently
+    await asyncio.gather(*tasks)
+
 async def etsy_uploader_content(request):
     if request.method == "POST":
         if await is_authenticated(request):
@@ -1436,6 +1452,9 @@ async def etsy_uploader_content(request):
                         return HttpResponse(shop_name['error'])
 
                     listing_type = 'physical product' if etsy_token.listing_type == 'physical' else 'digital download'
+
+                    # clear image and thumbnail session data - prepare for newly uploaded
+                    await clear_session_images(request)
 
                     return render(request, "etsy_uploader/etsy_content.html",
                                   context={"shop_id": shop_id,

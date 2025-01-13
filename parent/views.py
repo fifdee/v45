@@ -22,7 +22,8 @@ from parent.forms import CreditsPackCodeForm
 from parent.models import UUID, UserProfile, UploadedImage, CreditsPack, UsageCost, TimeTaken, Redirection
 from django.conf import settings
 
-from parent.utility_functions import is_verified, print_memory_allocation, get_filename_from_url, get_file_size_from_url
+from parent.utility_functions import is_verified, print_memory_allocation, get_filename_from_url, \
+    get_file_size_from_url, set_session_item
 
 
 async def redirection(request, name):
@@ -747,6 +748,15 @@ async def create_uploaded_image_instance(request):
     if request.method == 'POST':
         try:
             body_content = json.loads(request.body.decode("utf-8"))
+
+            try:
+                element_number = body_content['element_name'].split('chosen-images-')[1]
+                print('adding image data to session', element_number)
+
+                await set_session_item(request, f'image{element_number}', body_content['image_filename'])
+                await set_session_item(request, f'thumbnail{element_number}', body_content['thumbnail_filename'])
+            except Exception as e:
+                print('error adding image data to session', e)
 
             await UploadedImage.objects.acreate(user=request.user,
                                                 app_name=body_content['app_name'],

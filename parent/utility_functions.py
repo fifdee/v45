@@ -29,6 +29,16 @@ def print_memory_allocation(place):
     #     print(stat)
 
 
+@sync_to_async
+def set_session_item(request, key, value):
+    request.session[key] = value
+
+
+@sync_to_async
+def get_session_item(request, key):
+    return request.session.get(key)
+
+
 async def verify_images(images, thumbnails):
     try:
         for image, thumbnail in zip(images, thumbnails):
@@ -68,11 +78,26 @@ async def get_images_list_from_post_request(request, name='image'):
             ...
 
     for i in range(1, 50):
+        image = None
         try:
             image = request.POST[f'{name}{i}']
-            images_list.append(image)
+            if image.startswith('http'):
+                images_list.append(image)
+            else:
+                image = None
+
         except Exception as e:
             ...
+
+        if not image:
+            try:
+                image = await get_session_item(request, f'{name}{i}')
+                if image:
+                    print(f'{name}{i} from session:', image)
+                    images_list.append(image)
+            except Exception as e:
+                ...
+
 
     return images_list
 
