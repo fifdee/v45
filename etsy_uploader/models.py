@@ -15,6 +15,19 @@ def validate_not_empty(value):
         raise ValidationError('This field cannot be empty')
 
 
+class EtsyUploaderNotice(models.Model):
+    types = [
+        ('error', 'error'),
+        ('info', 'info'),
+    ]
+
+    content = models.TextField(default='')
+    type = models.CharField(default='info', choices=types, max_length=50)
+
+    def __str__(self):
+        return f'{self.type}: {self.content}'
+
+
 class BulkUploadError(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     error = models.TextField()

@@ -27,7 +27,7 @@ class User(AbstractUser):
             UserProfile.objects.create(user=self)
 
     def __str__(self):
-        return self.username + ' - ' + self.email + ' - ' + str(self.userprofile.credits)
+        return self.username + ' - ' + self.email
 
 
 class UsageCost(models.Model):

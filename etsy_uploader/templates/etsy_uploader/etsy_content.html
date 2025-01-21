@@ -22,4 +22,13 @@
         shop!</p>
     <div class="hidden" hx-target="#credits" hx-post="{% url 'parent:get_current_credits' %}" hx-trigger="load"></div>
 {% endif %}
+
+{% if message and message.content != '' %}
+    {% if message.type == 'info' %}
+        <p class="font-medium text-base text-yellow-600">{{ message.content }}</p>
+    {% elif message.type == 'error' %}
+        <p class="font-medium text-base text-red-600">{{ message.content }}</p>
+    {% endif %}
+{% endif %}
+
 {% include 'etsy_uploader/select_images.html' %}

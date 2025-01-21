@@ -39,7 +39,7 @@ from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageF
     EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm, VariationForm, \
     EtsyReturnPolicyForm, EtsyUploadFrequencyForm, EtsyUploadAddImmediatelyForm, EtsyPersonalizationForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
-    BulkUploadQueueElement, BulkUploadStatus, BulkUploadError
+    BulkUploadQueueElement, BulkUploadStatus, BulkUploadError, EtsyUploaderNotice
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models, \
     get_urls_from_paid_storage_not_zip, remove_from_paid_storage, get_delay_in_hours
 import asyncio
@@ -1456,6 +1456,11 @@ async def etsy_uploader_content(request):
                     # clear image and thumbnail session data - prepare for newly uploaded
                     await clear_session_images(request)
 
+                    try:
+                        message = await EtsyUploaderNotice.objects.alast()
+                    except EtsyUploaderNotice.DoesNotExist:
+                        message = {'content': '', 'type': ''}
+
                     return render(request, "etsy_uploader/etsy_content.html",
                                   context={"shop_id": shop_id,
                                            "shop_name": shop_name,
@@ -1463,6 +1468,7 @@ async def etsy_uploader_content(request):
                                            "shipping_profile_form": shipping_profile_form,
                                            "return_policy_form": return_policy_form,
                                            "is_authenticated": True,
+                                           "message": message,
                                            "is_admin": await is_admin(request),
                                            "bonus_credits": bonus_credits})
             except EtsyToken.DoesNotExist:
