@@ -1821,20 +1821,24 @@ async def get_images_from_server_chosen_option(request):
 
 @sync_to_async
 def get_names(userprofile):
-    digital_presets = EtsyPreset.objects.filter(user_profile=userprofile, listing_type='digital')
-
     names = []
-    for preset in digital_presets:
-        if preset.alias == '':
-            preset.alias = preset.name
-            preset.save()
 
-        names.append(
-            {
-                'alias': preset.alias,
-                'name': preset.name,
-            }
-        )
+    try:
+        digital_presets = EtsyPreset.objects.filter(user_profile=userprofile, listing_type='digital')
+
+        for preset in digital_presets:
+            if preset.alias == '':
+                preset.alias = preset.name
+                preset.save()
+
+            names.append(
+                {
+                    'alias': preset.alias,
+                    'name': preset.name,
+                }
+            )
+    except Exception as e:
+        print('get_names exception: ', e)
 
     return names
 
