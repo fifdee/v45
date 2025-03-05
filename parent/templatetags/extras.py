@@ -17,3 +17,7 @@ def add_class(field, class_name):
 @register.filter
 def field_type(field):
     return field.field.__class__.__name__
+
+@register.filter
+def replace_underscore(value):
+    return value.replace('_', ' ').title()

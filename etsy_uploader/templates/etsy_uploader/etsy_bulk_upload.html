@@ -150,55 +150,21 @@
                 </div>
                 <div class="flex flex-wrap">
                     {% if listing_type == 'digital download' %}
+                        
+                        <div id="bulk-upload-presets-container">
+                            <div hx-get="{% url 'etsy_uploader:get_user_digital_presets_names_bulk' %}" hx-trigger="load"></div>
+                        </div>
+                        
                         <button
-                                onclick="remove_content('bulk_upload_preset');"
-                                hx-indicator="#bulk_preset_loading"
-                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                                hx-target="#bulk_upload_preset"
-                                hx-vals='{"name": "generic" }'
-                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                        >Generic Digital Art
+                                onclick="addCustomPresetBulkUpload();"
+                                id="add-preset-button"
+                                class="p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+                                style="background-color: #c084fc;"
+                        >Add custom preset
                         </button>
-
-                        <button
-                                onclick="remove_content('bulk_upload_preset');"
-                                hx-indicator="#bulk_preset_loading"
-                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                                hx-target="#bulk_upload_preset"
-                                hx-vals='{"name": "clipart" }'
-                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                        >Clip art
-                        </button>
-
-                        <button
-                                onclick="remove_content('bulk_upload_preset');"
-                                hx-indicator="#bulk_preset_loading"
-                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                                hx-target="#bulk_upload_preset"
-                                hx-vals='{"name": "digital_paper" }'
-                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                        >Digital Paper - Seamless Patterns
-                        </button>
-
-                        <button
-                                onclick="remove_content('bulk_upload_preset');"
-                                hx-indicator="#bulk_preset_loading"
-                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                                hx-target="#bulk_upload_preset"
-                                hx-vals='{"name": "wall_art" }'
-                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                        >Wall Art
-                        </button>
-
-                        <button
-                                onclick="remove_content('bulk_upload_preset');"
-                                hx-indicator="#bulk_preset_loading"
-                                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
-                                hx-target="#bulk_upload_preset"
-                                hx-vals='{"name": "tumbler_wrap" }'
-                                class="zoom-in-animation p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
-                        >Tumbler Wrap
-                        </button>
+                        
+                        <div id="bulk-upload-presets-reload" hx-get="{% url 'etsy_uploader:get_user_digital_presets_names_bulk' %}" hx-target="#bulk-upload-presets-container"></div>
+                        
                     {% elif listing_type == 'physical product' %}
                         <button
                                 onclick="remove_content('bulk_upload_preset');"
@@ -346,6 +312,37 @@
         </section>
     </div>
 </div>
+
+<script>
+    function addCustomPresetBulkUpload() {
+        const alias = prompt("Enter new preset name. Keep in mind that after creation, this preset will have generic settings which should be customized per your needs.", "");
+        
+        if (alias !== null && alias !== "") {
+            // Remove existing content if needed
+            remove_content('bulk_upload_preset');
+            
+            // Make HTMX request programmatically
+            htmx.ajax('GET', "{% url 'etsy_uploader:bulk_upload_add_new_preset' %}", {
+                target: "#bulk-upload-presets-container",
+                values: { alias: alias },
+                indicator: "#bulk_preset_loading"
+            });
+        }
+    }
+</script>
+
+<script>
+    function reloadBulkUploadPresetsButtons() {
+        setTimeout(function() {
+            try {
+                const url = document.querySelector("#bulk-upload-presets-reload").getAttribute("hx-get");
+                htmx.ajax('GET', url, {target: '#bulk-upload-presets-container'});
+            } catch (error) {
+                
+            }
+        }, 500);
+    }
+</script>
 
 <script>
     try {

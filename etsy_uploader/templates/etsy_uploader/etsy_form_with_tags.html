@@ -6,7 +6,7 @@
           hx-sync="this:replace"
           hx-target="#preset-outer-form">
 
-        <div class="flex flex-wrap place-items-center">
+        <div class="hidden flex flex-wrap place-items-center">
             <div class="">
                 {{ form.name.label_tag }}
             </div>
@@ -14,8 +14,29 @@
                 {{ form.name|add_class:"text-yellow-600" }}
             </div>
         </div>
+        
+        <div class="flex flex-wrap place-items-center">
+            <div class="">
+                {{ form.alias.label_tag }}
+            </div>
+            <div class="px-3">
+                <span id="">{{ form.alias|add_class:"text-yellow-600" }}</span>
+            </div>
+        </div>
         <div>
-            <div class="text-red-600">{{ form.name.errors }}</div>
+            <div class="text-red-600">{{ form.alias.errors }}</div>
+        </div>
+    
+        <div class="flex flex-wrap place-items-center">
+            <div class="">
+                {{ form.taxonomy_id.label_tag }}
+            </div>
+            <div class="px-3">
+                <span id="bulk_upload_taxonomy_id">{{ form.taxonomy_id|add_class:"text-yellow-600" }}</span>
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ form.taxonomy_id.errors }}</div>
         </div>
 
         <div class="flex flex-wrap place-items-center mt-2">

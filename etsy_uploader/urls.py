@@ -6,7 +6,8 @@ from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request
     htmx_storage_form, check_psd, htmx_bulk_upload_preset_form, check_zip, add_to_queue, htmx_queue_info, clear_queue, \
     resume_queue, htmx_select_listing_type, htmx_select_shipping_profile, htmx_variations_form, \
     htmx_select_return_policy, upload_frequency_form_change, htmx_remove_not_bound_elements, \
-    add_immediately_form_change, htmx_personalization_form, htmx_get_preview_images
+    add_immediately_form_change, htmx_personalization_form, htmx_get_preview_images, get_user_digital_presets_names_bulk, \
+    bulk_upload_add_new_preset, get_user_digital_presets_names, add_new_preset, bulk_upload_remove_preset, remove_preset
 from etsy_uploader.views_paid_storage import delete_file, htmx_show_paid_storage_files, get_paid_storage_info
 
 app_name = 'etsy_uploader'
@@ -46,5 +47,11 @@ urlpatterns = [
     path('set-images-from-server-chosen-option', set_images_from_server_chosen_option,
          name='set_images_from_server_chosen_option'),
     path('get-images-from-server-chosen-option', get_images_from_server_chosen_option,
-         name='get_images_from_server_chosen_option')
+         name='get_images_from_server_chosen_option'),
+    path('get-user-digital-presets-names-bulk', get_user_digital_presets_names_bulk, name='get_user_digital_presets_names_bulk'),
+    path('get-user-digital-presets-names', get_user_digital_presets_names, name='get_user_digital_presets_names'),
+    path('bulk-upload-add-new-preset', bulk_upload_add_new_preset, name='bulk_upload_add_new_preset'),
+    path('bulk-upload-remove-preset', bulk_upload_remove_preset, name='bulk_upload_remove_preset'),
+    path('remove-preset', remove_preset, name='remove_preset'),
+    path('add-new-preset', add_new_preset, name='add_new_preset'),
 ]

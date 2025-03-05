@@ -267,8 +267,9 @@ class ChargeForPaidStorage(APIView):
                 user_profile.credits -= cost_per_day
                 user_profile.save()
                 user_email = user_profile.user.email
+                user_id = user_profile.user.id
                 print(
-                    f'charged user {user_email} for paid storage: {cost_per_day} credits; total credits: {user_profile.credits}')
+                    f'charged user {user_email}, ID: {user_id} for paid storage: {cost_per_day} credits; total credits: {user_profile.credits}')
 
                 if user_profile.credits < 0:
                     try:

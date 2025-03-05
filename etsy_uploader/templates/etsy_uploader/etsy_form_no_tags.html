@@ -1,21 +1,42 @@
 {% load extras %}
 <div id="preset-outer-form">
     <form data-error="{{ preset_error }}"
-          class="preset-inner text-coolGray-500 font-medium text-base" onchange="submitBulkUploadPresetInnerForm();"
+          class="preset-inner text-coolGray-500 font-medium text-base" onchange="submitBulkUploadPresetInnerForm();reloadBulkUploadPresetsButtons()"
           id="preset-inner-form" hx-post="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
           hx-sync="this:replace"
           hx-target="#preset-outer-form">
 
-        <div class="flex flex-wrap place-items-center">
+        <div class="hidden flex flex-wrap place-items-center">
             <div class="">
                 {{ form.name.label_tag }}
             </div>
             <div class="px-3">
                 <span id="bulk_upload_preset_name">{{ form.name|add_class:"text-yellow-600" }}</span>
             </div>
+        </div>     
+    
+        <div class="flex flex-wrap place-items-center">
+            <div class="">
+                {{ form.alias.label_tag }}
+            </div>
+            <div class="px-3">
+                <span id="">{{ form.alias|add_class:"text-yellow-600" }}</span>
+            </div>
         </div>
         <div>
-            <div class="text-red-600">{{ form.name.errors }}</div>
+            <div class="text-red-600">{{ form.alias.errors }}</div>
+        </div>
+    
+        <div class="flex flex-wrap place-items-center">
+            <div class="">
+                {{ form.taxonomy_id.label_tag }}
+            </div>
+            <div class="px-3">
+                <span id="bulk_upload_taxonomy_id">{{ form.taxonomy_id|add_class:"text-yellow-600" }}</span>
+            </div>
+        </div>
+        <div>
+            <div class="text-red-600">{{ form.taxonomy_id.errors }}</div>
         </div>
 
         <div class="flex flex-wrap place-items-center mt-2 text-yellow-600">

@@ -147,10 +147,23 @@ class EtsyPreset(models.Model):
         ('swapped', 'Generic description at the beginning, design related at the end'),
     ]
 
+    taxonomy_ids = [
+        ('2078', 'digital prints'),
+        ('6586', 'decorative paper'),
+        ('77', 'digital'),
+        ('6844', 'clip art & image files'),
+        ('1304', 'qr code'),
+        ('482', 't-shirt'),
+        ('559', 't-shirt woman'),
+        ('11170', 't-shirt kid'),
+        ('1853', 'hoodie'),
+        ('2202', 'sweatshirt'),
+    ]
+
     user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='etsy_preset')
     name = models.CharField(max_length=255, default='generic')
-    # title = models.TextField(validators=[MinLengthValidator(3), MaxLengthValidator(140)], blank=True)
-    title = models.CharField(max_length=140, validators=[MinLengthValidator(3)], blank=True)
+    alias = models.CharField(max_length=255, default='', blank=True)
+    title = models.CharField(max_length=200, validators=[MinLengthValidator(3)], blank=True)
     tag1 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
     tag2 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
     tag3 = models.CharField(max_length=20, validators=[MinLengthValidator(3)], blank=True)
@@ -171,7 +184,8 @@ class EtsyPreset(models.Model):
     made_with_ai_notice = models.TextField(blank=True, default='Please note: This artwork is created using artificial intelligence. Each piece is one-of-a-kind, crafted with the assistance of AI tools to produce imaginative and innovative designs.')
     price = models.DecimalField(max_digits=10, decimal_places=2, default=1.0,
                                 validators=[MinValueValidator(0.7), MaxValueValidator(5000)], blank=True)
-    taxonomy_id = models.CharField(max_length=255, default='', validators=[MinLengthValidator(1)], blank=True)
+    # taxonomy_id = models.CharField(max_length=255, default='', validators=[MinLengthValidator(1)], blank=True)
+    taxonomy_id = models.CharField(max_length=255, default='77', choices=taxonomy_ids)
     should_auto_renew = models.BooleanField(default=True)
     when_made = models.CharField(max_length=255, default=f'2020_{datetime.datetime.now().year}')
     publish_immediately = models.BooleanField(default=False)

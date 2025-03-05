@@ -629,10 +629,15 @@ async def check_psd(request):
         }
 
         psd_type = 'psd'
-        if await is_admin(request):
-            if await AdminSetting.objects.aget(name='psd_for_all'):
-                print('psd_for_all active: psd_builtin')
-                psd_type = 'psd_builtin'
+
+        try:
+            if await is_admin(request):
+                psd_for_all = await AdminSetting.objects.aget(name='psd_for_all')
+                if psd_for_all.value:
+                    print('psd_for_all active: psd_builtin')
+                    psd_type = 'psd_builtin'
+        except Exception as e:
+            ...
 
         await UploadedImage.objects.acreate(
             user=request.user,
@@ -793,7 +798,21 @@ async def htmx_preset_form(request):
         try:
             preset_name = request.POST.get('name', 'generic')
             preset = await EtsyPreset.objects.aget(user_profile=await get_user_profile(request.user), name=preset_name)
-            preset_form = EtsyPresetForm(request.POST, instance=preset)
+
+            if preset.listing_type == 'digital':
+                taxonomy_choices = [
+                    ('2078', 'digital prints'),
+                    ('6586', 'decorative paper'),
+                    ('77', 'digital'),
+                    ('6844', 'clip art & image files'),
+                ]
+                preset_form = EtsyPresetForm(request.POST, instance=preset, taxonomy_choices=taxonomy_choices)
+            else:
+                taxonomy_dict = dict(EtsyPreset.taxonomy_ids)
+                preset_form = EtsyPresetForm(request.POST, instance=preset,
+                                             taxonomy_choices=[(preset.taxonomy_id, taxonomy_dict[preset.taxonomy_id])])
+
+            # preset_form = EtsyPresetForm(request.POST, instance=preset)
             details_open = request.POST.get('details_open', None)
 
             invalid = False
@@ -935,16 +954,17 @@ async def htmx_bulk_upload_preset_form(request):
         if not await is_authenticated(request):
             return HttpResponse("You must be logged in.")
 
-        # try:
+        preset_alias = request.GET.get('alias', '')
         preset_name = request.GET.get('name', 'generic')
+
         preset_options, just_created = await EtsyPreset.objects.aget_or_create(
             user_profile=await get_user_profile(request.user), name=preset_name,
             defaults=await get_preset_defaults(preset_name))
         if just_created:
             await create_preview_image_defaults(preset_options)
 
-        # preset_form = EtsyBulkUploadPresetForm(instance=preset_options)
-        preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user),
+        preset_form, preview_images_forms = await get_preset_form(preset_name, preset_alias,
+                                                                  await get_user_profile(request.user),
                                                                   EtsyBulkUploadPresetForm)
 
         paid_storage_options, created = await EtsyUploaderOptions.objects.aget_or_create(user=request.user)
@@ -958,9 +978,14 @@ async def htmx_bulk_upload_preset_form(request):
 
         personalization_form = EtsyPersonalizationForm(instance=preset_options)
 
+        delete_preset = None
+        if 'custom' in preset_name:
+            delete_preset = preset_name
+
         return await sync_to_async(render)(request, f'etsy_uploader/etsy_bulk_upload_forms.html',
                                            {
                                                'form': preset_form,
+                                               'delete_preset': delete_preset,
                                                'preview_images_forms': preview_images_forms,
                                                'paid_storage_form': paid_storage_form,
                                                'variations_form': variations_form,
@@ -969,18 +994,30 @@ async def htmx_bulk_upload_preset_form(request):
                                                'is_authenticated': True
                                            })
 
-        # except Exception as e:
-        #     print(e)
-        #     return HttpResponse('Error getting preset')
-
     elif request.method == "POST":
         if not await is_authenticated(request):
             return HttpResponse("You must be logged in.")
 
         try:
             preset_name = request.POST.get('name', 'generic')
+            preset_alias = request.POST.get('alias', '')
+
             preset = await EtsyPreset.objects.aget(user_profile=await get_user_profile(request.user), name=preset_name)
-            preset_form = EtsyBulkUploadPresetForm(request.POST, instance=preset)
+            if preset_alias != '':
+                preset.alias = preset_alias
+
+            if preset.listing_type == 'digital':
+                taxonomy_choices = [
+                    ('2078', 'digital prints'),
+                    ('6586', 'decorative paper'),
+                    ('77', 'digital'),
+                    ('6844', 'clip art & image files'),
+                ]
+                preset_form = EtsyBulkUploadPresetForm(request.POST, instance=preset, taxonomy_choices=taxonomy_choices)
+            else:
+                taxonomy_dict = dict(EtsyPreset.taxonomy_ids)
+                preset_form = EtsyBulkUploadPresetForm(request.POST, instance=preset, taxonomy_choices=[
+                    (preset.taxonomy_id, taxonomy_dict[preset.taxonomy_id])])
             details_open = request.POST.get('details_open', None)
 
             invalid = False
@@ -1154,7 +1191,8 @@ async def htmx_select_shop(request):
 
             connected_shops_form = await sync_to_async(ConnectedShopsForm)(
                 initial={'shops': etsy_tokens, 'chosen': chosen_shop_id})
-            return render(request, "etsy_uploader/etsy_select_shop.html", context={"form": connected_shops_form, "shop_name": chosen_shop_name})
+            return render(request, "etsy_uploader/etsy_select_shop.html",
+                          context={"form": connected_shops_form, "shop_name": chosen_shop_name})
         except EtsyToken.DoesNotExist:
             return HttpResponse('')
 
@@ -1235,6 +1273,7 @@ async def prepare_tags(request):
         gc.collect()
 
         print_memory_allocation('prepare_tags start')
+        # preset_alias = request.POST.get('alias', '')
         preset_name = request.POST.get('preset_name')
         title_part = str(request.POST.get('title_part', ''))
         title_part = ''.join(e for e in title_part if e.isalnum() or e == ' ')
@@ -1349,7 +1388,7 @@ async def prepare_tags(request):
 
         personalization_form = EtsyPersonalizationForm(instance=preset_options)
 
-        preset_form, preview_images_forms = await get_preset_form(preset_name, await get_user_profile(request.user))
+        preset_form, preview_images_forms = await get_preset_form(preset_name, preset_options.alias, await get_user_profile(request.user))
         return await sync_to_async(render)(request, "etsy_uploader/etsy_files_info_and_form.html",
                                            {'form': preset_form, 'listing_type': preset_options.listing_type,
                                             'preview_images_forms': preview_images_forms,
@@ -1393,6 +1432,16 @@ async def clear_session_images(request):
 
     # Run all tasks concurrently
     await asyncio.gather(*tasks)
+
+
+async def create_default_presets_if_required(user_profile):
+    for preset_name in ['generic', 'clipart', 'digital_paper', 'wall_art', 'tumbler_wrap']:
+        preset_options, just_created = await EtsyPreset.objects.aget_or_create(
+            user_profile=user_profile, name=preset_name,
+            defaults=await get_preset_defaults(preset_name))
+        if just_created:
+            await create_preview_image_defaults(preset_options)
+
 
 async def etsy_uploader_content(request):
     if request.method == "POST":
@@ -1455,6 +1504,8 @@ async def etsy_uploader_content(request):
 
                     # clear image and thumbnail session data - prepare for newly uploaded
                     await clear_session_images(request)
+
+                    await create_default_presets_if_required(user_profile)
 
                     try:
                         message = await EtsyUploaderNotice.objects.alast()
@@ -1747,12 +1798,12 @@ async def htmx_get_preview_images(request):
             preview_image_urls = sorted(result['preview_image_urls'])
             preview_thumbnail_urls = sorted(result['preview_thumbnail_urls'])
             result_images = [
-                                {
-                                    'output_thumbnail_url': preview_thumbnail_urls[i],
-                                    'output_image_url': preview_image_urls[i],
-                                    'id': f'processed-{str(uuid.uuid4())[0:8]}',
-                                } for i in range(len(preview_image_urls))
-                            ]
+                {
+                    'output_thumbnail_url': preview_thumbnail_urls[i],
+                    'output_image_url': preview_image_urls[i],
+                    'id': f'processed-{str(uuid.uuid4())[0:8]}',
+                } for i in range(len(preview_image_urls))
+            ]
 
             return render(request, 'etsy_uploader/etsy_preview_images.html', {'result_images': result_images})
         except Exception as e:
@@ -1767,3 +1818,110 @@ async def set_images_from_server_chosen_option(request):
 
 async def get_images_from_server_chosen_option(request):
     return await get_images_from_server_chosen_option_generic(request, EtsyUploaderOptions, 'Image Upscale')
+
+@sync_to_async
+def get_names(userprofile):
+    digital_presets = EtsyPreset.objects.filter(user_profile=userprofile, listing_type='digital')
+
+    names = []
+    for preset in digital_presets:
+        if preset.alias == '':
+            preset.alias = preset.name
+            preset.save()
+
+        names.append(
+            {
+                'alias': preset.alias,
+                'name': preset.name,
+            }
+        )
+
+    return names
+
+async def get_user_digital_presets_names_bulk(request):
+    if request.method == 'GET':
+        userprofile = await get_user_profile(request.user)
+
+        digital_presets_names = sorted(await get_names(userprofile), key=lambda preset: preset['alias'].lower())
+        print('custom digital presets names: ', digital_presets_names)
+
+        return render(request, 'etsy_uploader/digital_presets_names_bulk.html',
+                      {'digital_presets_names': digital_presets_names})
+
+
+async def get_user_digital_presets_names(request):
+    if request.method == 'GET' or request.method == 'POST':
+        userprofile = await get_user_profile(request.user)
+
+        digital_presets_names = sorted(await get_names(userprofile), key=lambda preset: preset['alias'].lower())
+        print('custom digital presets names: ', digital_presets_names)
+
+        return render(request, 'etsy_uploader/digital_presets_names.html',
+                      {'digital_presets_names': digital_presets_names})
+
+
+async def bulk_upload_add_new_preset(request):
+    if request.method == 'GET':
+        userprofile = await get_user_profile(request.user)
+        preset_name = f'custom {uuid.uuid4().hex[:8]}'
+
+        preset_options, just_created = await EtsyPreset.objects.aget_or_create(
+            user_profile=userprofile, name=preset_name,
+            defaults=await get_preset_defaults(preset_name))
+        if just_created:
+            await create_preview_image_defaults(preset_options)
+            preset_options.alias = request.GET.get('alias', preset_name)
+            await preset_options.asave()
+
+        return await get_user_digital_presets_names_bulk(request)
+
+
+async def bulk_upload_remove_preset(request):
+    if request.method == 'POST':
+        userprofile = await get_user_profile(request.user)
+        preset_name = request.POST.get('preset_name')
+
+        try:
+            preset = await EtsyPreset.objects.aget(user_profile=userprofile, name=preset_name)
+            await preset.adelete()
+        except EtsyPreset.DoesNotExist:
+            print('could not remove preset - no such preset for given user profile and preset name')
+
+        digital_presets_names = sorted(await get_names(userprofile), key=lambda preset: preset['alias'].lower())
+        print('custom digital presets names: ', digital_presets_names)
+
+        return render(request, 'etsy_uploader/digital_presets_names_bulk.html',
+                      {'digital_presets_names': digital_presets_names})
+
+async def add_new_preset(request):
+    if request.method == 'GET':
+        userprofile = await get_user_profile(request.user)
+        preset_name = f'custom {uuid.uuid4().hex[:8]}'
+
+        preset_options, just_created = await EtsyPreset.objects.aget_or_create(
+            user_profile=userprofile, name=preset_name,
+            defaults=await get_preset_defaults(preset_name))
+        if just_created:
+            await create_preview_image_defaults(preset_options)
+            preset_options.alias = request.GET.get('alias', preset_name)
+            await preset_options.asave()
+
+        return await get_user_digital_presets_names(request)
+
+
+async def remove_preset(request):
+    if request.method == 'POST':
+        userprofile = await get_user_profile(request.user)
+        preset_name = request.POST.get('preset_name')
+
+        try:
+            preset = await EtsyPreset.objects.aget(user_profile=userprofile, name=preset_name)
+            await preset.adelete()
+        except EtsyPreset.DoesNotExist:
+            print('could not remove preset - no such preset for given user profile and preset name')
+
+        digital_presets_names = sorted(await get_names(userprofile), key=lambda preset: preset['alias'].lower())
+        print('custom digital presets names: ', digital_presets_names)
+
+        return render(request, 'etsy_uploader/digital_presets_names.html',
+                      {'digital_presets_names': digital_presets_names})

@@ -1,0 +1,39 @@
+{% load extras %}
+{% load static %}
+
+<div class="flex flex-container flex-wrap">
+{% for obj in digital_presets_names %}
+    <div class="flex flex-wrap mx-2">
+        <button
+                onclick="remove_content('bulk_upload_preset');"
+                hx-indicator="#bulk_preset_loading"
+                hx-get="{% url 'etsy_uploader:htmx_bulk_upload_preset_form' %}"
+                hx-target="#bulk_upload_preset"
+                hx-vals='{"name": "{{ obj.name }}", "alias": "{{ obj.alias }}" }'
+                class="p-3 mx-1 max-w-md text-base text-yellow-50 font-medium leading-6 bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50 rounded-md shadow-sm mb-2"
+        >{{ obj.alias|replace_underscore }}
+        </button>
+
+        {% if 'custom' in obj.name %}
+            <img onclick="removePresetBulkUpload('{{ obj.name }}')"
+                    src="{% static 'images/remove.svg' %}" alt="remove {{ obj.alias }}" class="max-h-8 cursor-pointer"/>
+        {% endif %}
+    </div>
+{% endfor %}
+</div>
+
+<script>
+    function removePresetBulkUpload(obj_name) {
+        if (confirm("Are you sure you want to remove this preset? All your settings for given preset will be lost.")) {
+            
+            remove_content('bulk_upload_preset');
+            // Make HTMX request to remove the preset
+            htmx.ajax('POST', "{% url 'etsy_uploader:bulk_upload_remove_preset' %}", {
+                target: "#bulk-upload-presets-container",
+                values: { preset_name: obj_name },
+                indicator: "#bulk_preset_loading",
+                swap: "innerHTML"
+            });
+        }
+    }
+</script>

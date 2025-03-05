@@ -95,14 +95,21 @@ class EtsyPersonalizationForm(forms.ModelForm):
 
 
 class EtsyPresetForm(forms.ModelForm):
+    taxonomy_id = forms.ChoiceField(
+        choices=[],
+        label='Listing category',
+        required=False
+    )
+
     class Meta:
         model = EtsyPreset
-        fields = ['name', 'title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
+        fields = ['name', 'alias', 'title', 'tag1', 'tag2', 'tag3', 'tag4', 'tag5', 'tag6', 'tag7', 'tag8', 'tag9', 'tag10',
                   'tag11', 'tag12', 'tag13', 'keywords', 'description', 'price', 'should_auto_renew',
                   'publish_immediately', 'one_image_for_video', 'short_description', 'quantity', 'swap_descriptions',
-                  'made_with_ai', 'made_with_ai_notice', 'upscale', 'crop', 'no_preview_images']
+                  'made_with_ai', 'made_with_ai_notice', 'upscale', 'crop', 'no_preview_images', 'taxonomy_id']
         labels = {
             'name': 'Chosen preset:',
+            'alias': 'Chosen preset:',
             'title': 'Title',
             'tag1': 'Tag 1',
             'tag2': 'Tag 2',
@@ -121,7 +128,7 @@ class EtsyPresetForm(forms.ModelForm):
             'description': 'Description',
             'price': 'Price (your shop currency)',
             'quantity': 'Quantity',
-            # 'taxonomy_id': 'Taxonomy ID (numeric ID of the category)',
+            'taxonomy_id': 'Listing category',
             'should_auto_renew': 'Auto renew listing',
             # 'when_made': 'When made',
             'publish_immediately': 'Select if you want to publish listing immediately (Etsy fees will apply). If not, it will be saved as draft (you will have to publish it manually via Etsy dashboard).',
@@ -140,6 +147,23 @@ class EtsyPresetForm(forms.ModelForm):
             'name': forms.TextInput(attrs={'readonly': 'readonly'}),
             # 'taxonomy_id': forms.TextInput(attrs={'placeholder': 'Optional'})
         }
+
+    def __init__(self, *args, **kwargs):
+        # Get taxonomy choices from kwargs if provided
+        taxonomy_choices = kwargs.pop('taxonomy_choices', [])
+        super().__init__(*args, **kwargs)
+
+        # Set the choices for taxonomy_id field
+        self.fields['taxonomy_id'].choices = taxonomy_choices
+
+    def clean_taxonomy_id(self):
+        """
+        Validate the taxonomy_id field
+        """
+        taxonomy_id = self.cleaned_data.get('taxonomy_id')
+        if not taxonomy_id:
+            raise forms.ValidationError("Please select a valid category.")
+        return taxonomy_id
 
 
 class VariationForm(forms.Form):
@@ -178,13 +202,20 @@ class VariationForm(forms.Form):
 
 
 class EtsyBulkUploadPresetForm(forms.ModelForm):
+    taxonomy_id = forms.ChoiceField(
+        choices=[],
+        label='Listing category',
+        required=False
+    )
+
     class Meta:
         model = EtsyPreset
-        fields = ['name', 'keywords', 'description', 'price', 'should_auto_renew',
+        fields = ['name', 'alias', 'keywords', 'description', 'price', 'should_auto_renew',
                   'publish_immediately', 'one_image_for_video', 'quantity', 'swap_descriptions', 'made_with_ai',
-                  'made_with_ai_notice', 'upscale', 'crop', 'no_preview_images']
+                  'made_with_ai_notice', 'upscale', 'crop', 'no_preview_images', 'taxonomy_id',]
         labels = {
             'name': 'Chosen preset:',
+            'alias': 'Chosen preset:',
             'description': 'Description',
             'price': 'Price (your shop currency)',
             'quantity': 'Quantity',
@@ -201,6 +232,23 @@ class EtsyBulkUploadPresetForm(forms.ModelForm):
         widgets = {
             'name': forms.TextInput(attrs={'readonly': 'readonly'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        # Get taxonomy choices from kwargs if provided
+        taxonomy_choices = kwargs.pop('taxonomy_choices', [])
+        super().__init__(*args, **kwargs)
+
+        # Set the choices for taxonomy_id field
+        self.fields['taxonomy_id'].choices = taxonomy_choices
+
+    def clean_taxonomy_id(self):
+        """
+        Validate the taxonomy_id field
+        """
+        taxonomy_id = self.cleaned_data.get('taxonomy_id')
+        if not taxonomy_id:
+            raise forms.ValidationError("Please select a valid category.")
+        return taxonomy_id
 
 
 class EtsyPreviewImageForm(forms.ModelForm):

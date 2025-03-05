@@ -18,6 +18,20 @@ Please note that this is a digital product; no physical items will be shipped.""
             'when_made': f'2020_{datetime.datetime.now().year}',
             'publish_immediately': False,
         }
+    elif 'custom' in preset_name:
+        return {
+            'name': preset_name,
+            'description': """High-quality digital art. Instant download. Printable. 
+Perfect for home decor, wall art, and more.             
+Upon purchase, you will receive a digital download containing high-resolution JPG / PNG files compatible with all major design software, including Adobe Photoshop, Illustrator, and more.             
+Please note that this is a digital product; no physical items will be shipped.""",
+            'keywords': 'digital image,printable,digital art,instant download',
+            'price': 3.00,
+            'taxonomy_id': '2078',
+            'should_auto_renew': True,
+            'when_made': f'2020_{datetime.datetime.now().year}',
+            'publish_immediately': False,
+        }
     elif preset_name == 'digital_paper':
         return {
             'name': preset_name,
@@ -373,7 +387,7 @@ Please note that this is a digital product; no physical items will be shipped.""
 
 
 async def create_preview_image_defaults(preset):
-    if preset.name == 'generic':
+    if preset.name == 'generic' or 'custom' in preset.name:
         await EtsyPreviewImage.objects.acreate(etsy_preset=preset, preview_number=1, type='collage_squares',
                                                watermark=False,
                                                line_1_text='Instant download', line_2_text='Digital art',
