@@ -104,11 +104,11 @@ async def proceed_with_queue(request):
 
             try:
                 queue_element = await process_next_element(request, chosen_shop_name)
-                shop_name = queue_element.shop_name
-
                 # If no element was found, break the loop
                 if not queue_element:
                     break
+
+                shop_name = queue_element.shop_name
 
                 r = await proceed_next_from_queue(request, queue_element.id)
                 this_run_ids.append(queue_element.id)
@@ -1869,13 +1869,16 @@ async def bulk_upload_add_new_preset(request):
         userprofile = await get_user_profile(request.user)
         preset_name = f'custom {uuid.uuid4().hex[:8]}'
 
-        preset_options, just_created = await EtsyPreset.objects.aget_or_create(
-            user_profile=userprofile, name=preset_name,
-            defaults=await get_preset_defaults(preset_name))
-        if just_created:
-            await create_preview_image_defaults(preset_options)
-            preset_options.alias = request.GET.get('alias', preset_name)
-            await preset_options.asave()
+        try:
+            preset_options, just_created = await EtsyPreset.objects.aget_or_create(
+                user_profile=userprofile, name=preset_name,
+                defaults=await get_preset_defaults(preset_name))
+            if just_created:
+                await create_preview_image_defaults(preset_options)
+                preset_options.alias = request.GET.get('alias', preset_name)
+                await preset_options.asave()
+        except Exception as e:
+            print(f'bulk_upload_add_new_preset exception: {e}')
 
         return await get_user_digital_presets_names_bulk(request)
 
@@ -1902,13 +1905,16 @@ async def add_new_preset(request):
         userprofile = await get_user_profile(request.user)
         preset_name = f'custom {uuid.uuid4().hex[:8]}'
 
-        preset_options, just_created = await EtsyPreset.objects.aget_or_create(
-            user_profile=userprofile, name=preset_name,
-            defaults=await get_preset_defaults(preset_name))
-        if just_created:
-            await create_preview_image_defaults(preset_options)
-            preset_options.alias = request.GET.get('alias', preset_name)
-            await preset_options.asave()
+        try:
+            preset_options, just_created = await EtsyPreset.objects.aget_or_create(
+                user_profile=userprofile, name=preset_name,
+                defaults=await get_preset_defaults(preset_name))
+            if just_created:
+                await create_preview_image_defaults(preset_options)
+                preset_options.alias = request.GET.get('alias', preset_name)
+                await preset_options.asave()
+        except Exception as e:
+            print(f'add_new_preset exception: {e}')
 
         return await get_user_digital_presets_names(request)
 
