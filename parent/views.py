@@ -169,6 +169,8 @@ async def get_presigned_url_for_upload(request):
             print(e)
             return HttpResponse(e)
 
+    return HttpResponse('get_presigned_url_for_upload should be a POST request')
+
 
 @sync_to_async
 def is_authenticated(request):

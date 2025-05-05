@@ -175,6 +175,24 @@
             </div>
         </div>
 
+        <div class="mt-4">
+            <div class="font-medium text-coolGray-600">
+                Paste your own tags to replace suggestions (comma-separated or new-line-separated):
+            </div>
+            <div class="px-3 flex flex-wrap gap-2">
+            <textarea id="user-tags-input" rows="1"
+                      class="max-w-xl bg-white p-1 border border-2 border-yellow-500 rounded-lg"
+                      placeholder="tag one, tag two, ..."></textarea>
+            <button type="button" onclick="processUserTags()"
+                    class="px-4 py-2 bg-yellow-500 text-white font-semibold rounded-lg hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2">
+                Replace Tags
+            </button>
+            <div id="tag-replace-message" class="mt-2 text-sm font-medium" style="min-height: 1.25rem;">
+                {# Message will appear here #}
+            </div>
+            </div>
+        </div>
+
         <div class="flex flex-wrap place-items-center mt-2">
             <div>Description beginning - related to design:</div>
         </div>
@@ -366,6 +384,108 @@
 </div>
 
 <script>
+    function processUserTags() {
+        const userInput = document.getElementById('user-tags-input');
+        const messageDiv = document.getElementById('tag-replace-message');
+        // Check if elements exist before proceeding
+        if (!userInput || !messageDiv) {
+            console.error("User tags input or message div not found.");
+            return;
+        }
+
+        const rawTags = userInput.value.trim();
+        messageDiv.textContent = ''; // Clear previous message
+        messageDiv.classList.remove('text-green-600', 'text-red-600'); // Clear previous colors
+
+        if (!rawTags) {
+            messageDiv.textContent = 'Please paste some tags first.';
+            messageDiv.classList.add('text-red-600');
+            setTimeout(() => {
+                 if(messageDiv) messageDiv.textContent = ''; // Check if exists before clearing
+            }, 2000);
+            return;
+        }
+
+        // Split by comma or newline, trim whitespace, filter empty strings
+        let tags = rawTags.split(/[\n,]+/)
+                          .map(tag => tag.trim())
+                          .filter(tag => tag.length > 0);
+
+        // Remove duplicates (case-insensitive, keeps first occurrence)
+        const seen = new Set();
+        tags = tags.filter(tag => {
+            const lowerCaseTag = tag.toLowerCase();
+            if (seen.has(lowerCaseTag)) {
+                return false;
+            }
+            seen.add(lowerCaseTag);
+            return true;
+        });
+
+        // Truncate tags to 20 characters
+        tags = tags.map(tag => tag.substring(0, 20));
+
+        let replacedCount = 0;
+        let changeDetected = false; // Flag to see if any value actually changed
+
+        // Replace existing tags
+        for (let i = 0; i < 13; i++) {
+            // Construct the ID that Django typically generates
+            const tagInputId = `id_tag${i + 1}`;
+            const tagInput = document.getElementById(tagInputId);
+
+            if (tagInput) {
+                // *** MODIFIED LOGIC HERE ***
+                // Only process if there's a user-provided tag for this index
+                if (i < tags.length) {
+                    const newTagValue = tags[i]; // Get the new tag value
+                    // Check if the new value is different from the current one
+                    if (tagInput.value !== newTagValue) {
+                        tagInput.value = newTagValue; // Update the input field
+                        changeDetected = true; // Mark that a change occurred
+                    }
+                    replacedCount++; // Increment count of processed tags
+                }
+                // *** END MODIFIED LOGIC ***
+                // If i >= tags.length, do nothing to the input field, leave it as is.
+
+            } else {
+                 console.warn(`Tag input field '${tagInputId}' not found.`);
+            }
+        }
+
+        // Clear the textarea
+        userInput.value = '';
+
+        // Show success message
+        if (replacedCount > 0) {
+            // Use tags.length for the message as it reflects the number of *provided* tags
+            messageDiv.textContent = `Successfully replaced ${tags.length} tag(s).`;
+            messageDiv.classList.add('text-green-600');
+        } else {
+             messageDiv.textContent = 'No valid tags found to replace.';
+            messageDiv.classList.add('text-red-600');
+        }
+
+        // Clear message after 2 seconds
+        setTimeout(() => {
+             if (messageDiv) { // Check again in case element removed
+                 messageDiv.textContent = '';
+                 messageDiv.classList.remove('text-green-600', 'text-red-600');
+             }
+        }, 2000);
+
+        // IMPORTANT: Trigger the change event on the form IF a change was detected
+        // This ensures the main form's onchange handler (and htmx) is triggered
+        if (changeDetected) {
+            console.log("Tags changed, triggering form change/submit via submitPresetInnerForm");
+            // Calling submitPresetInnerForm directly ensures all its logic runs,
+            // including adding the hidden input and triggering htmx
+             submitPresetInnerForm();
+        }
+    }
+
+
     function submitPresetInnerForm() {
         console.log("preset inner change");
 
