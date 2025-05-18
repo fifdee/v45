@@ -8,6 +8,9 @@ class EtsyPreviewImageAdmin(admin.ModelAdmin):
 class EtsyPresetAdmin(admin.ModelAdmin):
     search_fields = ['user_profile__user__email', 'user_profile__user__username', 'name']
 
+class EtsyStatusAdmin(admin.ModelAdmin):
+    search_fields = ['user_profile__user__email', 'user_profile__user__username']
+
 class EtsyTokenAdmin(admin.ModelAdmin):
     search_fields = ['user_profile__user__email', 'user_profile__user__username', 'shop_id', 'shop_name']
 
@@ -21,5 +24,5 @@ admin.site.register(EtsyUploaderOptions)
 admin.site.register(PaidStorageFile, PaidStorageFileAdmin)
 admin.site.register(BulkUploadQueueElement)
 admin.site.register(BulkUploadError)
-admin.site.register(BulkUploadStatus)
+admin.site.register(BulkUploadStatus, EtsyStatusAdmin)
 admin.site.register(EtsyUploaderNotice)

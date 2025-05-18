@@ -61,6 +61,9 @@ class BulkUploadStatus(models.Model):
     last_listing_created_at = models.JSONField(default=dict)
     add_immediately = models.BooleanField(default=False)
 
+    def __str__(self):
+        return f'{self.user.email} - {self.status} - {self.message}'
+
 
 class BulkUploadQueueElement(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
