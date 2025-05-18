@@ -9,7 +9,7 @@ class EtsyPresetAdmin(admin.ModelAdmin):
     search_fields = ['user_profile__user__email', 'user_profile__user__username', 'name']
 
 class EtsyStatusAdmin(admin.ModelAdmin):
-    search_fields = ['user_profile__user__email', 'user_profile__user__username']
+    search_fields = ['user__email']
 
 class EtsyTokenAdmin(admin.ModelAdmin):
     search_fields = ['user_profile__user__email', 'user_profile__user__username', 'shop_id', 'shop_name']
