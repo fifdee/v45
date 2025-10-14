@@ -435,11 +435,11 @@ async def htmx_queue_info(request):
         upload_status, created = await BulkUploadStatus.objects.aget_or_create(user=user,
                                                                                defaults={'status': 'ok', 'message': ''})
 
-        # remove queue elements that are processing for more than 5 minutes
+        # remove queue elements that are processing for more than 10 minutes
         async def delete_if_processing_too_long(queue_element):
-            # Check if the element has been processing for more than 5 minutes
-            if (now() - queue_element.processing_started_at).total_seconds() > 300:
-                print(f'Removed queue element {queue_element.id} due to processing for more than 5 minutes')
+            # Check if the element has been processing for more than 10 minutes
+            if (now() - queue_element.processing_started_at).total_seconds() > 600:
+                print(f'Removed queue element {queue_element.id} due to processing for more than 10 minutes')
                 await queue_element.adelete()
 
         async def remove_processing_queue_elements(user):
