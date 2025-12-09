@@ -188,7 +188,7 @@ async def send_request(data, endpoint, token, method='GET', content_type='applic
                        files=None):
     headers = {
         'Content-Type': content_type,
-        'x-api-key': settings.ETSY_CLIENT_ID,
+        'x-api-key': f'{settings.ETSY_CLIENT_ID}:{settings.ETSY_CLIENT_SECRET}',
         'Authorization': f'Bearer {token.access_token}'
     }
 

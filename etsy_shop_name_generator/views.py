@@ -143,7 +143,7 @@ async def fetch_availability(request, idea):
         api_url = 'https://openapi.etsy.com/v3/application/shops?shop_name=' + idea
 
         async with session.get(api_url, headers={
-            'x-api-key': settings.ETSY_CLIENT_ID,
+            'x-api-key': f'{settings.ETSY_CLIENT_ID}:{settings.ETSY_CLIENT_SECRET}',
         }) as resp:
             server_response = await resp.json()
 
