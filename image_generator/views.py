@@ -13,9 +13,6 @@ async def htmx_options_form(request):
 
 
 async def perform_action(request):
-    prompt = request.POST.get('prompt', None)
-    print('prompt: ', prompt)
-
     keywords = request.POST.get('keywords', None)
     print('keywords: ', keywords)
 
@@ -23,5 +20,5 @@ async def perform_action(request):
     print('aspect_ratio: ', aspect_ratio)
 
     return await perform_action_generic(request, 'image_generator', freepik_gen_aws, ImageGeneratorOptions,
-                                        store_uploaded=False, additional_fields={'keywords': keywords, 'prompt': prompt,
+                                        store_uploaded=False, additional_fields={'keywords': keywords,
                                                                                  'aspect_ratio': aspect_ratio})

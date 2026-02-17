@@ -4,37 +4,34 @@
 
 <div id="app_content_inner">
     <div class="py-0 lg:py-5">
-        <section class="bg-white overflow-hidden"
-                 style="">
+        <section class="bg-white overflow-hidden" style="">
             <div class="container px-4 mx-auto">
                 <div class="mx-1 mt-3">
                     <h1 class="mb-0 font-heading font-bold text-coolGray-900 md:leading-15 text-3xl">
                         Image Generator</h1>
                     <div class="text-md px-1 text-coolGray-500">
-                    {% if is_authenticated %}
-                        <span
-                            hx-post="{% url 'parent:htmx_get_credits_cost' 'image_generator' %}"
-                            hx-trigger="load"></span><span> per one image</span></div>
+                        {% if is_authenticated %}
+                        <span hx-post="{% url 'parent:htmx_get_credits_cost' 'image_generator' %}"
+                            hx-trigger="load"></span><span> per one image</span>
+                    </div>
 
-                        <div id="process-switch">
-                            <div id="rpi"
-                                 onclick="show('loading');hide('app_content_inner');"
-                                 class="text-md p-1 text-coolGray-500 hover:text-yellow-500 cursor-pointer"
-                                 hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
-                                 hx-vals='{
+                    <div id="process-switch">
+                        <div id="rpi" onclick="show('loading');hide('app_content_inner');"
+                            class="text-md p-1 text-coolGray-500 hover:text-yellow-500 cursor-pointer"
+                            hx-post="{% url 'parent:load_template' 'generic' 'recently_uploaded_or_processed_images' %}"
+                            hx-vals='{
                                             "is_authenticated": {{ is_authenticated|lower }},
                                             "app_title": "Image Generator",
                                             "type": "processed",
                                             "template_name": "image_generator"
-                                         }'
-                                 hx-target="#app_content">
-                                >> View your recently generated images
-                            </div>
+                                         }' hx-target="#app_content">
+                            >> View your recently generated images
                         </div>
+                    </div>
                     {% endif %}
                 </div>
                 <div id="info-part"
-                     class="mt-5 flex flex-wrap -mx-4 overflow-hidden max-h-96 transition-max-h ease-in-out duration-500">
+                    class="mt-5 flex flex-wrap -mx-4 overflow-hidden max-h-96 transition-max-h ease-in-out duration-500">
                     {% include 'image_generator/info_part.html' %}
                 </div>
             </div>
@@ -45,17 +42,14 @@
                     {% include 'image_generator/process_images_part.html' %}
                 </div>
 
-                <div id="time-taken"
-                     class="text-md lg:text-xl font-heading text-coolGray-500 hidden"
-                     hx-post="{% url 'parent:get_time_taken' 'image_generator' %}" hx-trigger="load">
+                <div id="time-taken" class="text-md lg:text-xl font-heading text-coolGray-500 hidden"
+                    hx-post="{% url 'parent:get_time_taken' 'image_generator' %}" hx-trigger="load">
                 </div>
 
-                <div id="results"
-                     class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
+                <div id="results" class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
                             place-items-center">
                 </div>
-                <div id="recent"
-                     class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
+                <div id="recent" class="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6
                             place-items-center">
                 </div>
             </div>
@@ -73,15 +67,6 @@
                     }
                     if (node.classList && node.classList.contains('chosen-image')) {
                         htmx.process(node);
-
-                        // if chosen-image contains data-prompt, update #options-inner with the prompt
-                        const prompt = node.getAttribute('data-prompt');
-                        if (prompt) {
-                            const prompt_element = document.getElementById('id_prompt');
-                            prompt_element.innerHTML = prompt;
-                            // update the prompt in the form
-                            prompt_element.value = prompt;
-                        }
                     }
                 });
             });
@@ -117,7 +102,7 @@
                         console.log('Time taken to resize and compress image: ' + time_taken + 'ms');
 
                         add_selected_image_to_results(image_base, thumbnail_base, hash,
-                            '{% url 'image_generator:perform_action' %}')
+                            "{% url 'image_generator:perform_action' %}")
 
 
                         // Process the next image in the queue
