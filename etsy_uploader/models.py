@@ -190,7 +190,7 @@ class EtsyPreset(models.Model):
     # taxonomy_id = models.CharField(max_length=255, default='', validators=[MinLengthValidator(1)], blank=True)
     taxonomy_id = models.CharField(max_length=255, default='77', choices=taxonomy_ids)
     should_auto_renew = models.BooleanField(default=True)
-    when_made = models.CharField(max_length=255, default=f'2020_{datetime.datetime.now().year}')
+    when_made = models.CharField(max_length=255, default=f'2020_{datetime.datetime.now().year}') # OVERWRITTEN IN LISTING CREATOR3 TO AVOID ERRORS
     publish_immediately = models.BooleanField(default=False)
     images_urls = models.TextField(default='', blank=True)
     resize_value = models.IntegerField(default=None, blank=True, null=True)
