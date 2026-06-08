@@ -37,7 +37,8 @@ from .aws_lambda import etsy_uploader_process_aws, etsy_uploader_get_tags_aws, e
 from .etsy_preset_defaults import create_preview_image_defaults, get_preset_defaults
 from .forms import ImageAsUrlCheckNoThumbnail, EtsyPresetForm, EtsyPreviewImageForm, ConnectedShopsForm, \
     EtsyPaidStorageForm, EtsyBulkUploadPresetForm, EtsyListingTypeForm, EtsyShippingProfileForm, VariationForm, \
-    EtsyReturnPolicyForm, EtsyUploadFrequencyForm, EtsyUploadAddImmediatelyForm, EtsyPersonalizationForm
+    EtsyReturnPolicyForm, EtsyUploadFrequencyForm, EtsyUploadAddImmediatelyForm, EtsyPersonalizationForm, \
+    EtsyProcessingProfileForm
 from .models import EtsyToken, EtsyPreset, EtsyPreviewImage, EtsyConnectedShop, EtsyUploaderOptions, PaidStorageFile, \
     BulkUploadQueueElement, BulkUploadStatus, BulkUploadError, EtsyUploaderNotice
 from .utils import send_request, get_preset_form, refresh_custom_json_links, refresh_custom_json_links_models, \
@@ -204,6 +205,7 @@ async def proceed_next_from_queue(request, queue_element_id):
         "access_token": user_token.access_token,
         "shop_id": user_token.shop_id,
         "shipping_profile_id": user_token.chosen_shipping_profile,
+        "processing_profile_id": user_token.chosen_processing_profile,
         "return_policy": user_token.chosen_return_policy,
         "queue_element_id": queue_element_id,
         "preview_images_options": preview_images_options,
@@ -715,6 +717,7 @@ async def perform_action(request):
         "access_token": user_token.access_token,
         "shop_id": user_token.shop_id,
         "shipping_profile_id": user_token.chosen_shipping_profile,
+        "processing_profile_id": user_token.chosen_processing_profile,
         "return_policy": user_token.chosen_return_policy,
         "preview_images_options": preview_images_options,
         "text_result": True,
@@ -1158,6 +1161,31 @@ async def htmx_select_shipping_profile(request):
                       {'shipping_profile_form': shipping_profile_form})
 
 
+async def htmx_select_processing_profile(request):
+    if request.method == 'POST':
+        if not await is_authenticated(request):
+            return HttpResponse("You must be logged in.")
+
+        user_profile = await get_user_profile(request.user)
+        token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+
+        # Instantiate the processing profile form with submitted POST data
+        processing_profile_form = await sync_to_async(EtsyProcessingProfileForm)(
+            request.POST,
+            initial={'chosen': None, 'processing_profiles': token.processing_profiles}
+        )
+
+        if processing_profile_form.is_valid():
+            token.chosen_processing_profile = processing_profile_form.cleaned_data['processing_profile']
+            await token.asave()
+
+        return render(
+            request,
+            'etsy_uploader/etsy_processing_profile.html',
+            {'processing_profile_form': processing_profile_form}
+        )
+
+
 async def htmx_select_return_policy(request):
     if request.method == 'POST':
         if not await is_authenticated(request):
@@ -1467,32 +1495,55 @@ async def etsy_uploader_content(request):
                         return render(request, "etsy_uploader/etsy_duplicate_shop.html")
 
                     shipping_profile_form = None
+                    processing_profile_form = None  # 1. Added initializer
                     return_policy_form = None
+
                     if etsy_token.listing_type == 'physical':
+                        # --- SHIPPING PROFILES ---
                         response = await ask_for_shipping_profiles(etsy_token, shop_id)
                         if 'error' in response:
                             return HttpResponse(response['error'])
 
                         etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
-                        if not etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
+                        if not etsy_token.chosen_shipping_profile:
                             return HttpResponse(
                                 'You must have at least one shipping profile in your Etsy shop to create physical product listings. <a href="https://www.etsy.com/your/shops/me/tools/shipping-profiles" target="_blank"><u>Click and create profile.</u></a> Reload this page after setting up the shipping profile.')
 
+                        # --- PROCESSING PROFILES (New) ---
+                        response = await ask_for_processing_profiles(etsy_token, shop_id)
+                        if 'error' in response:
+                            return HttpResponse(response['error'])
+
+                        # Reload token to get the freshly saved processing profile data
+                        etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
+                        if not etsy_token.chosen_processing_profile:
+                            return HttpResponse(
+                                'You must have at least one processing profile (handling/processing time) setup on Etsy. <a href="https://www.etsy.com/your/shops/me/tools/shipping-profiles" target="_blank"><u>Click and check your shipping settings.</u></a> Reload this page after updating.')
+
+                        # --- PRODUCTION PARTNERS ---
                         response = await ask_for_production_partners(etsy_token, shop_id)
                         if 'error' in response:
                             return HttpResponse(response['error'])
 
+                        # --- RETURN POLICIES ---
                         return_policies = await get_return_policies(etsy_token, shop_id)
                         etsy_token = await EtsyToken.objects.aget(chosen_in_user_profile=user_profile)
-                        if etsy_token.listing_type == 'physical':
-                            return_policy_form = await sync_to_async(EtsyReturnPolicyForm)(
-                                initial={'return_policies': etsy_token.return_policies,
-                                         'chosen': etsy_token.chosen_return_policy})
 
-                        if etsy_token.chosen_shipping_profile and etsy_token.listing_type == 'physical':
+                        return_policy_form = await sync_to_async(EtsyReturnPolicyForm)(
+                            initial={'return_policies': etsy_token.return_policies,
+                                     'chosen': etsy_token.chosen_return_policy})
+
+                        # --- FORM INSTANTIATIONS ---
+                        if etsy_token.chosen_shipping_profile:
                             shipping_profile_form = await sync_to_async(EtsyShippingProfileForm)(
                                 initial={'shipping_profiles': etsy_token.shipping_profiles,
                                          'chosen': etsy_token.chosen_shipping_profile})
+
+                        # 2. Build the processing profile form for the frontend dropdown list
+                        if etsy_token.chosen_processing_profile:
+                            processing_profile_form = await sync_to_async(EtsyProcessingProfileForm)(
+                                initial={'processing_profiles': etsy_token.processing_profiles,
+                                         'chosen': etsy_token.chosen_processing_profile})
 
                     bonus_credits = await add_credits_if_new_shop_id(user_profile, shop_id)
 
@@ -1518,6 +1569,7 @@ async def etsy_uploader_content(request):
                                            "listing_type": listing_type,
                                            "shipping_profile_form": shipping_profile_form,
                                            "return_policy_form": return_policy_form,
+                                           "processing_profile_form": processing_profile_form,
                                            "is_authenticated": True,
                                            "message": message,
                                            "is_admin": await is_admin(request),
@@ -1570,6 +1622,43 @@ async def ask_for_shipping_profiles(etsy_token, shop_id):
         return response
     except KeyError:
         return {'error': 'Error getting shipping_profiles.'}
+
+
+async def ask_for_processing_profiles(etsy_token, shop_id):
+    endpoint = f'https://openapi.etsy.com/v3/application/shops/{shop_id}/readiness-state-definitions?legacy=false'
+    response = await send_request({}, endpoint, etsy_token)
+
+    if not response or 'results' not in response:
+        return {'error': 'Etsy API failed to return results.'}
+
+    try:
+        processing_profiles = []
+        for profile in response.get('results', []):
+            state_label = profile.get('readiness_state', '').replace('_', ' ').title()
+
+            # Using the keys from your log: 'min_processing_days' and 'max_processing_days'
+            min_days = profile.get('min_processing_days', 0)
+            max_days = profile.get('max_processing_days', 0)
+
+            # Use the display label Etsy already provides!
+            display_label = profile.get('processing_days_display_label', f"{min_days}-{max_days} days")
+            title = f"{state_label} ({display_label})"
+
+            processing_profiles.append({
+                # Change this to 'processing_profile_id' to satisfy your Form's requirements
+                'processing_profile_id': profile.get('readiness_state_id'),
+                'title': title
+            })
+
+        if processing_profiles:
+            etsy_token.processing_profiles = processing_profiles
+            if not getattr(etsy_token, 'chosen_processing_profile', None):
+                etsy_token.chosen_processing_profile = processing_profiles[0]
+            await etsy_token.asave()
+
+        return response
+    except Exception as e:
+        return {'error': f'Internal Error: {str(e)}'}
 
 
 async def ask_for_production_partners(etsy_token, shop_id):

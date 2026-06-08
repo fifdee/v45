@@ -6,8 +6,10 @@ from etsy_uploader.views import etsy_authenticate_link, etsy_sends_code, request
     htmx_storage_form, check_psd, htmx_bulk_upload_preset_form, check_zip, add_to_queue, htmx_queue_info, clear_queue, \
     resume_queue, htmx_select_listing_type, htmx_select_shipping_profile, htmx_variations_form, \
     htmx_select_return_policy, upload_frequency_form_change, htmx_remove_not_bound_elements, \
-    add_immediately_form_change, htmx_personalization_form, htmx_get_preview_images, get_user_digital_presets_names_bulk, \
-    bulk_upload_add_new_preset, get_user_digital_presets_names, add_new_preset, bulk_upload_remove_preset, remove_preset
+    add_immediately_form_change, htmx_personalization_form, htmx_get_preview_images, \
+    get_user_digital_presets_names_bulk, \
+    bulk_upload_add_new_preset, get_user_digital_presets_names, add_new_preset, bulk_upload_remove_preset, \
+    remove_preset, htmx_select_processing_profile
 from etsy_uploader.views_paid_storage import delete_file, htmx_show_paid_storage_files, get_paid_storage_info
 
 app_name = 'etsy_uploader'
@@ -19,6 +21,7 @@ urlpatterns = [
     path('show-paid-storage-files/<index>/', htmx_show_paid_storage_files, name='htmx_show_paid_storage_files'),
     path('select-shop/', htmx_select_shop, name='htmx_select_shop'),
     path('select-shipping-profile/', htmx_select_shipping_profile, name='htmx_select_shipping_profile'),
+    path('select-processing-profile/', htmx_select_processing_profile, name='htmx_select_processing_profile'),
     path('select-return-policy/', htmx_select_return_policy, name='htmx_select_return_policy'),
     path('select-listing-type/', htmx_select_listing_type, name='htmx_select_listing_type'),
     path('add-shop/', htmx_add_shop, name='htmx_add_shop'),

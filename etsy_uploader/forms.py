@@ -21,6 +21,27 @@ class ConnectedShopsForm(forms.Form):
         self.initial['shop_name'] = kwargs['initial']['chosen']
 
 
+class EtsyProcessingProfileForm(forms.Form):
+    processing_profile = forms.ChoiceField(choices=[])
+
+    def __init__(self, *args, **kwargs):
+        # Extract the list passed from the view
+        processing_profiles = kwargs.pop('initial', {}).get('processing_profiles', [])
+        chosen = kwargs.pop('initial', {}).get('chosen', None)
+
+        super().__init__(*args, **kwargs)
+
+        # This matches the 'processing_profile_id' we set in the function above
+        self.fields['processing_profile'].choices = [
+            (p['processing_profile_id'], p['title']) for p in processing_profiles
+        ]
+
+        if chosen:
+            # Handle if chosen is a dict or just the ID
+            initial_val = chosen.get('processing_profile_id') if isinstance(chosen, dict) else chosen
+            self.fields['processing_profile'].initial = initial_val
+
+
 class EtsyShippingProfileForm(forms.Form):
     shipping_profile_title = forms.Select()
 

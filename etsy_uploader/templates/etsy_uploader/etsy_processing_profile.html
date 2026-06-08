@@ -1,0 +1,15 @@
+{% load extras %}
+
+<div id="select-processing-profile-outer">
+    <form id="inner-select-processing-profile-form" class="mb-1 mt-2" onchange="submitSelectProcessingProfileForm();"
+          hx-post="{% url 'etsy_uploader:htmx_select_processing_profile' %}" hx-target="#select-processing-profile-outer">
+        Processing 
+        profile: {{ processing_profile_form.processing_profile|add_class:"bg-white p-1 border border-2 border-yellow-500 rounded-lg" }}
+    </form>
+</div>
+
+<script>
+    function submitSelectProcessingProfileForm() {
+        htmx.trigger("#inner-select-processing-profile-form", "submit");
+    }
+</script>
