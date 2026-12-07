@@ -283,8 +283,7 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 if not DEBUG:
-    #EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_BACKEND = 'django_ses.SESBackend'
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
     # SES SMTP passwords are region-specific and are not AWS secret access keys.
     AWS_SES_REGION_NAME = env.str('AWS_SES_REGION_NAME', default='us-east-1').strip()
     EMAIL_HOST = env.str(
