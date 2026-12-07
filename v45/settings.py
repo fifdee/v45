@@ -217,6 +217,7 @@ AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
+WSGI_APPLICATION = 'v45.wsgi.application'
 ASGI_APPLICATION = 'v45.asgi.application'
 
 # Database
@@ -241,7 +242,7 @@ DATABASES = {
     }
 }
 DATABASES['default'] = DATABASES['debug' if DEBUG else 'production']
-# DATABASES['default'] = DATABASES['production']
+#DATABASES['default'] = DATABASES['production']
 
 
 # Password validation
