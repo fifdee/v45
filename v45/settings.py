@@ -349,20 +349,17 @@ MEDIA_URL = 'https://%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, 'media')
 
 LOGIN_REDIRECT_URL = 'reload_profile'
 LOGOUT_REDIRECT_URL = 'reload'
-# These setting names match django-allauth==0.62.1 in requirements.txt.
-ACCOUNT_AUTHENTICATION_METHOD = 'email'
-ACCOUNT_EMAIL_REQUIRED = True
+# Email-only login and the two fields rendered by templates/account/signup.html.
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*']
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = 'optional'
-ACCOUNT_USERNAME_REQUIRED = False
-ACCOUNT_SIGNUP_PASSWORD_ENTER_TWICE = False
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
 ACCOUNT_LOGIN_ON_PASSWORD_RESET = True
 ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
 
 SOCIALACCOUNT_ADAPTER = "parent.adapters.CustomSocialAccountAdapter"
-SOCIALACCOUNT_EMAIL_REQUIRED = True
 SOCIALACCOUNT_AUTO_SIGNUP = True  # Keep automatic signup for new accounts
 SOCIALACCOUNT_EMAIL_VERIFICATION = 'optional'  # Match your ACCOUNT_EMAIL_VERIFICATION setting
 

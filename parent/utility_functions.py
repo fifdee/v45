@@ -13,6 +13,7 @@ from allauth.account.models import EmailAddress
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import InMemoryUploadedFile, TemporaryUploadedFile
 from django.http import HttpResponse
+from django.views.decorators.http import require_POST
 
 
 def print_memory_allocation(place):
@@ -149,12 +150,23 @@ async def time_to_log_in(uuid, app_cost):
 
 
 @sync_to_async
+@require_POST
 def send_email_confirmation(request):
     if not request.user.is_authenticated:
-        return HttpResponse('You need to be logged in')
+        return HttpResponse('You need to be logged in', status=403)
 
-    from allauth.account.utils import send_email_confirmation
-    send_email_confirmation(request, request.user)
+    # Use the same flow as allauth's email management views to retain rate limits.
+    from allauth.account.internal.flows.email_verification import (
+        get_address_for_user,
+        send_verification_email_to_address,
+    )
+    address = get_address_for_user(request.user)
+    if address is None:
+        return HttpResponse('No email address is available to confirm', status=400)
+    if address.verified:
+        return HttpResponse('Email address is already confirmed')
+    if not send_verification_email_to_address(request, address):
+        return HttpResponse('Please wait before requesting another confirmation email', status=429)
 
     return HttpResponse('Email confirmation sent')
 

@@ -58,10 +58,13 @@ Etsy queues are persisted in the database, but some processing runs in applicati
 
 ### Technology stack
 
-Versions below describe the repository's declared dependencies, not a claim of compatibility with newer releases.
+Python dependencies are unpinned. The versions installed therefore depend on the
+Python runtime and the package resolver; upgrading them requires compatibility checks.
 
 - Python 3.11, as indicated by [runtime.txt](runtime.txt).
-- Django 5.1.2, Django REST Framework 3.15.2, and django-allauth 0.62.1.
+- Django, Django REST Framework, and django-allauth with its `socialaccount` extra.
+  The account configuration uses modern allauth settings (65.5 or newer).
+  Python 3.11 uses the Django 5.2 series; Django 6.0 requires Python 3.12 or newer.
 - PostgreSQL through Psycopg; the supplied settings do not select SQLite.
 - Django templates, HTMX 1.9.6, custom CSS, and browser JavaScript.
 - boto3, aiobotocore, and django-storages for AWS integration.
@@ -69,6 +72,9 @@ Versions below describe the repository's declared dependencies, not a claim of c
 - Hypercorn or Uvicorn for ASGI serving; Sentry for error reporting.
 
 See [requirements.txt](requirements.txt) for the complete dependency list. No Node.js build step is defined; `htmx.web-types.json` supplies editor metadata.
+
+RunPod requests use the project's `aiohttp` integration. The RunPod SDK is not
+needed and is no longer installed, avoiding its FastAPI/Starlette dependency chain.
 
 ## Repository structure
 
@@ -355,9 +361,26 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-The existing `tests.py` modules are Django-generated placeholders, so test discovery currently provides no meaningful application coverage. There is no checked-in CI workflow. Database migrations, provider calls, uploads, and publishing need separate verification against development resources.
+Account regression tests in `parent/tests.py` cover signup fields, confirmation
+email delivery through Django's in-memory backend, social-login collisions, and
+confirmation resends, including rate limits. Run them with `python manage.py test parent`.
+Other applications still have placeholder tests. There is no checked-in CI workflow.
+Database migrations, provider calls, uploads, and publishing need separate verification
+against development resources.
 
 During preparation of this README, Django's system check passed using the existing Python 3.11.9 / Django 5.1.2 environment and placeholder configuration. This check did not validate a fresh dependency installation, database connectivity, migrations, cloud access, or end-to-end workflows.
+
+A later compatibility check with Django 5.2.20 and django-allauth 65.23.1 passed
+Django's system checks and all nine account tests using a temporary SQLite
+database, in-memory email, and mocked AWS clients. Production SMTP settings also
+passed a mocked connection test with the newer packages. Live SMTP, PostgreSQL,
+and external provider calls were not tested. After upgrading allauth, apply its
+packaged migrations with `python manage.py migrate` before serving requests.
+
+`makemigrations --check --dry-run` currently reports existing choice-order changes
+in `etsy_uploader` and `qr`: several model `choices` use unordered Python sets.
+Those definitions need stable ordering before generating another migration;
+repeatedly generating migrations from sets does not resolve the underlying issue.
 
 ### Maintenance commands
 
@@ -374,8 +397,9 @@ These commands change data or send email and are not setup steps. The discount c
 ### Registration email fails with SMTP 535
 
 `SMTPAuthenticationError: (535, ... Authentication Credentials Invalid)` means SES
-rejected the SMTP login. Django 5.1.2 still supports the `EMAIL_*` settings used
-here; the account settings match the pinned django-allauth 0.62.1 release.
+rejected the SMTP login. Django 5.2 supports the `EMAIL_*` settings used here.
+Modern allauth uses `ACCOUNT_LOGIN_METHODS` and `ACCOUNT_SIGNUP_FIELDS`; these
+control login and form fields, not SMTP credentials.
 `ACCOUNT_EMAIL_VERIFICATION = 'optional'` still sends a confirmation email during
 registration, so an SMTP failure can interrupt signup.
 
@@ -413,12 +437,12 @@ See [AWS's SMTP 535 troubleshooting guide](https://repost.aws/knowledge-center/s
 
 - **External infrastructure is required.** Lambda handlers, RunPod worker implementations, infrastructure definitions, scheduler configuration, and production seed data are not supplied.
 - **Configuration is deployment-specific.** Changing credentials alone is insufficient to migrate every bucket, URL, callback, domain, and monitoring destination.
-- **Dependencies are not fully locked.** The requirements mix pinned and unpinned packages. Reproducibility and dependency compatibility need validation when preparing a fresh environment.
+- **Dependencies are not locked.** Requirements are unpinned. Reproducibility and dependency compatibility need validation when preparing a fresh environment. In particular, aiobotocore supports a limited botocore version range, so pip may need an older boto3 release even when both requirements are unpinned.
 - **Background execution needs operational care.** Process-local threads do not provide durable execution across application restarts, despite the queues being stored in PostgreSQL.
 - **API behavior needs hardening for broader use.** Global querysets, inconsistent error statuses, and repeatable balance mutations are relevant integration constraints.
 - **Automation is partial.** The full-automation generation function implements only `svg_pattern`.
 - **Repository hygiene is incomplete.** Python bytecode and editor files are tracked, and the ignore file does not generally exclude virtual environments. Avoid committing local environments, credentials, or database exports.
-- **Automated regression coverage is absent.** The existing test stubs do not establish functional correctness.
+- **Automated regression coverage is limited.** Account tests do not establish correctness of the image-processing, publishing, or external-service workflows.
 
 ## License
 
