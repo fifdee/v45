@@ -235,7 +235,7 @@ Migrations create the schema, but no seed fixture or data migration for tool pri
 4. Create `DesignTemplate`/`Design` records and any required `DesignCredits` for the customizable-design gallery and downloads.
 5. Connect an Etsy shop through the interface before exercising listing workflows. Default Etsy presets are created by the connected-shop flow.
 
-Debug mode sends account email to the console. Production mode uses SES SMTP.
+Debug mode sends account email to the console. Production mode uses the SES API through `django-ses`.
 
 ## Configuration reference
 
@@ -252,8 +252,8 @@ Debug mode sends account email to the console. Production mode uses SES SMTP.
 | Pinterest | `PINTEREST_CLIENT_ID`, `PINTEREST_CLIENT_SECRET`, `PINTEREST_REDIRECT_URI` | Pinterest application/OAuth configuration. |
 | Production hosts | `DOMAIN_NAME`, `DOMAIN_NAME_RAILWAY`, `DOMAIN_NAME_CLOUDFRONT`, `SUBDOMAINS` | Entries appended to `ALLOWED_HOSTS` when debug is disabled. Each is a single value, not a comma-separated list. |
 | Production CSRF | `TRUSTED_ORIGIN`, `TRUSTED_ORIGIN_RAILWAY`, `TRUSTED_ORIGIN_WWW`, `TRUSTED_ORIGIN_CLOUDFRONT` | Trusted origins including the scheme. Values must be defined in production; unused entries can be empty. |
-| Production email | `EMAIL_USER_SES`, `EMAIL_PASSWORD_SES` | SES SMTP credentials, not AWS API access keys. |
-| Production email endpoint (optional) | `AWS_SES_REGION_NAME`, `EMAIL_HOST` | SES region defaults to `us-east-1`; it must match the region used to generate the SMTP password. `EMAIL_HOST` overrides the derived regional SMTP endpoint. Uses STARTTLS on port 587 with a 30-second timeout. |
+| Production email | `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | AWS API credentials with SES permissions, separate from the S3 keys. SMTP passwords cannot be used. |
+| Production email (optional) | `AWS_SES_REGION_NAME`, `AWS_SES_SESSION_TOKEN` | Region defaults to `us-east-1`; select the region containing the verified sender. Set a session token when using temporary AWS credentials. |
 
 With `DEBUG=False`, all production-only variables above must be defined. `SUBDOMAINS` is also used to construct a wildcard HTTPS trusted origin; review the resulting host/origin values for your deployment.
 
@@ -371,10 +371,11 @@ against development resources.
 During preparation of this README, Django's system check passed using the existing Python 3.11.9 / Django 5.1.2 environment and placeholder configuration. This check did not validate a fresh dependency installation, database connectivity, migrations, cloud access, or end-to-end workflows.
 
 A later compatibility check with Django 5.2.20 and django-allauth 65.23.1 passed
-Django's system checks and all nine account tests using a temporary SQLite
-database, in-memory email, and mocked AWS clients. Production SMTP settings also
-passed a mocked connection test with the newer packages. Live SMTP, PostgreSQL,
-and external provider calls were not tested. After upgrading allauth, apply its
+Django's system checks and the account tests using a temporary SQLite
+database, in-memory email, and mocked AWS clients. SES backend tests check API
+credential selection, message submission, and propagation of authorization errors.
+Live SES delivery, PostgreSQL, and external provider calls were not tested.
+After upgrading allauth, apply its
 packaged migrations with `python manage.py migrate` before serving requests.
 
 `makemigrations --check --dry-run` currently reports existing choice-order changes
@@ -394,31 +395,44 @@ These commands change data or send email and are not setup steps. The discount c
 
 ## Troubleshooting
 
-### Registration email fails with SMTP 535
+### SES API email configuration
 
-`SMTPAuthenticationError: (535, ... Authentication Credentials Invalid)` means SES
-rejected the SMTP login. Django 5.2 supports the `EMAIL_*` settings used here.
-Modern allauth uses `ACCOUNT_LOGIN_METHODS` and `ACCOUNT_SIGNUP_FIELDS`; these
-control login and form fields, not SMTP credentials.
-`ACCOUNT_EMAIL_VERIFICATION = 'optional'` still sends a confirmation email during
-registration, so an SMTP failure can interrupt signup.
+Production uses `EMAIL_BACKEND = 'django_ses.SESBackend'`. Install the updated
+requirements and configure these deployment variables before restarting:
 
-Set `AWS_SES_REGION_NAME` to the region where the SES SMTP credentials were
-generated, or set `EMAIL_HOST` to that region's SMTP endpoint. Supply the SES
-**SMTP** username and password in `EMAIL_USER_SES` and `EMAIL_PASSWORD_SES`, not
-an AWS secret access key. Surrounding whitespace is removed by the settings.
-Existing deployment environment variables take precedence over `.env`; update
-the deployed values and restart the application after changing them.
-
-To check authentication without sending email, run this in the deployed
-environment with `DEBUG=False`:
-
-```bash
-python manage.py shell -c "from django.core.mail import get_connection; c = get_connection(); c.open(); c.close(); print('SMTP authentication succeeded')"
+```dotenv
+AWS_SES_ACCESS_KEY_ID=your-aws-api-access-key-id
+AWS_SES_SECRET_ACCESS_KEY=your-aws-api-secret-access-key
+AWS_SES_REGION_NAME=us-east-1
 ```
 
-This verifies the SMTP connection and login, not sender verification or delivery.
-See [AWS's SMTP 535 troubleshooting guide](https://repost.aws/knowledge-center/ses-authentication-credentials-error).
+Use the original AWS API secret, not a derived SES SMTP password. The former
+`EMAIL_USER_SES`, `EMAIL_PASSWORD_SES`, and `EMAIL_HOST` variables are no longer
+used. S3 credentials remain separate. Existing deployment environment variables
+take precedence over `.env`.
+
+The IAM identity needs `ses:SendRawEmail` for sending and `ses:GetSendQuota` for
+the backend's automatic throttling. `support@v45.org` (or its domain) must be
+verified in the selected region. SES sandbox recipient restrictions still apply.
+
+To check API authentication and quota access without sending email, run with
+`DEBUG=False`:
+
+```bash
+python manage.py shell -c "from django.core.mail import get_connection; c = get_connection(); c.open(); c.connection.get_send_quota(); c.close(); print('SES API authentication and quota access succeeded')"
+```
+
+This does not verify send permission or delivery. Calling `open()` alone only
+constructs the API client and does not authenticate with AWS.
+
+Adding `django_ses` to `INSTALLED_APPS` is optional for sending; it is needed for
+the package's statistics, database features, and management commands. See the
+[django-ses documentation](https://github.com/django-ses/django-ses).
+
+If the deployed application still reports `smtplib.SMTPAuthenticationError`, it
+is still using an SMTP backend: check the deployed settings and restart all web
+and worker processes. API credentials or permission failures instead surface as
+AWS API errors. Optional allauth email verification still sends a signup email.
 
 | Symptom | What to check |
 | --- | --- |

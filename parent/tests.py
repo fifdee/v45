@@ -1,15 +1,64 @@
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from allauth.account.forms import LoginForm, SignupForm
 from allauth.account.models import EmailAddress
 from allauth.core.exceptions import ImmediateHttpResponse
+from botocore.exceptions import ClientError
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from parent.adapters import CustomSocialAccountAdapter
+
+
+@override_settings(
+    EMAIL_BACKEND='django_ses.SESBackend',
+    AWS_SES_ACCESS_KEY_ID='test-ses-api-key',
+    AWS_SES_SECRET_ACCESS_KEY='test-ses-api-secret',
+    AWS_SES_SESSION_TOKEN=None,
+    AWS_SES_REGION_NAME='eu-west-1',
+    AWS_SES_REGION_ENDPOINT='email.eu-west-1.amazonaws.com',
+    AWS_SES_AUTO_THROTTLE=None,
+    DEFAULT_FROM_EMAIL='support@v45.org',
+)
+class SesEmailBackendTests(SimpleTestCase):
+    def test_mail_uses_ses_api_and_separate_credentials(self):
+        with patch('django_ses.boto3.Session') as session, patch('smtplib.SMTP') as smtp:
+            client = session.return_value.client.return_value
+            client.send_raw_email.return_value = {
+                'MessageId': 'test-message',
+                'ResponseMetadata': {'RequestId': 'test-request'},
+            }
+            sent = mail.send_mail('Confirmation', 'Confirm your account', None, ['member@example.com'])
+        self.assertEqual(sent, 1)
+        session.assert_called_once_with(
+            aws_access_key_id='test-ses-api-key',
+            aws_secret_access_key='test-ses-api-secret',
+            aws_session_token=None,
+        )
+        self.assertEqual(session.return_value.client.call_args.args, ('ses',))
+        self.assertEqual(session.return_value.client.call_args.kwargs['region_name'], 'eu-west-1')
+        self.assertEqual(
+            session.return_value.client.call_args.kwargs['endpoint_url'],
+            'https://email.eu-west-1.amazonaws.com',
+        )
+        client.send_raw_email.assert_called_once()
+        message = client.send_raw_email.call_args.kwargs
+        self.assertEqual(message['Source'], 'support@v45.org')
+        self.assertEqual(message['Destinations'], ['member@example.com'])
+        smtp.assert_not_called()
+
+    def test_ses_authorization_errors_are_not_hidden(self):
+        with patch('django_ses.boto3.Session') as session:
+            session.return_value.client.return_value.send_raw_email.side_effect = ClientError(
+                {'Error': {'Code': 'AccessDenied', 'Message': 'Not authorized'}},
+                'SendRawEmail',
+            )
+            with self.assertRaises(ClientError):
+                mail.send_mail('Confirmation', 'Confirm your account', None, ['member@example.com'])
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')

@@ -36,6 +36,7 @@ distro
 Django
 django-allauth[socialaccount]
 django-environ
+django-ses
 django-storages
 djangorestframework
 djangorestframework-api-key

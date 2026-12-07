@@ -152,6 +152,7 @@ INSTALLED_APPS = [
     'storages',
     'rest_framework',
     'rest_framework_api_key',
+    'django_ses',
 ]
 
 MIDDLEWARE = [
@@ -280,24 +281,20 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 if not DEBUG:
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    # SES SMTP passwords are region-specific and are not AWS secret access keys.
-    AWS_SES_REGION_NAME = env.str('AWS_SES_REGION_NAME', default='us-east-1').strip()
-    EMAIL_HOST = env.str(
-        'EMAIL_HOST', default=f'email-smtp.{AWS_SES_REGION_NAME}.amazonaws.com'
-    ).strip()
-    EMAIL_PORT = 587
-    # Pasted secrets may contain trailing newlines; SES credentials never need them.
-    EMAIL_HOST_USER = env.str('EMAIL_USER_SES').strip()
-    DEFAULT_FROM_EMAIL = 'support@v45.org'
-    EMAIL_HOST_PASSWORD = env.str('EMAIL_PASSWORD_SES').strip()
-    if not EMAIL_HOST_USER or not EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = 'django_ses.SESBackend'
+    # SES API credentials, not the SMTP username/password. Keep them separate
+    # from the S3 credentials below, which may not have permission to send mail.
+    AWS_SES_ACCESS_KEY_ID = env.str('EMAIL_USER_SES').strip()
+    AWS_SES_SECRET_ACCESS_KEY = env.str('EMAIL_PASSWORD_SES').strip()
+    AWS_SES_SESSION_TOKEN = env.str('AWS_SES_SESSION_TOKEN', default='').strip() or None
+    if not AWS_SES_ACCESS_KEY_ID or not AWS_SES_SECRET_ACCESS_KEY:
         raise ImproperlyConfigured(
-            'EMAIL_USER_SES and EMAIL_PASSWORD_SES must contain SES SMTP credentials.'
+            'AWS_SES_ACCESS_KEY_ID and AWS_SES_SECRET_ACCESS_KEY must contain AWS API credentials.'
         )
-    EMAIL_USE_TLS = True
-    EMAIL_USE_SSL = False
-    EMAIL_TIMEOUT = 30
+    AWS_SES_REGION_NAME = env.str('AWS_SES_REGION_NAME', default='us-east-1').strip()
+    AWS_SES_REGION_ENDPOINT = f'email.{AWS_SES_REGION_NAME}.amazonaws.com'
+    AWS_SES_CONFIG = boto3.session.Config(connect_timeout=10, read_timeout=30)
+    DEFAULT_FROM_EMAIL = 'support@v45.org'
 else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
