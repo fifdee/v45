@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from django.urls import reverse
 import boto3
 import environ
@@ -282,14 +283,25 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 if not DEBUG:
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_HOST = 'email-smtp.us-east-1.amazonaws.com'
+    #EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_BACKEND = 'django_ses.SESBackend'
+    # SES SMTP passwords are region-specific and are not AWS secret access keys.
+    AWS_SES_REGION_NAME = env.str('AWS_SES_REGION_NAME', default='us-east-1').strip()
+    EMAIL_HOST = env.str(
+        'EMAIL_HOST', default=f'email-smtp.{AWS_SES_REGION_NAME}.amazonaws.com'
+    ).strip()
     EMAIL_PORT = 587
-    EMAIL_HOST_USER = env('EMAIL_USER_SES')
+    # Pasted secrets may contain trailing newlines; SES credentials never need them.
+    EMAIL_HOST_USER = env.str('EMAIL_USER_SES').strip()
     DEFAULT_FROM_EMAIL = 'support@v45.org'
-    EMAIL_HOST_PASSWORD = env('EMAIL_PASSWORD_SES')
+    EMAIL_HOST_PASSWORD = env.str('EMAIL_PASSWORD_SES').strip()
+    if not EMAIL_HOST_USER or not EMAIL_HOST_PASSWORD:
+        raise ImproperlyConfigured(
+            'EMAIL_USER_SES and EMAIL_PASSWORD_SES must contain SES SMTP credentials.'
+        )
     EMAIL_USE_TLS = True
     EMAIL_USE_SSL = False
+    EMAIL_TIMEOUT = 30
 else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
@@ -342,6 +354,7 @@ MEDIA_URL = 'https://%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, 'media')
 
 LOGIN_REDIRECT_URL = 'reload_profile'
 LOGOUT_REDIRECT_URL = 'reload'
+# These setting names match django-allauth==0.62.1 in requirements.txt.
 ACCOUNT_AUTHENTICATION_METHOD = 'email'
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_UNIQUE_EMAIL = True

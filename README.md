@@ -246,7 +246,8 @@ Debug mode sends account email to the console. Production mode uses SES SMTP.
 | Pinterest | `PINTEREST_CLIENT_ID`, `PINTEREST_CLIENT_SECRET`, `PINTEREST_REDIRECT_URI` | Pinterest application/OAuth configuration. |
 | Production hosts | `DOMAIN_NAME`, `DOMAIN_NAME_RAILWAY`, `DOMAIN_NAME_CLOUDFRONT`, `SUBDOMAINS` | Entries appended to `ALLOWED_HOSTS` when debug is disabled. Each is a single value, not a comma-separated list. |
 | Production CSRF | `TRUSTED_ORIGIN`, `TRUSTED_ORIGIN_RAILWAY`, `TRUSTED_ORIGIN_WWW`, `TRUSTED_ORIGIN_CLOUDFRONT` | Trusted origins including the scheme. Values must be defined in production; unused entries can be empty. |
-| Production email | `EMAIL_USER_SES`, `EMAIL_PASSWORD_SES` | SES SMTP credentials. |
+| Production email | `EMAIL_USER_SES`, `EMAIL_PASSWORD_SES` | SES SMTP credentials, not AWS API access keys. |
+| Production email endpoint (optional) | `AWS_SES_REGION_NAME`, `EMAIL_HOST` | SES region defaults to `us-east-1`; it must match the region used to generate the SMTP password. `EMAIL_HOST` overrides the derived regional SMTP endpoint. Uses STARTTLS on port 587 with a 30-second timeout. |
 
 With `DEBUG=False`, all production-only variables above must be defined. `SUBDOMAINS` is also used to construct a wildcard HTTPS trusted origin; review the resulting host/origin values for your deployment.
 
@@ -369,6 +370,31 @@ During preparation of this README, Django's system check passed using the existi
 These commands change data or send email and are not setup steps. The discount command contains a campaign link and expiry text from 2024; inspect its recipient query and content before use.
 
 ## Troubleshooting
+
+### Registration email fails with SMTP 535
+
+`SMTPAuthenticationError: (535, ... Authentication Credentials Invalid)` means SES
+rejected the SMTP login. Django 5.1.2 still supports the `EMAIL_*` settings used
+here; the account settings match the pinned django-allauth 0.62.1 release.
+`ACCOUNT_EMAIL_VERIFICATION = 'optional'` still sends a confirmation email during
+registration, so an SMTP failure can interrupt signup.
+
+Set `AWS_SES_REGION_NAME` to the region where the SES SMTP credentials were
+generated, or set `EMAIL_HOST` to that region's SMTP endpoint. Supply the SES
+**SMTP** username and password in `EMAIL_USER_SES` and `EMAIL_PASSWORD_SES`, not
+an AWS secret access key. Surrounding whitespace is removed by the settings.
+Existing deployment environment variables take precedence over `.env`; update
+the deployed values and restart the application after changing them.
+
+To check authentication without sending email, run this in the deployed
+environment with `DEBUG=False`:
+
+```bash
+python manage.py shell -c "from django.core.mail import get_connection; c = get_connection(); c.open(); c.close(); print('SMTP authentication succeeded')"
+```
+
+This verifies the SMTP connection and login, not sender verification or delivery.
+See [AWS's SMTP 535 troubleshooting guide](https://repost.aws/knowledge-center/ses-authentication-credentials-error).
 
 | Symptom | What to check |
 | --- | --- |
